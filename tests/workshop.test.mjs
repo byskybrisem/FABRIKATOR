@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openWorkshop, apply, resume, read } from "../src/store.ts";
+import { openWorkshop, recoverWorkshop, apply, resume, read } from "../src/store.ts";
 import {
   CAPITAL,
   DAY,
@@ -288,4 +288,20 @@ test("yeni günde biten üretim, maaşı kendi satırında gösterir", (t) => {
     ["finish", 0],
   ]);
   assert.equal(g.goods.chair.qty, 10);
+});
+
+test("explicit recovery restores the latest sale, rejects stale copies and cannot replay it", t => {
+  const d = db(t);
+  let g = started(d);
+  g = resume(d, g.ready);
+  const old = d.getFirstSync("SELECT * FROM factory_checkpoint");
+  g = apply(d, "sell", g.rev, g.last, 10);
+  d.execSync("UPDATE factory_save SET data='broken'");
+  assert.throws(() => openWorkshop(d, g.last));
+  assert.deepEqual(recoverWorkshop(d), g);
+  assert.deepEqual(openWorkshop(d, g.last), g);
+  assert.throws(() => apply(d, "sell", g.rev, g.last, 10));
+  d.runSync("UPDATE factory_checkpoint SET revision=?,data=?", old.revision, old.data);
+  assert.throws(() => recoverWorkshop(d), /son işlemi/i);
+  assert.deepEqual(read(d), g);
 });

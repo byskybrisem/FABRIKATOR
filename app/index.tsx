@@ -1,11 +1,11 @@
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
-import { Factory } from "../src/Factory";
+import { FactoryYard } from "../src/FactoryYard";
 import { useAtolye } from "../src/session";
 import { Action, cash, Line, Page, routes, s } from "../src/ui";
-import { available, lotsOf, products } from "../src/workshop";
+import { available, catalog, lotsOf, products } from "../src/workshop";
 export default function Dashboard() {
-  const { g, now } = useAtolye();
+  const { g } = useAtolye();
   const next = g.job
     ? routes[1]
     : products.some((p) => available(g, p))
@@ -18,19 +18,7 @@ export default function Dashboard() {
   return (
     <Page title="Ana Panel">
       <View style={s.hero}>
-        <Text style={s.h2}>Mobilya atölyesi</Text>
-        <Factory
-          stage={
-            g.job
-              ? "collect"
-              : products.some((p) => available(g, p))
-                ? "sell"
-                : lotsOf(g, "chair")
-                  ? "start"
-                  : "buy"
-          }
-          pulse={Math.floor(now / 500)}
-        />
+        <FactoryYard running={!!g.job} workers={g.workers} level={g.level} />
         <Line label="Kasa" value={cash(g.cash)} />
         <Line
           label="Personel"
@@ -38,7 +26,7 @@ export default function Dashboard() {
         />
         <Line
           label="Montaj hattı"
-          value={g.job ? g.job + " sandalye üretimde" : "Boş"}
+          value={g.job ? g.job + " × " + catalog[g.jobProduct || "chair"].name : "Boş"}
         />
         <Action
           label={

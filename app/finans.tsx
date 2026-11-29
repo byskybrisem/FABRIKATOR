@@ -2,6 +2,12 @@ import { useAtolye } from "../src/session";
 import { Card, Line, Page, cash } from "../src/ui";
 import { debt, operatingProfit, profit, salesProfit } from "../src/workshop";
 const names: Record<string, string> = {
+  plantBuy: "Fabrika yatırımı",
+  plantFinish: "Sanayi üretimi tamamlandı",
+  plantStart: "Vardiya ve malzeme",
+  plantResearch: "Üretim teknolojisi",
+  plantService: "Makine bakımı",
+  plantSell: "Sanayi satışı",
   opening: "Açılış",
   buy: "Ham madde",
   assign: "Hatta atama",
@@ -36,6 +42,7 @@ export default function Finance() {
         <Line label="Nakliye" value={cash(g.freight)} />
         <Line label="Oyun vergisi" value={cash(g.tax)} />
         <Line label="Sabit gider öncesi kazanç" value={cash(salesProfit(g))} />
+        <Line label="Makine bakımı" value={cash(g.maintenance)} />
         <Line label="İşçilik gideri" value={cash(g.wages)} />
         <Line label="Sözleşme cezaları" value={cash(g.penalties)} />
         <Line label="Stok değer kaybı" value={cash(g.writeoffs)} />

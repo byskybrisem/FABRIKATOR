@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { AppState, Text, View, Button } from "react-native";
 import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
-import { openWorkshop, apply, resume, type Entry } from "./store";
+import { openWorkshop, recoverWorkshop, apply, resume, type Entry } from "./store";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
 type Session = {
   g: Game;
@@ -42,8 +42,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let h: SQLiteDatabase | undefined;
     try {
       h = openDatabaseSync("fabrikator.db");
-      show(h, openWorkshop(h));
       setDb(h);
+      show(h, openWorkshop(h));
       setFatal(false);
       setError("");
     } catch {
@@ -82,6 +82,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             ? "Atölye kaydı okunamadı. Tekrar açmayı deneyin."
             : "Atölye açılıyor…"}
         </Text>
+        {fatal && db && <Button title="Son işlemin doğrulanmış yedeğini kurtar" onPress={() => {
+          try {
+            recoverWorkshop(db);
+            setRetry(v => v + 1);
+          } catch {
+            setError("Son işlemle eşleşen yedek bulunamadı.");
+          }
+        }}/>}
+        {fatal && error ? <Text accessibilityRole="alert">{error}</Text> : null}
         {fatal && (
           <Button title="Tekrar dene" onPress={() => setRetry((v) => v + 1)} />
         )}
@@ -91,7 +100,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!db || !g) return;
     try {
       const time = Date.now();
-      if (cmd === "sell" && day(g, time) !== day(g, now)) {
+      if ((cmd === "sell" || cmd === "plantSell") && day(g, time) !== day(g, now)) {
         setNow(time);
         throw new Error(
           "Yeni gün başladı. Güncel toptancı teklifini kontrol edin.",

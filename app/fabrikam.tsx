@@ -7,6 +7,7 @@ import {
   loanQuote,
   profit,
   seats,
+  workshopUpgradeFunds,
   upgradePrice,
   MAX_STAFF,
   WAGE,
@@ -60,7 +61,7 @@ export default function FactoryScreen() {
           <>
             <Line
               label="Yatırıma ayrılabilir kazanç"
-              value={cash(Math.max(0, profit(g) - g.investment))}
+              value={cash(Math.max(0, workshopUpgradeFunds(g)))}
             />
             <Text style={s.label}>
               Sonraki seviyede çevrimde {10 * (g.level + 1)} sandalye ve hatta{" "}
@@ -68,7 +69,7 @@ export default function FactoryScreen() {
             </Text>
             <Action
               label={"Makineyi geliştir · " + cash(p)}
-              disabled={!!g.job || profit(g) - g.investment < p || g.cash < p}
+              disabled={!!g.job || workshopUpgradeFunds(g) < p || g.cash < p}
               onPress={() => execute("upgrade")}
             />
             <Action
