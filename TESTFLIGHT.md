@@ -18,3 +18,11 @@ Bu adımlar hesap girişi gerektirir; bulut oturumunda yapılamaz. Kimlik bilgil
 7. App Store'dan **TestFlight** uygulamasını kur, davet e-postasındaki bağlantıdan veya TestFlight'tan FABRİKATÖR'ü kur.
 8. Kontrol: üretim başlat → uygulamayı kapat → 1 dk sonra aç → mamul depoda; Finans altından Gizlilik ve Destek bağlantıları; uçak modunda oynanış.
 9. Sorun yoksa App Store Connect'te mağaza metinleri (`STORE_LISTING.md`), ekran görüntüleri, gizlilik/destek URL'leri, yaş anketi, App Privacy → incelemeye gönder. **Herkese açık yayın yalnızca TestFlight testinden sonra.**
+
+## GitHub Actions ile (EXPO_TOKEN secret'ı tanımlıysa)
+`.github/workflows/eas-ios.yml` elle çalışır (Actions → **EAS iOS** → Run workflow; GitHub mobil uygulamasından da olur):
+1. `action: init` → projeyi Expo hesabına bağlar, `app.json` değişikliğini `chore/eas-project-link` dalına yollar. PR açıp main'e al.
+2. **İlk imzalama bir kez bilgisayarda, etkileşimli yapılmalı:** `npx eas-cli login` sonra `npx eas-cli credentials -p ios` (veya ilk `eas build -p ios --profile production`) ile Apple girişi yapıp sertifika/provisioning profile'ı EAS'e kaydettir. `--non-interactive` Actions build'i bu kayıt yokken hata verir.
+3. `action: build` → typecheck + test, sonra imzalı production build.
+4. `action: submit` → son build'i TestFlight'a gönderir. Otomatik gönderim için EAS'te App Store Connect API anahtarı tanımlı olmalı (EAS credentials sihirbazı sorar); yoksa adım 4'ü bilgisayarda `eas submit` ile yap.
+Token hiçbir adımda yazdırılmaz.
