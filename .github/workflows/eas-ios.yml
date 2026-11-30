@@ -9,6 +9,10 @@ on:
         type: choice
         options: [init, build, sign-and-build, submit]
         default: build
+      revoke_all:
+        description: "sign-and-build: Apple sertifika sınırı doluysa hesaptaki TÜM dağıtım sertifikalarını iptal et (varsayılan kapalı: yalnızca bu betiğin oluşturduklarını siler)"
+        type: boolean
+        default: false
       account:
         description: "init için Expo hesap adı (kişisel hesap: lvstedy; takım: lvstedys-team)"
         type: string
@@ -94,6 +98,8 @@ jobs:
 
       - name: Apple API ile sertifika ve profil üret
         if: inputs.action == 'sign-and-build'
+        env:
+          REVOKE_ALL: ${{ inputs.revoke_all }}
         run: |
           if [ -z "$EXPO_ASC_API_KEY_PATH" ]; then echo "::error::ASC secret'ları eksik"; exit 1; fi
           pip install --quiet "PyJWT[crypto]"
