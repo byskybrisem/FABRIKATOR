@@ -9,6 +9,10 @@ on:
         type: choice
         options: [init, build, submit]
         default: build
+      account:
+        description: "init için Expo hesap adı (kişisel hesap: lvstedy; takım: lvstedys-team)"
+        type: string
+        default: lvstedy
 
 permissions:
   contents: write
@@ -45,8 +49,10 @@ jobs:
 
       - name: Projeyi Expo hesabına bağla (init)
         if: inputs.action == 'init'
+        env:
+          ACCOUNT: ${{ inputs.account }}
         run: |
-          eas init --non-interactive --force
+          eas init --account "$ACCOUNT" --non-interactive
           git diff --stat -- app.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
