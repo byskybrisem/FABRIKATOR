@@ -61,7 +61,7 @@ export function Factory({
 }) {
   return (
     <Svg width="100%" height={160} viewBox="0 0 320 150" accessible={false}>
-      <Ellipse cx={159} cy={108} rx={126} ry={23} fill="#d6ddd4" />
+      <Ellipse cx={159} cy={108} rx={126} ry={23} fill="#26353a" />
       <Block
         x={38}
         y={70}
