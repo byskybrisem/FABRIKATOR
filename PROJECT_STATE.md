@@ -7,3 +7,5 @@
 Son doğrulamalar QA_REPORT.md dosyasında. Bir sonraki koşu önce PR kontrol sonuçlarını ve devam eden işleri okumalı. CI hatası varsa kaynağını çözmeli. Başarılı paket ve inceleme sonrası sonraki geliştirme önceliği satın alma/geri yükleme ve yerelleştirme. Kalan ürün kapsamı ROADMAP.md içinde.
 
 Apple hesabı, imza, yayıncı iletişimi ve gerçek cihaz testleri mağaza tesliminde gerekecek. Mevcut geliştirme bu girdileri beklemeden sürer. Tamamlandı bayrağı **hayır**.
+
+92e3322 için GitHub web kontrolleri geçti. Bu pakette web kayıt şeması v5 oldu. v4 kayıtlarının kasa, stok ve hareket geçmişiyle taşınması Chromium ve WebKit üzerinde doğrulandı. macOS üzerinde imzasız iOS Release simülatör derlemesi ve üç ekranın görüntü doğrulaması PR kontrolüne eklendi. Devamda bu kontrolün sonucunu ve varsa ilk başarısız adımı incele.

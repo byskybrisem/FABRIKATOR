@@ -6,3 +6,5 @@
 - iOS ve Android için Expo JS paketlemesi çalıştı. İmzalı App Store arşivi ve fiziksel cihaz ölçümü bekliyor.
 - Dört strateji için 10.000 deterministik koşu 5 ve 30 dakika ile 1, 10 ve 100 saati kapsıyor. Her ziyaret sonunda bilanço denkliği doğrulanıyor. 3.622.829 durum geçişi gerçekleşti. İlk ölçümde 8,1 saniye ve 95.560 KiB tepe RSS görüldü. Bunlar Node simülatörünün değerleridir. Ayrıntılar qa/economy-simulation.json dosyasında. Eğlence ve uzun vadeli oyuncu tutma için gerçek oyun testi gerekir.
 - Ayrı 30 günlük tekstil senaryosu, üretim sırasını, bakım ihtiyacını ve dönüş ziyaretlerinde nakit akışını kontrol ediyor.
+
+- v5 kayıt güncellemesinde web tarayıcı paketi Chromium 21/21 ve WebKit 21/21 geçti. iOS ve Android yerel proje dosyaları Expo prebuild ile oluşturuldu. Simülatör için derleme, başlatma ve ekran görüntüsü kontrolleri eklendi. Sonuç GitHub Actions üzerinde izleniyor.

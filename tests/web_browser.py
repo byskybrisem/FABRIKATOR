@@ -230,7 +230,7 @@ class WebDemo(unittest.TestCase):
         expect(p.locator(".chip.cash")).to_have_text("150.000 TL")
         saved = self.stored()
         self.assertEqual([saved[k] for k in saved if k.startswith("yedek-")], [bad])
-        self.assertEqual(saved["1"]["version"], 4)
+        self.assertEqual(saved["1"]["version"], 5)
 
     def test_back_to_back_resets_keep_the_played_save(self):
         result = self.page.evaluate("""async () => {
@@ -295,7 +295,7 @@ class WebDemo(unittest.TestCase):
         self.visit("Fabrikam")
         self.check_tile("Toplam çalışan", "1 / 6")
         saved = self.stored()["1"]
-        self.assertEqual(saved["version"], 4)
+        self.assertEqual(saved["version"], 5)
         self.assertEqual([saved["game"][k] for k in ("staff", "workers", "wages")], [1, 0, 0])
         self.assertEqual(saved["game"]["materials"]["board"], {"qty": 20, "cost": 300000})
         self.assertEqual(self.errors, [])
@@ -409,6 +409,24 @@ class WebDemo(unittest.TestCase):
         expect(p.locator(".order").filter(has_text="Makine finansmanı")).to_be_visible()
         self.check_tile("Toplam borç", "3.000 TL")
 
+    def test_version_four_save_keeps_existing_stock_and_cash(self):
+        self.visit("Depo")
+        self.page.get_by_role("button", name="Ahşap sandalye partisi al").click()
+        old = self.stored()["1"]
+        self.assertEqual(old["game"]["cash"], 14600000)
+        for key in ("plants", "maintenance", "portfolio", "tradingIncome", "tradingCost", "dividends", "claimed"):
+            del old["game"][key]
+        old["version"] = 4
+        self.put_raw(old)
+        self.page.reload()
+        self.visit("Finans")
+        migrated = self.stored()["1"]
+        self.assertEqual(migrated["version"], 5)
+        for key, value in old["game"].items():
+            self.assertEqual(migrated["game"][key], value, key)
+        self.assertEqual(migrated["game"]["portfolio"], {})
+        self.assertEqual(migrated["log"], old["log"])
+
     def test_version_three_save_gains_an_empty_bank(self):
         def strip(g):
             for k in ("bank", "loans", "interest", "lateFees", "interestIncome", "onTime", "late", "bankDay"):
@@ -421,7 +439,7 @@ class WebDemo(unittest.TestCase):
         self.visit("Banka")
         self.check_tile("Banka hesabı", "0 TL")
         stored = self.stored()["1"]
-        self.assertEqual(stored["version"], 4)
+        self.assertEqual(stored["version"], 5)
         self.assertEqual([stored["game"]["bank"], stored["game"]["loans"]], [0, []])
 
     def test_counter_offer_outcomes_and_declines(self):

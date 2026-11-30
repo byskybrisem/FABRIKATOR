@@ -1,0 +1,42 @@
+name: iOS Release Simulator
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'src/**'
+      - 'assets/**'
+      - 'modules/**'
+      - 'scripts/ios/**'
+      - 'package*.json'
+      - 'app.json'
+      - '.github/workflows/ios-simulator.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ios-simulator-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    if: github.event.repository.private == false
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: xcodebuild -version && xcrun --sdk iphonesimulator --show-sdk-version
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install --project-directory=ios
+      - run: bash scripts/ios/simulator.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabrikator-ios-simulator
+          path: qa/ios/*.png
+          if-no-files-found: error
