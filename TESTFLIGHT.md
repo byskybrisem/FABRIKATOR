@@ -40,3 +40,6 @@ Actions → **EAS iOS** → `action: sign-and-build`. `scripts/asc_signing.py` A
 - API anahtarı rolü sertifika oluşturabilmeli (Admin; **doğrulanmalı**). Yetersizse Apple API HTTP 403 döner ve log'da görünür.
 - Her çalıştırma yeni bir dağıtım sertifikası üretir; Apple hesap başına sertifika sayısını sınırlar (**doğrulanmalı**). Başarılı olan ilk imzalamadan sonra gereksiz tekrar çalıştırma.
 - Sonra `action: submit` ile TestFlight'a gönderilir.
+
+### Sertifika sınırı (HTTP 409)
+Apple hesap başına dağıtım sertifikası sayısını sınırlar. `sign-and-build` 409 alırsa betik önce **kendi oluşturduğu** (ad/displayName içinde "FABRIKATOR" veya "Created via API") sertifikaları iptal eder, sonra yenisini açar; başka sertifikalara dokunmaz. Eşleşen yoksa durur ve nedenini söyler. O durumda hesapta yalnızca bu uygulamanın sertifikaları olduğundan eminsen workflow'u `revoke_all` işaretli çalıştır. İptal edilen sertifika, TestFlight'a yüklenmiş build'leri etkilemez; yalnızca yeni imzalamayı etkiler.
