@@ -34,3 +34,9 @@ Token hiçbir adımda yazdırılmaz.
    `ASC_API_KEY_P8` (.p8 dosyasının tüm metni, BEGIN/END satırlarıyla), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`, `APPLE_TEAM_TYPE` (`INDIVIDUAL` veya `COMPANY_OR_ORGANIZATION`).
 4. Workflow bu secret'ları `EXPO_ASC_*` ortam değişkenlerine çevirir (değerler yazdırılmaz) ve `build` imzalamayı etkileşimsiz dener. İlk sertifika oluşturmada bunun yeterli olup olmadığı **doğrulanmalı**.
 5. `submit` için App Store Connect'te uygulama kaydı (Bundle ID `com.fabrikator.oyun`) açılmalı ve `eas.json` → `submit.production.ios.ascAppId` doldurulmalı.
+
+## Codespaces olmadan imzalama: `sign-and-build`
+Actions → **EAS iOS** → `action: sign-and-build`. `scripts/asc_signing.py` App Store Connect API ile Bundle ID'yi (yoksa) kaydeder, dağıtım sertifikası ve App Store provisioning profile'ı oluşturur, geçici `credentials.json` yazar ve `production-local-creds` profiliyle build alır. Dosyalar yalnızca CI çalıştırıcısında kalır, repoya girmez, parola yazdırılmaz.
+- API anahtarı rolü sertifika oluşturabilmeli (Admin; **doğrulanmalı**). Yetersizse Apple API HTTP 403 döner ve log'da görünür.
+- Her çalıştırma yeni bir dağıtım sertifikası üretir; Apple hesap başına sertifika sayısını sınırlar (**doğrulanmalı**). Başarılı olan ilk imzalamadan sonra gereksiz tekrar çalıştırma.
+- Sonra `action: submit` ile TestFlight'a gönderilir.
