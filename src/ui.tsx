@@ -129,10 +129,13 @@ export function Action({
   label,
   onPress,
   disabled = false,
+  kind = "primary",
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** primary: ana eylem · ghost: ikincil · danger: geri alınamaz/olumsuz. */
+  kind?: "primary" | "ghost" | "danger";
 }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (v: number) =>
@@ -155,9 +158,18 @@ export function Action({
           );
           onPress();
         }}
-        style={[s.btn, disabled && s.disabled]}
+        style={[s.btn, kind !== "primary" && s.ghost, disabled && s.disabled]}
       >
-        <Text style={[s.btnLabel, disabled && s.disabledLabel]}>{label}</Text>
+        <Text
+          style={[
+            s.btnLabel,
+            kind === "ghost" && { color: c.text },
+            kind === "danger" && { color: c.bad },
+            disabled && s.disabledLabel,
+          ]}
+        >
+          {label}
+        </Text>
       </Pressable>
     </Animated.View>
   );
@@ -195,6 +207,82 @@ export function Progress({
       />
     </View>
   );
+}
+type Tone = "text" | "good" | "bad" | "accent";
+const toneColor = (t: Tone) =>
+  ({ text: c.text, good: c.good, bad: c.bad, accent: c.accent })[t];
+/** Büyük rakamlı bilgi karoları; iki sütun. */
+export function Stats({ children }: { children: ReactNode }) {
+  return <View style={s.grid}>{children}</View>;
+}
+export function Stat({
+  label,
+  value,
+  hint,
+  tone = "text",
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+  tone?: Tone;
+}) {
+  return (
+    <View style={s.stat}>
+      <Text style={s.statLabel}>{label}</Text>
+      <Text style={[s.statValue, { color: toneColor(tone) }]}>{value}</Text>
+      {hint ? <Text style={s.statHint}>{hint}</Text> : null}
+    </View>
+  );
+}
+/** Seçim çubuğu düğmesi (ürün seçimi gibi). */
+export function Chip({
+  label,
+  active,
+  onPress,
+  disabled = false,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active, disabled }}
+      disabled={disabled}
+      onPress={() => {
+        Haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
+      style={[s.chip, active && s.chipOn, disabled && { opacity: 0.45 }]}
+    >
+      <Text style={[s.chipText, active && { color: c.accentText }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+export function Badge({
+  text,
+  tone = "accent",
+}: {
+  text: string;
+  tone?: Tone;
+}) {
+  return (
+    <Text
+      style={[
+        s.badge,
+        { color: toneColor(tone), borderColor: toneColor(tone) },
+      ]}
+    >
+      {text}
+    </Text>
+  );
+}
+export function Note({ children }: { children: ReactNode }) {
+  return <Text style={s.note}>{children}</Text>;
 }
 export const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.bg },
@@ -303,6 +391,58 @@ export const s = StyleSheet.create({
     borderRadius: 14,
     minHeight: 64,
     justifyContent: "center",
+  },
+  ghost: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: c.line,
+  },
+  stat: {
+    flexGrow: 1,
+    flexBasis: "47%",
+    backgroundColor: c.cardHi,
+    borderRadius: 14,
+    padding: 14,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: c.line,
+  },
+  statLabel: {
+    color: c.muted,
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.6,
+  },
+  statValue: { fontSize: 24, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  statHint: { color: c.muted, fontSize: 12 },
+  chip: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: c.line,
+    backgroundColor: c.cardHi,
+  },
+  chipOn: { backgroundColor: c.accent, borderColor: c.accent },
+  chipText: { color: c.text, fontWeight: "700", fontSize: 14 },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  badge: {
+    alignSelf: "flex-start",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 0.6,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingVertical: 3,
+    paddingHorizontal: 9,
+    overflow: "hidden",
+  },
+  note: { color: c.muted, fontSize: 14, lineHeight: 20 },
+  cardHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
   },
   track: {
     height: 10,

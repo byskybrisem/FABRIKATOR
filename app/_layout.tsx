@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
+import { StatusBar, Text } from "react-native";
 import { SessionProvider } from "../src/session";
 import { c } from "../src/ui";
 const icon = (glyph: string) =>
@@ -15,6 +15,7 @@ const tab = (title: string, glyph: string) => ({
 export default function Layout() {
   return (
     <SessionProvider>
+      <StatusBar barStyle="light-content" />
       <Tabs
         screenOptions={{
           headerShown: false,

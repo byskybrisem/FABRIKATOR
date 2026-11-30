@@ -1,7 +1,7 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { askLoan } from "../src/consent";
 import { useAtolye } from "../src/session";
-import { Card, Page, Line, Action, cash, s } from "../src/ui";
+import { Action, Card, Note, Page, Stat, Stats, c, cash, s } from "../src/ui";
 import {
   cycle,
   loanQuote,
@@ -18,60 +18,96 @@ export default function FactoryScreen() {
     n = seats(g.level);
   return (
     <Page title="Fabrikam">
+      <Card title="Montaj hattı">
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          {Array.from({ length: n }, (_, i) => (
+            <View
+              key={i}
+              style={{
+                flex: 1,
+                height: 64,
+                borderRadius: 14,
+                alignItems: "center",
+                justifyContent: "center",
+                borderWidth: 1,
+                borderColor: i < g.workers ? c.accent : c.line,
+                backgroundColor: i < g.workers ? c.cardHi : "transparent",
+              }}
+            >
+              <Text style={{ fontSize: 28, opacity: i < g.workers ? 1 : 0.25 }}>
+                👷
+              </Text>
+            </View>
+          ))}
+        </View>
+        <Note>
+          Hatta {g.workers} / {n} koltuk dolu. Hattaki her çalışan çevrimi
+          hızlandırır.
+        </Note>
+      </Card>
       <Card title="Personel">
-        <Text style={s.label}>
-          Montaj çalışanları hattı işletir. Hattaki her çalışan çevrimi
-          hızlandırır; her çalışan hatta olmasa da günlük {cash(WAGE)} maaş
-          alır.
-        </Text>
-        <Line label="Toplam çalışan" value={g.staff + " / " + MAX_STAFF} />
-        <Line label="Hatta" value={g.workers + " / " + n} />
-        <Line label="Boşta" value={idle} />
-        <Line label="Günlük maaş" value={cash(g.staff * WAGE)} />
+        <Stats>
+          <Stat label="TOPLAM" value={g.staff + " / " + MAX_STAFF} />
+          <Stat label="BOŞTA" value={idle} tone={idle ? "accent" : "text"} />
+          <Stat
+            label="GÜNLÜK MAAŞ"
+            value={cash(g.staff * WAGE)}
+            hint={"kişi başı " + cash(WAGE)}
+          />
+        </Stats>
         <Action
           label={"Montaj çalışanı al · " + cash(WAGE)}
           disabled={g.staff >= MAX_STAFF || g.cash < WAGE}
           onPress={() => execute("hire")}
         />
         <Action
+          kind="ghost"
           label="Hatta ata"
           disabled={!!g.job || !idle || g.workers >= n}
           onPress={() => execute("assign")}
         />
         <Action
+          kind="ghost"
           label="Hattan çek"
           disabled={!!g.job || !g.workers}
           onPress={() => execute("unassign")}
         />
         <Action
+          kind="danger"
           label="Boştaki çalışanı çıkar"
           disabled={!idle}
           onPress={() => execute("fire")}
         />
+        <Note>
+          Her çalışan hatta olmasa da günlük {cash(WAGE)} maaş alır. İşe alırken
+          o günün maaşı peşin ödenir.
+        </Note>
       </Card>
-      <Card title={"Montaj hattı · Seviye " + g.level}>
-        <Line
-          label="Tek parti süresi"
-          value={g.workers ? cycle(g.level, 1, g.workers) / 1000 + " sn" : "—"}
-        />
-        <Line label="Çevrim kapasitesi" value={g.level * 10 + " sandalye"} />
-        <Line label="Hat koltuğu" value={n} />
+      <Card title={"Makine · Seviye " + g.level}>
+        <Stats>
+          <Stat
+            label="TEK PARTİ"
+            value={
+              g.workers ? cycle(g.level, 1, g.workers) / 1000 + " sn" : "—"
+            }
+          />
+          <Stat label="ÇEVRİM KAPASİTESİ" value={g.level * 10 + " adet"} />
+        </Stats>
         {g.level < 3 ? (
           <>
-            <Line
-              label="Yatırıma ayrılabilir kazanç"
-              value={cash(Math.max(0, profit(g) - g.investment))}
-            />
-            <Text style={s.label}>
-              Sonraki seviyede çevrimde {10 * (g.level + 1)} sandalye ve hatta{" "}
-              {seats(g.level + 1)} koltuk olur.
-            </Text>
+            <Note>
+              Yatırıma ayrılabilir kazanç:{" "}
+              {cash(Math.max(0, profit(g) - g.investment))}. Sonraki seviyede
+              çevrimde {10 * (g.level + 1)} adet ve hatta {seats(g.level + 1)}{" "}
+              koltuk olur.
+            </Note>
             <Action
               label={"Makineyi geliştir · " + cash(p)}
               disabled={!!g.job || profit(g) - g.investment < p || g.cash < p}
               onPress={() => execute("upgrade")}
             />
             <Action
+              kind="ghost"
               label={
                 "Makine finansmanıyla geliştir · " +
                 cash(loanQuote(g, "leasing", p).total)
@@ -83,7 +119,7 @@ export default function FactoryScreen() {
             />
           </>
         ) : (
-          <Text style={s.label}>En yüksek makine seviyesi.</Text>
+          <Text style={s.note}>En yüksek makine seviyesi.</Text>
         )}
       </Card>
     </Page>

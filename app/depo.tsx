@@ -1,5 +1,6 @@
+import { Text } from "react-native";
 import { useAtolye } from "../src/session";
-import { Action, Card, Line, Page, cash } from "../src/ui";
+import { Action, Card, Note, Stat, Stats, Page, cash, c, s } from "../src/ui";
 import {
   available,
   catalog,
@@ -14,12 +15,13 @@ export default function Stock() {
   return (
     <Page title="Depo">
       <Card title="Ham madde">
-        <Line label="Tahta" value={g.materials.board.qty} />
-        <Line label="Bağlantı seti" value={g.materials.kit.qty} />
-        <Line
-          label="Stok maliyeti"
-          value={cash(g.materials.board.cost + g.materials.kit.cost)}
-        />
+        <Stats>
+          <Stat label="TAHTA" value={g.materials.board.qty} hint="adet" />
+          <Stat label="BAĞLANTI SETİ" value={g.materials.kit.qty} hint="set" />
+        </Stats>
+        <Note>
+          Stok maliyeti: {cash(g.materials.board.cost + g.materials.kit.cost)}
+        </Note>
         {open.map((p) => (
           <Action
             key={p}
@@ -31,6 +33,7 @@ export default function Stock() {
           />
         ))}
         <Action
+          kind="ghost"
           label={
             "Bir sandalye partisi malzemesini elden çıkar · %" + SALVAGE_PERCENT
           }
@@ -40,18 +43,21 @@ export default function Stock() {
       </Card>
       <Card title="Mamul deposu">
         {products.map((p) => (
-          <Line
-            key={p}
-            label={catalog[p].name}
-            value={
-              g.goods[p].qty +
-              " adet · " +
-              available(g, p) +
-              " satılabilir · " +
-              cash(g.goods[p].cost)
-            }
-          />
+          <Stats key={p}>
+            <Stat
+              label={catalog[p].name.toUpperCase()}
+              value={g.goods[p].qty}
+              hint={available(g, p) + " satılabilir"}
+              tone={g.goods[p].qty ? "accent" : "text"}
+            />
+            <Stat label="STOK DEĞERİ" value={cash(g.goods[p].cost)} />
+          </Stats>
         ))}
+        {!products.some((p) => g.goods[p].qty) && (
+          <Text style={s.note}>
+            Henüz mamul yok. Üretim sekmesinden bir parti başlat.
+          </Text>
+        )}
       </Card>
     </Page>
   );

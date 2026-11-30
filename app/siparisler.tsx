@@ -1,6 +1,18 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useAtolye } from "../src/session";
-import { Action, Card, Line, Page, cash, s } from "../src/ui";
+import {
+  Action,
+  Badge,
+  Card,
+  Note,
+  Page,
+  Progress,
+  Stat,
+  Stats,
+  c,
+  cash,
+  s,
+} from "../src/ui";
 import {
   available,
   catalog,
@@ -16,69 +28,92 @@ export default function Orders() {
   const today = day(g, now);
   return (
     <Page title="Siparişler">
-      <Card title="Müşteri ilişkileri">
-        <Line label="İtibar" value={g.rep + " / 100"} />
-        <Line label="Teslim edilen sipariş" value={g.delivered} />
-        <Line
-          label="Açık sipariş"
+      <Stats>
+        <Stat label="İTİBAR" value={g.rep + " / 100"} tone="accent" />
+        <Stat label="TESLİM EDİLEN" value={g.delivered} tone="good" />
+        <Stat
+          label="AÇIK SİPARİŞ"
           value={g.orders.length + " / " + MAX_ORDERS}
         />
-      </Card>
+      </Stats>
       {g.orders.map((o) => (
         <Card key={o.id} title={customers[o.customer].name}>
-          <Line label="Ürün" value={o.qty + " " + catalog[o.product].name} />
-          <Line label="Sözleşme bedeli" value={cash(o.price)} />
-          <Line
-            label="Son teslim"
-            value={"Gün " + o.dueDay + (o.dueDay === today ? " (bugün)" : "")}
-          />
-          <Line
-            label="Ayrılan / hazır"
-            value={o.reserved + " / " + available(g, o.product)}
-          />
-          <Text style={s.label}>
+          <View style={s.cardHead}>
+            <Text style={s.value}>
+              {o.qty} {catalog[o.product].name}
+            </Text>
+            <Badge
+              text={o.dueDay === today ? "SON GÜN BUGÜN" : "GÜN " + o.dueDay}
+              tone={o.dueDay === today ? "bad" : "accent"}
+            />
+          </View>
+          <Text style={s.big}>{cash(o.price)}</Text>
+          <Progress value={o.reserved / o.qty} color={c.good} />
+          <Note>
+            Ayrılan {o.reserved} / {o.qty} · stokta hazır{" "}
+            {available(g, o.product)}
+          </Note>
+          <Note>
             Teslim edilmezse bedelin %{PENALTY_PERCENT} ceza olarak ödenir ve
             itibar düşer.
-          </Text>
-          <Action
-            label="Stoktan ayır"
-            disabled={o.reserved >= o.qty || available(g, o.product) < 1}
-            onPress={() => execute("reserve", { id: o.id })}
-          />
+          </Note>
           <Action
             label="Teslim et"
             disabled={o.reserved + available(g, o.product) < o.qty}
             onPress={() => execute("deliver", { id: o.id })}
           />
-        </Card>
-      ))}
-      {g.offers.map((o) => (
-        <Card key={o.id} title={"Teklif · " + customers[o.customer].name}>
-          <Line label="Talep" value={o.qty + " " + catalog[o.product].name} />
-          <Line label="Teklif" value={cash(o.price)} />
-          <Line label="Nakliye" value={cash(o.shipping)} />
-          <Line label="Teslim" value={"Gün " + o.dueDay + " sonuna kadar"} />
-          <Line label="İtibar" value={"+" + o.rep} />
-          <Line label="Tahmini net kazanç" value={cash(offerGain(g, o))} />
           <Action
-            label="Kabul et"
-            disabled={g.orders.length >= MAX_ORDERS}
-            onPress={() => execute("accept", { id: o.id })}
-          />
-          <Action
-            label={"Karşı teklif · " + cash(counterPrice(o))}
-            disabled={g.orders.length >= MAX_ORDERS}
-            onPress={() => execute("counter", { id: o.id })}
-          />
-          <Action
-            label="Reddet"
-            onPress={() => execute("decline", { id: o.id })}
+            kind="ghost"
+            label="Stoktan ayır"
+            disabled={o.reserved >= o.qty || available(g, o.product) < 1}
+            onPress={() => execute("reserve", { id: o.id })}
           />
         </Card>
       ))}
+      {g.offers.map((o) => {
+        const gain = offerGain(g, o);
+        return (
+          <Card key={o.id} title={"Teklif · " + customers[o.customer].name}>
+            <View style={s.cardHead}>
+              <Text style={s.value}>
+                {o.qty} {catalog[o.product].name}
+              </Text>
+              <Badge text={"İTİBAR +" + o.rep} tone="good" />
+            </View>
+            <Stats>
+              <Stat label="TEKLİF" value={cash(o.price)} tone="accent" />
+              <Stat
+                label="TAHMİNİ NET"
+                value={cash(gain)}
+                tone={gain >= 0 ? "good" : "bad"}
+                hint={gain >= 0 ? "kazanç" : "zarar"}
+              />
+            </Stats>
+            <Note>
+              Nakliye {cash(o.shipping)} · Gün {o.dueDay} sonuna kadar teslim
+            </Note>
+            <Action
+              label="Kabul et"
+              disabled={g.orders.length >= MAX_ORDERS}
+              onPress={() => execute("accept", { id: o.id })}
+            />
+            <Action
+              kind="ghost"
+              label={"Karşı teklif · " + cash(counterPrice(o))}
+              disabled={g.orders.length >= MAX_ORDERS}
+              onPress={() => execute("counter", { id: o.id })}
+            />
+            <Action
+              kind="danger"
+              label="Reddet"
+              onPress={() => execute("decline", { id: o.id })}
+            />
+          </Card>
+        );
+      })}
       {!g.offers.length && (
         <Card title="Teklifler">
-          <Text style={s.label}>
+          <Text style={s.note}>
             Bugünün teklifleri yanıtlandı. Yeni teklifler yarın gelir.
           </Text>
         </Card>
