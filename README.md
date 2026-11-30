@@ -90,3 +90,12 @@ Metro sunucusundan bağımsız çevrimdışı deneme için Mac, Xcode ve iOS imz
 - `src/store.ts` her komutu kayıt sürümüyle doğrular ve oyun durumuyla nakit hareketini tek SQLite işlemi içinde yazar.
 - `npm test` gerçek SQLite üzerinde ekonomi, tekrar gönderim, çevrimdışı ilerleme, kayıt taşıma, işlemi geri alma, sipariş ve uzun rastgele simülasyon kontrollerini çalıştırır.
 - `npm run typecheck` ve `npx expo export --platform all` TypeScript ve iki mobil platform paketini denetler.
+
+## Mağaza hazırlığı
+
+- `assets/icon.png` (1024×1024, alfa yok, köşesiz) ve `assets/splash.png` gerçek marka görsellerinden üretildi. İkon 629 px bir kaynaktan büyütüldü; 1024 px orijinali gelirse aynı dosya adıyla değiştirin (saydamlık ve köşe yuvarlama olmadan).
+- Gizlilik politikası ve destek sayfaları `web/gizlilik.html` ve `web/destek.html` dosyalarıdır. `npm run build:web` bunları `dist/site` altına kopyalar; `web-demo.yml` ile GitHub Pages'te `/FABRIKATOR/gizlilik.html` ve `/FABRIKATOR/destek.html` olarak yayımlanır. Destek e-postası yer tutucudur, yayından önce doldurulmalıdır.
+- Uygulama içinde bu iki bağlantı **Finans** ekranının altındadır ve `expo-linking` ile açılır (adresler `src/links.ts`).
+- `eas.json` development, preview ve production profillerini içerir; iOS production build numarasını otomatik artırır.
+- Mağaza metinleri `STORE_LISTING.md`, gönderim kontrol listesi `STORE_CHECKLIST.md` dosyasındadır.
+- Mağaza ekran görüntüleri `store/screenshots/`, TestFlight adımları `TESTFLIGHT.md` dosyasındadır.

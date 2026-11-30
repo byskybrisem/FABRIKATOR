@@ -10,6 +10,9 @@ const files = [
 ];
 for (const file of files)
   await copyFile(new URL(file, import.meta.url), new URL(file, out));
+// Mağaza sayfaları (gizlilik, destek): yalnızca yayımlanır, oyunun çevrimdışı önbelleğine girmez.
+for (const file of ["gizlilik.html", "destek.html"])
+  await copyFile(new URL(file, import.meta.url), new URL(file, out));
 for (const dir of ["src", "web"]) {
   for (const file of (await readdir(new URL(dir + "/", out))).sort()) {
     if (file.endsWith(".js")) files.push(dir + "/" + file);

@@ -1,0 +1,20 @@
+# TestFlight'a kurulum — sırayla
+
+Bu adımlar hesap girişi gerektirir; bulut oturumunda yapılamaz. Kimlik bilgilerini GitHub'a koyma.
+
+## Bilgisayarda (bir kez)
+1. `git checkout main && git pull && npm ci`
+2. `npx eas-cli login` (Expo hesabı) ve `npx eas-cli init` → `app.json`'a `extra.eas.projectId` ve `owner` yazılır; bu değişikliği commit et.
+3. `npx eas-cli build --platform ios --profile production`
+   - İlk seferde Apple Developer girişi, dağıtım sertifikası ve provisioning profile'ı EAS'e oluşturtmayı kabul et.
+   - Log'da Xcode sürümünün 26+ olduğunu kontrol et (STORE_CHECKLIST.md §0).
+4. `npx eas-cli submit --platform ios --profile production --latest` (App Store Connect'te uygulama kaydı yoksa EAS oluşturmayı önerir).
+
+## App Store Connect (tarayıcı veya iPhone'da App Store Connect uygulaması)
+5. Apps → FABRİKATÖR → bundle ID `com.fabrikator.oyun`. İşlendikten sonra (≈10–30 dk) TestFlight → build görünür; "Export compliance" sorusunu cevapla.
+6. TestFlight → Internal Testing → grup oluştur → kendi Apple ID'ni ekle → build'i ata.
+
+## iPhone'da
+7. App Store'dan **TestFlight** uygulamasını kur, davet e-postasındaki bağlantıdan veya TestFlight'tan FABRİKATÖR'ü kur.
+8. Kontrol: üretim başlat → uygulamayı kapat → 1 dk sonra aç → mamul depoda; Finans altından Gizlilik ve Destek bağlantıları; uçak modunda oynanış.
+9. Sorun yoksa App Store Connect'te mağaza metinleri (`STORE_LISTING.md`), ekran görüntüleri, gizlilik/destek URL'leri, yaş anketi, App Privacy → incelemeye gönder. **Herkese açık yayın yalnızca TestFlight testinden sonra.**

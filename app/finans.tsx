@@ -1,5 +1,8 @@
+import { Alert } from "react-native";
+import * as Linking from "expo-linking";
+import { privacyUrl, supportUrl } from "../src/links";
 import { useAtolye } from "../src/session";
-import { Card, Line, Page, cash } from "../src/ui";
+import { Action, Card, Line, Page, cash } from "../src/ui";
 import { debt, operatingProfit, profit, salesProfit } from "../src/workshop";
 const names: Record<string, string> = {
   opening: "Açılış",
@@ -26,6 +29,10 @@ const names: Record<string, string> = {
   sell: "Net satış tahsilatı",
   upgrade: "Makine yatırımı",
 };
+const open = (url: string) =>
+  Linking.openURL(url).catch(() =>
+    Alert.alert("Bağlantı açılamadı", "Adres: " + url),
+  );
 export default function Finance() {
   const { g, log } = useAtolye();
   return (
@@ -59,6 +66,10 @@ export default function Finance() {
             value={cash(e.movement)}
           />
         ))}
+      </Card>
+      <Card title="Gizlilik ve destek">
+        <Action label="Gizlilik politikası" onPress={() => open(privacyUrl)} />
+        <Action label="Destek" onPress={() => open(supportUrl)} />
       </Card>
     </Page>
   );
