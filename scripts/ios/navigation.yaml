@@ -2,7 +2,7 @@ appId: com.fabrikator.oyun
 ---
 - launchApp
 - assertVisible: "Ana Panel"
-- takeScreenshot: "${SCREEN_DIR}/atolye"
+- takeScreenshot: "atolye"
 - tapOn:
     id: "tab-company"
 - scrollUntilVisible:
@@ -12,7 +12,7 @@ appId: com.fabrikator.oyun
 - tapOn:
     id: "company-sanayi"
 - assertVisible: "Dokuma tezgâhı"
-- takeScreenshot: "${SCREEN_DIR}/sanayi"
+- takeScreenshot: "sanayi"
 - tapOn:
     id: "company-back"
 - scrollUntilVisible:
@@ -22,4 +22,4 @@ appId: com.fabrikator.oyun
 - tapOn:
     id: "company-borsa"
 - assertVisible: "Yatırımlarım"
-- takeScreenshot: "${SCREEN_DIR}/borsa"
+- takeScreenshot: "borsa"

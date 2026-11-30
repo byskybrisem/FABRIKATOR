@@ -12,3 +12,5 @@
 - 8f6329f simülatör koşusunda ana panel görüntüsü doğrulandı. Dış bağlantı sistem onayında kaldı ve ikinci ekran kontrolü hata verdi. Menü üzerinden gezinme testi aynı üç ekranı erişilebilir öğeler ve görüntüdeki metinlerle doğrular. [İlk simülatör koşusu](https://github.com/byskybrisem/FABRIKATOR/actions/runs/46378023902)
 
 - Main 366e977 ile birleştirilen adayda lint uyarısız, TypeScript ve 46/46 test başarılı. Dört stratejiyle 10.000 ekonomi simülasyonu 3.622.829 durum geçişini doğruladı. iOS ve Android JS paketleri üretildi. Birleştirme sırasında web regresyonları Chromium 21/21 ve WebKit 21/21, Expo Doctor 20/20 geçti. Son main güncellemesi yalnız mobil arayüzü değiştirdi. Şirketim menüsü için gerçek iOS simülatörü sonucu PR kontrolünde izleniyor.
+
+- 3893d47 simülatör kaydında "Ana Panel" doğrulaması geçti, ilk ekran görüntüsünde Maestro yol denetimi başarısız oldu. Düzeltme sonrasında yerelde akıştaki üç dosya adı, kabuk sözdizimi, lint, TypeScript ve 46/46 test doğrulandı. Doğrudan simülatör kanıtı yeni CI koşusundan bekleniyor. [Önceki iOS koşusu](https://github.com/byskybrisem/FABRIKATOR/actions/runs/46490611698)

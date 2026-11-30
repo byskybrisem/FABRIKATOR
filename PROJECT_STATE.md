@@ -13,3 +13,5 @@ Apple hesabı, imza, yayıncı iletişimi ve gerçek cihaz testleri mağaza tesl
 8f6329f web CI geçti. iOS Release simülatör uygulaması derlendi, kuruldu ve ana panel açıldı. Sanayi ekranına dış bağlantıdan geçilirken iOS onay penceresi açıldığı için ekran testi başarısız oldu. Aynı PR'da bu akış gerçek menü düğmelerine dokunarak gezinmeye geçirildi. Güncel simülatör koşusunun üç görüntüsünü doğrula.
 
 Main 366e977 ile entegrasyon yapıldı. Koyu ana panel ve alt sekmeler korundu. Sanayi, borsa, hedefler ve ayarlar Şirketim altında; animasyonlu atölye ve ses Fabrikam ekranında. Apple imzalama ve gönderim ayarları main sürümüyle eşleşiyor. Devam noktası bu commit için PR #11 simülatör sonucunu ve ekran görüntülerini kontrol etmek. Main gönderim sonucu PR adayını kapsamıyor.
+
+3893d47 web CI geçti. iPhone 17 Pro Max (iOS 26.5) simülatöründe ana panel açıldı. Maestro ilk görüntüyü kendi çıktı dizini dışında kaydetmeyi reddetti. Akış artık üç göreli dosya adı kullanıyor. Devamda yeni CI koşusundaki menü geçişlerini ve görüntüleri incele.

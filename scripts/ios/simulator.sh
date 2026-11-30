@@ -21,10 +21,18 @@ xcrun simctl status_bar "$device" override --time '9:41' --batteryState charged 
 # Walk the same menus as a player. Opening a URL from outside the app
 # invokes an iOS confirmation sheet on a fresh simulator.
 mkdir -p qa/ios
-maestro --device "$device" test -e "SCREEN_DIR=$PWD/qa/ios" scripts/ios/navigation.yaml
+maestro_output=$(mktemp -d "$RUNNER_TEMP/fab-maestro.XXXXXX")
+maestro --device "$device" test --test-output-dir "$maestro_output" scripts/ios/navigation.yaml
 swiftc scripts/ios/check-screen.swift -o "$RUNNER_TEMP/fab-ocr"
 verify_screen() {
   local file="qa/ios/$1.png"
+  local screenshot
+  screenshot=$(find "$maestro_output" -type f -name "$1.png")
+  if [[ ! -f "$screenshot" ]]; then
+    echo "Expected one Maestro screenshot named $1.png" >&2
+    return 1
+  fi
+  cp "$screenshot" "$file"
   "$RUNNER_TEMP/fab-ocr" "$file" "$2"
   sips -g pixelWidth -g pixelHeight "$file"
 }
