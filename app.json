@@ -31,11 +31,16 @@
       "package": "com.fabrikator.oyun"
     },
     "icon": "./assets/icon.png",
-    "owner": "lvstedy",
     "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
         "projectId": "00334c2f-6895-4b85-ad89-b19d25737094"
       }
-    }
+    },
+    "owner": "lvstedy"
   }
 }
