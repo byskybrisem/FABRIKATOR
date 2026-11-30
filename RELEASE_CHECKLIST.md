@@ -3,7 +3,8 @@
 - [x] iOS uygulama kimliği ve Android paketi com.fabrikator.oyun olarak korunuyor.
 - [x] EAS development, simulator, preview ve production profilleri eklendi. Production mağaza dağıtımı ve uzaktan otomatik build numarası kullanıyor.
 - [x] Opak 1024 × 1024 RGB ikon ve yerel açılış görseli tanımlandı.
-- [ ] EAS projesini sahibinin Expo hesabına bağla. Apple takımına, bundle kimliğine, sertifikaya ve provisioning profiline erişimi doğrula.
+- [x] Expo projesi ve App Store Connect uygulama kimliği main üzerinden bağlandı.
+- [ ] PR adayının imzası ve provisioning profilini imzalı arşivde doğrula.
 - [ ] Arşivde SDK manifestleri, Required Reason API kullanımı, şifreleme, izinler ve gerçek veri toplama davranışını denetle. App Privacy ve yaş derecelendirmesi yanıtlarını bu arşive göre imzala.
 - [ ] Xcode ve SDK sürümlerini yükleme gününde yeniden kontrol et. Apple’ın erişilen şartı 28 Nisan 2026 itibarıyla Xcode 26+ ve iOS 26+ SDK. Xcode/iOS 27 uyumluluğu denenmedi.
 - [ ] TestFlight üzerinde çevrimdışı açılış, küçük/büyük iPhone, VoiceOver, iş kesintisi, ses, bellek ve FPS ölçümü yap.

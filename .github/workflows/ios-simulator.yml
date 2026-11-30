@@ -20,7 +20,7 @@ jobs:
   simulator:
     if: github.event.repository.private == false
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 75
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'

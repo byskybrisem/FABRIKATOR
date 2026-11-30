@@ -17,7 +17,7 @@ export default function Exchange() {
       <Line label="Şirket değeri · düzeltilmiş özkaynak" value={cash(equity(g) + value - bookValue(g.portfolio))}/>
       <Line label="Alınan temettü" value={cash(g.dividends)}/>
       <Text style={s.label}>Her yedinci oyun gününde eldeki paylara temettü ödenir. Alış ve satış fiyatları arasındaki fark işlem maliyetidir.</Text>
-      <View style={s.row}>{[1,10,100].map(n => <Pressable key={n} style={[s.btn,{flex:1,opacity:n === qty ? 1 : 0.68}]}
+      <View style={s.chips}>{[1,10,100].map(n => <Pressable key={n} style={[s.btn,{flex:1,opacity:n === qty ? 1 : 0.68}]}
         accessibilityRole="button" accessibilityState={{selected:n===qty}} onPress={()=>setQty(n)}>
         <Text style={s.btnLabel}>{n} pay</Text></Pressable>)}</View>
     </Card>

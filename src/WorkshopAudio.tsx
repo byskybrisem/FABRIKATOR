@@ -31,6 +31,6 @@ export function WorkshopAudio({ running }: { running: boolean }) {
     setEnabled(value);
     if (value) void click.seekTo(0).then(() => click.play()).catch(() => {});
   }
-  return <View style={s.row}><Text style={s.label}>Atölye sesleri</Text>
+  return <View style={s.line}><Text style={s.label}>Atölye sesleri</Text>
     <Switch accessibilityLabel="Atölye sesleri" value={enabled} onValueChange={toggle}/></View>;
 }
