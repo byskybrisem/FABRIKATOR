@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { FactoryYard } from "../src/FactoryYard";
+import { WorkshopAudio } from "../src/WorkshopAudio";
 import { useAtolye } from "../src/session";
 import { Action, cash, Line, Page, routes, s } from "../src/ui";
 import { available, catalog, lotsOf, products } from "../src/workshop";
@@ -19,6 +20,7 @@ export default function Dashboard() {
     <Page title="Ana Panel">
       <View style={s.hero}>
         <FactoryYard running={!!g.job} workers={g.workers} level={g.level} />
+        <WorkshopAudio running={!!g.job} />
         <Line label="Kasa" value={cash(g.cash)} />
         <Line
           label="Personel"

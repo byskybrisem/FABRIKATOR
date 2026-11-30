@@ -21,6 +21,7 @@ export default function Bank() {
     <Page title="Banka">
       <Card title="Hesaplar">
         <Line label="Kasa" value={cash(g.cash)} />
+        <Text style={s.label}>Mevduatın ilk 150.000 TL’si günlük %0,2 faiz kazanır. Gecikmelerle kalan anapara, ilk kredi tutarının iki katına kadar çıkabilir.</Text>
         <Line label="Banka hesabı" value={cash(g.bank)} />
         <Line label="Kredi borcu" value={cash(debt(g))} />
         <Line label="Kullanılabilir limit" value={cash(limit)} />

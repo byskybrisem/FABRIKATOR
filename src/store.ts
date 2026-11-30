@@ -197,3 +197,17 @@ export function resume(db: DB, now = Date.now()) {
     g = apply(db, cmd, g.rev, now);
   return g;
 }
+
+/** The caller has obtained the player's explicit reset confirmation. */
+export function resetWorkshop(db: DB, revision: number, now = Date.now()) {
+  return transaction(db, () => {
+    const prev = read(db);
+    if (prev.rev !== revision) throw new Error("Atölye değişti.");
+    const g = initial(now);
+    g.rev = prev.rev + 1;
+    db.execSync("DELETE FROM factory_log");
+    // Use the same revision sequence across resets to invalidate delayed taps.
+    save(db, g, "opening", g.cash);
+    return g;
+  });
+}

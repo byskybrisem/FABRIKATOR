@@ -5,7 +5,6 @@ import { Card, Page, Line, Action, cash, s } from "../src/ui";
 import {
   cycle,
   loanQuote,
-  profit,
   seats,
   workshopUpgradeFunds,
   upgradePrice,

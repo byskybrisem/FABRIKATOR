@@ -12,13 +12,31 @@
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#192b26",
+          "image": "./assets/icon.png",
+          "imageWidth": 144
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ]
     ],
     "ios": {
       "bundleIdentifier": "com.fabrikator.oyun"
     },
     "android": {
       "package": "com.fabrikator.oyun"
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

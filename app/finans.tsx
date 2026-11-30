@@ -8,6 +8,9 @@ const names: Record<string, string> = {
   plantResearch: "Üretim teknolojisi",
   plantService: "Makine bakımı",
   plantSell: "Sanayi satışı",
+  shareBuy: "Pay alımı",
+  shareSell: "Pay satışı",
+  reward: "Görev ödülü",
   opening: "Açılış",
   buy: "Ham madde",
   assign: "Hatta atama",
@@ -50,6 +53,8 @@ export default function Finance() {
         <Line label="Kredi faizi" value={cash(g.interest)} />
         <Line label="Gecikme bedeli" value={cash(g.lateFees)} />
         <Line label="Mevduat faizi" value={cash(g.interestIncome)} />
+        <Line label="Pay satış kârı" value={cash(g.tradingIncome - g.tradingCost)} />
+        <Line label="Temettü" value={cash(g.dividends)} />
         <Line label="Net kâr" value={cash(profit(g))} />
       </Card>
       <Card title="Nakit ve yatırım">

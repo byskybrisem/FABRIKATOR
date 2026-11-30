@@ -18,7 +18,6 @@ import {
   stockValue,
   workshopUpgradeFunds,
   upgradePrice,
-  CAPITAL,
   DAY,
   MAX_ORDERS,
   MAX_STAFF,
@@ -191,6 +190,9 @@ const names: Record<Command | "opening", string> = {
   plantResearch: "Üretim teknolojisi",
   plantService: "Makine bakımı",
   plantSell: "Sanayi satışı",
+  shareBuy: "Pay alımı",
+  shareSell: "Pay satışı",
+  reward: "Görev ödülü",
   opening: "Açılış sermayesi",
   buy: "Ham madde alımı",
   hire: "Çalışan alındı · ilk gün maaşı",
@@ -873,7 +875,7 @@ function bank(g: Game) {
     stat(
       "Banka hesabı",
       money(g.bank),
-      "günlük %" + fmt.format(DEPOSIT_BPS / 100) + " mevduat faizi",
+      "günlük %" + fmt.format(DEPOSIT_BPS / 100) + " mevduat faizi · ilk 150.000 TL için",
     ) +
     stat(
       "Kredi limiti",

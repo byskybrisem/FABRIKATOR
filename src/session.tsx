@@ -6,8 +6,9 @@ import React, {
   type ReactNode,
 } from "react";
 import { AppState, Text, View, Button } from "react-native";
-import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
-import { openWorkshop, recoverWorkshop, apply, resume, type Entry } from "./store";
+import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
+import * as Haptics from "expo-haptics";
+import { resetWorkshop, openWorkshop, recoverWorkshop, apply, resume, type Entry } from "./store";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
 type Session = {
   g: Game;
@@ -15,6 +16,7 @@ type Session = {
   execute: (cmd: Command, arg?: number | Arg) => void;
   log: Entry[];
   error: string;
+  reset: () => void;
 };
 const Context = createContext<Session | null>(null);
 export function useAtolye() {
@@ -40,16 +42,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }
   useEffect(() => {
     let h: SQLiteDatabase | undefined;
-    try {
-      h = openDatabaseSync("fabrikator.db");
-      setDb(h);
-      show(h, openWorkshop(h));
+    let active = true;
+    void openDatabaseAsync("fabrikator.db").then(handle => {
+      if (!active) { handle.closeSync(); return; }
+      h = handle;
+      setDb(handle);
+      show(handle, openWorkshop(handle));
       setFatal(false);
       setError("");
-    } catch {
-      setFatal(true);
-    }
-    return () => h?.closeSync();
+    }).catch(() => { if (active) setFatal(true); });
+    return () => { active = false; h?.closeSync(); };
   }, [retry]);
   useEffect(() => {
     if (!db || !g || fatal) return;
@@ -65,8 +67,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       }
     };
-    const timer = setInterval(tick, g.job ? 500 : 2000);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    function schedule(active: boolean) {
+      if (timer) clearInterval(timer);
+      if (active) timer = setInterval(tick, g!.job ? 500 : 2000);
+    }
+    schedule(AppState.currentState === "active");
     const sub = AppState.addEventListener("change", (s) => {
+      schedule(s === "active");
       if (s === "active") tick();
     });
     return () => {
@@ -108,6 +116,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       }
       show(db, apply(db, cmd, g.rev, time, arg));
       setNow(time);
+      if (["sell","plantSell","deliver","upgrade","reward"].includes(cmd))
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "İşlem kaydedilemedi.");
@@ -118,8 +128,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       }
     }
   }
+  function reset() {
+    if (!db || !g) return;
+    try {
+      show(db, resetWorkshop(db, g.rev));
+      setNow(Date.now());
+      setError("");
+    } catch {
+      setError("Kayıt sıfırlanamadı. Güncel atölyeyi kontrol edin.");
+    }
+  }
   return (
-    <Context.Provider value={{ g, now, log, execute, error }}>
+    <Context.Provider value={{ g, now, log, execute, error, reset }}>
       {children}
     </Context.Provider>
   );

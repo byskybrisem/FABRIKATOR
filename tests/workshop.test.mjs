@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openWorkshop, recoverWorkshop, apply, resume, read } from "../src/store.ts";
+import { openWorkshop, recoverWorkshop, resetWorkshop, apply, resume, read } from "../src/store.ts";
 import {
   CAPITAL,
   DAY,
@@ -304,4 +304,15 @@ test("explicit recovery restores the latest sale, rejects stale copies and canno
   d.runSync("UPDATE factory_checkpoint SET revision=?,data=?", old.revision, old.data);
   assert.throws(() => recoverWorkshop(d), /son işlemi/i);
   assert.deepEqual(read(d), g);
+});
+
+test("confirmed reset clears financial history and rejects a tap from the old workshop", t => {
+  const d = db(t), old = started(d);
+  const fresh = resetWorkshop(d, old.rev, old.last + 1);
+  assert.equal(fresh.cash, CAPITAL);
+  assert.equal(fresh.job, 0);
+  assert.equal(fresh.rev, old.rev + 1);
+  assert.throws(() => apply(d, "buy", old.rev, fresh.last));
+  assert.equal(d.getFirstSync("SELECT SUM(movement) AS amount FROM factory_log").amount, CAPITAL);
+  assert.deepEqual(recoverWorkshop(d),fresh);
 });

@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Easing, Image, StyleSheet, Text, View } from "react-native";
 import { useIsFocused } from "expo-router";
 
 export function FactoryYard({ running, workers, level }: {running: boolean; workers: number; level: number}) {
-  const position = useRef(new Animated.Value(0)).current;
+  const [position] = useState(() => new Animated.Value(0));
   const focused = useIsFocused();
   useEffect(() => {
     let reduced = true, mounted = true, active = AppState.currentState === "active";

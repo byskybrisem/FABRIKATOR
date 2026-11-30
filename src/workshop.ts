@@ -1,3 +1,5 @@
+import { milestones, rewardTotal, type Milestone } from "./milestones.ts";
+import { issuers, symbols, shareQuote, bookValue, floatShares, validateHoldings, type Portfolio, type SymbolId } from "./exchange.ts";
 import { sectors, sectorIds, emptyPlant, capacity, industryMarket, shiftCost, shiftTime, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
 import {
   catalog,
@@ -62,6 +64,8 @@ export type Command =
   | "reserve"
   | "deliver"
   | "finish"
+  | "reward"
+  | "shareBuy" | "shareSell"
   | "plantBuy" | "plantStart" | "plantFinish" | "plantSell" | "plantResearch" | "plantService"
   | "payroll"
   | "expire"
@@ -72,6 +76,7 @@ export type Command =
   | "bank";
 /** İşlem bağımsız değişkeni: miktar (parti veya adet), ürün ve teklif/sipariş kimliği. */
 export type Arg = {
+  symbol?: SymbolId;
   sector?: Sector;
   qty?: number;
   product?: ProductId;
@@ -116,6 +121,11 @@ export type Offer = {
 export type Order = Omit<Offer, "ceiling"> & { reserved: number };
 
 export type Game = {
+  claimed: Milestone[];
+  portfolio: Portfolio;
+  tradingIncome: number;
+  tradingCost: number;
+  dividends: number;
   plants: Industries;
   maintenance: number;
   cash: number;
@@ -180,6 +190,11 @@ const materialIds = Object.keys(materials) as MaterialId[];
 
 export function initial(now: number): Game {
   const g: Game = {
+    claimed: [],
+    portfolio: {},
+    tradingIncome: 0,
+    tradingCost: 0,
+    dividends: 0,
     plants: {},
     maintenance: 0,
     cash: CAPITAL,
@@ -235,7 +250,7 @@ export const operatingProfit = (g: Game) =>
  * kasa–banka transferi kâr değildir; makine yatırımı gider değildir.
  */
 export const profit = (g: Game) =>
-  operatingProfit(g) - g.interest - g.lateFees + g.interestIncome;
+  operatingProfit(g) - g.interest - g.lateFees + g.interestIncome + g.tradingIncome - g.tradingCost + g.dividends + rewardTotal(g.claimed);
 /** Toplam kredi borcu (kalan anapara + eklenen gecikme bedelleri). */
 export const debt = (g: Game) => g.loans.reduce((s, l) => s + l.balance, 0);
 /** Özkaynak: başlangıç sermayesi + birikmiş net kâr. */
@@ -380,7 +395,6 @@ export function generateOffers(g: Game, d: number): Offer[] {
 export function upgradeGame(raw: unknown): Game {
   if (typeof raw !== "object" || raw === null)
     throw new Error("Atölye kaydı okunamadı.");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const g = { ...(raw as Record<string, any>) };
   const dayOf = () =>
     Number.isSafeInteger(g.last) && Number.isSafeInteger(g.born)
@@ -433,6 +447,13 @@ export function upgradeGame(raw: unknown): Game {
     g.plants = {};
     g.maintenance = 0;
   }
+  if (["portfolio", "tradingIncome", "tradingCost", "dividends"].every(k => g[k] === undefined)) {
+    g.portfolio = {};
+    g.tradingIncome = 0;
+    g.tradingCost = 0;
+    g.dividends = 0;
+  }
+  if (g.claimed === undefined) g.claimed = [];
   return g as Game;
 }
 
@@ -457,7 +478,7 @@ const scalars: (keyof Game)[] = [
   "wages",
   "penalties",
   "writeoffs",
-  "maintenance",
+  "maintenance", "tradingIncome", "tradingCost", "dividends",
   "paidDay",
   "rep",
   "offerDay",
@@ -477,8 +498,11 @@ export function validate(g: Game) {
   };
   if (typeof g !== "object" || g === null) bad();
   for (const key of scalars) if (!int(g[key])) bad();
+  if (!Array.isArray(g.claimed) || new Set(g.claimed).size !== g.claimed.length ||
+      g.claimed.some(id => !Object.hasOwn(milestones,id) || milestones[id].progress(g) < milestones[id].goal)) bad();
   validateLoans(g);
   validatePlants(g.plants);
+  validateHoldings(g.portfolio);
   if (
     typeof g.materials !== "object" ||
     typeof g.goods !== "object" ||
@@ -560,7 +584,7 @@ export function validate(g: Game) {
     !!g.job !== !!g.ready ||
     !!g.job !== !!g.wip ||
     g.bankDay > day(g, g.last) ||
-    g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + g.wip + g.investment !==
+    g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment !==
       CAPITAL + profit(g) + debt(g)
   )
     bad("Atölye kaydındaki bakiye veya stok doğrulanamadı.");
@@ -596,10 +620,10 @@ function pay(g: Game, amount: number) {
   return true;
 }
 /** Banka gününün işleyecek bir şeyi var mı (kredi veya mevduat)? */
-const bankActive = (g: Game) => g.loans.length > 0 || g.bank > 0;
+const bankActive = (g: Game) => g.loans.length > 0 || g.bank > 0 || Object.keys(g.portfolio).length > 0;
 /** Varlıklar: kasa, banka, stoklar, yarı mamul ve makine yatırımı. */
 export const assets = (g: Game) =>
-  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + g.wip + g.investment;
+  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment;
 /**
  * Açıklanabilir kredi notu (0–1000): her kalem ve puanı ayrı döner.
  * Oyuna özgü, kurgusal bir puandır.
@@ -703,7 +727,15 @@ function bankDays(g: Game, today: number) {
   if (g.bankDay >= today) return;
   const days = Math.min(today - g.bankDay, PAYROLL_CATCHUP);
   for (let i = 0; i < days; i++) {
-    const earned = Math.floor((g.bank * DEPOSIT_BPS) / 10000);
+    const settlementDay = today - days + i + 1;
+    if (settlementDay % 7 === 0) {
+      for (const id of symbols) {
+        const distribution = (g.portfolio[id]?.shares ?? 0) * Math.floor(issuers[id].initialPrice / 500);
+        g.cash += distribution;
+        g.dividends += distribution;
+      }
+    }
+    const earned = Math.floor((Math.min(g.bank, CAPITAL) * DEPOSIT_BPS) / 10000);
     g.bank += earned;
     g.interestIncome += earned;
     const keep: Loan[] = [];
@@ -722,8 +754,10 @@ function bankDays(g: Game, today: number) {
           100,
           Math.round((due.total * LATE_FEE_PERCENT) / 100),
         );
-        l.balance += fee;
-        g.lateFees += fee;
+        // A missed payment cannot compound a business into an unrecoverable save.
+        const assessed = Math.min(fee, Math.max(0, 2 * l.principal - l.balance));
+        l.balance += assessed;
+        g.lateFees += assessed;
         l.missed++;
         g.late++;
       }
@@ -817,6 +851,7 @@ export function advance(
 ): Game {
   const {
     sector,
+    symbol,
     qty = 1,
     product = "chair",
     id,
@@ -852,6 +887,38 @@ export function advance(
   }
   const q = market(g, g.last, product);
   switch (cmd) {
+    case "reward": {
+      need(id && Object.hasOwn(milestones,id), "Görev bulunamadı.");
+      const mission = id as Milestone;
+      const rule = milestones[mission];
+      need(!g.claimed.includes(mission) && rule.progress(g) >= rule.goal, "Ödül alınamıyor.");
+      g.claimed = [...g.claimed,mission];
+      g.cash += rule.reward;
+      break;
+    }
+    case "shareBuy":
+    case "shareSell": {
+      need(symbol && Object.hasOwn(issuers, symbol) && Number.isSafeInteger(qty) && qty >= 1 && qty <= floatShares, "Geçerli pay adedi seçin.");
+      const holding = g.portfolio[symbol] ?? { shares: 0, cost: 0 };
+      const prices = shareQuote(symbol, today);
+      g.portfolio = { ...g.portfolio };
+      if (cmd === "shareBuy") {
+        const cost = qty * prices.ask;
+        need(quote === prices.ask && holding.shares + qty <= floatShares && g.cash >= cost, "Alış fiyatı, halka açık pay veya kasa yetersiz.");
+        g.cash -= cost;
+        g.portfolio[symbol] = {shares: holding.shares + qty, cost: holding.cost + cost};
+      } else {
+        need(quote === prices.bid && qty <= holding.shares, "Satış fiyatı değişti veya pay yetersiz.");
+        const basis = Math.round(holding.cost * qty / holding.shares);
+        const proceeds = prices.bid * qty;
+        g.cash += proceeds;
+        g.tradingIncome += proceeds;
+        g.tradingCost += basis;
+        if (qty === holding.shares) delete g.portfolio[symbol];
+        else g.portfolio[symbol] = {shares: holding.shares - qty, cost: holding.cost - basis};
+      }
+      break;
+    }
     case "plantFinish": {
       let completed = false;
       for (const id of sectorIds) {

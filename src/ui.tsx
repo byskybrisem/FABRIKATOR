@@ -19,6 +19,9 @@ export const routes = [
   ["Siparişler", "/siparisler"],
   ["Finans", "/finans"],
   ["Banka", "/banka"],
+  ["Hedefler", "/hedefler"],
+  ["Ayarlar ve yardım", "/ayarlar"],
+  ["Borsa", "/borsa"],
   ["Sanayi bölgesi", "/sanayi"],
 ] as const;
 export function Page({
