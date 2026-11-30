@@ -34,6 +34,18 @@ jobs:
       - run: xcodebuild -version && xcrun --sdk iphonesimulator --show-sdk-version
       - run: npx expo prebuild --platform ios --no-install
       - run: pod install --project-directory=ios
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned simulator UI driver
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --retry 2 -o maestro.zip https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.13.0/maestro.zip
+          echo 'ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          chmod +x maestro/bin/maestro
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - run: bash scripts/ios/simulator.sh
       - uses: actions/upload-artifact@v4
         with:

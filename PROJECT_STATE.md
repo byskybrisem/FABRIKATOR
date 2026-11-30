@@ -9,3 +9,5 @@ Son doğrulamalar QA_REPORT.md dosyasında. Bir sonraki koşu önce PR kontrol s
 Apple hesabı, imza, yayıncı iletişimi ve gerçek cihaz testleri mağaza tesliminde gerekecek. Mevcut geliştirme bu girdileri beklemeden sürer. Tamamlandı bayrağı **hayır**.
 
 92e3322 için GitHub web kontrolleri geçti. Bu pakette web kayıt şeması v5 oldu. v4 kayıtlarının kasa, stok ve hareket geçmişiyle taşınması Chromium ve WebKit üzerinde doğrulandı. macOS üzerinde imzasız iOS Release simülatör derlemesi ve üç ekranın görüntü doğrulaması PR kontrolüne eklendi. Devamda bu kontrolün sonucunu ve varsa ilk başarısız adımı incele.
+
+8f6329f web CI geçti. iOS Release simülatör uygulaması derlendi, kuruldu ve ana panel açıldı. Sanayi ekranına dış bağlantıdan geçilirken iOS onay penceresi açıldığı için ekran testi başarısız oldu. Aynı PR'da bu akış gerçek menü düğmelerine dokunarak gezinmeye geçirildi. Güncel simülatör koşusunun üç görüntüsünü doğrula.

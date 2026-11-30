@@ -18,23 +18,16 @@ xcodebuild -workspace ios/FABRIKATOR.xcworkspace -scheme FABRIKATOR -configurati
   CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/fab-xcode.log" || { tail -100 "$RUNNER_TEMP/fab-xcode.log"; exit 1; }
 xcrun simctl install "$device" "$RUNNER_TEMP/fab-build/Build/Products/Release-iphonesimulator/FABRIKATOR.app"
 xcrun simctl status_bar "$device" override --time '9:41' --batteryState charged --batteryLevel 100
-xcrun simctl launch "$device" com.fabrikator.oyun
-swiftc scripts/ios/check-screen.swift -o "$RUNNER_TEMP/fab-ocr"
+# Walk the same menus as a player. Opening a URL from outside the app
+# invokes an iOS confirmation sheet on a fresh simulator.
 mkdir -p qa/ios
-capture() {
-  local file="qa/ios/$1.png" label="$2"
-  for attempt in {1..15}; do
-    xcrun simctl io "$device" screenshot "$file"
-    if "$RUNNER_TEMP/fab-ocr" "$file" "$label"; then
-      sips -g pixelWidth -g pixelHeight "$file"
-      return 0
-    fi
-    sleep 2
-  done
-  return 1
+maestro --device "$device" test -e "SCREEN_DIR=$PWD/qa/ios" scripts/ios/navigation.yaml
+swiftc scripts/ios/check-screen.swift -o "$RUNNER_TEMP/fab-ocr"
+verify_screen() {
+  local file="qa/ios/$1.png"
+  "$RUNNER_TEMP/fab-ocr" "$file" "$2"
+  sips -g pixelWidth -g pixelHeight "$file"
 }
-capture atölye 'Mobilya'
-xcrun simctl openurl "$device" 'fabrikator://sanayi'
-capture sanayi 'Dokuma'
-xcrun simctl openurl "$device" 'fabrikator://borsa'
-capture borsa 'Portföy'
+verify_screen atolye 'Mobilya'
+verify_screen sanayi 'Dokuma'
+verify_screen borsa 'Portföy'

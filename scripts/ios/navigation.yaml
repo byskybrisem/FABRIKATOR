@@ -1,0 +1,18 @@
+appId: com.fabrikator.oyun
+---
+- launchApp
+- assertVisible: "Ham madde satın al"
+- takeScreenshot: "${SCREEN_DIR}/atolye"
+- scrollUntilVisible:
+    element: "Sanayi bölgesi"
+    direction: DOWN
+- tapOn: "Sanayi bölgesi"
+- assertVisible: "Dokuma tezgâhı"
+- takeScreenshot: "${SCREEN_DIR}/sanayi"
+- tapOn: "‹ Ana Panel"
+- scrollUntilVisible:
+    element: "Borsa"
+    direction: DOWN
+- tapOn: "Borsa"
+- assertVisible: "Yatırımlarım"
+- takeScreenshot: "${SCREEN_DIR}/borsa"

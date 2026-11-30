@@ -8,3 +8,5 @@
 - Ayrı 30 günlük tekstil senaryosu, üretim sırasını, bakım ihtiyacını ve dönüş ziyaretlerinde nakit akışını kontrol ediyor.
 
 - v5 kayıt güncellemesinde web tarayıcı paketi Chromium 21/21 ve WebKit 21/21 geçti. iOS ve Android yerel proje dosyaları Expo prebuild ile oluşturuldu. Simülatör için derleme, başlatma ve ekran görüntüsü kontrolleri eklendi. Sonuç GitHub Actions üzerinde izleniyor.
+
+- 8f6329f simülatör koşusunda ana panel görüntüsü doğrulandı. Dış bağlantı sistem onayında kaldı ve ikinci ekran kontrolü hata verdi. Menü üzerinden gezinme testi aynı üç ekranı erişilebilir öğeler ve görüntüdeki metinlerle doğrular. [İlk simülatör koşusu](https://github.com/byskybrisem/FABRIKATOR/actions/runs/46378023902)
