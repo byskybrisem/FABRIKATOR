@@ -17,6 +17,10 @@
       "ios": {
         "autoIncrement": true
       }
+    },
+    "production-local-creds": {
+      "extends": "production",
+      "credentialsSource": "local"
     }
   },
   "submit": {

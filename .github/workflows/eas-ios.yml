@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "init: projeyi Expo hesabına bağla · build: iOS production build · submit: son build'i TestFlight'a gönder"
+        description: "init: projeyi Expo hesabına bağla · build: iOS production build · sign-and-build: Apple API ile sertifika/profil üret + build (etkileşimsiz imzalama) · submit: son build'i TestFlight'a gönder"
         type: choice
-        options: [init, build, submit]
+        options: [init, build, sign-and-build, submit]
         default: build
       account:
         description: "init için Expo hesap adı (kişisel hesap: lvstedy; takım: lvstedys-team)"
@@ -89,8 +89,19 @@ jobs:
           echo "Apple API anahtarı hazır (değerler yazdırılmadı)."
 
       - name: Doğrula (typecheck + test)
-        if: inputs.action == 'build'
+        if: inputs.action == 'build' || inputs.action == 'sign-and-build'
         run: npm run typecheck && npm test
+
+      - name: Apple API ile sertifika ve profil üret
+        if: inputs.action == 'sign-and-build'
+        run: |
+          if [ -z "$EXPO_ASC_API_KEY_PATH" ]; then echo "::error::ASC secret'ları eksik"; exit 1; fi
+          pip install --quiet "PyJWT[crypto]"
+          python3 scripts/asc_signing.py
+
+      - name: iOS production build (API ile imzalı)
+        if: inputs.action == 'sign-and-build'
+        run: eas build --platform ios --profile production-local-creds --non-interactive --wait
 
       - name: iOS production build (imzalı)
         if: inputs.action == 'build'
