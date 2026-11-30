@@ -60,7 +60,7 @@ jobs:
           git checkout -b chore/eas-project-link
           git add app.json
           git commit -m "chore: link project to Expo (EAS projectId)"
-          git push --force-with-lease origin chore/eas-project-link
+          git push origin chore/eas-project-link
           echo "app.json değişikliği chore/eas-project-link dalına gönderildi; PR açıp main'e alın."
 
       - name: Doğrula (typecheck + test)
