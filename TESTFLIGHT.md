@@ -26,3 +26,11 @@ Bu adımlar hesap girişi gerektirir; bulut oturumunda yapılamaz. Kimlik bilgil
 3. `action: build` → typecheck + test, sonra imzalı production build.
 4. `action: submit` → son build'i TestFlight'a gönderir. Otomatik gönderim için EAS'te App Store Connect API anahtarı tanımlı olmalı (EAS credentials sihirbazı sorar); yoksa adım 4'ü bilgisayarda `eas submit` ile yap.
 Token hiçbir adımda yazdırılmaz.
+
+## Bilgisayarsız imzalama (yalnızca iPhone + GitHub)
+1. App Store Connect (Safari, "Masaüstü Web Sitesi İste") → Users and Access → Integrations → App Store Connect API → anahtar oluştur (rol: App Manager veya Admin). `.p8` dosyası **bir kez** indirilir; Key ID ve Issuer ID'yi not et.
+2. Apple Developer → Membership details → **Team ID**; hesap türü (Individual / Company).
+3. GitHub → Settings → Secrets and variables → Actions → New repository secret (Safari masaüstü modu):
+   `ASC_API_KEY_P8` (.p8 dosyasının tüm metni, BEGIN/END satırlarıyla), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`, `APPLE_TEAM_TYPE` (`INDIVIDUAL` veya `COMPANY_OR_ORGANIZATION`).
+4. Workflow bu secret'ları `EXPO_ASC_*` ortam değişkenlerine çevirir (değerler yazdırılmaz) ve `build` imzalamayı etkileşimsiz dener. İlk sertifika oluşturmada bunun yeterli olup olmadığı **doğrulanmalı**.
+5. `submit` için App Store Connect'te uygulama kaydı (Bundle ID `com.fabrikator.oyun`) açılmalı ve `eas.json` → `submit.production.ios.ascAppId` doldurulmalı.
