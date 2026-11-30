@@ -10,9 +10,9 @@ on:
         options: [init, build, sign-and-build, submit]
         default: build
       revoke_all:
-        description: "sign-and-build: Apple sertifika sınırı doluysa hesaptaki TÜM dağıtım sertifikalarını iptal et (varsayılan kapalı: yalnızca bu betiğin oluşturduklarını siler)"
+        description: "sign-and-build: Apple sertifika sınırı (409) dolarsa hesaptaki dağıtım sertifikalarını iptal edip yenisini aç. Varsayılan AÇIK: bu hesapta yalnızca bu boru hattı imzalıyor. Mac'te kendi Xcode sertifikanı kullanmaya başlarsan kapat."
         type: boolean
-        default: false
+        default: true
       account:
         description: "init için Expo hesap adı (kişisel hesap: lvstedy; takım: lvstedys-team)"
         type: string
