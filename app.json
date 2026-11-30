@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "FABRİKATÖR",
+    "name": "FABRIKATOR",
     "slug": "fabrikator",
     "scheme": "fabrikator",
     "version": "0.1.0",
@@ -25,7 +25,10 @@
     ],
     "ios": {
       "bundleIdentifier": "com.fabrikator.oyun",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDisplayName": "FABRİKATÖR"
+      }
     },
     "android": {
       "package": "com.fabrikator.oyun"
