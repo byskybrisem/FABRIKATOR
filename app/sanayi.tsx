@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { capacity, industryMarket, researchCost, sectorIds, sectors, serviceCost, shiftCost, shiftTime, type Sector } from "../src/industry";
 import { useAtolye } from "../src/session";
-import { Action, Card, Line, Page, cash } from "../src/ui";
+import { Action, Card, Line, Page, cash, s } from "../src/ui";
 import { day } from "../src/workshop";
 
 export default function Industry() {
@@ -48,7 +48,7 @@ export default function Industry() {
       </Card>
       <Card title="Bakım ve teknoloji">
         <Line label="Son bakımdan beri çalışılan parti" value={plant.wear + " / 10"}/>
-        <Text>8. partiden itibaren her partide bir ürün kalite kontrolden elenir. 10. partiden sonra bakım gerekir.</Text>
+        <Text style={s.label}>8. partiden itibaren her partide bir ürün kalite kontrolden elenir. 10. partiden sonra bakım gerekir.</Text>
         <Action label={"Bakım yap · " + cash(serviceCost(id, plant))} disabled={!!plant.queue || !plant.wear || g.cash < serviceCost(id, plant)}
           onPress={() => execute("plantService", {sector: id})}/>
         <Line label="Teknoloji" value={plant.technology + " / 3"}/>

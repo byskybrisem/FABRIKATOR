@@ -1,3 +1,5 @@
+import { FactoryYard } from "../src/FactoryYard";
+import { WorkshopAudio } from "../src/WorkshopAudio";
 import { Text } from "react-native";
 import { askLoan } from "../src/consent";
 import { useAtolye } from "../src/session";
@@ -18,6 +20,8 @@ export default function FactoryScreen() {
     n = seats(g.level);
   return (
     <Page title="Fabrikam">
+      <FactoryYard running={!!g.job} workers={g.workers} level={g.level} />
+      <WorkshopAudio running={!!g.job} />
       <Card title="Personel">
         <Text style={s.label}>
           Montaj çalışanları hattı işletir. Hattaki her çalışan çevrimi

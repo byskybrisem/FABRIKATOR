@@ -1,0 +1,118 @@
+name: EAS iOS
+# Elle tetiklenir (Actions → EAS iOS → Run workflow). Otomatik build/gönderim yok.
+# Gerekli secret: EXPO_TOKEN (Settings → Secrets and variables → Actions). Değeri hiçbir adımda yazdırılmaz.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "init: projeyi Expo hesabına bağla · build: iOS production build · sign-and-build: Apple API ile sertifika/profil üret + build (etkileşimsiz imzalama) · submit: son build'i TestFlight'a gönder"
+        type: choice
+        options: [init, build, sign-and-build, submit]
+        default: build
+      revoke_all:
+        description: "sign-and-build: Apple sertifika sınırı (409) dolarsa hesaptaki dağıtım sertifikalarını iptal edip yenisini aç. Varsayılan AÇIK: bu hesapta yalnızca bu boru hattı imzalıyor. Mac'te kendi Xcode sertifikanı kullanmaya başlarsan kapat."
+        type: boolean
+        default: true
+      account:
+        description: "init için Expo hesap adı (kişisel hesap: lvstedy; takım: lvstedys-team)"
+        type: string
+        default: lvstedy
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eas-ios
+  cancel-in-progress: false
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: EXPO_TOKEN tanımlı mı
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN secret tanımlı değil"; exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Hesap
+        run: eas whoami
+
+      - name: Projeyi Expo hesabına bağla (init)
+        if: inputs.action == 'init'
+        env:
+          ACCOUNT: ${{ inputs.account }}
+        run: |
+          eas init --account "$ACCOUNT" --non-interactive
+          git diff --stat -- app.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- app.json; then echo "app.json değişmedi (proje zaten bağlı)"; exit 0; fi
+          git checkout -b chore/eas-project-link
+          git add app.json
+          git commit -m "chore: link project to Expo (EAS projectId)"
+          git push origin chore/eas-project-link
+          echo "app.json değişikliği chore/eas-project-link dalına gönderildi; PR açıp main'e alın."
+
+      - name: Apple App Store Connect API anahtarı (varsa)
+        if: inputs.action != 'init'
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_TEAM_TYPE: ${{ secrets.APPLE_TEAM_TYPE }}
+        run: |
+          if [ -z "$ASC_KEY" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::warning::ASC_* / APPLE_TEAM_ID secret'ları eksik; Apple imzalaması etkileşimsiz modda başarısız olabilir."
+            exit 0
+          fi
+          key="$RUNNER_TEMP/AuthKey.p8"
+          umask 077
+          printf '%s\n' "$ASC_KEY" > "$key"
+          {
+            echo "EXPO_ASC_API_KEY_PATH=$key"
+            echo "EXPO_ASC_KEY_ID=$ASC_KEY_ID"
+            echo "EXPO_ASC_ISSUER_ID=$ASC_ISSUER_ID"
+            echo "EXPO_APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            echo "EXPO_APPLE_TEAM_TYPE=${APPLE_TEAM_TYPE:-INDIVIDUAL}"
+          } >> "$GITHUB_ENV"
+          echo "Apple API anahtarı hazır (değerler yazdırılmadı)."
+
+      - name: Doğrula (typecheck + test)
+        if: inputs.action == 'build' || inputs.action == 'sign-and-build'
+        run: npm run typecheck && npm test
+
+      - name: Apple API ile sertifika ve profil üret
+        if: inputs.action == 'sign-and-build'
+        env:
+          REVOKE_ALL: ${{ inputs.revoke_all }}
+        run: |
+          if [ -z "$EXPO_ASC_API_KEY_PATH" ]; then echo "::error::ASC secret'ları eksik"; exit 1; fi
+          pip install --quiet "PyJWT[crypto]"
+          python3 scripts/asc_signing.py
+
+      - name: iOS production build (API ile imzalı)
+        if: inputs.action == 'sign-and-build'
+        run: eas build --platform ios --profile production-local-creds --non-interactive --wait
+
+      - name: iOS production build (imzalı)
+        if: inputs.action == 'build'
+        run: eas build --platform ios --profile production --non-interactive --wait
+
+      - name: TestFlight'a gönder
+        if: inputs.action == 'submit'
+        run: eas submit --platform ios --profile production --latest --non-interactive --wait

@@ -28,6 +28,6 @@ verify_screen() {
   "$RUNNER_TEMP/fab-ocr" "$file" "$2"
   sips -g pixelWidth -g pixelHeight "$file"
 }
-verify_screen atolye 'Mobilya'
+verify_screen atolye 'Ana Panel'
 verify_screen sanayi 'Dokuma'
 verify_screen borsa 'Portföy'
