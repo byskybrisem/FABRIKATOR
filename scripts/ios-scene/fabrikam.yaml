@@ -1,4 +1,5 @@
 # Oyuncu akışı: malzeme al, çalışanı hatta ata, üretimi başlat, 3B fabrika sahnesini aç.
+# Sekme düğmelerinin erişilebilirlik etiketi "Depo, tab, 4 of 6" biçiminde olabilir.
 appId: com.fabrikator.oyun
 ---
 - launchApp:
@@ -7,18 +8,39 @@ appId: com.fabrikator.oyun
     visible: "Ana Panel"
     timeout: 120000
 - takeScreenshot: panel
-- tapOn: "Depo"
-- tapOn:
-    text: "Ahşap sandalye partisi al.*"
-- tapOn: "Fabrikam"
+- tapOn: "Depo(, .*)?"
+- extendedWaitUntil:
+    visible: "Ahşap sandalye partisi al.*"
+    timeout: 20000
+- tapOn: "Ahşap sandalye partisi al.*"
+- tapOn: "Fabrikam(, .*)?"
 - extendedWaitUntil:
     visible: "Grafik"
     timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: fabrikam-idle
+# Sahnenin altındaki yönetim kartları kaydırılır; kaydırma sahne dışından başlar.
+- repeat:
+    while:
+      notVisible: "Hatta ata"
+    times: 8
+    commands:
+      - swipe:
+          start: "50%, 93%"
+          end: "50%, 72%"
 - tapOn: "Hatta ata"
-- tapOn: "Üretim"
-- tapOn:
-    text: "10 ahşap sandalye üret.*"
-- tapOn: "Fabrikam"
+- tapOn: "Üretim(, .*)?"
+- repeat:
+    while:
+      notVisible: "10 ahşap sandalye üret.*"
+    times: 8
+    commands:
+      - swipe:
+          start: "50%, 85%"
+          end: "50%, 55%"
+- tapOn: "10 ahşap sandalye üret.*"
+- tapOn: "Fabrikam(, .*)?"
 - extendedWaitUntil:
     visible: "Üretimde.*"
     timeout: 30000
