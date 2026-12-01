@@ -1,0 +1,38 @@
+# Oyuncu akışı: malzeme al, çalışanı hatta ata, üretimi başlat, 3B fabrika sahnesini aç.
+appId: com.fabrikator.oyun
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Ana Panel"
+    timeout: 120000
+- takeScreenshot: panel
+- tapOn: "Depo"
+- tapOn:
+    text: "Ahşap sandalye partisi al.*"
+- tapOn: "Fabrikam"
+- extendedWaitUntil:
+    visible: "Grafik"
+    timeout: 30000
+- tapOn: "Hatta ata"
+- tapOn: "Üretim"
+- tapOn:
+    text: "10 ahşap sandalye üret.*"
+- tapOn: "Fabrikam"
+- extendedWaitUntil:
+    visible: "Üretimde.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: fabrikam-running
+- tapOn: "Yüksek"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: fabrikam-high
+- tapOn: "Düşük"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: fabrikam-low
+- tapOn: "Kapalı"
+- assertVisible: "Grafik"
+- takeScreenshot: fabrikam-off

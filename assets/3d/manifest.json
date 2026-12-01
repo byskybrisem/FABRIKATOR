@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "kinds": ["machine", "factory", "vehicle", "character", "product", "material", "animation", "texture", "icon", "prop"],
+  "licenses": {
+    "original": "FABRIKATOR için bu depoda üretildi; tüm hakları proje sahibine aittir. Üçüncü taraf varlık içermez.",
+    "MIT": "Kod kütüphanesi lisansı (three.js)."
+  },
+  "assets": [
+    { "id": "chair", "kind": "product", "source": "procedural", "prefab": "chair", "license": "original" },
+    { "id": "table", "kind": "product", "source": "procedural", "prefab": "table", "license": "original" },
+    { "id": "shelf", "kind": "product", "source": "procedural", "prefab": "shelf", "license": "original" },
+    { "id": "board", "kind": "material", "source": "procedural", "prefab": "board", "license": "original" },
+    { "id": "kit", "kind": "material", "source": "procedural", "prefab": "kit", "license": "original" },
+    { "id": "pallet", "kind": "prop", "source": "procedural", "prefab": "pallet", "license": "original" },
+    { "id": "roller", "kind": "prop", "source": "procedural", "prefab": "roller", "license": "original" },
+    { "id": "panel-saw", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#MachineRenderer", "license": "original" },
+    { "id": "sector-line", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#PlantRenderer", "license": "original" },
+    { "id": "conveyor", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#ConveyorRenderer", "license": "original" },
+    { "id": "workshop", "kind": "factory", "source": "procedural", "module": "src/engine/renderers.ts#buildEnvironment", "license": "original" },
+    { "id": "worker", "kind": "character", "source": "procedural", "module": "src/engine/renderers.ts#WorkerRenderer", "license": "original" },
+    { "id": "machine-run", "kind": "animation", "source": "procedural", "module": "src/engine/renderers.ts#MachineRenderer.update", "license": "original" },
+    { "id": "worker-work", "kind": "animation", "source": "procedural", "module": "src/engine/renderers.ts#WorkerRenderer.update", "license": "original" },
+    { "id": "atlas", "kind": "texture", "source": "procedural", "module": "src/engine/assets.ts#atlasPixels", "license": "original" },
+    { "id": "floor", "kind": "texture", "source": "procedural", "module": "src/engine/assets.ts#floorTexture", "license": "original" },
+    { "id": "ui-icons", "kind": "icon", "source": "svg", "module": "src/icons.tsx", "license": "original" }
+  ],
+  "libraries": [
+    { "name": "three", "version": "0.187.0", "license": "MIT", "use": "WebGL sahne çizimi, GLTFLoader" },
+    { "name": "expo-gl", "version": "~58.0.4", "license": "MIT", "use": "iOS/Android OpenGL ES yüzeyi" }
+  ]
+}

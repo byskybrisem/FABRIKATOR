@@ -1,0 +1,39 @@
+# Napkin Runbook
+
+## Curation Rules
+- Re-prioritize on every read.
+- Keep recurring, high-value notes only.
+- Max 10 items per category.
+- Each item includes date + "Do instead".
+
+## Execution & Validation (Highest Priority)
+1. **[2026-12-01] Graphics must stay optional to the economy**
+   Do instead: engine reads `snapshot(g)` / `GameEventBus` only; never call `advance`/`apply` from `src/engine` or `src/scene`. Run `npm test` (economy + events) after any scene change.
+2. **[2026-12-01] Node tests import `.ts` directly (type stripping)**
+   Do instead: in files reachable from tests use `.ts` import suffixes, `import type`, no enums, no constructor parameter properties.
+3. **[2026-12-01] Verify the 3D scene in real WebGL, not just unit tests**
+   Do instead: `CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npm run test:scene`; screenshots land in `qa/scene/`. FPS there is SwiftShader (software), never report it as device FPS.
+4. **[2026-12-01] three r187 GPU leak checks**
+   Do instead: dispose `shadow.map.depthTexture` explicitly; expect 1 leftover texture on PBR tiers (shared DFG LUT, module-level), 0 on LOW.
+5. **[2026-12-01] Lint baseline on main has 9 pre-existing errors (ui.tsx refs, session setState)**
+   Do instead: run eslint-config-expo from a scratch install and compare error counts with `git stash -u` baseline; add zero new.
+
+## Shell & Command Reliability
+1. **[2026-12-01] Node playwright is global, not in repo**
+   Do instead: import from `/opt/node-tools/node_modules/playwright/index.mjs`; Python tests use `pip install playwright==1.62.0` + `CHROME_PATH`.
+2. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
+   Do instead: `xcodebuild -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'`, then install on first available iPhone UDID.
+
+## Domain Behavior Guardrails
+1. **[2026-12-01] Ortho camera: PointsMaterial size is pixels**
+   Do instead: `sizeAttenuation: false`, size ≈ 6 × pixelRatio.
+2. **[2026-12-01] expo-gl context patch**
+   Do instead: forward only `UNPACK_FLIP_Y_WEBGL` in `gl.pixelStorei`; use DataTexture for procedural textures (no image loaders).
+3. **[2026-12-01] Breakdown/research fields only exist in PR #11 (`plants.wear`, `technology`)**
+   Do instead: read them optionally via `plantsOf(g)`; workshop line on main has no wear.
+
+## User Directives
+1. **[2026-12-01] Work autonomously per phase, no routine approvals; stop at phase end**
+   Do instead: finish, PR, verify CI, merge own work; never start next phase unasked; no force push.
+2. **[2026-12-01] Concurrent Codex work on `feat/production-tycoon` (PR #11)**
+   Do instead: don't merge or overwrite it; keep own changes additive and on own branch.

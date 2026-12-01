@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { Factory } from "../src/Factory";
+import { Icon } from "../src/icons";
 import { useAtolye } from "../src/session";
 import { Action, Card, Line, Page, Progress, c, cash, s } from "../src/ui";
 import { catalog } from "../src/catalog";
@@ -112,17 +113,25 @@ export default function Dashboard() {
       <Card title={"Hedefler " + done + "/" + goals.length}>
         <Progress value={done / goals.length} color={c.good} />
         {goals.map(([name, ok]) => (
-          <Text
+          <View
             key={name}
-            style={{
-              color: ok(g) ? c.good : name === goal?.[0] ? c.text : c.muted,
-              fontWeight: name === goal?.[0] ? "800" : "500",
-              fontSize: 15,
-            }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
           >
-            {ok(g) ? "✓ " : name === goal?.[0] ? "▶ " : "○ "}
-            {name}
-          </Text>
+            <Icon
+              size={17}
+              name={ok(g) ? "done" : name === goal?.[0] ? "next" : "todo"}
+              color={ok(g) ? c.good : name === goal?.[0] ? c.accent : c.muted}
+            />
+            <Text
+              style={{
+                color: ok(g) ? c.good : name === goal?.[0] ? c.text : c.muted,
+                fontWeight: name === goal?.[0] ? "800" : "500",
+                fontSize: 15,
+              }}
+            >
+              {name}
+            </Text>
+          </View>
         ))}
       </Card>
       <Card title="Atölye">

@@ -54,9 +54,12 @@ const sub: Record<string, string> = {
 export function Page({
   title,
   children,
+  hero,
 }: {
   title: string;
   children: ReactNode;
+  /** Kaydırılmayan üst alan (ör. 3B sahne): dokunuşları kaydırma ile çakışmaz. */
+  hero?: ReactNode;
 }) {
   const { g, now, error } = useAtolye();
   const path = usePathname();
@@ -80,6 +83,7 @@ export function Page({
           <Text style={[s.tag, s.money]}>{cash(g.cash)}</Text>
         </View>
       </View>
+      {hero}
       <ScrollView contentContainerStyle={s.content}>
         <Text accessibilityRole="header" style={s.h1}>
           {title}

@@ -1,0 +1,139 @@
+// Tarayıcı düzeneği: uygulamadaki motor kodunun aynısını (FactoryScene, SceneManager,
+// InteractionController) gerçek WebGL bağlamında çalıştırır. Oyun durumu gerçek ekonomi
+// motoruyla (advance) üretilir; sahte veri yoktur. Yalnızca test ve ekran görüntüsü içindir.
+import { FactoryScene } from "../src/engine/factoryScene.ts";
+import { InteractionController, type Touch } from "../src/engine/interaction.ts";
+import { TIERS, type QualityTier } from "../src/engine/quality.ts";
+import { SceneManager } from "../src/engine/sceneManager.ts";
+import { GameEventBus } from "../src/game/events.ts";
+import { snapshot } from "../src/game/factoryState.ts";
+import { advance, initial, MAX_STAFF, products, type Game } from "../src/workshop.ts";
+
+const params = new URLSearchParams(location.search);
+const tier = (TIERS as string[]).includes(params.get("tier") ?? "")
+  ? (params.get("tier") as QualityTier)
+  : "MEDIUM";
+const state = params.get("state") ?? "running";
+const intro = params.get("intro") !== "0";
+
+/** Gerçek komut dizisiyle durum: atölye kurulur, ekip atanır, üretim başlar. */
+function build(now: number): Game {
+  let t = now - 3_600_000;
+  let g = initial(t);
+  const run = (cmd: Parameters<typeof advance>[1], arg?: Parameters<typeof advance>[3]) =>
+    (g = advance(g, cmd, (t += 10), arg));
+  if (state === "empty") return g;
+  run("buy", 6);
+  for (let i = 0; i < 3; i++) run("hire");
+  run("assign");
+  run("assign");
+  // Önceki partiler bitti ve depoya girdi.
+  run("start", 1);
+  t = g.ready;
+  run("finish");
+  run("start", 1);
+  t = g.ready;
+  run("finish");
+  if (state === "idle") return g;
+  if (state === "blocked") {
+    run("unassign");
+    run("unassign");
+    return g;
+  }
+  // Süren parti: birkaç saniye önce başladı (gerçek süre: 1 parti, 2 kişilik ekip).
+  g = advance(g, "start", now - 3000, 1);
+  if (state === "broken")
+    return { ...g, plants: { textile: { wear: 10, technology: 1, queue: 0 }, food: { wear: 3, technology: 2, queue: 1 } } } as Game;
+  return g;
+}
+
+const canvas = document.getElementById("scene") as HTMLCanvasElement;
+const dpr = Math.min(window.devicePixelRatio || 1, 3);
+const gl = canvas.getContext("webgl2", { antialias: tier === "HIGH", powerPreference: "low-power" });
+if (!gl) throw new Error("WebGL2 yok");
+const width = canvas.clientWidth,
+  height = canvas.clientHeight;
+canvas.width = Math.round(width * dpr);
+canvas.height = Math.round(height * dpr);
+
+let game = build(Date.now());
+const bus = new GameEventBus();
+bus.sync(game, Date.now());
+const mgr = new SceneManager({ gl, canvas, width, height, pixelRatio: dpr }, tier);
+// Profil çözünürlük sınırı (uygulamada GLView ölçeklemesiyle aynı).
+mgr.resize(width, height, Math.min(dpr, [1, 1.5, 2][TIERS.indexOf(tier)]));
+const world = new FactoryScene({ tier, products, maxStaff: MAX_STAFF, pixelRatio: dpr });
+world.apply(snapshot(game));
+if (intro) world.camera.intro(performance.now());
+const events: string[] = [];
+bus.on("*", (e) => {
+  events.push(e.type);
+  world.onEvent(e);
+  mgr.requestRender();
+});
+let selected: string | null = null;
+const input = new InteractionController(
+  world.camera,
+  (x, y) => world.pick(x, y),
+  (hit) => {
+    selected = hit ? hit.kind + ":" + hit.id : null;
+    world.select(hit, performance.now());
+  },
+);
+input.setViewport(width, height);
+input.onChange = () => mgr.requestRender();
+mgr.setWorld(world);
+mgr.start();
+
+// Pointer olayları -> Touch listesi (uygulamadaki responder köprüsünün tarayıcı karşılığı).
+const pointers = new Map<number, Touch>();
+const list = () => [...pointers.values()];
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { id: e.pointerId, x: e.offsetX, y: e.offsetY });
+  input.begin(list(), e.timeStamp);
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { id: e.pointerId, x: e.offsetX, y: e.offsetY });
+  input.move(list(), e.timeStamp);
+});
+const up = (e: PointerEvent) => {
+  if (!pointers.delete(e.pointerId)) return;
+  input.end(list(), e.timeStamp);
+};
+canvas.addEventListener("pointerup", up);
+canvas.addEventListener("pointercancel", up);
+document.addEventListener("visibilitychange", () => (document.hidden ? mgr.stop() : mgr.start()));
+
+// Test kancası.
+(window as unknown as Record<string, unknown>).__scene = {
+  ready: true,
+  mgr,
+  world,
+  tier,
+  stats: () => ({ ...mgr.stats(), selected, events, status: world.snapshot?.status, progress: world.progress, target: world.camera.target, zoom: world.camera.zoom, active: mgr.active }),
+  /** Dünya noktasının ekran (CSS piksel) konumu. */
+  screenOf: (x: number, y: number, z: number) => {
+    const v = world.camera.camera.position.clone().set(x, y, z).project(world.camera.camera);
+    return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
+  },
+  /** Gerçek motor komutu: üretimi bitirir (süre dolmuş gibi). */
+  finish: () => {
+    const now = Math.max(Date.now(), game.ready);
+    game = advance(game, "finish", now);
+    bus.sync(game, now);
+    world.apply(snapshot(game));
+    mgr.requestRender();
+    return game.goods.chair.qty;
+  },
+  pause: () => mgr.stop(),
+  resume: () => {
+    world.animation.resume();
+    mgr.start();
+  },
+  dispose: () => {
+    mgr.dispose();
+    return { leftover: mgr.leftover, assets: world.assets.stats() };
+  },
+};
