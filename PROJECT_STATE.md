@@ -1,18 +1,18 @@
 # FABRİKATÖR çalışma durumu
 
-**Aşama 02: hibrit oyun motoru ve 3B mimari.** Dal `claude/fabrikator-phase-02-engine-t47nth`. Devam noktası için `git log` ve PR kontrollerini oku.
+**Aşama 03: premium oyun arayüzü (UI/UX).** Dal `claude/fabrikator-ui-ux-overhaul-9pa27l`. Devam noktası için `git log` ve PR kontrollerini oku.
 
-- Grafik: three.js 0.187.0 + expo-gl ~58.0.4, zorunlu (imperative) sahne sınıfları. Ayrıntı ve kurallar: `docs/GRAPHICS.md`.
-- Fabrikam ekranı üstünde etkileşimli izometrik 3B atölye: kamera (kaydır, iki parmak, odak, açılış, sınır), dokunarak seçim, kalite seçimi (Otomatik/Düşük/Orta/Yüksek/Kapalı).
-- Sahne gerçek kaydı okur (`snapshot`); üretim süresi, bant, depo, ekip, ham madde ve makine seviyesi kayıttan gelir. Ekonomi, SQLite kaydı ve hareket defteri değişmedi.
-- Olay hattı oturumda (`useAtolye().events`): 12 olay türü, revizyon kimliğiyle tekrarsız.
-- Sistem emojileri kaldırıldı; sekme ve hedef ikonları özgün SVG (`src/icons.tsx`).
-- Varlık kaydı ve lisanslar: `assets/3d/manifest.json`.
+- Tasarım sistemi `src/design/*` (tokenlar, Barlow OFL fontları, 60 özgün SVG ikon, oyun bileşenleri, ekran iskeleti, sekme çubuğu, açılış menüsü). Kullanım: `docs/DESIGN_SYSTEM.md`. Eski `src/ui.tsx` API'si uyumluluk katmanı olarak duruyor.
+- Navigasyon: 5 sekme (Fabrika, Üretim, Şirket, Görevler, Mağaza). Alt ekranlar (Tedarik, Satış, Siparişler, Personel ve makine, Finans, Banka, Ayarlar, Ürün detayı) üst sekmeyi aktif gösterir. `href: null` kaldırıldı (expo-router 58'de rotayı erişilemez yapıyordu; main'de Siparişler/Finans/Banka açılmıyordu).
+- Açılış menüsü: tek şirket/tek kayıt. "Şirketini kur" yalnız ad ve amblem yazar (kv-store); ekonomi kaydı silinmez, sıfırlama yok.
+- Üretim danışmanı (`src/game/advisor.ts`): ürün başına durum, engel, çözüm rotası, parti teklifi (maliyet/gelir/kâr/süre), sipariş ihtiyacı, öneri. Motorun `start` sınırıyla testte eşleşir.
+- İlerleme (`src/game/progression.ts`): şirket seviyesi (itibar), sıradaki ürün hattı ve koşulları, gösterim amaçlı hedefler. Olmayan sektör gösterilmez.
+- Geri bildirim: `GameButton` durumları (işleniyor/başarılı/başarısız/kilitli), oturumda tek işlem kilidi, olay → toast + bildirim merkezi (okundu, birleştirme, 40 kayıt) + ses (prosedürel WAV, expo-audio) + titreşim; kritik uyarılar kayıttan türetilir. Tercihler ve "hareketi azalt" uygulanır.
+- Mağaza yalnız vitrin: ödeme yok, fiyat/satın alma/ödül gösterilmez.
+- Ekonomi, SQLite kaydı, hareket defteri ve 3B motor değişmedi. Olay verisine yalnız `cash` farkı eklendi (satış bildirimi için).
 
-Eşzamanlı geliştirme: Codex `feat/production-tycoon` (PR #11) açık; sanayi hatları, bakım ve araştırma orada. Bu aşama o dalı birleştirmedi. Sahne `plants`/`research` alanlarını isteğe bağlı okur; PR #11 birleşince arıza ve araştırma olayları kendiliğinden çalışır. Birleştirmede `package-lock.json`, `PROJECT_STATE.md`, `QA_REPORT.md`, `app/_layout.tsx`, `app/fabrikam.tsx`, `src/session.tsx` çakışabilir; ikisinin içeriği korunmalı.
+Eşzamanlı geliştirme: Codex `feat/production-tycoon` (PR #11) açık ve birleştirilmedi. O dal birleşirken çakışma beklenen dosyalar: `package.json`/`package-lock.json` (ikisi de `expo-audio` ekliyor), `app/_layout.tsx`, `app/sirket.tsx`, `app/fabrikam.tsx`, `app/finans.tsx`, `app/uretim.tsx`, `src/ui.tsx`, `src/session.tsx`, `PROJECT_STATE.md`, `QA_REPORT.md`; `app/ayarlar.tsx` iki dalda da yeni. PR #11 ekranları (`sanayi`, `borsa`, `hedefler`, `gizlilik`) `src/ui.tsx` uyumluluk API'siyle derlenir; rotaları `_layout` HIDDEN listesine ve `TabBar.PARENT` eşlemesine eklenmeli, `href: null` kullanılmamalı.
 
-Aşama 03 devam noktası: Blender/GLB veya geliştirilmiş prosedürel modellerle görsel kalite, işçi çiziminde instancing (çizim çağrısının yarısı işçiler), sanayi hatları için ayrı sahne/harita, olaylara ses ve haptik aboneliği, fiziksel iPhone'da kare hızı ve pil ölçümü.
-
-Açık iş: `ios-scene` Maestro akışının düzeltilmiş hâli (790924c) runner kapasitesi nedeniyle koşmadı; ilk iş olarak yeniden çalıştır ve üretim sahnesinin iOS görüntüsünü al.
+Sonraki adım önerisi (başlatılmadı): fiziksel iPhone'da görsel/hız doğrulaması, PR #11 entegrasyonu, ikinci dil sözlüğü.
 
 Doğrulama kanıtları: `QA_REPORT.md`.
