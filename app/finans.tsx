@@ -37,7 +37,7 @@ const KIND: Record<string, [string, IconName]> = {
 
 /** Yatay oran çubuğu (gelir/gider kalemleri). */
 function Bar({ label, value, max, tone }: { label: string; value: number; max: number; tone: string }) {
-  const w = max > 0 ? Math.max(0.02, Math.min(1, Math.abs(value) / max)) : 0;
+  const w = max > 0 && value !== 0 ? Math.max(0.02, Math.min(1, Math.abs(value) / max)) : 0;
   return (
     <View style={{ gap: 4 }} accessible accessibilityLabel={label + ": " + moneyShort(value)}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>

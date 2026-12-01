@@ -173,8 +173,8 @@ export function Screen({
                 {overline.toLocaleUpperCase("tr-TR")}
               </Txt>
             ) : null}
-            <Txt variant="h1" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
-              {title?.toLocaleUpperCase("tr-TR")}
+            <Txt variant={back ? "h2" : "h1"} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
+              {back ? title : title?.toLocaleUpperCase("tr-TR")}
             </Txt>
           </View>
           {right ?? (

@@ -83,7 +83,7 @@ export default function Tasks() {
                 style={({ pressed }) => [styles.line, !u.open && { borderStyle: "dashed" }, pressed && { transform: [{ scale: 0.97 }] }]}
               >
                 <ProductArt id={id} size={68} locked={!u.open} plate={false} />
-                <Txt variant="label" numberOfLines={1} color={u.open ? color.text : color.muted}>{u.name}</Txt>
+                <Txt variant="label" numberOfLines={2} color={u.open ? color.text : color.muted} style={{ textAlign: "center" }}>{u.name}</Txt>
                 <Pill text={u.open ? "Açık" : "%" + Math.round(u.progress * 100)} tone={u.open ? "good" : "accent"} icon={u.open ? "check" : "lock"} />
               </Pressable>
             );

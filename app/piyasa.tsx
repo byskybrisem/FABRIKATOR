@@ -36,13 +36,17 @@ export default function Market() {
                   <Txt variant="h3">{r.name}</Txt>
                   <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
                     <Txt variant="h2" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{money(q.price)}</Txt>
-                    <Pill
-                      text={(change >= 0 ? "+" : "−") + Math.abs(Math.round(change * 100)) + "%"}
-                      tone={change > 0 ? "good" : change < 0 ? "bad" : "neutral"}
-                      icon={change >= 0 ? "arrowUp" : "arrowDown"}
-                    />
+                    {Math.round(change * 100) ? (
+                      <Pill
+                        text={(change > 0 ? "+%" : "−%") + Math.abs(Math.round(change * 100))}
+                        tone={change > 0 ? "good" : "bad"}
+                        icon={change > 0 ? "arrowUp" : "arrowDown"}
+                      />
+                    ) : (
+                      <Pill text="Liste fiyatı" tone="neutral" />
+                    )}
                   </View>
-                  <Txt variant="small" color={color.muted}>liste fiyatına göre · adet başı</Txt>
+                  <Txt variant="small" color={color.muted}>adet başı toptan fiyat</Txt>
                 </View>
               </View>
               <StatGrid>
