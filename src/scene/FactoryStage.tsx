@@ -55,7 +55,7 @@ export function FactoryStage({ height: wanted }: { height?: number }) {
       )}
       <View pointerEvents="box-none" style={styles.overlay}>
         <View style={styles.topRow} pointerEvents="box-none">
-          <View style={styles.status} accessible accessibilityRole="text" accessibilityLabel={statusText(g, now)}>
+          <View testID={"stage-" + status} style={styles.status} accessible accessibilityRole="text" accessibilityLabel={statusText(g, now)}>
             <View style={[styles.lamp, { backgroundColor: STATUS_TONE[status] }]} />
             <Txt variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
               {statusText(g, now)}
