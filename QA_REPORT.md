@@ -12,6 +12,10 @@ Yerel (Linux konteyner, Node 22.23):
 
 Ekran görüntüleri (gerçek WebGL çizimi): `docs/images/scene-running-high.jpg`, `scene-focus-machine.jpg`, `scene-breakdown.jpg`, `scene-running-low.jpg`.
 
-iOS: `.github/workflows/ios-scene.yml` (macOS, Expo prebuild, CocoaPods, imzasız Release simülatör derlemesi, Maestro Fabrikam akışı). Sonuç PR kontrolünde.
+iOS (`.github/workflows/ios-scene.yml`, macOS 26, iOS 26.5 simülatör, iPhone 17 Pro):
+- Expo prebuild, CocoaPods ve expo-gl yerel modül bağlantısı geçti. İmzasız Release simülatör derlemesi iki koşuda başarılı (yaklaşık 50 dk), uygulama kuruldu ve açıldı.
+- Fabrikam ekranında 3B sahne simülatörde çizildi: `docs/images/ios-sim-fabrikam.jpg` (açılış geçişi sırasında). Sekme ikonları SVG, emoji yok.
+- Maestro akışı tam geçmedi: ilk koşuda sekme etiketi seçicisi, ikincisinde sekme çubuğundan başlayan kaydırma. İkisi de düzeltildi (790924c). Üçüncü koşu GitHub macOS runner kapasitesi nedeniyle başlamadı. Üretim başlatılmış sahnenin iOS görüntüsü bu yüzden yok.
+- Simülatör GL'i CI'da yazılım çizimiyle yavaş; cihaz performansı hakkında bilgi vermez.
 
 Doğrulanamayan: fiziksel iPhone'da çizim, pil tüketimi ve ısınma; imzalı App Store derlemesinde expo-gl (EAS iş akışı elle tetiklenir, bu aşamada çalıştırılmadı).

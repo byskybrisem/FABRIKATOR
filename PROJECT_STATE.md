@@ -13,4 +13,6 @@ Eşzamanlı geliştirme: Codex `feat/production-tycoon` (PR #11) açık; sanayi 
 
 Aşama 03 devam noktası: Blender/GLB veya geliştirilmiş prosedürel modellerle görsel kalite, işçi çiziminde instancing (çizim çağrısının yarısı işçiler), sanayi hatları için ayrı sahne/harita, olaylara ses ve haptik aboneliği, fiziksel iPhone'da kare hızı ve pil ölçümü.
 
+Açık iş: `ios-scene` Maestro akışının düzeltilmiş hâli (790924c) runner kapasitesi nedeniyle koşmadı; ilk iş olarak yeniden çalıştır ve üretim sahnesinin iOS görüntüsünü al.
+
 Doğrulama kanıtları: `QA_REPORT.md`.
