@@ -17,7 +17,8 @@ appId: com.fabrikator.oyun
 - tapOn:
     id: "menu-name"
 - inputText: "Demir Mobilya"
-- hideKeyboard
+# iOS'ta hideKeyboard güvenilmez; tek satırlı alan "Done" ile kapanır (blurOnSubmit).
+- pressKey: Enter
 - takeScreenshot: menu-found
 - tapOn:
     id: "menu-start"

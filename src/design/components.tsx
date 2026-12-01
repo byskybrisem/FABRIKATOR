@@ -22,7 +22,7 @@ import {
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, type IconName } from "./icons";
-import { color, motion, radius, space, tone as tones, touch, type, type Tone } from "./tokens";
+import { color, motion, radius, space, splitColor, tone as tones, touch, type, type Tone } from "./tokens";
 import { usePrefs } from "../prefs";
 import { hapticFor, playSound } from "../feedback/cues";
 import { EMBLEM_COLORS, type Emblem as EmblemName } from "../prefsModel";
@@ -99,18 +99,33 @@ export function AnimatedNumber({
 
 // ---------- Yüzeyler ----------
 
-/** Dikey ışık geçişi: panellere metal/derinlik hissi veren ince parlama. */
+/** Dikey ışık geçişi: panellere metal/derinlik hissi veren ince parlama. Boyut ölçülerek
+ *  piksel olarak verilir (iOS'ta yüzde genişlik güvenilir değil). */
 export function Sheen({ from = "rgba(255,255,255,0.06)", to = "rgba(255,255,255,0)", id }: { from?: string; to?: string; id: string }) {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const a = splitColor(from),
+    b = splitColor(to);
   return (
-    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" preserveAspectRatio="none">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={from} />
-          <Stop offset="1" stopColor={to} />
-        </LinearGradient>
-      </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    <View
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (!size || size.w !== width || size.h !== height) setSize({ w: width, h: height });
+      }}
+    >
+      {size && size.w > 0 && size.h > 0 ? (
+        <Svg width={size.w} height={size.h}>
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={a.hex} stopOpacity={a.opacity} />
+              <Stop offset="1" stopColor={b.hex} stopOpacity={b.opacity} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width={size.w} height={size.h} fill={`url(#${id})`} />
+        </Svg>
+      ) : null}
+    </View>
   );
 }
 

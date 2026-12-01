@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { advance, initial, lotsOf, products } from "../src/workshop.ts";
 import { money, moneyShort, moneyDelta, count, duration, clock, percent } from "../src/design/format.ts";
-import { color, contrast, tone } from "../src/design/tokens.ts";
+import { color, contrast, splitColor, tone } from "../src/design/tokens.ts";
 import { blockers, nextStep, orderNeed, plan, quote, recommend, ROUTES } from "../src/game/advisor.ts";
 import { goals, levelInfo, nextUnlock, unlockOf } from "../src/game/progression.ts";
 import { alerts, noticeFor, NoticeLog } from "../src/game/notifications.ts";
@@ -204,4 +204,12 @@ test("bildirim: satış bildirimi kasaya giren gerçek tutarı gösterir", () =>
   bus.sync(g, now);
   assert.equal(n.title, t.notice.sold);
   assert.equal(n.parts[1], moneyDelta(g.cash - before) + " kasaya");
+});
+
+test("SVG geçiş rengi: rgba alfası stopOpacity olarak ayrılır (iOS beyaz kutu hatası)", () => {
+  assert.deepEqual(splitColor("rgba(255,255,255,0.28)"), { hex: "#ffffff", opacity: 0.28 });
+  assert.deepEqual(splitColor("rgba(90, 169, 255, 0)"), { hex: "#5aa9ff", opacity: 0 });
+  assert.deepEqual(splitColor("rgb(7,11,18)"), { hex: "#070b12", opacity: 1 });
+  assert.deepEqual(splitColor("#F2A23A"), { hex: "#F2A23A", opacity: 1 });
+  for (const k of Object.keys(tone)) assert.ok(splitColor(tone[k].bg).opacity < 1, k);
 });

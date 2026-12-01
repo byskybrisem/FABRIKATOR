@@ -132,3 +132,12 @@ export function contrast(a: string, b: string) {
   const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 }
+
+/** "rgba(r,g,b,a)" veya "#rrggbb" → hex + opaklık. react-native-svg (iOS) `stopColor`
+ *  içindeki rgba alfasını uygulamaz; opaklık ayrı `stopOpacity` olarak verilmelidir. */
+export function splitColor(c: string): { hex: string; opacity: number } {
+  const m = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/);
+  if (!m) return { hex: c, opacity: 1 };
+  const hex = "#" + [m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, "0")).join("");
+  return { hex, opacity: m[4] === undefined ? 1 : Number(m[4]) };
+}
