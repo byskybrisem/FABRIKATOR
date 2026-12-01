@@ -1,64 +1,144 @@
-import { Text } from "react-native";
+// Tedarik ve depo: ham madde alımı (ürün partisine göre), stoklar ve mamul deposu.
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { useAtolye } from "../src/session";
-import { Action, Card, Note, Stat, Stats, Page, cash, c, s } from "../src/ui";
-import {
-  available,
-  catalog,
-  lotsOf,
-  products,
-  unlocked,
-  SALVAGE_PERCENT,
-} from "../src/workshop";
-export default function Stock() {
-  const { g, execute } = useAtolye();
-  const open = products.filter((p) => unlocked(g, p));
+import { Screen } from "../src/design/Screen";
+import { Chip, Empty, GameButton, Note, Panel, Pill, ProductArt, Txt } from "../src/design/components";
+import { count, money, moneyShort } from "../src/design/format";
+import { color, radius, space } from "../src/design/tokens";
+import { ROUTES } from "../src/game/advisor";
+import { available, catalog, lotsOf, materials, products, unlocked, SALVAGE_PERCENT, type MaterialId, type ProductId } from "../src/workshop";
+
+const QTY = [1, 2, 5];
+
+function MaterialTile({ id }: { id: MaterialId }) {
+  const { g } = useAtolye();
+  const s = g.materials[id];
   return (
-    <Page title="Depo">
-      <Card title="Ham madde">
-        <Stats>
-          <Stat label="TAHTA" value={g.materials.board.qty} hint="adet" />
-          <Stat label="BAĞLANTI SETİ" value={g.materials.kit.qty} hint="set" />
-        </Stats>
-        <Note>
-          Stok maliyeti: {cash(g.materials.board.cost + g.materials.kit.cost)}
-        </Note>
-        {open.map((p) => (
-          <Action
-            key={p}
-            label={
-              catalog[p].name + " partisi al · " + cash(catalog[p].materials)
-            }
-            disabled={g.cash < catalog[p].materials}
-            onPress={() => execute("buy", { product: p })}
-          />
-        ))}
-        <Action
-          kind="ghost"
-          label={
-            "Bir sandalye partisi malzemesini elden çıkar · %" + SALVAGE_PERCENT
-          }
-          disabled={lotsOf(g, "chair") < 1}
-          onPress={() => execute("salvage", { product: "chair" })}
-        />
-      </Card>
-      <Card title="Mamul deposu">
-        {products.map((p) => (
-          <Stats key={p}>
-            <Stat
-              label={catalog[p].name.toUpperCase()}
-              value={g.goods[p].qty}
-              hint={available(g, p) + " satılabilir"}
-              tone={g.goods[p].qty ? "accent" : "text"}
-            />
-            <Stat label="STOK DEĞERİ" value={cash(g.goods[p].cost)} />
-          </Stats>
-        ))}
-        {!products.some((p) => g.goods[p].qty) && (
-          <Text style={s.note}>
-            Henüz mamul yok. Üretim sekmesinden bir parti başlat.
-          </Text>
-        )}
-      </Card>
-    </Page>
+    <View style={styles.tile} accessible accessibilityLabel={materials[id].name + ": " + s.qty + " " + materials[id].unit}>
+      <ProductArt id={id} size={64} />
+      <View style={{ flex: 1 }}>
+        <Txt variant="micro" color={color.muted}>{materials[id].name.toLocaleUpperCase("tr-TR")}</Txt>
+        <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{count(s.qty)}</Txt>
+        <Txt variant="small" color={color.muted}>
+          {s.qty ? "ort. " + money(Math.round(s.cost / s.qty)) + " / " + materials[id].unit : "liste " + money(materials[id].price)}
+        </Txt>
+      </View>
+    </View>
   );
 }
+
+function Supply({ id, highlight }: { id: ProductId; highlight: boolean }) {
+  const { g, execute } = useAtolye();
+  const [qty, setQty] = useState(1);
+  const r = catalog[id];
+  const cost = qty * r.materials;
+  return (
+    <Panel kind={highlight ? "accent" : "plate"} testID={"supply-" + id}>
+      <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
+        <ProductArt id={id} size={64} />
+        <View style={{ flex: 1, gap: 2 }}>
+          {highlight ? <Pill text="Bu ürün için gerekli" tone="accent" icon="production" /> : null}
+          <Txt variant="h3">{r.name} malzemesi</Txt>
+          <Txt variant="small" color={color.muted}>
+            Parti başına {r.boards} tahta + {r.kits} bağlantı seti · stokla {lotsOf(g, id)} parti
+          </Txt>
+        </View>
+      </View>
+      <View style={styles.chips}>
+        {QTY.map((n) => (
+          <Chip key={n} label={n + " parti"} active={qty === n} onPress={() => setQty(n)} />
+        ))}
+      </View>
+      <GameButton
+        testID={"buy-" + id}
+        label={qty + " partilik malzeme al"}
+        sub={money(cost)}
+        icon="raw"
+        successLabel="Ham madde alındı"
+        locked={g.cash < cost ? "Kasada " + money(cost) + " gerekli; kasa " + money(g.cash) + "." : undefined}
+        onPress={() => execute("buy", { product: id, qty })}
+      />
+    </Panel>
+  );
+}
+
+export default function Stock() {
+  const { g, execute } = useAtolye();
+  const params = useLocalSearchParams<{ product?: string }>();
+  const focus = products.includes(params.product as ProductId) ? (params.product as ProductId) : null;
+  const open = products.filter((p) => unlocked(g, p));
+  const ordered = focus ? [focus, ...open.filter((p) => p !== focus)] : open;
+  const goods = products.filter((p) => g.goods[p].qty > 0);
+  return (
+    <Screen title="Tedarik ve depo" overline="Ham madde · stok" back={ROUTES.production} testID="screen-supply">
+      <Panel overline="Ham madde deposu" title={"Stok değeri " + moneyShort(g.materials.board.cost + g.materials.kit.cost)} icon="warehouse">
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <MaterialTile id="board" />
+          <MaterialTile id="kit" />
+        </View>
+      </Panel>
+      {ordered.map((p) => (
+        <Supply key={p} id={p} highlight={p === focus} />
+      ))}
+      <Panel overline="Mamul deposu" title={count(goods.reduce((s, p) => s + g.goods[p].qty, 0)) + " ürün"} icon="crate">
+        {goods.length ? (
+          goods.map((p) => (
+            <View key={p} style={styles.good}>
+              <ProductArt id={p} size={52} />
+              <View style={{ flex: 1 }}>
+                <Txt variant="bodyStrong">{catalog[p].name}</Txt>
+                <Txt variant="small" color={color.muted}>
+                  {available(g, p)} satılabilir{g.goods[p].reserved ? " · " + g.goods[p].reserved + " siparişe ayrıldı" : ""}
+                </Txt>
+              </View>
+              <View style={{ alignItems: "flex-end" }}>
+                <Txt variant="h3" style={{ fontVariant: ["tabular-nums"] }}>{g.goods[p].qty}</Txt>
+                <Txt variant="micro" color={color.muted}>{moneyShort(g.goods[p].cost)}</Txt>
+              </View>
+            </View>
+          ))
+        ) : (
+          <Empty icon="crate" title="Depo boş" text="Üretim bitince ürünler burada görünür." />
+        )}
+      </Panel>
+      <Panel overline="Nakit sıkışırsa" title="Malzemeyi elden çıkar" icon="money" kind="danger">
+        <Note icon="alert" tone="bad">
+          Bir sandalye partisi malzemesi kayıtlı maliyetinin %{SALVAGE_PERCENT}'ına satılır. Aradaki fark zarar yazılır.
+        </Note>
+        <GameButton
+          label="Bir partiyi elden çıkar"
+          variant="danger"
+          size="md"
+          icon="close"
+          locked={lotsOf(g, "chair") < 1 ? "Elden çıkarılacak sandalye partisi malzemesi yok." : undefined}
+          onPress={() => execute("salvage", { product: "chair" })}
+        />
+      </Panel>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  tile: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    padding: space.sm,
+    borderRadius: radius.sm,
+    backgroundColor: color.inset,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  chips: { flexDirection: "row", gap: space.sm },
+  good: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    paddingVertical: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: color.line,
+  },
+});

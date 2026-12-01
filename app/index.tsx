@@ -1,147 +1,196 @@
-import { Text, View } from "react-native";
+// Fabrika: canlı 3B sahne + üretim paneli + sıradaki adım + hızlı erişim.
+import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
-import { Factory } from "../src/Factory";
-import { Icon } from "../src/icons";
 import { useAtolye } from "../src/session";
-import { Action, Card, Line, Page, Progress, c, cash, s } from "../src/ui";
-import { catalog } from "../src/catalog";
-import { available, cycle, lotsOf, products, profit } from "../src/workshop";
-import type { Game } from "../src/workshop";
+import { FactoryStage } from "../src/scene/FactoryStage";
+import { Screen } from "../src/design/Screen";
+import { GameButton, GuideCard, Meter, Panel, Pill, ProductArt, Stat, StatGrid, Txt } from "../src/design/components";
+import { Icon, type IconName } from "../src/design/icons";
+import { clock, count, moneyShort } from "../src/design/format";
+import { color, radius, space } from "../src/design/tokens";
+import { nextStep, plan, recommend, ROUTES } from "../src/game/advisor";
+import { activeGoal } from "../src/game/progression";
+import { progress, snapshot } from "../src/game/factoryState";
+import { useFeedback } from "../src/feedback/FeedbackProvider";
+import { NOTICE_ICON } from "../src/feedback/noticeIcons";
+import { noticeBody } from "../src/game/notifications";
+import { available, catalog, products, seats } from "../src/workshop";
 
-type Step = {
-  stage: "buy" | "start" | "collect" | "sell";
-  title: string;
-  text: string;
-  label: string;
-  path: string;
-};
-function nextStep(g: Game): Step {
-  if (g.job)
-    return {
-      stage: "collect",
-      title: "Üretim sürüyor",
-      text: "Hat çalışıyor. Bitince mamuller depoya girer.",
-      label: "Üretimi izle",
-      path: "/uretim",
-    };
-  if (products.some((p) => available(g, p)))
-    return {
-      stage: "sell",
-      title: "Satış zamanı",
-      text: "Depoda ürün var. Toptancıya sat, kasayı büyüt.",
-      label: "Toptancı teklifine git",
-      path: "/piyasa",
-    };
-  if (!lotsOf(g, "chair"))
-    return {
-      stage: "buy",
-      title: "Ham madde al",
-      text: "Üretim için önce tahta ve bağlantı seti gerekir.",
-      label: "Depoya git",
-      path: "/depo",
-    };
-  if (!g.workers)
-    return {
-      stage: "start",
-      title: "Çalışanı hatta ata",
-      text: "Hat, çalışan olmadan çalışmaz.",
-      label: "Fabrikam'a git",
-      path: "/fabrikam",
-    };
-  return {
-    stage: "start",
-    title: "Üretimi başlat",
-    text: "Malzeme ve çalışan hazır. Hattı çalıştır.",
-    label: "Üretim emri ver",
-    path: "/uretim",
-  };
-}
-/** Yalnızca gösterim: oyunun durumundan türetilen hedefler; ödül veya kural eklemez. */
-const goals: [string, (g: Game) => boolean][] = [
-  ["İlk satışını yap", (g) => g.sold > 0],
-  ["İkinci çalışanı al", (g) => g.staff >= 2],
-  ["Makineyi 2. seviyeye çıkar", (g) => g.level >= 2],
-  ["İlk müşteri siparişini teslim et", (g) => g.delivered > 0],
-  ["Net kâra geç", (g) => profit(g) > 0],
-];
-export default function Dashboard() {
-  const { g, now } = useAtolye();
-  const step = nextStep(g);
-  const job = g.jobProduct || "chair";
-  const total = g.job
-    ? cycle(
-        g.level,
-        Math.max(1, g.job / catalog[job].batch),
-        g.workers || 1,
-        job,
-      )
-    : 0;
-  const left = Math.max(0, g.ready - now);
-  const done = goals.filter(([, ok]) => ok(g)).length;
-  const goal = goals.find(([, ok]) => !ok(g));
-  const net = profit(g);
+const go = (path: string) => router.navigate(path as never);
+
+function Quick({ icon, label, value, path, badge }: { icon: IconName; label: string; value: string; path: string; badge?: number }) {
   return (
-    <Page title="Ana Panel">
-      <View style={s.hero}>
-        <Text style={{ color: c.muted, fontWeight: "700" }}>KASA</Text>
-        <Text style={s.big}>{cash(g.cash)}</Text>
-        <Text style={{ color: net >= 0 ? c.good : c.bad, fontWeight: "700" }}>
-          Net kâr {cash(net)}
-        </Text>
-        <Factory stage={step.stage} pulse={Math.floor(now / 500)} />
-        {g.job ? (
-          <View style={{ gap: 6 }}>
-            <Progress value={total ? 1 - left / total : 0} />
-            <Text style={{ color: c.muted }}>
-              {g.job} {catalog[job].name.toLowerCase()} ·{" "}
-              {Math.ceil(left / 1000)} sn kaldı
-            </Text>
-          </View>
-        ) : null}
+    <Pressable
+      testID={"quick-" + path.slice(1)}
+      accessibilityRole="button"
+      accessibilityLabel={label + ", " + value}
+      onPress={() => go(path)}
+      style={({ pressed }) => [styles.quick, pressed && { backgroundColor: color.surfaceHi, transform: [{ scale: 0.97 }] }]}
+    >
+      <View style={styles.quickIcon}>
+        <Icon name={icon} size={22} color={color.accent} accent={color.text} />
+        {badge ? <View style={styles.quickBadge}><Txt variant="micro" color={color.onAccent}>{String(badge)}</Txt></View> : null}
       </View>
-      <View style={[s.card, { borderColor: c.accent }]}>
-        <Text style={{ color: c.accent, fontWeight: "800", letterSpacing: 1 }}>
-          SIRADAKİ ADIM
-        </Text>
-        <Text style={s.h1}>{step.title}</Text>
-        <Text style={{ color: c.muted, fontSize: 15 }}>{step.text}</Text>
-        <Action
-          label={step.label}
-          onPress={() => router.push(step.path as never)}
-        />
-      </View>
-      <Card title={"Hedefler " + done + "/" + goals.length}>
-        <Progress value={done / goals.length} color={c.good} />
-        {goals.map(([name, ok]) => (
-          <View
-            key={name}
-            style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-          >
-            <Icon
-              size={17}
-              name={ok(g) ? "done" : name === goal?.[0] ? "next" : "todo"}
-              color={ok(g) ? c.good : name === goal?.[0] ? c.accent : c.muted}
-            />
-            <Text
-              style={{
-                color: ok(g) ? c.good : name === goal?.[0] ? c.text : c.muted,
-                fontWeight: name === goal?.[0] ? "800" : "500",
-                fontSize: 15,
-              }}
-            >
-              {name}
-            </Text>
-          </View>
-        ))}
-      </Card>
-      <Card title="Atölye">
-        <Line
-          label="Personel"
-          value={g.workers + " hatta · " + (g.staff - g.workers) + " boşta"}
-        />
-        <Line label="Makine seviyesi" value={g.level} />
-        <Line label="Müşteri itibarı" value={g.rep} />
-      </Card>
-    </Page>
+      <Txt variant="label" numberOfLines={1}>{label}</Txt>
+      <Txt variant="small" color={color.muted} numberOfLines={1} style={{ fontVariant: ["tabular-nums"] }}>{value}</Txt>
+    </Pressable>
   );
 }
+
+export default function FactoryHome() {
+  const { g, now } = useAtolye();
+  const { critical } = useFeedback();
+  const snap = snapshot(g);
+  const step = nextStep(g, now);
+  const goal = activeGoal(g);
+  const rec = recommend(g, now);
+  const job = g.jobProduct || "chair";
+  const ratio = progress(snap, now);
+  const stock = products.reduce((s, p) => s + g.goods[p].qty, 0);
+  const sellable = products.reduce((s, p) => s + available(g, p), 0);
+  const recPlan = rec ? plan(g, rec.id, now) : null;
+  return (
+    <Screen hud hero={<FactoryStage />} testID="screen-factory">
+      {critical.map((n) => (
+        <Pressable key={n.id} accessibilityRole="button" onPress={() => go(n.route)} style={styles.alert}>
+          <Icon name={NOTICE_ICON[n.icon]} size={20} color={color.bad} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="bodyStrong">{n.title}</Txt>
+            <Txt variant="small" color={color.textDim}>{noticeBody(n)}</Txt>
+          </View>
+          <Icon name="chevronRight" size={16} color={color.muted} />
+        </Pressable>
+      ))}
+
+      <Panel
+        kind={g.job ? "accent" : "plate"}
+        overline="Üretim hattı"
+        title={g.job ? catalog[job].name : "Hat boşta"}
+        right={<Pill text={g.job ? "Çalışıyor" : snap.status === "blocked" ? "Bekliyor" : "Hazır"} tone={g.job ? "good" : snap.status === "blocked" ? "accent" : "neutral"} />}
+        testID="production-panel"
+      >
+        {g.job ? (
+          <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
+            <ProductArt id={job} size={76} />
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
+                <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{count(g.job)} adet</Txt>
+                <Txt variant="h3" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(g.ready - now)}</Txt>
+              </View>
+              <Meter value={ratio} tone="good" active label="Üretim ilerlemesi" />
+              <Txt variant="small" color={color.muted}>
+                %{Math.round(ratio * 100)} · Bitince depoya girer · Kuyruk 1/1 parti
+              </Txt>
+            </View>
+          </View>
+        ) : rec && recPlan ? (
+          <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
+            <ProductArt id={rec.id} size={76} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Pill text="Önerilen" tone="gold" icon="star" />
+              <Txt variant="h3">{catalog[rec.id].name}</Txt>
+              <Txt variant="small" color={color.muted}>{rec.reason}</Txt>
+              <Txt variant="small" color={recPlan.one.profit >= 0 ? color.good : color.bad} style={{ fontVariant: ["tabular-nums"] }}>
+                Parti başına tahmini kâr {moneyShort(recPlan.one.profit, { sign: true })}
+              </Txt>
+            </View>
+          </View>
+        ) : (
+          <Txt variant="small" color={color.muted}>Üretim ekranından bir ürün seç.</Txt>
+        )}
+        <StatGrid>
+          <Stat icon="crate" label="Depoda" value={count(stock)} hint={count(sellable) + " satılabilir"} />
+          <Stat icon="worker" label="Hat ekibi" value={g.workers + " / " + seats(g.level)} hint={g.staff - g.workers + " boşta"} />
+        </StatGrid>
+        {!g.job ? (
+          <GameButton
+            testID="home-production"
+            label={rec ? catalog[rec.id].name + " üret" : "Üretim ekranı"}
+            icon="production"
+            onPress={() => go(rec ? ROUTES.product(rec.id) : ROUTES.production)}
+          />
+        ) : null}
+      </Panel>
+
+      {step.key !== "running" ? (
+        <GuideCard testID="next-step" step="Sıradaki adım" title={step.title} text={step.text} action={step.action} onAction={() => go(step.route)} />
+      ) : null}
+
+      <View style={styles.quickRow}>
+        <Quick icon="raw" label="Tedarik" value={g.materials.board.qty + " tahta"} path={ROUTES.supply} />
+        <Quick icon="market" label="Satış" value={count(sellable) + " hazır"} path={ROUTES.market} />
+        <Quick icon="orders" label="Siparişler" value={g.orders.length + " açık"} path={ROUTES.orders} badge={g.offers.length} />
+        <Quick icon="worker" label="Personel" value={g.staff + " kişi"} path={ROUTES.staff} />
+      </View>
+
+      {goal ? (
+        <Pressable accessibilityRole="button" onPress={() => go(ROUTES.tasks)} style={styles.goal}>
+          <Icon name="task" size={22} color={color.gold} accent={color.text} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Txt variant="overline" color={color.gold}>SIRADAKİ HEDEF</Txt>
+            <Txt variant="bodyStrong">{goal.label}</Txt>
+            <Meter value={goal.current / goal.target} tone="gold" height={6} ticks={goal.target > 1 ? goal.target : 0} />
+          </View>
+          <Txt variant="label" color={color.muted} style={{ fontVariant: ["tabular-nums"] }}>{goal.current}/{goal.target}</Txt>
+        </Pressable>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  alert: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: "#2A1517",
+    borderWidth: 1,
+    borderColor: "#6B2A2A",
+  },
+  quickRow: { flexDirection: "row", gap: space.sm },
+  quick: {
+    flex: 1,
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: space.md,
+    paddingHorizontal: 4,
+    borderRadius: radius.md,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  quickIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.sm,
+    backgroundColor: color.inset,
+    borderWidth: 1,
+    borderColor: color.line,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  quickBadge: {
+    position: "absolute",
+    top: -6,
+    right: -8,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: color.accent,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  goal: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: "rgba(244,206,91,0.35)",
+  },
+});

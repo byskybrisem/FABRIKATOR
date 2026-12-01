@@ -1,84 +1,68 @@
-import { Text, View } from "react-native";
+// Satış: toptancının bugünkü fiyatı ve talebi; vergi ve nakliye düşülmüş net tahsilat.
+import { router } from "expo-router";
+import { View } from "react-native";
 import { useAtolye } from "../src/session";
-import {
-  Action,
-  Card,
-  Page,
-  Progress,
-  Stat,
-  Stats,
-  c,
-  cash,
-  s,
-} from "../src/ui";
-import {
-  DAY,
-  available,
-  catalog,
-  market,
-  products,
-  unlocked,
-} from "../src/workshop";
+import { Screen } from "../src/design/Screen";
+import { GameButton, Meter, Panel, Pill, ProductArt, Stat, StatGrid, Txt } from "../src/design/components";
+import { clock, money, moneyShort } from "../src/design/format";
+import { color, space } from "../src/design/tokens";
+import { ROUTES } from "../src/game/advisor";
+import { DAY, available, catalog, market, products, unlocked } from "../src/workshop";
+
 export default function Market() {
   const { g, now, execute } = useAtolye();
-  const seconds = Math.ceil(
-    (g.born + market(g, now).day * DAY - Math.max(now, g.last)) / 1000,
-  );
+  const today = market(g, now);
+  const left = g.born + today.day * DAY - Math.max(now, g.last);
   return (
-    <Page title="Piyasa">
-      <View style={s.hero}>
-        <Text style={{ color: c.muted, fontWeight: "700" }}>
-          YENİ TEKLİFE KALAN
-        </Text>
-        <Text style={s.big}>
-          {Math.floor(seconds / 60)} dk {seconds % 60} sn
-        </Text>
-        <Progress value={1 - seconds / (DAY / 1000)} color={c.accent} />
-        <Text style={{ color: c.muted }}>Satış vergisi %5</Text>
-      </View>
+    <Screen title="Satış" overline="Toptancı piyasası" back={ROUTES.company} testID="screen-market">
+      <Panel kind="hero" overline={"Gün " + today.day} title="Yeni fiyat ve talebe kalan" icon="time" right={<Txt variant="h2" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(left)}</Txt>}>
+        <Meter value={1 - left / DAY} tone="accent" ticks={5} label="Gün ilerlemesi" />
+        <Txt variant="small" color={color.muted}>Satış vergisi %5 · nakliye ürün başına · fiyat beş günlük döngüde değişir</Txt>
+      </Panel>
       {products
         .filter((p) => unlocked(g, p) || g.goods[p].qty > 0)
         .map((p) => {
           const r = catalog[p],
             q = market(g, now, p),
-            n = Math.min(q.demand, available(g, p)),
-            net =
-              n * q.price -
-              Math.round(n * q.price * 0.05) -
-              n * r.shippingPerUnit;
+            stock = available(g, p),
+            n = Math.min(q.demand, stock),
+            net = n * q.price - Math.round(n * q.price * 0.05) - n * r.shippingPerUnit;
+          const change = q.price / r.basePrice - 1;
           return (
-            <Card key={p} title={r.name}>
-              <Stats>
-                <Stat
-                  label="FİYAT / ADET"
-                  value={cash(q.price)}
-                  tone="accent"
-                />
-                <Stat label="KALAN TALEP" value={q.demand} hint="bugün" />
-                <Stat
-                  label="SATILABİLİR STOK"
-                  value={available(g, p)}
-                  hint={"nakliye " + cash(r.shippingPerUnit) + " / adet"}
-                />
-                <Stat
-                  label="KASAYA GİRECEK"
-                  value={cash(net)}
-                  tone={n ? "good" : "text"}
-                  hint="vergi ve nakliye düşülmüş"
-                />
-              </Stats>
-              <Action
-                disabled={n === 0}
-                label={
-                  n
-                    ? n + " " + r.acc + " sat · " + cash(net)
-                    : "Satılabilir ürün veya talep yok"
-                }
+            <Panel key={p} testID={"market-" + p}>
+              <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
+                <ProductArt id={p} size={64} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt variant="h3">{r.name}</Txt>
+                  <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
+                    <Txt variant="h2" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{money(q.price)}</Txt>
+                    <Pill
+                      text={(change >= 0 ? "+" : "−") + Math.abs(Math.round(change * 100)) + "%"}
+                      tone={change > 0 ? "good" : change < 0 ? "bad" : "neutral"}
+                      icon={change >= 0 ? "arrowUp" : "arrowDown"}
+                    />
+                  </View>
+                  <Txt variant="small" color={color.muted}>liste fiyatına göre · adet başı</Txt>
+                </View>
+              </View>
+              <StatGrid>
+                <Stat label="Kalan talep" value={String(q.demand)} hint="bugün" icon="market" />
+                <Stat label="Satılabilir" value={String(stock)} hint={"nakliye " + money(r.shippingPerUnit) + " / adet"} icon="crate" />
+              </StatGrid>
+              <GameButton
+                testID={"sell-" + p}
+                label={n ? n + " " + r.acc + " sat" : "Satılacak ürün yok"}
+                sub={n ? "Kasaya +" + moneyShort(net) + " (vergi, nakliye düşülmüş)" : undefined}
+                icon="money"
+                successLabel="Satış tamamlandı"
+                locked={n ? undefined : stock ? "Toptancının bugünkü talebi doldu. Yarın yeni talep gelir." : "Depoda satılabilir " + r.short + " yok. Önce üret."}
                 onPress={() => execute("sell", { product: p, qty: n })}
               />
-            </Card>
+            </Panel>
           );
         })}
-    </Page>
+      <GameButton label="Müşteri siparişlerine bak" variant="secondary" size="md" icon="orders" onPress={() => router.navigate(ROUTES.orders as never)} />
+    </Screen>
   );
 }
+

@@ -17,13 +17,32 @@ export function loadMode(): GraphicsMode {
   }
 }
 
+let current: GraphicsMode | null = null;
+const listeners = new Set<() => void>();
+
 export function saveMode(m: GraphicsMode) {
+  current = m;
   try {
     Storage.setItemSync(KEY, m);
   } catch {
     // Tercih kaydedilemezse oturum boyunca bellekte kalır.
   }
+  listeners.forEach((fn) => fn());
 }
+
+/** Ayarlar ve sahne aynı tercihi paylaşır (useSyncExternalStore). */
+export const graphicsStore = {
+  subscribe(fn: () => void) {
+    listeners.add(fn);
+    return () => {
+      listeners.delete(fn);
+    };
+  },
+  get(): GraphicsMode {
+    if (current === null) current = loadMode();
+    return current;
+  },
+};
 
 export function deviceTier(): QualityTier {
   const { width, height } = Dimensions.get("window");
