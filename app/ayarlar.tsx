@@ -3,9 +3,11 @@ import { useState, useSyncExternalStore } from "react";
 import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
 import * as Linking from "expo-linking";
 import Constants from "expo-constants";
+import { router } from "expo-router";
 import { usePrefs } from "../src/prefs";
+import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { Chip, Emblem, GameButton, Panel, ToggleRow, Txt } from "../src/design/components";
+import { Chip, Emblem, GameButton, Note, Panel, ToggleRow, Txt } from "../src/design/components";
 import { Icon } from "../src/design/icons";
 import { color, font, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
@@ -18,6 +20,19 @@ const open = (url: string) => Linking.openURL(url).catch(() => Alert.alert("Bağ
 
 export default function Settings() {
   const { prefs, update } = usePrefs();
+  const { reset } = useAtolye();
+  /** Sıfırlama yalnız açık onayla (geri alınamaz). */
+  const confirmReset = () => {
+    Alert.alert(
+      "Yeni atölye başlatılsın mı?",
+      "Bu cihazdaki ilerleme ve hareket defteri silinecek. Yeni oyuna 150.000 TL ile başlayacaksın. Bu işlem geri alınamaz.",
+      [
+        { text: "Vazgeç", style: "cancel" },
+        { text: "Kaydı sıfırla", style: "destructive", onPress: () => void reset() },
+      ],
+    );
+    return "dialog" as const;
+  };
   const [name, setName] = useState(prefs.companyName);
   const mode = useSyncExternalStore(graphicsStore.subscribe, graphicsStore.get, graphicsStore.get);
   const S = t.settings;
@@ -75,6 +90,7 @@ export default function Settings() {
 
       <Panel overline="Geri bildirim" icon="sound">
         <ToggleRow icon="sound" label={S.sound} hint="Sessiz modda çalmaz" value={prefs.sound} onChange={(v) => update({ sound: v })} />
+        <ToggleRow icon="factory" label="Atölye ortam sesi" hint="Fabrika ekranında makine ve bant sesi (sürekli)" value={prefs.ambience} onChange={(v) => update({ ambience: v })} />
         <ToggleRow icon="vibration" label={S.haptics} value={prefs.haptics} onChange={(v) => update({ haptics: v })} />
         <ToggleRow icon="motion" label={S.motion} hint={S.motionHint} value={prefs.motion} onChange={(v) => update({ motion: v })} />
         <ToggleRow icon="bell" label={S.notices} hint={S.noticesHint} value={prefs.notices} onChange={(v) => update({ notices: v })} />
@@ -87,6 +103,18 @@ export default function Settings() {
           ))}
         </View>
         <Txt variant="small" color={color.muted}>Otomatik, cihaza göre seçer ve kare hızı düşerse kaliteyi azaltır. Kapalı: 2B çizim, en az pil.</Txt>
+      </Panel>
+
+      <Panel overline="Oyun rehberi" title="İlk üretim" icon="task">
+        <Txt variant="small" color={color.textDim}>
+          Tedarik ekranından bir sandalye partisi için malzeme al. Personel ekranında çalışanı hatta ata. Üretimden ilk partiyi başlat. Hazır ürünleri Satış ekranında sat ve Görevlerden ödülünü al.
+        </Txt>
+      </Panel>
+
+      <Panel overline="Çevrimdışı kayıt ve gizlilik" icon="shield">
+        <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
+        <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
+        <GameButton testID="settings-reset" label="Yeni oyuna başla" variant="danger" size="md" icon="alert" onPress={confirmReset} />
       </Panel>
 
       <Panel overline="Bilgi" icon="info">

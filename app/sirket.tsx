@@ -11,6 +11,7 @@ import { ROUTES } from "../src/game/advisor";
 import { useFeedback } from "../src/feedback/FeedbackProvider";
 import { assets, credit, debt, profit } from "../src/workshop";
 import { t } from "../src/i18n";
+import { sectorIds } from "../src/industry";
 
 type Hub = { key: string; icon: IconName; title: string; hint: string; path: string; badge?: string; tone?: "bad" | "accent" };
 
@@ -25,6 +26,8 @@ export default function Company() {
     { key: "piyasa", icon: "market", title: "Satış", hint: "Toptancı fiyatı ve talep", path: ROUTES.market },
     { key: "depo", icon: "warehouse", title: "Tedarik ve depo", hint: g.materials.board.qty + " tahta · " + g.materials.kit.qty + " set", path: ROUTES.supply },
     { key: "fabrikam", icon: "worker", title: "Personel ve makine", hint: g.staff + " çalışan · makine seviye " + g.level, path: ROUTES.staff },
+    { key: "sanayi", icon: "factory", title: "Sanayi bölgesi", hint: Object.keys(g.plants).length + " / " + sectorIds.length + " fabrika", path: "/sanayi" },
+    { key: "borsa", icon: "exchange", title: "Borsa", hint: "Sanal paylar ve portföy", path: "/borsa" },
     { key: "finans", icon: "finance", title: "Finans", hint: "Kâr, zarar, hareketler", path: ROUTES.finance },
     { key: "banka", icon: "bank", title: "Banka ve kredi", hint: "Not " + credit(g).score + " · borç " + moneyShort(debt(g)), path: ROUTES.bank, badge: bankAlert ? "!" : undefined, tone: "bad" },
     { key: "ayarlar", icon: "settings", title: t.settings.title, hint: "Ses, titreşim, grafik, profil", path: ROUTES.settings },

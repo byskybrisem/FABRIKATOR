@@ -99,7 +99,7 @@ export const tr = {
     benefitLine: "Yeni ürün hattı ve yeni müşteri talepleri",
     lockedWhy: "Neden kilitli?",
     sector: "Mobilya sektörü",
-    sectorNote: "Diğer sektörler henüz oyunda yok; eklendiğinde burada görünecek.",
+    sectorNote: "Sanayi fabrikaları atölye satışlarıyla açılır ve Sanayi bölgesinden kurulur.",
   },
   notice: {
     center: "Bildirimler",

@@ -1,18 +1,15 @@
 # FABRİKATÖR çalışma durumu
 
-**Aşama 03: premium oyun arayüzü (UI/UX).** Dal `claude/fabrikator-ui-ux-overhaul-9pa27l`. Devam noktası için `git log` ve PR kontrollerini oku.
+**Aşama 03 + PR #11 entegrasyonu.** Dal `claude/fabrikator-ui-ux-overhaul-9pa27l` (PR #25). PR #11 (`feat/production-tycoon`, Codex) bu dala birleştirildi; PR #25 main'e alınınca ikisi birlikte gelir. Devam noktası için `git log` ve PR kontrollerini oku.
 
-- Tasarım sistemi `src/design/*` (tokenlar, Barlow OFL fontları, 60 özgün SVG ikon, oyun bileşenleri, ekran iskeleti, sekme çubuğu, açılış menüsü). Kullanım: `docs/DESIGN_SYSTEM.md`. Eski `src/ui.tsx` API'si uyumluluk katmanı olarak duruyor.
-- Navigasyon: 5 sekme (Fabrika, Üretim, Şirket, Görevler, Mağaza). Alt ekranlar (Tedarik, Satış, Siparişler, Personel ve makine, Finans, Banka, Ayarlar, Ürün detayı) üst sekmeyi aktif gösterir. `href: null` kaldırıldı (expo-router 58'de rotayı erişilemez yapıyordu; main'de Siparişler/Finans/Banka açılmıyordu).
-- Açılış menüsü: tek şirket/tek kayıt. "Şirketini kur" yalnız ad ve amblem yazar (kv-store); ekonomi kaydı silinmez, sıfırlama yok.
-- Üretim danışmanı (`src/game/advisor.ts`): ürün başına durum, engel, çözüm rotası, parti teklifi (maliyet/gelir/kâr/süre), sipariş ihtiyacı, öneri. Motorun `start` sınırıyla testte eşleşir.
-- İlerleme (`src/game/progression.ts`): şirket seviyesi (itibar), sıradaki ürün hattı ve koşulları, gösterim amaçlı hedefler. Olmayan sektör gösterilmez.
-- Geri bildirim: `GameButton` durumları (işleniyor/başarılı/başarısız/kilitli), oturumda tek işlem kilidi, olay → toast + bildirim merkezi (okundu, birleştirme, 40 kayıt) + ses (prosedürel WAV, expo-audio) + titreşim; kritik uyarılar kayıttan türetilir. Tercihler ve "hareketi azalt" uygulanır.
-- Mağaza yalnız vitrin: ödeme yok, fiyat/satın alma/ödül gösterilmez.
-- Ekonomi, SQLite kaydı, hareket defteri ve 3B motor değişmedi. Olay verisine yalnız `cash` farkı eklendi (satış bildirimi için).
+- Arayüz: tasarım sistemi `src/design/*` (tokenlar, Barlow OFL, 60 özgün SVG ikon, oyun bileşenleri, HUD, sekme çubuğu, açılış menüsü). Kullanım: `docs/DESIGN_SYSTEM.md`. Sistem emojisi yok.
+- Navigasyon: 5 sekme (Fabrika, Üretim, Şirket, Görevler, Mağaza). Alt ekranlar: Tedarik, Satış, Siparişler, Personel ve makine, Finans, Banka, Sanayi bölgesi, Borsa, Hedefler, Ayarlar, Gizlilik, Ürün detayı. `href: null` kullanılmaz (expo-router 58'de rotayı erişilemez yapar).
+- Oyun sistemleri (PR #11): yedi sanayi sektörü (satın alma, vardiya, bakım/aşınma, teknoloji, satış), sanal borsa ve temettü, ödüllü görevler (`reward`), kayıt v5, doğrulanmış yedekten kurtarma, açık onaylı sıfırlama, atölye ortam sesi, EAS profilleri, denge simülasyonu (`npm run test:balance`).
+- Arayüz mantığı: üretim danışmanı (`src/game/advisor.ts`), ilerleme (`src/game/progression.ts`), bildirim merkezi (`src/game/notifications.ts`), tercihler (`src/prefsModel.ts`); hepsi Node testli.
+- Geri bildirim: `GameButton` durumları, tek işlem kilidi, olay → toast + bildirim merkezi + ses + titreşim; kritik uyarılar kayıttan türetilir; "hareketi azalt" uygulanır.
+- Mağaza yalnız vitrin: ödeme yok, fiyat/satın alma/ödül gösterilmez. Oyunun web sürümü yok; Pages yalnız gizlilik/destek sayfalarını yayımlar.
+- CI: `FABRIKATOR Web` (lint, denge, tip, testler, expo check, doctor, iOS/Android paketleme, 3B sahne testi) ve tek iOS iş akışı `iOS 3D Scene` (Release simülatör derlemesi, Maestro oyuncu akışı, OCR ekran denetimi).
 
-Eşzamanlı geliştirme: Codex `feat/production-tycoon` (PR #11) açık ve birleştirilmedi. O dal birleşirken çakışma beklenen dosyalar: `package.json`/`package-lock.json` (ikisi de `expo-audio` ekliyor), `app/_layout.tsx`, `app/sirket.tsx`, `app/fabrikam.tsx`, `app/finans.tsx`, `app/uretim.tsx`, `src/ui.tsx`, `src/session.tsx`, `PROJECT_STATE.md`, `QA_REPORT.md`; `app/ayarlar.tsx` iki dalda da yeni. PR #11 ekranları (`sanayi`, `borsa`, `hedefler`, `gizlilik`) `src/ui.tsx` uyumluluk API'siyle derlenir; rotaları `_layout` HIDDEN listesine ve `TabBar.PARENT` eşlemesine eklenmeli, `href: null` kullanılmamalı.
-
-Sonraki adım önerisi (başlatılmadı): fiziksel iPhone'da görsel/hız doğrulaması, PR #11 entegrasyonu, ikinci dil sözlüğü.
+Kalan (bu aşamanın dışında): gerçek ödeme ve geri yükleme, ikinci dil sözlükleri, fiziksel iPhone'da görsel/hız/pil ölçümü, imzalı App Store derlemesi (Apple hesabı ve imza girdileri gerekir).
 
 Doğrulama kanıtları: `QA_REPORT.md`.

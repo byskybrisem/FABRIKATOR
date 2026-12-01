@@ -8,6 +8,9 @@ import { moneyDelta, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { assets, debt, operatingProfit, profit, salesProfit, stockValue } from "../src/workshop";
+import { rewardTotal } from "../src/milestones";
+import { industrialValue } from "../src/industry";
+import { bookValue } from "../src/exchange";
 
 const KIND: Record<string, [string, IconName]> = {
   opening: ["Açılış sermayesi", "office"],
@@ -33,6 +36,15 @@ const KIND: Record<string, [string, IconName]> = {
   finish: ["Mamul girişi", "crate"],
   sell: ["Net satış tahsilatı", "money"],
   upgrade: ["Makine yatırımı", "machine"],
+  plantBuy: ["Fabrika yatırımı", "factory"],
+  plantFinish: ["Sanayi üretimi tamamlandı", "crate"],
+  plantStart: ["Vardiya ve malzeme", "production"],
+  plantResearch: ["Üretim teknolojisi", "research"],
+  plantService: ["Makine bakımı", "maintenance"],
+  plantSell: ["Sanayi satışı", "money"],
+  shareBuy: ["Pay alımı", "exchange"],
+  shareSell: ["Pay satışı", "exchange"],
+  reward: ["Görev ödülü", "achievement"],
 };
 
 /** Yatay oran çubuğu (gelir/gider kalemleri). */
@@ -59,6 +71,7 @@ export default function Finance() {
     ["İşçilik", g.wages],
     ["Vergi ve nakliye", g.tax + g.freight],
     ["Ceza, faiz, değer kaybı", g.penalties + g.interest + g.lateFees + g.writeoffs],
+    ["Makine bakımı", g.maintenance],
   ];
   const max = Math.max(g.income, ...costs.map(([, v]) => v), 1);
   const total = assets(g);
@@ -67,6 +80,8 @@ export default function Finance() {
     ["Banka", g.bank, color.tech],
     ["Stok", stockValue(g) + g.wip, color.accent],
     ["Makine", g.investment, color.gold],
+    ["Sanayi", industrialValue(g.plants), color.orange],
+    ["Borsa", bookValue(g.portfolio), color.textDim],
   ];
   return (
     <Screen title="Finans" overline="Kâr · varlık · hareket" back={ROUTES.company} testID="screen-finance">
@@ -85,7 +100,10 @@ export default function Finance() {
         {costs.map(([label, v]) => (
           <Bar key={label} label={label} value={v} max={max} tone={color.bad} />
         ))}
-        <Row label="Mevduat faizi geliri" value={moneyShort(g.interestIncome)} tone="good" last />
+        <Row label="Mevduat faizi geliri" value={moneyShort(g.interestIncome)} tone="good" />
+        <Row label="Pay satış kârı" value={moneyShort(g.tradingIncome - g.tradingCost)} tone={g.tradingIncome - g.tradingCost >= 0 ? "good" : "bad"} />
+        <Row label="Temettü" value={moneyShort(g.dividends)} tone="good" />
+        <Row label="Görev ödülleri" value={moneyShort(rewardTotal(g.claimed))} tone="good" last />
       </Panel>
 
       <Panel overline="Varlıklar ve borç" title={"Varlık " + moneyShort(total)} icon="bank">

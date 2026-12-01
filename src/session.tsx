@@ -8,8 +8,8 @@ import React, {
   type ReactNode,
 } from "react";
 import { ActivityIndicator, AppState, Pressable, Text, View } from "react-native";
-import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
-import { openWorkshop, apply, resume, type Entry } from "./store";
+import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
+import { apply, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry } from "./store";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
 import { GameEventBus } from "./game/events";
 import { progress, snapshot } from "./game/factoryState";
@@ -25,6 +25,8 @@ type Session = {
   log: Entry[];
   error: string;
   clearError: () => void;
+  /** Açık onaydan sonra çağrılır: kaydı ve hareket defterini sıfırlar (PR #11). */
+  reset: () => ExecResult;
   /** Kayıtlı durum değişikliklerinden türetilen tekrarsız olaylar (görsel, ses, haptik). */
   events: GameEventBus;
 };
@@ -61,27 +63,37 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [g, events]);
   useEffect(() => {
     let h: SQLiteDatabase | undefined;
-    // Açılış zamanlayıcıyla yapılır: efekt gövdesinde eşzamanlı durum güncellemesi yok,
-    // web'de veritabanı işçisinin yüklenmesine de zaman tanınır.
+    let active = true;
+    // Async açılış (web işçisi ve iOS için güvenli); kayıt silinmez, birkaç kez otomatik denenir.
     const timer = setTimeout(
       () => {
-        try {
-          h = openDatabaseSync("fabrikator.db");
-          show(h, openWorkshop(h));
-          setDb(h);
-          setFatal(false);
-          setError("");
-        } catch {
-          h?.closeSync();
-          h = undefined;
-          // Kayıt silinmez; birkaç kez otomatik denenir, sonra oyuncuya sorulur.
-          if (retry < AUTO_RETRIES) setRetry((v) => v + 1);
-          else setFatal(true);
-        }
+        openDatabaseAsync("fabrikator.db")
+          .then((handle) => {
+            if (!active) {
+              handle.closeSync();
+              return;
+            }
+            h = handle;
+            setDb(handle);
+            try {
+              show(handle, openWorkshop(handle));
+              setFatal(false);
+              setError("");
+            } catch {
+              // Kayıt okunamadı: veritabanı açık kalır, oyuncu doğrulanmış yedeği kurtarabilir.
+              setFatal(true);
+            }
+          })
+          .catch(() => {
+            if (!active) return;
+            if (retry < AUTO_RETRIES) setRetry((v) => v + 1);
+            else setFatal(true);
+          });
       },
       retry ? 400 * retry : 0,
     );
     return () => {
+      active = false;
       clearTimeout(timer);
       h?.closeSync();
     };
@@ -101,12 +113,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       }
     };
-    const timer = setInterval(tick, g.job ? 500 : 2000);
+    // Arka planda zamanlayıcı çalışmaz (pil); öne gelince hemen işlenir.
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const schedule = (on: boolean) => {
+      if (timer) clearInterval(timer);
+      timer = on ? setInterval(tick, g.job ? 500 : 2000) : undefined;
+    };
+    schedule(AppState.currentState === "active");
     const sub = AppState.addEventListener("change", (s) => {
+      schedule(s === "active");
       if (s === "active") tick();
     });
     return () => {
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
       sub.remove();
     };
   }, [db, g, fatal, events]);
@@ -131,9 +150,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             <Text accessibilityRole="alert" style={{ color: color.textDim, fontSize: 15, textAlign: "center", lineHeight: 21 }}>
               {t.menu.fatal}
             </Text>
+            {db ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  try {
+                    recoverWorkshop(db);
+                    setRetry((v) => v + 1);
+                  } catch {
+                    setError("Son işlemle eşleşen yedek bulunamadı.");
+                  }
+                }}
+                style={{ borderWidth: 1, borderColor: color.lineHi, borderRadius: 6, paddingVertical: 12, paddingHorizontal: 20 }}
+              >
+                <Text style={{ color: color.text, fontWeight: "700", fontSize: 15 }}>Son işlemin doğrulanmış yedeğini kurtar</Text>
+              </Pressable>
+            ) : null}
+            {error ? <Text accessibilityRole="alert" style={{ color: color.bad, textAlign: "center" }}>{error}</Text> : null}
             <Pressable
               accessibilityRole="button"
-              onPress={() => setRetry(0)}
+              onPress={() => setRetry((v) => v + 1)}
               style={{
                 backgroundColor: color.accent,
                 borderBottomWidth: 3,
@@ -160,7 +196,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     busy.current = true;
     try {
       const time = Date.now();
-      if (cmd === "sell" && day(g, time) !== day(g, now)) {
+      if ((cmd === "sell" || cmd === "plantSell") && day(g, time) !== day(g, now)) {
         setNow(time);
         throw new Error(
           "Yeni gün başladı. Güncel toptancı teklifini kontrol edin.",
@@ -183,8 +219,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       busy.current = false;
     }
   }
+  function reset(): ExecResult {
+    if (!db || !g) return { ok: false, error: t.menu.loading };
+    try {
+      show(db, resetWorkshop(db, g.rev));
+      setNow(Date.now());
+      setError("");
+      return { ok: true };
+    } catch {
+      const message = "Kayıt sıfırlanamadı. Güncel atölyeyi kontrol edin.";
+      setError(message);
+      return { ok: false, error: message };
+    }
+  }
   return (
-    <Context.Provider value={{ g, now, log, execute, error, clearError, events }}>
+    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events }}>
       {children}
     </Context.Provider>
   );

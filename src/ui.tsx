@@ -2,6 +2,7 @@
 // yönlendirilir. Yeni kod doğrudan `src/design/*` kullanır; ayrıntı: docs/DESIGN_SYSTEM.md.
 import React, { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
+import { usePathname } from "expo-router";
 import {
   Chip as DsChip,
   GameButton,
@@ -39,9 +40,12 @@ export const c = {
 type OldTone = "text" | "good" | "bad" | "accent";
 const toTone = (t: OldTone): Tone => (t === "text" ? "neutral" : t);
 
+/** Ana sekmeler; diğer rotalar alt ekrandır ve geri butonu Şirket'e döner. */
+const TAB_PATHS = ["/", "/uretim", "/sirket", "/gorevler", "/magaza"];
 export function Page({ title, children, hero }: { title: string; children: ReactNode; hero?: ReactNode }) {
+  const path = usePathname();
   return (
-    <Screen title={title} hero={hero}>
+    <Screen title={title} hero={hero} back={TAB_PATHS.includes(path) ? undefined : "/sirket"}>
       {children}
     </Screen>
   );

@@ -8,7 +8,7 @@ import { Icon } from "../src/design/icons";
 import { duration, money } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { cycle, loanQuote, profit, seats, upgradePrice, MAX_STAFF, WAGE } from "../src/workshop";
+import { cycle, loanQuote, seats, upgradePrice, workshopUpgradeFunds, MAX_STAFF, WAGE } from "../src/workshop";
 
 const MAX_LEVEL = 3;
 
@@ -17,7 +17,7 @@ export default function StaffAndMachine() {
   const price = upgradePrice(g),
     idle = g.staff - g.workers,
     n = seats(g.level),
-    saved = Math.max(0, profit(g) - g.investment);
+    saved = Math.max(0, workshopUpgradeFunds(g));
   const lease = loanQuote(g, "leasing", price);
   const busy = g.job ? "Üretim sürerken hat ekibi ve makine değişmez." : undefined;
   return (

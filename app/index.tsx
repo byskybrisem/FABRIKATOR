@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { FactoryStage } from "../src/scene/FactoryStage";
+import { WorkshopAudio } from "../src/WorkshopAudio";
 import { Screen } from "../src/design/Screen";
 import { GameButton, GuideCard, Meter, Panel, Pill, ProductArt, Stat, StatGrid, Txt } from "../src/design/components";
 import { Icon, type IconName } from "../src/design/icons";
@@ -53,6 +54,7 @@ export default function FactoryHome() {
   const fix = recPlan?.blockers[0]?.fix;
   return (
     <Screen hud hero={<FactoryStage />} testID="screen-factory">
+      <WorkshopAudio running={!!g.job} />
       {critical.map((n) => (
         <Pressable key={n.id} accessibilityRole="button" onPress={() => go(n.route)} style={styles.alert}>
           <Icon name={NOTICE_ICON[n.icon]} size={20} color={color.bad} />

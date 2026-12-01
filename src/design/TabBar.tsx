@@ -29,6 +29,10 @@ export const PARENT: Record<string, string> = {
   banka: "sirket",
   fabrikam: "sirket",
   ayarlar: "sirket",
+  sanayi: "sirket",
+  borsa: "sirket",
+  gizlilik: "sirket",
+  hedefler: "gorevler",
 };
 
 export function GameTabBar({ state, navigateToTab }: BottomTabBarProps) {

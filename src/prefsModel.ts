@@ -15,6 +15,8 @@ export type Prefs = {
   /** Oyuncunun animasyon tercihi; sistem "hareketi azalt" ayrıca uygulanır. */
   motion: boolean;
   notices: boolean;
+  /** Atölye ortam sesi (sürekli döngü); varsayılan kapalı. */
+  ambience: boolean;
 };
 
 export const DEFAULT_PREFS: Prefs = {
@@ -26,6 +28,7 @@ export const DEFAULT_PREFS: Prefs = {
   haptics: true,
   motion: true,
   notices: true,
+  ambience: false,
 };
 
 export const NAME_MAX = 24;
@@ -62,6 +65,7 @@ export function parsePrefs(raw: string | null): Prefs {
     haptics: bool("haptics"),
     motion: bool("motion"),
     notices: bool("notices"),
+    ambience: bool("ambience"),
   };
 }
 

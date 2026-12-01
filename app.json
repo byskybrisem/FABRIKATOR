@@ -27,6 +27,7 @@
         {
           "microphonePermission": false,
           "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
           "enableBackgroundPlayback": false
         }
       ],

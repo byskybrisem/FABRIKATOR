@@ -38,7 +38,7 @@ export default function Bank() {
       <Panel overline="Hesaplar" title="Kasa ve mevduat" icon="money">
         <StatGrid>
           <Stat label="Kasa" value={moneyShort(g.cash)} />
-          <Stat label="Banka hesabı" value={moneyShort(g.bank)} hint="günlük %0,2 faiz" />
+          <Stat label="Banka hesabı" value={moneyShort(g.bank)} hint="ilk ₺150.000 için günlük %0,2 faiz" />
         </StatGrid>
         <View style={styles.chips}>
           {STEPS.map((v) => (
@@ -118,6 +118,7 @@ export default function Bank() {
             </View>
           );
         })}
+        <Note>Mevduatın ilk 150.000 TL’si günlük %0,2 faiz kazanır. Gecikmelerle kalan anapara, ilk kredi tutarının iki katına kadar çıkabilir.</Note>
         <Note>Kurgusal oyun bankası; gerçek bankacılık hizmeti değildir.</Note>
       </Panel>
 

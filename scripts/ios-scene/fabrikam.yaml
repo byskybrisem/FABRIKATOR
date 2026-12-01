@@ -30,9 +30,16 @@ appId: com.fabrikator.oyun
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: fabrika-idle
-# Alt ekranlara deep link ile gidilir ve her adımda hedef ekranın testID'si beklenir:
-# sekme ekranları arka planda bağlı kaldığından yalnız id ile dokunmak gizli ekranı bulabilir.
-- openLink: "fabrikator://fabrikam"
+# Uygulama içi dokunuşlarla gezilir (dışarıdan açılan bağlantı yeni simülatörde iOS onay
+# penceresi açar). Her dokunuştan sonra hedef ekranın testID'si beklenir.
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- tapOn:
+    id: "company-fabrikam"
 - extendedWaitUntil:
     visible:
       id: "screen-staff"
@@ -40,7 +47,14 @@ appId: com.fabrikator.oyun
 - tapOn:
     id: "staff-assign"
 - takeScreenshot: personel
-- openLink: "fabrikator://depo?product=chair"
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- tapOn:
+    id: "company-depo"
 - extendedWaitUntil:
     visible:
       id: "screen-supply"
@@ -53,7 +67,14 @@ appId: com.fabrikator.oyun
 - tapOn:
     id: "buy-chair"
 - takeScreenshot: tedarik
-- openLink: "fabrikator://urun?id=chair"
+- tapOn:
+    id: "tab-uretim"
+- extendedWaitUntil:
+    visible:
+      id: "screen-production"
+    timeout: 20000
+- tapOn:
+    id: "product-chair"
 - extendedWaitUntil:
     visible:
       id: "screen-product"
@@ -93,3 +114,40 @@ appId: com.fabrikator.oyun
 - tapOn:
     id: "tab-magaza"
 - takeScreenshot: magaza
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-sanayi"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "company-sanayi"
+- extendedWaitUntil:
+    visible:
+      id: "screen-industry"
+    timeout: 20000
+- assertVisible: "Dokuma tezgâhı"
+- takeScreenshot: sanayi
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-borsa"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "company-borsa"
+- extendedWaitUntil:
+    visible:
+      id: "screen-exchange"
+    timeout: 20000
+- takeScreenshot: borsa

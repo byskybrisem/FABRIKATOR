@@ -1,6 +1,7 @@
 // Ürün/ham madde küçük görsellerini oyundaki 3B prefablardan üretir.
 // Kullanım: npm run build:scene && node scripts/render-thumbs.mjs
 // Playwright (Chromium) gerekir; CHROME_PATH veya PLAYWRIGHT modülü ortamdan gelir.
+import { Buffer } from "node:buffer";
 import { createServer } from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";

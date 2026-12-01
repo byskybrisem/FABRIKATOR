@@ -21,8 +21,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm run test:balance
       - run: npm run typecheck && npm test
       - run: npx expo install --check
+      - run: npm run doctor
       - run: npx expo export --platform all --output-dir dist/native --max-workers 2
         env:
           EXPO_NO_TELEMETRY: 1

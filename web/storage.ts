@@ -18,7 +18,7 @@ export type Entry = {
   movement: number;
 };
 /** Bump when the stored shape changes and add a step to `migrate`. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export type Save = { version: number; game: Game; log: Entry[] };
 type Input = {
   command: Exclude<Command, "finish" | "payroll" | "expire" | "bank">;
@@ -78,7 +78,10 @@ function migrate(raw: unknown): Save {
     throw new CorruptSave("Atölye kaydı eksik.");
   let game: Game;
   try {
-    // v1–v3 → v4: çalışan sistemi, çok ürünlü stok ve banka; eski tek usta bordroda kalır.
+    // Only legacy saves need schema defaults. A missing field in a current save
+    // is corruption and must not quietly reset holdings or claimed rewards.
+    if (version === SAVE_VERSION) validate(save.game);
+
     game = upgradeGame(save.game);
     validate(game);
   } catch (error) {

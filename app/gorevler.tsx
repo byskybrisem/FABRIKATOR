@@ -10,6 +10,8 @@ import { Icon } from "../src/design/icons";
 import { color, radius, space } from "../src/design/tokens";
 import { goals, levelInfo, nextUnlock, unlockOf } from "../src/game/progression";
 import { LockSheet } from "../src/screens/production";
+import { MilestonePanel } from "../src/screens/Milestones";
+import { sectorIds, sectors } from "../src/industry";
 import { products, type ProductId } from "../src/workshop";
 import { t } from "../src/i18n";
 
@@ -89,8 +91,35 @@ export default function Tasks() {
             );
           })}
         </View>
+      </Panel>
+
+      <Panel overline="Sanayi bölgesi" title={Object.keys(g.plants).length + " / " + sectorIds.length + " sektör"} icon="factory">
+        {sectorIds.map((id) => {
+          const mine = !!g.plants[id];
+          const need = sectors[id].unlockSales;
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={sectors[id].name + (mine ? ", fabrika var" : ", " + Math.min(g.sold, need) + " / " + need + " satış")}
+              onPress={() => router.navigate("/sanayi" as never)}
+              style={styles.sectorRow}
+            >
+              <Icon name={mine ? "factory" : g.sold >= need ? "sector" : "lock"} size={18} color={mine ? color.good : g.sold >= need ? color.accent : color.faint} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Txt variant="bodyStrong" color={mine ? color.text : color.textDim}>{sectors[id].name}</Txt>
+                {!mine ? <Meter value={g.sold / need} tone={g.sold >= need ? "good" : "neutral"} height={5} ticks={0} /> : null}
+              </View>
+              <Txt variant="label" color={mine ? color.good : color.muted} style={{ fontVariant: ["tabular-nums"] }}>
+                {mine ? "Kuruldu" : Math.min(g.sold, need) + "/" + need}
+              </Txt>
+            </Pressable>
+          );
+        })}
         <Note>{t.progression.sectorNote}</Note>
       </Panel>
+
+      <MilestonePanel />
 
       <Panel overline={t.goals.title} title={done + " / " + list.length + " tamamlandı"} icon="task">
         {list.map((x, i) => {
@@ -161,5 +190,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     borderRadius: radius.sm,
   },
+  sectorRow: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 6 },
   goalActive: { backgroundColor: "rgba(242,162,58,0.08)", borderWidth: 1, borderColor: "rgba(242,162,58,0.35)" },
 });

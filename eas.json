@@ -21,6 +21,9 @@
     "production-local-creds": {
       "extends": "production",
       "credentialsSource": "local"
+    },
+    "simulator": {
+      "extends": "development"
     }
   },
   "submit": {

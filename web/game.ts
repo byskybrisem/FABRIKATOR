@@ -16,8 +16,8 @@ import {
   salesProfit,
   seats,
   stockValue,
+  workshopUpgradeFunds,
   upgradePrice,
-  CAPITAL,
   DAY,
   MAX_ORDERS,
   MAX_STAFF,
@@ -184,6 +184,15 @@ const stat = (label: string, value: string, sub = "", tone: Tone | "" = "") =>
 const badge = (text: string, tone: Tone) =>
   '<b class="badge ' + tone + '">' + text + "</b>";
 const names: Record<Command | "opening", string> = {
+  plantBuy: "Fabrika yatırımı",
+  plantFinish: "Sanayi üretimi tamamlandı",
+  plantStart: "Vardiya ve malzeme",
+  plantResearch: "Üretim teknolojisi",
+  plantService: "Makine bakımı",
+  plantSell: "Sanayi satışı",
+  shareBuy: "Pay alımı",
+  shareSell: "Pay satışı",
+  reward: "Görev ödülü",
   opening: "Açılış sermayesi",
   buy: "Ham madde alımı",
   hire: "Çalışan alındı · ilk gün maaşı",
@@ -407,7 +416,7 @@ function advice(g: Game, now: number): Note[] {
   if (
     g.level < 3 &&
     !g.job &&
-    profit(g) - g.investment >= upgradePrice(g) &&
+    workshopUpgradeFunds(g) >= upgradePrice(g) &&
     g.cash >= upgradePrice(g)
   )
     notes.push({
@@ -565,7 +574,7 @@ function factory(g: Game) {
   const now1 = cycle(g.level, 1, g.workers),
     plus1 = cycle(g.level, 1, g.workers + 1);
   const p = upgradePrice(g),
-    avail = profit(g) - g.investment;
+    avail = workshopUpgradeFunds(g);
   const crewHint = g.job
     ? "Üretim sürerken hat ekibi değişmez."
     : g.workers >= n
@@ -866,7 +875,7 @@ function bank(g: Game) {
     stat(
       "Banka hesabı",
       money(g.bank),
-      "günlük %" + fmt.format(DEPOSIT_BPS / 100) + " mevduat faizi",
+      "günlük %" + fmt.format(DEPOSIT_BPS / 100) + " mevduat faizi · ilk 150.000 TL için",
     ) +
     stat(
       "Kredi limiti",

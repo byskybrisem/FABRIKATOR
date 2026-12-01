@@ -2,13 +2,12 @@
 // Grafik kalitesi Ayarlar'dan seçilir; sahne ekonomiyi yalnızca okur.
 import React, { useState, useSyncExternalStore } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Factory } from "../Factory";
+import { FactoryYard } from "../FactoryYard";
 import { describe, statusText } from "../game/selection";
 import { snapshot } from "../game/factoryState";
 import type { PickHit } from "../engine/interaction";
 import type { QualityTier } from "../engine/quality";
 import { useAtolye } from "../session";
-import { products } from "../workshop";
 import { FactoryView3D, SceneBoundary } from "./FactoryView3D";
 import { graphicsStore, resolveTier } from "./graphicsSettings";
 import { Txt } from "../design/components";
@@ -27,11 +26,10 @@ export function FactoryStage({ height: wanted }: { height?: number }) {
   const [focus, setFocus] = useState<PickHit | null>(null);
   const tier = mode === "AUTO" ? (auto ?? resolveTier("AUTO")) : resolveTier(mode);
   const height = wanted ?? Math.round(Math.min(420, Math.max(240, screen * 0.38)));
-  const stage =
-    g.job ? "collect" : products.some((p) => g.goods[p].qty) ? "sell" : g.materials.board.qty ? "start" : "buy";
+  // 3B kapalıyken veya GL açılamazsa: animasyonlu 2B atölye (PR #11).
   const flat = (
-    <View style={{ height, justifyContent: "center", backgroundColor: color.bgDeep }}>
-      <Factory stage={stage} />
+    <View style={{ height }}>
+      <FactoryYard running={!!g.job} workers={g.workers} level={g.level} />
     </View>
   );
   const info = hit && hit.kind !== "home" ? describe(hit, g, now) : null;
