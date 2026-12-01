@@ -9,12 +9,16 @@ import { AppState, Text, View, Button } from "react-native";
 import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
 import { openWorkshop, apply, resume, type Entry } from "./store";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
+import { GameEventBus } from "./game/events";
+import { progress, snapshot } from "./game/factoryState";
 type Session = {
   g: Game;
   now: number;
   execute: (cmd: Command, arg?: number | Arg) => void;
   log: Entry[];
   error: string;
+  /** Kayıtlı durum değişikliklerinden türetilen tekrarsız olaylar (görsel, ses, haptik). */
+  events: GameEventBus;
 };
 const Context = createContext<Session | null>(null);
 export function useAtolye() {
@@ -27,6 +31,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [g, setG] = useState<Game | null>(null);
   const [log, setLog] = useState<Entry[]>([]),
     [now, setNow] = useState(Date.now);
+  const [events] = useState(() => new GameEventBus());
   const [fatal, setFatal] = useState(false),
     [retry, setRetry] = useState(0),
     [error, setError] = useState("");
@@ -38,6 +43,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     );
     setG(game);
   }
+  // Olaylar yalnızca kayıt başarıyla okunduktan sonra ve revizyon başına bir kez.
+  useEffect(() => {
+    if (g) events.sync(g, Date.now());
+  }, [g, events]);
   useEffect(() => {
     let h: SQLiteDatabase | undefined;
     try {
@@ -56,6 +65,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const tick = () => {
       const time = Date.now();
       setNow(time);
+      if (g.job) events.progress(g, progress(snapshot(g), time), time);
       // Biten üretim veya yeni günün maaşı bekliyorsa kayda işlenir.
       if (due(g, time)) {
         try {
@@ -73,7 +83,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       sub.remove();
     };
-  }, [db, g, fatal]);
+  }, [db, g, fatal, events]);
   if (fatal || !db || !g)
     return (
       <View style={{ flex: 1, justifyContent: "center", padding: 28 }}>
@@ -110,7 +120,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <Context.Provider value={{ g, now, log, execute, error }}>
+    <Context.Provider value={{ g, now, log, execute, error, events }}>
       {children}
     </Context.Provider>
   );

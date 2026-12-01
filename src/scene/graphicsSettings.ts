@@ -1,0 +1,48 @@
+// Grafik tercihi: ekonomi kaydından ayrı anahtar-değer deposunda tutulur
+// (oyun kaydı ve hareket defteri etkilenmez).
+import { PixelRatio, Platform, Dimensions } from "react-native";
+import Storage from "expo-sqlite/kv-store";
+import { pickTier, TIERS, type QualityTier } from "../engine/quality";
+
+export type GraphicsMode = QualityTier | "AUTO" | "OFF";
+export const MODES: GraphicsMode[] = ["AUTO", "LOW", "MEDIUM", "HIGH", "OFF"];
+const KEY = "graphics.mode";
+
+export function loadMode(): GraphicsMode {
+  try {
+    const v = Storage.getItemSync(KEY);
+    return v && (MODES as string[]).includes(v) ? (v as GraphicsMode) : "AUTO";
+  } catch {
+    return "AUTO";
+  }
+}
+
+export function saveMode(m: GraphicsMode) {
+  try {
+    Storage.setItemSync(KEY, m);
+  } catch {
+    // Tercih kaydedilemezse oturum boyunca bellekte kalır.
+  }
+}
+
+export function deviceTier(): QualityTier {
+  const { width, height } = Dimensions.get("window");
+  const v = parseInt(String(Platform.Version), 10);
+  return pickTier({
+    platform: Platform.OS,
+    osVersion: Number.isFinite(v) ? v : 0,
+    pixelRatio: PixelRatio.get(),
+    shortSide: Math.min(width, height),
+  });
+}
+
+export const resolveTier = (m: GraphicsMode): QualityTier | null =>
+  m === "OFF" ? null : m === "AUTO" ? deviceTier() : TIERS.includes(m) ? m : "MEDIUM";
+
+export const modeLabel: Record<GraphicsMode, string> = {
+  AUTO: "Otomatik",
+  LOW: "Düşük",
+  MEDIUM: "Orta",
+  HIGH: "Yüksek",
+  OFF: "Kapalı",
+};

@@ -1,5 +1,7 @@
 import { Text, View } from "react-native";
 import { askLoan } from "../src/consent";
+import { Icon } from "../src/icons";
+import { FactoryStage } from "../src/scene/FactoryStage";
 import { useAtolye } from "../src/session";
 import { Action, Card, Note, Page, Stat, Stats, c, cash, s } from "../src/ui";
 import {
@@ -17,7 +19,7 @@ export default function FactoryScreen() {
     idle = g.staff - g.workers,
     n = seats(g.level);
   return (
-    <Page title="Fabrikam">
+    <Page title="Fabrikam" hero={<FactoryStage />}>
       <Card title="Montaj hattı">
         <View style={{ flexDirection: "row", gap: 10 }}>
           {Array.from({ length: n }, (_, i) => (
@@ -34,9 +36,12 @@ export default function FactoryScreen() {
                 backgroundColor: i < g.workers ? c.cardHi : "transparent",
               }}
             >
-              <Text style={{ fontSize: 28, opacity: i < g.workers ? 1 : 0.25 }}>
-                👷
-              </Text>
+              <Icon
+                name="worker"
+                size={30}
+                color={i < g.workers ? c.accent : c.muted}
+                opacity={i < g.workers ? 1 : 0.35}
+              />
             </View>
           ))}
         </View>

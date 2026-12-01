@@ -1,14 +1,13 @@
 import { Tabs } from "expo-router";
-import { StatusBar, Text } from "react-native";
+import { StatusBar } from "react-native";
+import { Icon, type IconName } from "../src/icons";
 import { SessionProvider } from "../src/session";
 import { c } from "../src/ui";
-const icon = (glyph: string) =>
+const icon = (glyph: IconName) =>
   function TabIcon({ focused }: { focused: boolean }) {
-    return (
-      <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{glyph}</Text>
-    );
+    return <Icon name={glyph} color={focused ? c.accent : c.muted} size={22} />;
   };
-const tab = (title: string, glyph: string) => ({
+const tab = (title: string, glyph: IconName) => ({
   title,
   tabBarIcon: icon(glyph),
 });
@@ -29,12 +28,12 @@ export default function Layout() {
           tabBarLabelStyle: { fontWeight: "700", fontSize: 11 },
         }}
       >
-        <Tabs.Screen name="index" options={tab("Panel", "🏠")} />
-        <Tabs.Screen name="fabrikam" options={tab("Fabrikam", "👷")} />
-        <Tabs.Screen name="uretim" options={tab("Üretim", "⚙️")} />
-        <Tabs.Screen name="depo" options={tab("Depo", "📦")} />
-        <Tabs.Screen name="piyasa" options={tab("Piyasa", "🛒")} />
-        <Tabs.Screen name="sirket" options={tab("Şirketim", "🏢")} />
+        <Tabs.Screen name="index" options={tab("Panel", "panel")} />
+        <Tabs.Screen name="fabrikam" options={tab("Fabrikam", "factory")} />
+        <Tabs.Screen name="uretim" options={tab("Üretim", "gear")} />
+        <Tabs.Screen name="depo" options={tab("Depo", "crate")} />
+        <Tabs.Screen name="piyasa" options={tab("Piyasa", "market")} />
+        <Tabs.Screen name="sirket" options={tab("Şirketim", "office")} />
         <Tabs.Screen name="siparisler" options={{ href: null }} />
         <Tabs.Screen name="finans" options={{ href: null }} />
         <Tabs.Screen name="banka" options={{ href: null }} />
