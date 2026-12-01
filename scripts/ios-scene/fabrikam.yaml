@@ -20,15 +20,16 @@ appId: com.fabrikator.oyun
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: fabrikam-idle
-# Sahnenin altındaki yönetim kartları kaydırılır; kaydırma sahne dışından başlar.
+# Sahnenin altındaki yönetim kartları kaydırılır; kaydırma sahne ve sekme çubuğu
+# dışından (kartların üstünden) başlar.
 - repeat:
     while:
       notVisible: "Hatta ata"
     times: 8
     commands:
       - swipe:
-          start: "50%, 93%"
-          end: "50%, 72%"
+          start: "50%, 84%"
+          end: "50%, 64%"
 - tapOn: "Hatta ata"
 - tapOn: "Üretim(, .*)?"
 - repeat:
@@ -37,7 +38,7 @@ appId: com.fabrikator.oyun
     times: 8
     commands:
       - swipe:
-          start: "50%, 85%"
+          start: "50%, 82%"
           end: "50%, 55%"
 - tapOn: "10 ahşap sandalye üret.*"
 - tapOn: "Fabrikam(, .*)?"
