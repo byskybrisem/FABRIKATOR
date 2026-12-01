@@ -41,7 +41,9 @@
    Do instead: read them optionally via `plantsOf(g)`; workshop line on main has no wear.
 
 ## User Directives
-1. **[2026-12-01] Work autonomously per phase, no routine approvals; stop at phase end**
+1. **[2026-12-01] Times to the user in Turkey time (Europe/Istanbul, UTC+3)**
+   Do instead: convert every clock time (CI ETA, check-ins) to TSİ before reporting; never show UTC.
+2. **[2026-12-01] Work autonomously per phase, no routine approvals; stop at phase end**
    Do instead: finish, PR, verify CI, merge own work; never start next phase unasked; no force push.
-2. **[2026-12-01] Concurrent Codex work on `feat/production-tycoon` (PR #11)**
+3. **[2026-12-01] Concurrent Codex work on `feat/production-tycoon` (PR #11)**
    Do instead: don't merge or overwrite it; keep own changes additive and on own branch.
