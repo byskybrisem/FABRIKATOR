@@ -213,3 +213,16 @@ test("SVG geçiş rengi: rgba alfası stopOpacity olarak ayrılır (iOS beyaz ku
   assert.deepEqual(splitColor("#F2A23A"), { hex: "#F2A23A", opacity: 1 });
   for (const k of Object.keys(tone)) assert.ok(splitColor(tone[k].bg).opacity < 1, k);
 });
+
+test("ilerleme: itibar tavanında seviye çubuğu dolu, sonraki eşik yok", () => {
+  const { g } = play([]);
+  const top = levelInfo({ ...g, rep: 100 });
+  assert.equal(top.maxed, true);
+  assert.equal(top.progress, 1);
+  assert.equal(top.toNext, 0);
+  assert.equal(top.nextAt, 100);
+  const mid = levelInfo({ ...g, rep: 95 });
+  assert.equal(mid.maxed, false);
+  assert.equal(mid.nextAt, 100);
+  assert.equal(mid.toNext, 5);
+});

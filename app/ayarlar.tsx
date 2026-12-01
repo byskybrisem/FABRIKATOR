@@ -77,7 +77,7 @@ export default function Settings() {
         <ToggleRow icon="sound" label={S.sound} hint="Sessiz modda çalmaz" value={prefs.sound} onChange={(v) => update({ sound: v })} />
         <ToggleRow icon="vibration" label={S.haptics} value={prefs.haptics} onChange={(v) => update({ haptics: v })} />
         <ToggleRow icon="motion" label={S.motion} hint={S.motionHint} value={prefs.motion} onChange={(v) => update({ motion: v })} />
-        <ToggleRow icon="bell" label={S.notices} hint="Kapalıyken bildirimler yalnız bildirim merkezinde görünür" value={prefs.notices} onChange={(v) => update({ notices: v })} />
+        <ToggleRow icon="bell" label={S.notices} hint={S.noticesHint} value={prefs.notices} onChange={(v) => update({ notices: v })} />
       </Panel>
 
       <Panel overline={S.graphics} icon="technology">

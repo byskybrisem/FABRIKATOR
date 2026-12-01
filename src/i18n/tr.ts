@@ -87,6 +87,7 @@ export const tr = {
   progression: {
     companyLevel: "Şirket seviyesi",
     repToNext: (n: number) => "Sonraki seviyeye " + n + " itibar",
+    maxed: "En yüksek itibar (100/100) · son şirket seviyesi",
     next: "Sıradaki hat",
     allOpen: "Mobilya sektöründeki bütün ürün hatları açık.",
     rep: "Müşteri itibarı",
@@ -167,6 +168,7 @@ export const tr = {
     motion: "Animasyonlar",
     motionHint: "Kapalıyken geçiş ve sayı animasyonları azaltılır. Sistemde 'Hareketi azalt' açıksa otomatik uygulanır.",
     notices: "Oyun içi bildirimler",
+    noticesHint: "Kapalıyken kısa açılır bildirimler gösterilmez. Olaylar bildirim merkezine yazılır; son günü gelen sipariş ve geciken taksit gibi kritik uyarılar açık kalır.",
     graphics: "3B grafik kalitesi",
     privacy: "Gizlilik politikası",
     support: "Destek",

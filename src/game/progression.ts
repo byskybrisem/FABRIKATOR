@@ -70,10 +70,15 @@ export function nextUnlock(g: Game): Unlock | null {
   return locked.sort((a, b) => b.progress - a.progress)[0];
 }
 
+/** Motorun itibar üst sınırı (`validate`: 0–100). */
+export const MAX_REP = 100;
+
 export function levelInfo(g: Game) {
   const level = companyLevel(g);
+  // İtibar tavandaysa seviye de son seviyedir: çubuk dolu, sonraki eşik gösterilmez.
+  if (g.rep >= MAX_REP) return { level, progress: 1, toNext: 0, nextAt: MAX_REP, maxed: true };
   const into = Math.max(0, g.rep) % REP_PER_LEVEL;
-  return { level, progress: into / REP_PER_LEVEL, toNext: REP_PER_LEVEL - into, nextAt: level * REP_PER_LEVEL };
+  return { level, progress: into / REP_PER_LEVEL, toNext: REP_PER_LEVEL - into, nextAt: level * REP_PER_LEVEL, maxed: false };
 }
 
 export type Goal = { key: keyof typeof t.goals; label: string; current: number; target: number; done: boolean; route: string };

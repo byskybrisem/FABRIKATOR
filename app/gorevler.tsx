@@ -32,7 +32,7 @@ export default function Tasks() {
             <Txt variant="overline" color={color.gold}>{t.progression.companyLevel.toLocaleUpperCase("tr-TR")}</Txt>
             <Meter value={lv.progress} tone="gold" ticks={10} label={t.progression.companyLevel} />
             <Txt variant="small" color={color.muted}>
-              İtibar {g.rep} / {lv.nextAt} · {t.progression.repToNext(lv.toNext)}
+              {lv.maxed ? t.progression.maxed : "İtibar " + g.rep + " / " + lv.nextAt + " · " + t.progression.repToNext(lv.toNext)}
             </Txt>
           </View>
         </View>
