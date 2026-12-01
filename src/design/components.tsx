@@ -850,7 +850,7 @@ export function Sheet({
           <Txt variant="h2" accessibilityRole="header" style={{ flex: 1 }}>
             {title}
           </Txt>
-          <IconButton icon="close" label={t.common.close} onPress={onClose} size={36} />
+          <IconButton testID={testID ? testID + "-close" : undefined} icon="close" label={t.common.close} onPress={onClose} size={36} />
         </View>
         <ScrollView contentContainerStyle={{ gap: space.md, paddingBottom: space.sm }} style={{ maxHeight: 560 }}>
           {children}

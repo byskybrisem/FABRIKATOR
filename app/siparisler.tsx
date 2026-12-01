@@ -38,7 +38,7 @@ export default function Orders() {
                   </Txt>
                 </View>
               </View>
-              <Note icon="alert" tone="accent">Teslim edilmezse bedelin %{PENALTY_PERCENT}'u ceza olarak ödenir ve itibar düşer.</Note>
+              <Note icon="alert" tone="accent">Teslim edilmezse bedelin %{PENALTY_PERCENT}’u ceza olarak ödenir ve itibar düşer.</Note>
               <GameButton
                 testID={"deliver-" + o.id}
                 label="Teslim et"

@@ -1,61 +1,86 @@
-# Oyuncu akışı: malzeme al, çalışanı hatta ata, üretimi başlat, 3B fabrika sahnesini aç.
-# Sekme düğmelerinin erişilebilirlik etiketi "Depo, tab, 4 of 6" biçiminde olabilir.
+# Oyuncu akışı (yeni arayüz): açılış menüsü → şirket kur → çalışanı hatta ata →
+# ham madde al → ürün detayından üretimi başlat → 3B fabrika sahnesi → grafik kalitesi.
+# Seçiciler testID (iOS accessibilityIdentifier) kullanır; metin/sekme etiketine bağlı değildir.
 appId: com.fabrikator.oyun
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Ana Panel"
+    visible:
+      id: "main-menu"
     timeout: 120000
-- takeScreenshot: panel
-- tapOn: "Depo(, .*)?"
-- extendedWaitUntil:
-    visible: "Ahşap sandalye partisi al.*"
-    timeout: 20000
-- tapOn: "Ahşap sandalye partisi al.*"
-- tapOn: "Fabrikam(, .*)?"
-- extendedWaitUntil:
-    visible: "Grafik"
-    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: fabrikam-idle
-# Sahnenin altındaki yönetim kartları kaydırılır; kaydırma sahne ve sekme çubuğu
-# dışından (kartların üstünden) başlar.
-- repeat:
-    while:
-      notVisible: "Hatta ata"
-    times: 8
-    commands:
-      - swipe:
-          start: "50%, 84%"
-          end: "50%, 64%"
-- tapOn: "Hatta ata"
-- tapOn: "Üretim(, .*)?"
-- repeat:
-    while:
-      notVisible: "10 ahşap sandalye üret.*"
-    times: 8
-    commands:
-      - swipe:
-          start: "50%, 82%"
-          end: "50%, 55%"
-- tapOn: "10 ahşap sandalye üret.*"
-- tapOn: "Fabrikam(, .*)?"
+- takeScreenshot: menu
+- tapOn:
+    id: "menu-found"
+- tapOn:
+    id: "menu-name"
+- inputText: "Demir Mobilya"
+- hideKeyboard
+- takeScreenshot: menu-found
+- tapOn:
+    id: "menu-start"
+- extendedWaitUntil:
+    visible:
+      id: "factory-stage"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: fabrika-idle
+- tapOn:
+    id: "tab-sirket"
+- tapOn:
+    id: "company-fabrikam"
+- tapOn:
+    id: "staff-assign"
+- tapOn:
+    id: "tab-sirket"
+- tapOn:
+    id: "company-depo"
+- scrollUntilVisible:
+    element:
+      id: "buy-chair"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "buy-chair"
+- takeScreenshot: tedarik
+- tapOn:
+    id: "tab-uretim"
+- tapOn:
+    id: "product-chair"
+- scrollUntilVisible:
+    element:
+      id: "start-production"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "start-production"
+- takeScreenshot: uretim-basladi
+- tapOn:
+    id: "tab-index"
 - extendedWaitUntil:
     visible: "Üretimde.*"
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: fabrikam-running
+- takeScreenshot: fabrika-running
+- tapOn:
+    id: "hud-settings"
+- scrollUntilVisible:
+    element: "Yüksek"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Yüksek"
+- tapOn:
+    id: "tab-index"
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: fabrikam-high
-- tapOn: "Düşük"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: fabrikam-low
-- tapOn: "Kapalı"
-- assertVisible: "Grafik"
-- takeScreenshot: fabrikam-off
+- takeScreenshot: fabrika-high
+- tapOn:
+    id: "tab-gorevler"
+- takeScreenshot: gorevler
+- tapOn:
+    id: "tab-magaza"
+- takeScreenshot: magaza

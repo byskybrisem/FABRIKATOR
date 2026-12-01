@@ -5,14 +5,13 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { GameButton, Meter, Note, Panel, Pill, ProductArt, Sheet, Txt } from "../src/design/components";
+import { Meter, Note, Panel, Pill, ProductArt, Txt } from "../src/design/components";
 import { Icon } from "../src/design/icons";
 import { clock, duration, moneyShort } from "../src/design/format";
-import { color, radius, space, type Tone } from "../src/design/tokens";
-import { plan, recommend, ROUTES, type ProductStatus } from "../src/game/advisor";
-import { unlockOf } from "../src/game/progression";
+import { color, radius, space } from "../src/design/tokens";
+import { plan, recommend, ROUTES } from "../src/game/advisor";
 import { progress, snapshot } from "../src/game/factoryState";
-import { catalog, materials, products, type ProductId } from "../src/workshop";
+import { catalog, products, type ProductId } from "../src/workshop";
 import { t } from "../src/i18n";
 import { LockSheet, Need, STATUS_TONE } from "../src/screens/production";
 

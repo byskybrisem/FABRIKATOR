@@ -105,7 +105,7 @@ export default function Stock() {
       </Panel>
       <Panel overline="Nakit sıkışırsa" title="Malzemeyi elden çıkar" icon="money" kind="danger">
         <Note icon="alert" tone="bad">
-          Bir sandalye partisi malzemesi kayıtlı maliyetinin %{SALVAGE_PERCENT}'ına satılır. Aradaki fark zarar yazılır.
+          Bir sandalye partisi malzemesi kayıtlı maliyetinin %{SALVAGE_PERCENT}’ına satılır. Aradaki fark zarar yazılır.
         </Note>
         <GameButton
           label="Bir partiyi elden çıkar"

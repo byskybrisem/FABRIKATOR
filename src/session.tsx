@@ -61,20 +61,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [g, events]);
   useEffect(() => {
     let h: SQLiteDatabase | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-      h = openDatabaseSync("fabrikator.db");
-      show(h, openWorkshop(h));
-      setDb(h);
-      setFatal(false);
-      setError("");
-    } catch {
-      // Kayıt silinmez; birkaç kez otomatik denenir, sonra oyuncuya sorulur.
-      if (retry < AUTO_RETRIES) timer = setTimeout(() => setRetry((v) => v + 1), 400 * (retry + 1));
-      else setFatal(true);
-    }
+    // Açılış zamanlayıcıyla yapılır: efekt gövdesinde eşzamanlı durum güncellemesi yok,
+    // web'de veritabanı işçisinin yüklenmesine de zaman tanınır.
+    const timer = setTimeout(
+      () => {
+        try {
+          h = openDatabaseSync("fabrikator.db");
+          show(h, openWorkshop(h));
+          setDb(h);
+          setFatal(false);
+          setError("");
+        } catch {
+          h?.closeSync();
+          h = undefined;
+          // Kayıt silinmez; birkaç kez otomatik denenir, sonra oyuncuya sorulur.
+          if (retry < AUTO_RETRIES) setRetry((v) => v + 1);
+          else setFatal(true);
+        }
+      },
+      retry ? 400 * retry : 0,
+    );
     return () => {
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
       h?.closeSync();
     };
   }, [retry]);
