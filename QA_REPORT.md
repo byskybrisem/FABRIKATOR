@@ -1,5 +1,20 @@
 # Doğrulama kaydı
 
+## Aşama 03 (premium oyun arayüzü)
+
+Yerel (Linux konteyner, Node 22.23):
+- `npm run typecheck` temiz. `npm test` 71/71 (önceki 58 + 13 yeni: para/süre biçimleri, WCAG kontrastı, üretim danışmanının motorun `start` sınırı ve gerçek satış sonucuyla eşleşmesi, ilerleme koşulları, bildirim tekrar koruması/birleştirme/okundu, satış bildiriminde gerçek kasa farkı, kritik uyarılar, tercih ayrıştırma ve şirket kurmanın kaydı silmemesi).
+- Lint (eslint-config-expo 58, depoya eklenmeden): 0 hata, 1 uyarı (`src/workshop.ts` kullanılmayan disable yorumu; PR #11 çakışmasını önlemek için dokunulmadı). Main'deki 9 hata giderildi.
+- Emoji taraması (`app`, `src`, `web` metinleri): sistem emojisi yok.
+- Gerçek etkileşim (react-native-web önizleme + Chromium yazılım GL, 393×852, gerçek SQLite web kaydı): açılış menüsü → şirket kur → çalışanı hatta ata → ham madde al → ürün detayından üretim başlat (bildirim, kasa −₺500, ilerleme, 3B durum "Üretimde") → 60 sn sonra mamul depoda → satış (+₺7.775 bildirimi) → tüm alt ekranlar, kilit açıklaması, bildirim merkezi. Görüntüler: `docs/images/ui/after-*.jpg`, önceki arayüz `before-*.jpg`.
+- Bağımsız görsel inceleme 15 bulgu verdi (4 yüksek); hepsi giderildi ve yeniden görüntülendi.
+- Bulunan ve giderilen mevcut hata: expo-router 58'de `href: null` rotayı erişilemez yapıyordu (main'de Siparişler, Finans, Banka açılmıyordu).
+- `test:scene` ve `web_browser.py` yerelde çalıştırılmadı (kullanıcı yerel koşuyu durdurdu); aynı testler PR'ın web CI işinde koşar.
+
+CI (PR #25): sonuçlar aşağıya işlenecek.
+
+Doğrulanamayan: fiziksel iPhone'da görünüm, ses/titreşim hissi, kare hızı, pil ve ısınma; Dynamic Island'lı cihazda güvenli alan yalnız simülatör/önizlemeyle denetlendi.
+
 ## Aşama 02 (grafik motoru)
 
 Yerel (Linux konteyner, Node 22.23):
