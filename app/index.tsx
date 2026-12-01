@@ -49,6 +49,8 @@ export default function FactoryHome() {
   const stock = products.reduce((s, p) => s + g.goods[p].qty, 0);
   const sellable = products.reduce((s, p) => s + available(g, p), 0);
   const recPlan = rec ? plan(g, rec.id, now) : null;
+  /** Ana buton önce üretimi engelleyen ilk sorunu çözdürür (çalışan, malzeme, nakit). */
+  const fix = recPlan?.blockers[0]?.fix;
   return (
     <Screen hud hero={<FactoryStage />} testID="screen-factory">
       {critical.map((n) => (
@@ -102,12 +104,22 @@ export default function FactoryHome() {
           <Stat icon="crate" label="Depoda" value={count(stock)} hint={count(sellable) + " satılabilir"} />
           <Stat icon="worker" label="Hat ekibi" value={g.workers + " / " + seats(g.level)} hint={g.staff - g.workers + " boşta"} />
         </StatGrid>
+        {!g.job && recPlan?.blockers.length ? (
+          <View style={styles.blockers} accessibilityLabel="Üretimi engelleyenler">
+            {recPlan.blockers.map((b) => (
+              <View key={b.status} style={{ flexDirection: "row", gap: 6, alignItems: "flex-start" }}>
+                <Icon name="alert" size={14} color={color.accentHi} />
+                <Txt variant="small" color={color.accentHi} style={{ flex: 1 }}>{b.text}</Txt>
+              </View>
+            ))}
+          </View>
+        ) : null}
         {!g.job ? (
           <GameButton
             testID="home-production"
-            label={rec ? catalog[rec.id].name + " üret" : "Üretim ekranı"}
-            icon="production"
-            onPress={() => go(rec ? ROUTES.product(rec.id) : ROUTES.production)}
+            label={fix ? fix.label : rec ? catalog[rec.id].name + " üret" : "Üretim ekranı"}
+            icon={fix ? "chevronRight" : "production"}
+            onPress={() => go(fix ? fix.route : rec ? ROUTES.product(rec.id) : ROUTES.production)}
           />
         ) : null}
       </Panel>
@@ -139,6 +151,14 @@ export default function FactoryHome() {
 }
 
 const styles = StyleSheet.create({
+  blockers: {
+    gap: 4,
+    padding: space.sm,
+    borderRadius: radius.sm,
+    backgroundColor: "rgba(242,162,58,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(242,162,58,0.3)",
+  },
   alert: {
     flexDirection: "row",
     alignItems: "center",

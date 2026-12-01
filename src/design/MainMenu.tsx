@@ -238,8 +238,8 @@ const styles = StyleSheet.create({
   },
   pickRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   pick: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: color.line,

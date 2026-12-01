@@ -112,7 +112,7 @@ export function GameHud() {
             {prefs.companyName || t.menu.defaultName}
           </Txt>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Pill text={"SV " + lv.level} tone="gold" icon="level" />
+            <Pill text={"Şirket " + lv.level} tone="gold" icon="level" />
             <View style={{ flex: 1, maxWidth: 70 }}>
               <Meter value={lv.progress} tone="gold" height={6} ticks={0} label={t.progression.companyLevel} />
             </View>

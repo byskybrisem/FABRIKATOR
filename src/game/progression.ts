@@ -73,7 +73,7 @@ export function nextUnlock(g: Game): Unlock | null {
 export function levelInfo(g: Game) {
   const level = companyLevel(g);
   const into = Math.max(0, g.rep) % REP_PER_LEVEL;
-  return { level, progress: into / REP_PER_LEVEL, toNext: REP_PER_LEVEL - into };
+  return { level, progress: into / REP_PER_LEVEL, toNext: REP_PER_LEVEL - into, nextAt: level * REP_PER_LEVEL };
 }
 
 export type Goal = { key: keyof typeof t.goals; label: string; current: number; target: number; done: boolean; route: string };

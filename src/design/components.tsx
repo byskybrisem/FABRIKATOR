@@ -398,6 +398,7 @@ export function GameButton({
   size = "lg",
   disabled = false,
   locked,
+  lockIcon = "lock",
   onPress,
   successLabel,
   testID,
@@ -413,6 +414,8 @@ export function GameButton({
   disabled?: boolean;
   /** Kilit nedeni: buton kilitli görünür, dokununca neden gösterilir. */
   locked?: string;
+  /** Kilit ikonu: ilerleme kilidi için "lock"; "yapılacak bir şey yok" için başka ikon. */
+  lockIcon?: IconName;
   onPress: () => ActionResult;
   successLabel?: string;
   testID?: string;
@@ -496,7 +499,7 @@ export function GameButton({
   const bg = off ? color.surfaceHi : showOk ? color.goodDeep : showFail ? color.badDeep : p.bg;
   const fg = off ? color.faint : showOk || showFail ? color.text : p.fg;
   const edge = off ? "#0F1825" : showOk ? "#11462C" : showFail ? "#5A1C18" : p.edge;
-  const glyph: IconName | undefined = locked ? "lock" : showOk ? "check" : showFail ? "close" : icon;
+  const glyph: IconName | undefined = locked ? lockIcon : showOk ? "check" : showFail ? "close" : icon;
   const text = showOk ? (successLabel ?? label) : label;
   const bevel = variant === "ghost" ? 0 : 3;
 
@@ -559,7 +562,7 @@ export function GameButton({
       </Animated.View>
       {why ? (
         <View style={ui.why} accessibilityLiveRegion="polite" accessibilityRole="alert">
-          <Icon name={locked ? "lock" : "alert"} size={14} color={locked ? color.accentHi : color.bad} />
+          <Icon name={locked ? lockIcon : "alert"} size={14} color={locked ? color.accentHi : color.bad} />
           <Txt variant="small" color={locked ? color.accentHi : color.bad} style={{ flex: 1 }}>
             {why}
           </Txt>
@@ -694,7 +697,8 @@ export function ToggleRow({ icon, label, hint, value, onChange }: { icon: IconNa
         value={value}
         onValueChange={onChange}
         trackColor={{ false: color.line, true: color.accentDeep }}
-        thumbColor={value ? color.accent : color.muted}
+        thumbColor={value ? "#FFFFFF" : color.textDim}
+        {...({ activeThumbColor: "#FFFFFF" } as object)}
         ios_backgroundColor={color.line}
       />
     </View>

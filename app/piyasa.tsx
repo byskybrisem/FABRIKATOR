@@ -59,6 +59,7 @@ export default function Market() {
                 sub={n ? "Kasaya +" + moneyShort(net) + " (vergi, nakliye düşülmüş)" : undefined}
                 icon="money"
                 successLabel="Satış tamamlandı"
+                lockIcon={stock ? "time" : "crate"}
                 locked={n ? undefined : stock ? "Toptancının bugünkü talebi doldu. Yarın yeni talep gelir." : "Depoda satılabilir " + r.short + " yok. Önce üret."}
                 onPress={() => execute("sell", { product: p, qty: n })}
               />

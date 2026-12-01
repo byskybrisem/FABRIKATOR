@@ -57,6 +57,7 @@ function Supply({ id, highlight }: { id: ProductId; highlight: boolean }) {
         sub={money(cost)}
         icon="raw"
         successLabel="Ham madde alındı"
+        lockIcon="money"
         locked={g.cash < cost ? "Kasada " + money(cost) + " gerekli; kasa " + money(g.cash) + "." : undefined}
         onPress={() => execute("buy", { product: id, qty })}
       />

@@ -2,7 +2,7 @@
 // kayıtlı durumdan türetilen uyarılardan beslenir. Sahte olay veya ödül üretmez.
 import { catalog, customers, day, available, materials, products, WAGE, type Game, type ProductId } from "../workshop.ts";
 import type { GameEvent } from "./events.ts";
-import { duration, money } from "../design/format.ts";
+import { duration, money, moneyDelta } from "../design/format.ts";
 import { t } from "../i18n/index.ts";
 import { ROUTES } from "./advisor.ts";
 
@@ -83,7 +83,7 @@ export function noticeFor(e: GameEvent): Notice | null {
         ? {
             ...base,
             title: t.notice.orderDelivered,
-            parts: [t.notice.orderDeliveredBody(num(d.count))],
+            parts: [t.notice.orderDeliveredBody(num(d.count)), ...(num(d.cash) ? [moneyDelta(num(d.cash)) + " kasaya"] : [])],
             tone: "good",
             icon: "truck",
             route: ROUTES.orders,
@@ -92,7 +92,7 @@ export function noticeFor(e: GameEvent): Notice | null {
         : {
             ...base,
             title: t.notice.sold,
-            parts: [t.notice.soldBody(num(d.qty))],
+            parts: [t.notice.soldBody(num(d.qty)), ...(num(d.cash) ? [moneyDelta(num(d.cash)) + " kasaya"] : [])],
             tone: "good",
             icon: "money",
             route: ROUTES.finance,

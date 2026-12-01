@@ -32,14 +32,14 @@ export default function Tasks() {
             <Txt variant="overline" color={color.gold}>{t.progression.companyLevel.toLocaleUpperCase("tr-TR")}</Txt>
             <Meter value={lv.progress} tone="gold" ticks={10} label={t.progression.companyLevel} />
             <Txt variant="small" color={color.muted}>
-              {t.progression.repToNext(lv.toNext)} · itibar {g.rep}/100
+              İtibar {g.rep} / {lv.nextAt} · {t.progression.repToNext(lv.toNext)}
             </Txt>
           </View>
         </View>
       </Panel>
 
       {next ? (
-        <Panel overline={t.progression.next} title={next.name} icon="unlock" kind="accent" testID="next-unlock">
+        <Panel overline={t.progression.next} title={next.name} icon="lock" kind="accent" testID="next-unlock">
           <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
             <ProductArt id={next.id} size={96} locked />
             <View style={{ flex: 1, gap: 6 }}>

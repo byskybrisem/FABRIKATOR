@@ -46,7 +46,9 @@ export default function Production() {
               <ProductArt id={id} size={92} locked={locked} />
               <View style={{ flex: 1, gap: 4 }}>
                 <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
-                  <Pill text={t.status[p.status]} tone={STATUS_TONE[p.status]} icon={locked ? "lock" : p.status === "ready" ? "check" : "alert"} />
+                  {locked || p.status === "ready" || !isRec ? (
+                    <Pill text={t.status[p.status]} tone={STATUS_TONE[p.status]} icon={locked ? "lock" : p.status === "ready" ? "check" : "alert"} />
+                  ) : null}
                   {isRec && !locked ? <Pill text="Önerilen" tone="gold" icon="star" /> : null}
                   {p.need > 0 ? <Pill text={"Sipariş " + p.need} tone="tech" icon="orders" /> : null}
                 </View>
@@ -69,7 +71,7 @@ export default function Production() {
                 </View>
                 <View style={styles.metrics}>
                   <Metric label="Maliyet" value={moneyShort(p.one.cost)} />
-                  <Metric label="Gelir" value={moneyShort(p.one.revenue)} />
+                  <Metric label="Net gelir" value={moneyShort(p.one.revenue)} />
                   <Metric label="Kâr" value={moneyShort(p.one.profit, { sign: true })} tone={p.one.profit >= 0 ? color.good : color.bad} />
                   <Metric label="Süre" value={duration(p.one.time)} />
                 </View>

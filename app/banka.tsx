@@ -52,6 +52,7 @@ export default function Bank() {
             icon="arrowDown"
             size="md"
             successLabel="Yatırıldı"
+            lockIcon="money"
             locked={g.cash < step ? "Kasada " + money(step) + " yok." : undefined}
             onPress={() => execute("deposit", step)}
           />
@@ -62,6 +63,7 @@ export default function Bank() {
             size="md"
             variant="secondary"
             successLabel="Çekildi"
+            lockIcon="money"
             locked={g.bank < step ? "Bankada " + money(step) + " yok." : undefined}
             onPress={() => execute("withdraw", step)}
           />

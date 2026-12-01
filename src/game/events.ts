@@ -93,11 +93,13 @@ export function deriveEvents(
     push("PRODUCT_DELIVERED", "order", {
       channel: "order",
       count: next.delivered - prev.delivered,
+      cash: next.cash - prev.cash,
     });
   if (next.sold > prev.sold)
     push("PRODUCT_DELIVERED", "market", {
       channel: "market",
       qty: next.sold - prev.sold,
+      cash: next.cash - prev.cash,
     });
   if (next.level > prev.level)
     push("MACHINE_UPGRADED", "workshop", { machine: "workshop", level: next.level });

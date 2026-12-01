@@ -1,6 +1,6 @@
 // Oyuncu tercihleri ve şirket profili: ekonomi kaydından ayrı tutulur (kv-store).
 // Ad/amblem yalnızca görünümdür; değiştirmek oyun kaydını etkilemez veya sıfırlamaz.
-export const EMBLEMS = ["gear", "factory", "crate", "machine", "energy", "crown"] as const;
+export const EMBLEMS = ["factory", "gear", "crate", "machine", "energy", "crown"] as const;
 export type Emblem = (typeof EMBLEMS)[number];
 export const EMBLEM_COLORS = ["#F2A23A", "#5AA9FF", "#4FD08A", "#F4CE5B", "#E8742A", "#B7C3D3"] as const;
 
@@ -20,7 +20,7 @@ export type Prefs = {
 export const DEFAULT_PREFS: Prefs = {
   founded: false,
   companyName: "",
-  emblem: "gear",
+  emblem: "factory",
   emblemColor: 0,
   sound: true,
   haptics: true,

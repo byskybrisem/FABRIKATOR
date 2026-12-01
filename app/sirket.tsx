@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { Panel, Pill, Txt } from "../src/design/components";
+import { Panel, Txt } from "../src/design/components";
 import { Icon, type IconName } from "../src/design/icons";
 import { moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
@@ -21,10 +21,10 @@ export default function Company() {
   const orderAlert = critical.some((n) => n.route === ROUTES.orders);
   const bankAlert = critical.some((n) => n.route === ROUTES.bank);
   const hubs: Hub[] = [
-    { key: "siparisler", icon: "orders", title: "Siparişler", hint: g.orders.length + " açık · " + g.offers.length + " teklif", path: ROUTES.orders, badge: orderAlert ? "!" : g.offers.length ? String(g.offers.length) : undefined, tone: orderAlert ? "bad" : "accent" },
+    { key: "siparisler", icon: "orders", title: "Siparişler", hint: (g.offers.length ? g.offers.length + " yeni teklif · " : "") + g.orders.length + " açık sipariş", path: ROUTES.orders, badge: orderAlert ? "!" : g.offers.length ? String(g.offers.length) : undefined, tone: orderAlert ? "bad" : "accent" },
     { key: "piyasa", icon: "market", title: "Satış", hint: "Toptancı fiyatı ve talep", path: ROUTES.market },
     { key: "depo", icon: "warehouse", title: "Tedarik ve depo", hint: g.materials.board.qty + " tahta · " + g.materials.kit.qty + " set", path: ROUTES.supply },
-    { key: "fabrikam", icon: "worker", title: "Personel ve makine", hint: g.staff + " çalışan · makine sv " + g.level, path: ROUTES.staff },
+    { key: "fabrikam", icon: "worker", title: "Personel ve makine", hint: g.staff + " çalışan · makine seviye " + g.level, path: ROUTES.staff },
     { key: "finans", icon: "finance", title: "Finans", hint: "Kâr, zarar, hareketler", path: ROUTES.finance },
     { key: "banka", icon: "bank", title: "Banka ve kredi", hint: "Not " + credit(g).score + " · borç " + moneyShort(debt(g)), path: ROUTES.bank, badge: bankAlert ? "!" : undefined, tone: "bad" },
     { key: "ayarlar", icon: "settings", title: t.settings.title, hint: "Ses, titreşim, grafik, profil", path: ROUTES.settings },
@@ -33,7 +33,7 @@ export default function Company() {
     <Screen title={t.company.title} overline={t.company.hubHint} testID="screen-company">
       <Panel kind="hero" overline="Şirket değeri" title={moneyShort(assets(g) - debt(g))} icon="office">
         <View style={styles.kpis}>
-          <Kpi label="Net kâr" value={moneyShort(net, { sign: true })} tone={net >= 0 ? color.good : color.bad} />
+          <Kpi label="Net kâr" value={moneyShort(net, { sign: true })} tone={net > 0 ? color.good : net < 0 ? color.bad : color.text} />
           <Kpi label="Kasa + banka" value={moneyShort(g.cash + g.bank)} />
           <Kpi label="Borç" value={moneyShort(debt(g))} tone={debt(g) ? color.bad : color.text} />
         </View>
@@ -54,8 +54,8 @@ export default function Company() {
             <Txt variant="h3" numberOfLines={1}>{h.title}</Txt>
             <Txt variant="small" color={color.muted} numberOfLines={2}>{h.hint}</Txt>
             {h.badge ? (
-              <View style={styles.badge}>
-                <Pill text={h.badge} tone={h.tone === "bad" ? "bad" : "accent"} />
+              <View style={[styles.badge, { backgroundColor: h.tone === "bad" ? color.bad : color.accent }]}>
+                <Txt variant="micro" color={color.onAccent}>{h.badge}</Txt>
               </View>
             ) : null}
           </Pressable>
@@ -99,5 +99,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 4,
   },
-  badge: { position: "absolute", top: space.sm, right: space.sm },
+  badge: {
+    position: "absolute",
+    top: space.sm,
+    right: space.sm,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

@@ -14,7 +14,8 @@ import { catalog, lotsOf, materials, products, type ProductId } from "../src/wor
 import { LockSheet, STATUS_TONE } from "../src/screens/production";
 import { t } from "../src/i18n";
 
-type Check = { ok: boolean; label: string; detail: string; fix?: { label: string; route: string } };
+/** ok: sağlandı · wait: süren iş bitince (sonraki parti) · fail: eksik. */
+type Check = { ok: boolean; wait?: boolean; label: string; detail: string; fix?: { label: string; route: string } };
 
 export default function ProductDetail() {
   const params = useLocalSearchParams<{ id?: string }>();
@@ -30,7 +31,13 @@ export default function ProductDetail() {
   const locked = p.status === "locked";
 
   const checks: Check[] = [
-    { ok: !g.job, label: "Hat boş", detail: g.job ? "Süren parti bitince başlatılabilir" : "Hat yeni iş bekliyor", fix: g.job ? { label: "Fabrikada izle", route: ROUTES.factory } : undefined },
+    {
+      ok: !g.job,
+      wait: !!g.job,
+      label: g.job ? "Hat dolu · " + clock(g.ready - now) : "Hat boş",
+      detail: g.job ? "Süren parti bitince yeni parti başlatılabilir" : "Hat yeni iş bekliyor",
+      fix: g.job ? { label: "Fabrikada izle", route: ROUTES.factory } : undefined,
+    },
     { ok: lots <= g.level, label: "Makine kapasitesi", detail: "Seviye " + g.level + " · çevrimde en çok " + g.level + " parti" },
     {
       ok: g.workers >= lots,
@@ -52,10 +59,11 @@ export default function ProductDetail() {
     },
   ];
   const ready = !locked && checks.every((c) => c.ok);
+  const running = !!g.job;
   const firstFail = checks.find((c) => !c.ok);
 
   return (
-    <Screen title={r.name} overline={t.advisor.facility} back={ROUTES.production} testID="screen-product">
+    <Screen title={r.name} overline="Montaj hattı" back={ROUTES.production} testID="screen-product">
       <Panel kind="hero">
         <View style={{ flexDirection: "row", gap: space.lg, alignItems: "center" }}>
           <ProductArt id={id} size={124} locked={locked} />
@@ -87,16 +95,21 @@ export default function ProductDetail() {
             <Row icon="truck" label="Nakliye ve %5 vergi" value={money(q.freight + q.tax)} />
             <Row icon="money" label={"Satış geliri (" + q.units + " × " + money(q.price) + ")"} value={money(q.gross)} />
             <Row icon="time" label="Üretim süresi" value={duration(q.time)} />
-            <Row label="Adet başına kâr" value={moneyShort(Math.round(q.profit / q.units), { sign: true })} tone={q.profit >= 0 ? "good" : "bad"} strong last />
+            <Row label="Adet başına kâr" value={moneyShort(Math.round(q.profit / q.units / 100) * 100, { sign: true })} tone={q.profit >= 0 ? "good" : "bad"} strong last />
           </Panel>
 
-          <Panel overline="Koşullar" title={ready ? "Üretime hazır" : "Eksik koşul var"} icon={ready ? "done" : "alert"} kind={ready ? "plate" : "accent"}>
+          <Panel
+            overline={running ? "Sonraki parti için" : "Koşullar"}
+            title={ready ? "Üretime hazır" : running ? "Hat şu an çalışıyor" : "Eksik koşul var"}
+            icon={ready ? "done" : running ? "time" : "alert"}
+            kind={ready ? "plate" : running ? "tech" : "accent"}
+          >
             {checks.map((c) => (
               <View key={c.label} style={styles.check}>
-                <Icon name={c.ok ? "done" : "alert"} size={20} color={c.ok ? color.good : color.bad} />
+                <Icon name={c.ok ? "done" : c.wait ? "time" : running ? "info" : "alert"} size={20} color={c.ok ? color.good : c.wait ? color.tech : running ? color.accent : color.bad} />
                 <View style={{ flex: 1 }}>
                   <Txt variant="bodyStrong">{c.label}</Txt>
-                  <Txt variant="small" color={c.ok ? color.muted : color.bad}>{c.detail}</Txt>
+                  <Txt variant="small" color={c.ok ? color.muted : c.wait ? color.tech : running ? color.accentHi : color.bad}>{c.detail}</Txt>
                 </View>
                 {c.fix ? (
                   <GameButton label={c.fix.label} size="sm" variant="secondary" onPress={() => router.navigate(c.fix!.route as never)} />
@@ -119,6 +132,7 @@ export default function ProductDetail() {
             icon="production"
             successLabel="Üretim başladı"
             locked={ready ? undefined : firstFail?.detail}
+            lockIcon={running ? "time" : "lock"}
             onPress={() => execute("start", { product: id, qty: lots })}
           />
           {lotsOf(g, id) < lots ? (

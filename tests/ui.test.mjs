@@ -173,7 +173,7 @@ test("tercihler: bozuk kayıt güvenli varsayılana döner, şirket kurmak kayd�
   assert.deepEqual(parsePrefs("[1]"), DEFAULT_PREFS);
   const p = parsePrefs(JSON.stringify({ sound: false, emblem: "yok", emblemColor: 99, companyName: "  Demir\n  Mobilya  " }));
   assert.equal(p.sound, false);
-  assert.equal(p.emblem, "gear");
+  assert.equal(p.emblem, DEFAULT_PREFS.emblem);
   assert.equal(p.emblemColor, 0);
   assert.equal(p.companyName, "Demir Mobilya");
   assert.equal(cleanName("x".repeat(60)).length, 24);
@@ -190,4 +190,18 @@ test("bütün ürünler için plan ve teklif hesaplanır", () => {
     assert.ok(Number.isFinite(x.one.profit) && x.one.units > 0);
     assert.ok(x.stockLots === lotsOf(g, p));
   }
+});
+
+test("bildirim: satış bildirimi kasaya giren gerçek tutarı gösterir", () => {
+  let { g, now } = play([["buy", { product: "chair", qty: 1 }], ["assign"], ["start", { product: "chair", qty: 1 }]]);
+  g = advance(g, "finish", (now = g.ready));
+  const bus = new GameEventBus();
+  bus.sync(g, now);
+  let n = null;
+  bus.on("PRODUCT_DELIVERED", (e) => (n = noticeFor(e)));
+  const before = g.cash;
+  g = advance(g, "sell", (now += 10), { product: "chair", qty: 10 });
+  bus.sync(g, now);
+  assert.equal(n.title, t.notice.sold);
+  assert.equal(n.parts[1], moneyDelta(g.cash - before) + " kasaya");
 });

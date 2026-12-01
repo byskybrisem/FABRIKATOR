@@ -76,7 +76,7 @@ export default function Finance() {
         </Txt>
         <View style={{ flexDirection: "row", gap: space.lg }}>
           <Mini label="Satıştan kalan" value={moneyShort(salesProfit(g))} />
-          <Mini label="Faaliyet kârı" value={moneyShort(operatingProfit(g))} />
+          {operatingProfit(g) !== salesProfit(g) ? <Mini label="Faaliyet kârı" value={moneyShort(operatingProfit(g))} /> : null}
         </View>
       </Panel>
 

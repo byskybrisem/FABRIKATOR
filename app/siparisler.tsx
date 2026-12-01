@@ -6,17 +6,23 @@ import { Empty, GameButton, Meter, Note, Panel, Pill, ProductArt, Section, Stat,
 import { money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { available, catalog, counterPrice, customers, day, offerGain, MAX_ORDERS, PENALTY_PERCENT } from "../src/workshop";
+import { available, catalog, counterPrice, customers, day, market, offerGain, MAX_ORDERS, PENALTY_PERCENT, type ProductId } from "../src/workshop";
 
 export default function Orders() {
   const { g, now, execute } = useAtolye();
+  /** Aynı adedin bugünkü toptan satışındaki tahmini net kazancı (sipariş tahminiyle aynı maliyet temeli). */
+  const spot = (o: { product: ProductId; qty: number }) => {
+    const price = market(g, now, o.product).price * o.qty;
+    const shipping = catalog[o.product].shippingPerUnit * o.qty;
+    return offerGain(g, { product: o.product, qty: o.qty, price, shipping });
+  };
   const today = day(g, now);
   const full = g.orders.length >= MAX_ORDERS;
   return (
     <Screen title="Siparişler" overline="Müşteri sözleşmeleri" back={ROUTES.company} testID="screen-orders">
       <StatGrid>
         <Stat label="İtibar" value={g.rep + " / 100"} tone="gold" icon="star" />
-        <Stat label="Teslim edilen" value={String(g.delivered)} tone="good" icon="truck" />
+        <Stat label="Teslim edilen" value={String(g.delivered)} tone={g.delivered ? "good" : "neutral"} icon="truck" />
         <Stat label="Açık sipariş" value={g.orders.length + " / " + MAX_ORDERS} icon="orders" />
       </StatGrid>
 
@@ -75,6 +81,9 @@ export default function Orders() {
                 </View>
               </View>
               <Txt variant="small" color={color.muted}>Nakliye {money(o.shipping)} · Gün {o.dueDay} sonuna kadar teslim</Txt>
+              <Note icon="info">
+                Bugün toptancıya aynı adet: {moneyShort(spot(o), { sign: true })} (günlük talep sınırına bağlı). Sipariş ayrıca itibar +{o.rep} kazandırır; itibar yeni ürün hatlarını açar.
+              </Note>
               <View style={{ flexDirection: "row", gap: space.sm }}>
                 <GameButton
                   style={{ flex: 1 }}
