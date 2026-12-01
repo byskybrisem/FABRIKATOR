@@ -9,7 +9,7 @@ Yerel (Linux konteyner, Node 22.23):
 - Gerçek etkileşim (react-native-web önizleme + Chromium yazılım GL, 393×852, gerçek SQLite web kaydı): açılış menüsü → şirket kur → çalışanı hatta ata → ham madde al → ürün detayından üretim başlat (bildirim, kasa −₺500, ilerleme, 3B durum "Üretimde") → 60 sn sonra mamul depoda → satış (+₺7.775 bildirimi) → tüm alt ekranlar, kilit açıklaması, bildirim merkezi. Görüntüler: `docs/images/ui/after-*.jpg`, önceki arayüz `before-*.jpg`.
 - Bağımsız görsel inceleme 15 bulgu verdi (4 yüksek); hepsi giderildi ve yeniden görüntülendi.
 - Bulunan ve giderilen mevcut hata: expo-router 58'de `href: null` rotayı erişilemez yapıyordu (main'de Siparişler, Finans, Banka açılmıyordu).
-- `test:scene` ve `web_browser.py` yerelde çalıştırılmadı (kullanıcı yerel koşuyu durdurdu); aynı testler PR'ın web CI işinde koşar.
+- Oyunun web sürümü olmayacak (kullanıcı kararı): web demo testleri (`tests/web_browser.py`) ve web oyununun Pages yayını kaldırıldı; Pages yalnız gizlilik/destek sayfalarını yayımlar. 3B sahne (motor) testi CI'da kalır. Yukarıdaki react-native-web önizlemesi yalnız ekran görüntüsü aracıydı, ürün değildir.
 
 CI (PR #25): sonuçlar aşağıya işlenecek.
 

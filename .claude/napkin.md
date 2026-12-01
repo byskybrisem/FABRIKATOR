@@ -19,8 +19,8 @@
    Do instead: run eslint-config-expo 58 from scratch install (`eslint -c <scratch>/eslint.config.cjs app src`); keep 0 errors.
 6. **[2026-12-01] RN screens are verified in a react-native-web preview, not only tsc**
    Do instead: `npm i --no-save react-native-web react-dom@19.3.0 @expo/metro-runtime`, add "web" to app.json platforms LOCALLY (app.config.js is ignored by `expo start`), never commit it (`git add -A -- . ':!app.json'`), serve via COOP/COEP proxy for expo-sqlite web; drive with testIDs.
-7. **[2026-12-01] User stopped local `test:scene`/`web_browser.py` runs**
-   Do instead: don't rerun them locally unasked; rely on the PR's web-demo CI job.
+7. **[2026-12-01] No web version: web tests removed, Pages hosts only gizlilik/destek**
+   Do instead: never add web-demo tests or web preview work; CI keeps typecheck, tests, expo export, 3D scene (engine) test, iOS simulator.
 
 ## Shell & Command Reliability
 1. **[2026-12-01] Node playwright is global, not in repo**
