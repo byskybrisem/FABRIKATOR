@@ -350,13 +350,19 @@ export class FactoryScene {
   /** Gün/gece: yerel saate göre ışık, gökyüzü ve lambalar (dakikada bir güncellenir). */
   daylight(hour = this.hour()) {
     const h = Math.round(hour * 60) / 60;
-    if (h === this.lastHour) return;
+    if (h === this.lastHour) return false;
     this.lastHour = h;
     const d = applyDaylight(this.lights, h);
     this.night = d.night;
     (this.scene.background as Color).copy(d.sky);
     this.scene.fog?.color.copy(d.sky);
     this.district.night = d.night;
+    return true;
+  }
+
+  /** Uyuyan sahnenin ışığı için sonraki dakika başına kalan süre (ms): köprü bu sürede bir kare ister. */
+  get lightRefreshIn() {
+    return 60_000 - (this.clock() % 60_000);
   }
 
   /** Bir karede: kamera + animasyon. Hareket yoksa false (çizim durur). */
@@ -373,9 +379,10 @@ export class FactoryScene {
       // Uzak görünüm LOD'u: genel bakışta parsel gövdeleri LOD1.
       this.district.setFar(this.camera.zoom < FAR_ZOOM);
     }
-    this.daylight();
+    // Saat değiştiyse bu kare çizilir (uyuyan sahne de güncel ışığı gösterir).
+    const light = this.daylight();
     const anim = this.animation.update(now);
-    return cam || anim;
+    return cam || anim || light;
   }
 
   /** Gölge kamerası görünen bölgeyi izler (tek gölge haritası, sabit maliyet). */

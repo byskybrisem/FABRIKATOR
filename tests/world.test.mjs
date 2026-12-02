@@ -280,6 +280,24 @@ test("ses manzarası: döngüler gerçek duruma bağlı, tercihlere uyar; tek se
   assert.equal(loopsFor(broken, { ambience: true, sound: false }, true).alarm, false);
 });
 
+test("gün/gece: uyuyan sahne saat değişince bir kare ister, aynı dakikada uyur", () => {
+  let hour = 12;
+  const g = initial(0);
+  const scene = new FactoryScene({ tier: "LOW", products, maxStaff: MAX_STAFF, clock: () => 0, hour: () => hour });
+  scene.apply(snapshot(g));
+  let t = 0;
+  while (scene.update((t += 16), 16) && t < 20000);
+  assert.equal(scene.update((t += 16), 16), false, "boşta sahne uyur");
+  hour = 12 + 1 / 60;
+  assert.equal(scene.update((t += 16), 16), true, "dakika değişti: ışık güncellenir ve çizilir");
+  assert.equal(scene.update((t += 16), 16), false);
+  hour = 22;
+  scene.update((t += 16), 16);
+  assert.ok(scene.night > 0.9);
+  assert.ok(scene.lightRefreshIn > 0 && scene.lightRefreshIn <= 60000);
+  scene.dispose();
+});
+
 test("gün/gece: öğlen aydınlık, gece lambalar; temizlik ve yeniden açma sızıntısız", async () => {
   assert.equal(daylight(12).night, 0);
   assert.equal(daylight(23).night, 1);
