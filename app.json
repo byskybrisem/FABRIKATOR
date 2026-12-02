@@ -21,7 +21,17 @@
           "imageWidth": 260,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-font"
     ],
     "ios": {
       "bundleIdentifier": "com.fabrikator.oyun",

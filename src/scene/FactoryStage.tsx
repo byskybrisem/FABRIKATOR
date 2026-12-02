@@ -1,38 +1,41 @@
-// Fabrikam ekranının üst alanı: 3B sahne (veya 2B yedek), seçim kartı ve grafik kalitesi.
-import React, { useState } from "react";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
-import { Factory } from "../Factory";
+// Fabrika ekranının üst alanı: canlı 3B sahne (veya 2B yedek), durum şeridi, seçim kartı.
+// Grafik kalitesi Ayarlar'dan seçilir; sahne ekonomiyi yalnızca okur.
+import React, { useState, useSyncExternalStore } from "react";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { FactoryYard } from "../FactoryYard";
 import { describe, statusText } from "../game/selection";
+import { snapshot } from "../game/factoryState";
 import type { PickHit } from "../engine/interaction";
 import type { QualityTier } from "../engine/quality";
 import { useAtolye } from "../session";
-import { c } from "../ui";
-import { products } from "../workshop";
 import { FactoryView3D, SceneBoundary } from "./FactoryView3D";
-import { loadMode, MODES, modeLabel, resolveTier, saveMode, type GraphicsMode } from "./graphicsSettings";
+import { graphicsStore, resolveTier } from "./graphicsSettings";
+import { Txt } from "../design/components";
+import { Icon } from "../design/icons";
+import { color, radius, space } from "../design/tokens";
 
 const HOME: PickHit = { kind: "home", id: "home", x: 0, z: 0 };
+const STATUS_TONE = { running: color.good, idle: color.muted, blocked: color.accent, broken: color.bad } as const;
 
-export function FactoryStage() {
+export function FactoryStage({ height: wanted }: { height?: number }) {
   const { g, now } = useAtolye();
   const { height: screen } = useWindowDimensions();
-  const [mode, setMode] = useState<GraphicsMode>(loadMode);
+  const mode = useSyncExternalStore(graphicsStore.subscribe, graphicsStore.get, graphicsStore.get);
   const [auto, setAuto] = useState<QualityTier | null>(null);
   const [hit, setHit] = useState<PickHit | null>(null);
   const [focus, setFocus] = useState<PickHit | null>(null);
   const tier = mode === "AUTO" ? (auto ?? resolveTier("AUTO")) : resolveTier(mode);
-  const height = Math.round(Math.min(460, Math.max(260, screen * 0.42)));
-  const stage =
-    g.job ? "collect" : products.some((p) => g.goods[p].qty) ? "sell" : g.materials.board.qty ? "start" : "buy";
+  const height = wanted ?? Math.round(Math.min(420, Math.max(240, screen * 0.38)));
+  // 3B kapalıyken veya GL açılamazsa: animasyonlu 2B atölye (PR #11).
   const flat = (
-    <View style={{ height, justifyContent: "center" }}>
-      <Factory stage={stage} />
+    <View style={{ height }}>
+      <FactoryYard running={!!g.job} workers={g.workers} level={g.level} />
     </View>
   );
   const info = hit && hit.kind !== "home" ? describe(hit, g, now) : null;
-
+  const status = snapshot(g).status;
   return (
-    <View style={{ paddingHorizontal: 12, paddingTop: 10, gap: 8 }}>
+    <View style={[styles.wrap, { height }]} testID="factory-stage">
       {tier ? (
         <SceneBoundary key={tier} fallback={flat}>
           <FactoryView3D
@@ -48,68 +51,91 @@ export function FactoryStage() {
       ) : (
         flat
       )}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-        }}
-      >
-        <Text style={{ color: c.muted, fontWeight: "700", flexShrink: 1 }} numberOfLines={1}>
-          {info ? info.title : statusText(g, now)}
-        </Text>
-        {hit && tier ? (
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() => {
-              setHit(null);
-              setFocus({ ...HOME });
-            }}
-          >
-            <Text style={{ color: c.accent, fontWeight: "800" }}>Genel görünüm</Text>
-          </Pressable>
-        ) : null}
-      </View>
-      {info ? (
-        <View style={{ backgroundColor: c.card, borderRadius: 12, padding: 10, gap: 4 }}>
-          {info.lines.map(([k, v]) => (
-            <View key={k} style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text style={{ color: c.muted }}>{k}</Text>
-              <Text style={{ color: c.text, fontWeight: "700" }}>{v}</Text>
-            </View>
-          ))}
+      <View pointerEvents="box-none" style={styles.overlay}>
+        <View style={styles.topRow} pointerEvents="box-none">
+          <View testID={"stage-" + status} style={styles.status} accessible accessibilityRole="text" accessibilityLabel={statusText(g, now)}>
+            <View style={[styles.lamp, { backgroundColor: STATUS_TONE[status] }]} />
+            <Txt variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {statusText(g, now)}
+            </Txt>
+          </View>
+          {hit && tier ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Genel görünüm"
+              hitSlop={8}
+              onPress={() => {
+                setHit(null);
+                setFocus({ ...HOME });
+              }}
+              style={styles.reset}
+            >
+              <Icon name="factory" size={16} color={color.accent} />
+              <Txt variant="label" color={color.accent}>
+                Genel görünüm
+              </Txt>
+            </Pressable>
+          ) : null}
         </View>
-      ) : null}
-      <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
-        <Text style={{ color: c.muted, fontSize: 12, alignSelf: "center" }}>Grafik</Text>
-        {MODES.map((m) => (
-          <Pressable
-            key={m}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: m === mode }}
-            onPress={() => {
-              setMode(m);
-              setAuto(null);
-              setHit(null);
-              saveMode(m);
-            }}
-            style={{
-              paddingVertical: 5,
-              paddingHorizontal: 10,
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: m === mode ? c.accent : c.line,
-              backgroundColor: m === mode ? c.cardHi : "transparent",
-            }}
-          >
-            <Text style={{ color: m === mode ? c.accent : c.muted, fontSize: 12, fontWeight: "700" }}>
-              {modeLabel[m]}
-            </Text>
-          </Pressable>
-        ))}
+        {info ? (
+          <View style={styles.info} accessibilityLiveRegion="polite">
+            <Txt variant="h3" numberOfLines={1}>
+              {info.title}
+            </Txt>
+            {info.lines.map(([k, v]) => (
+              <View key={k} style={{ flexDirection: "row", justifyContent: "space-between", gap: space.md }}>
+                <Txt variant="small" color={color.muted}>
+                  {k}
+                </Txt>
+                <Txt variant="small" color={color.text} style={{ fontVariant: ["tabular-nums"] }}>
+                  {v}
+                </Txt>
+              </View>
+            ))}
+          </View>
+        ) : null}
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: { backgroundColor: color.bgDeep, borderBottomWidth: 1, borderColor: color.line, overflow: "hidden" },
+  overlay: { ...StyleSheet.absoluteFill, padding: space.sm, justifyContent: "space-between" },
+  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: space.sm },
+  status: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.sm,
+    backgroundColor: "rgba(7,11,18,0.8)",
+    borderWidth: 1,
+    borderColor: color.line,
+    flexShrink: 1,
+  },
+  lamp: { width: 8, height: 8, borderRadius: 4 },
+  reset: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.sm,
+    backgroundColor: "rgba(7,11,18,0.85)",
+    borderWidth: 1,
+    borderColor: color.accentDeep,
+  },
+  info: {
+    alignSelf: "flex-start",
+    minWidth: 200,
+    maxWidth: "80%",
+    gap: 2,
+    padding: space.md,
+    borderRadius: radius.sm,
+    backgroundColor: "rgba(7,11,18,0.88)",
+    borderWidth: 1,
+    borderColor: color.lineHi,
+  },
+});

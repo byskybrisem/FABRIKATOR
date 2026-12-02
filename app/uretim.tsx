@@ -1,140 +1,149 @@
+// Üretim: hangi ürün, nerede, neyle, ne kadar sürede ve ne kâr bırakır? Kilitli ürünlere
+// dokununca neden kilitli olduğu ve nasıl açılacağı gösterilir.
 import { useState } from "react";
-import { Text } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
 import { useAtolye } from "../src/session";
-import {
-  Action,
-  Card,
-  Chip,
-  Note,
-  Page,
-  Progress,
-  Stat,
-  Stats,
-  c,
-  cash,
-  s,
-} from "../src/ui";
-import { View } from "react-native";
-import {
-  catalog,
-  cycle,
-  lockReason,
-  lotsOf,
-  products,
-  type ProductId,
-} from "../src/workshop";
+import { Screen } from "../src/design/Screen";
+import { Meter, Note, Panel, Pill, ProductArt, Txt } from "../src/design/components";
+import { Icon } from "../src/design/icons";
+import { clock, duration, moneyShort } from "../src/design/format";
+import { color, radius, space } from "../src/design/tokens";
+import { plan, recommend, ROUTES } from "../src/game/advisor";
+import { progress, snapshot } from "../src/game/factoryState";
+import { catalog, products, type ProductId } from "../src/workshop";
+import { t } from "../src/i18n";
+import { LockSheet, Need, STATUS_TONE } from "../src/screens/production";
+
 export default function Production() {
-  const { g, now, execute } = useAtolye();
-  const [product, setProduct] = useState<ProductId>("chair");
-  const r = catalog[product],
-    locked = lockReason(g, product);
+  const { g, now } = useAtolye();
+  const [why, setWhy] = useState<ProductId | null>(null);
+  const rec = recommend(g, now);
+  const snap = snapshot(g);
   return (
-    <Page title="Üretim">
-      <Card title="Ürün">
-        <View style={s.chipRow}>
-          {products.map((p) => (
-            <Chip
-              key={p}
-              label={catalog[p].name}
-              active={p === product}
-              disabled={!!lockReason(g, p)}
-              onPress={() => setProduct(p)}
-            />
-          ))}
-        </View>
-        {products.some((p) => lockReason(g, p)) && (
-          <Note>
-            {products
-              .filter((p) => lockReason(g, p))
-              .map((p) => catalog[p].name + ": " + lockReason(g, p))
-              .join(" · ")}
-          </Note>
-        )}
-      </Card>
-      <Card title={r.name}>
-        <Stats>
-          <Stat label="PARTİ" value={r.batch + " adet"} />
-          <Stat label="HAM MADDE" value={cash(r.materials)} />
-          <Stat
-            label="ENERJİ + PAKET"
-            value={cash(r.energy + r.packaging)}
-            hint="parti başına"
-          />
-          <Stat
-            label="BİRİM MALİYET"
-            value={cash((r.materials + r.energy + r.packaging) / r.batch)}
-            tone="accent"
-          />
-        </Stats>
-      </Card>
-      <Card title={g.job ? "Hat çalışıyor" : "Üretim emri"}>
-        {g.job ? (
-          <>
-            <Text style={s.big}>
-              {Math.max(0, Math.ceil((g.ready - now) / 1000))} sn
-            </Text>
-            <Progress
-              value={
-                1 -
-                Math.max(0, g.ready - now) /
-                  Math.max(
-                    1,
-                    cycle(
-                      g.level,
-                      Math.max(
-                        1,
-                        g.job / catalog[g.jobProduct || "chair"].batch,
-                      ),
-                      g.workers || 1,
-                      g.jobProduct || "chair",
-                    ),
-                  )
-              }
-              color={c.good}
-            />
-            <Note>
-              {g.job} {catalog[g.jobProduct || "chair"].name.toLowerCase()}{" "}
-              üretiliyor. Bitince mamuller depoya girer; uygulama kapalıyken de
-              sürer.
-            </Note>
-          </>
-        ) : (
-          <>
-            <Note>
-              {locked
-                ? locked
-                : !lotsOf(g, product)
-                  ? "Önce Depo sekmesinden bu ürün için malzeme al."
-                  : !g.workers
-                    ? "Önce Fabrikam sekmesinden hatta çalışan ata."
-                    : "Hattaki çalışan: " +
-                      g.workers +
-                      " · tek parti " +
-                      cycle(g.level, 1, g.workers, product) / 1000 +
-                      " sn"}
-            </Note>
-            {Array.from({ length: g.level }, (_, i) => i + 1).map((n) => (
-              <Action
-                key={n}
-                label={
-                  n * r.batch +
-                  " " +
-                  r.name.toLowerCase() +
-                  " üret · " +
-                  cash(n * (r.energy + r.packaging))
-                }
-                disabled={
-                  !!locked ||
-                  g.workers < n ||
-                  lotsOf(g, product) < n ||
-                  g.cash < n * (r.energy + r.packaging)
-                }
-                onPress={() => execute("start", { product, qty: n })}
-              />
-            ))}
-          </>
-        )}
-      </Card>
-    </Page>
+    <Screen title={t.tabs.production} overline={t.advisor.facility} testID="screen-production">
+      {g.job ? (
+        <Panel kind="accent" overline="Hatta" title={g.job + " " + catalog[g.jobProduct || "chair"].short} right={<Txt variant="h3" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(g.ready - now)}</Txt>}>
+          <Meter value={progress(snap, now)} tone="good" active label="Üretim ilerlemesi" />
+        </Panel>
+      ) : null}
+      {products.map((id) => {
+        const r = catalog[id];
+        const p = plan(g, id, now);
+        const locked = p.status === "locked";
+        const isRec = rec?.id === id;
+        const blocker = p.blockers[0];
+        return (
+          <Pressable
+            key={id}
+            testID={"product-" + id}
+            accessibilityRole="button"
+            accessibilityLabel={r.name + ", " + t.status[p.status] + (locked ? ", " + blocker?.text : ", tahmini kâr " + moneyShort(p.one.profit))}
+            onPress={() => (locked ? setWhy(id) : router.navigate(ROUTES.product(id) as never))}
+            style={({ pressed }) => [styles.card, isRec && !locked && styles.cardRec, pressed && { transform: [{ scale: 0.985 }], backgroundColor: color.surfaceHi }]}
+          >
+            <View style={styles.head}>
+              <ProductArt id={id} size={92} locked={locked} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+                  {locked || p.status === "ready" || !isRec ? (
+                    <Pill text={t.status[p.status]} tone={STATUS_TONE[p.status]} icon={locked ? "lock" : p.status === "ready" ? "check" : "alert"} />
+                  ) : null}
+                  {isRec && !locked ? <Pill text="Önerilen" tone="gold" icon="star" /> : null}
+                  {p.need > 0 ? <Pill text={"Sipariş " + p.need} tone="tech" icon="orders" /> : null}
+                </View>
+                <Txt variant="h2" numberOfLines={1}>{r.name}</Txt>
+                <Txt variant="small" color={color.muted} numberOfLines={1}>{r.group} · {r.batch} adetlik parti</Txt>
+              </View>
+              <Icon name="chevronRight" size={18} color={color.muted} />
+            </View>
+            {locked ? (
+              <View style={styles.lockRow}>
+                <Icon name="lock" size={16} color={color.accent} />
+                <Txt variant="small" color={color.accentHi} style={{ flex: 1 }}>{blocker?.text}</Txt>
+                <Txt variant="label" color={color.accent}>Neden?</Txt>
+              </View>
+            ) : (
+              <>
+                <View style={styles.needs}>
+                  <Need id="board" have={g.materials.board.qty} need={r.boards} />
+                  <Need id="kit" have={g.materials.kit.qty} need={r.kits} />
+                </View>
+                <View style={styles.metrics}>
+                  <Metric label="Maliyet" value={moneyShort(p.one.cost)} />
+                  <Metric label="Net gelir" value={moneyShort(p.one.revenue)} />
+                  <Metric label="Kâr" value={moneyShort(p.one.profit, { sign: true })} tone={p.one.profit >= 0 ? color.good : color.bad} />
+                  <Metric label="Süre" value={duration(p.one.time)} />
+                </View>
+                {blocker ? (
+                  <Note icon="alert" tone={STATUS_TONE[blocker.status]}>{blocker.text}</Note>
+                ) : (
+                  <Note icon="info">Kapasite: çevrimde {p.capacity} adet · Şu an en çok {p.maxLots} parti</Note>
+                )}
+              </>
+            )}
+          </Pressable>
+        );
+      })}
+      <Txt variant="small" color={color.faint}>
+        Gelir bugünkü toptan fiyatından vergi (%5) ve nakliye düşülerek hesaplanır. Fiyat gün içinde sabit, günden güne değişir.
+      </Txt>
+      <LockSheet id={why} onClose={() => setWhy(null)} />
+    </Screen>
   );
 }
+
+function Metric({ label, value, tone = color.text }: { label: string; value: string; tone?: string }) {
+  return (
+    <View style={styles.metric} accessible accessibilityLabel={label + ": " + value}>
+      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="bodyStrong" color={tone} numberOfLines={1} adjustsFontSizeToFit style={{ fontVariant: ["tabular-nums"] }}>{value}</Txt>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  cardRec: { borderColor: "rgba(244,206,91,0.55)" },
+  head: { flexDirection: "row", gap: space.md, alignItems: "center" },
+  lockRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    padding: space.sm,
+    borderRadius: radius.sm,
+    backgroundColor: "rgba(242,162,58,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(242,162,58,0.3)",
+  },
+  needs: { flexDirection: "row", gap: space.sm },
+  need: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+    borderRadius: radius.sm,
+    backgroundColor: color.inset,
+    borderWidth: 1,
+    borderColor: color.line,
+    flexWrap: "wrap",
+  },
+  metrics: {
+    flexDirection: "row",
+    borderRadius: radius.sm,
+    backgroundColor: color.inset,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  metric: { flex: 1, paddingVertical: 8, paddingHorizontal: 8, gap: 2, borderRightWidth: StyleSheet.hairlineWidth, borderColor: color.line },
+  req: { gap: 6, padding: space.md, borderRadius: radius.sm, backgroundColor: color.surface, borderWidth: 1, borderColor: color.line },
+});

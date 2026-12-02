@@ -1,22 +1,32 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { AppState, Text, View, Button } from "react-native";
-import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
-import { openWorkshop, apply, resume, type Entry } from "./store";
+import { ActivityIndicator, AppState, Pressable, Text, View } from "react-native";
+import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
+import { apply, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry } from "./store";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
 import { GameEventBus } from "./game/events";
 import { progress, snapshot } from "./game/factoryState";
+import { color } from "./design/tokens";
+import { t } from "./i18n";
+
+/** İşlem sonucu: arayüz başarı/başarısızlık geri bildirimini buna göre gösterir. */
+export type ExecResult = { ok: true } | { ok: false; error: string };
 type Session = {
   g: Game;
   now: number;
-  execute: (cmd: Command, arg?: number | Arg) => void;
+  execute: (cmd: Command, arg?: number | Arg) => ExecResult;
   log: Entry[];
   error: string;
+  clearError: () => void;
+  /** Açık onaydan sonra çağrılır: kaydı ve hareket defterini sıfırlar (PR #11). */
+  reset: () => ExecResult;
   /** Kayıtlı durum değişikliklerinden türetilen tekrarsız olaylar (görsel, ses, haptik). */
   events: GameEventBus;
 };
@@ -26,6 +36,8 @@ export function useAtolye() {
   if (!s) throw new Error("Atölye açılmadı.");
   return s;
 }
+/** Kayıt açılamazsa kendiliğinden yeniden deneme (ör. veritabanı işçisi henüz hazır değil). */
+const AUTO_RETRIES = 3;
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<SQLiteDatabase | null>(null),
     [g, setG] = useState<Game | null>(null);
@@ -35,6 +47,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [fatal, setFatal] = useState(false),
     [retry, setRetry] = useState(0),
     [error, setError] = useState("");
+  /** Aynı anda yalnız bir ekonomik işlem: çift dokunuş ikinci kez yazamaz. */
+  const busy = useRef(false);
   function show(h: SQLiteDatabase, game: Game) {
     setLog(
       h.getAllSync<Entry>(
@@ -49,16 +63,40 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [g, events]);
   useEffect(() => {
     let h: SQLiteDatabase | undefined;
-    try {
-      h = openDatabaseSync("fabrikator.db");
-      show(h, openWorkshop(h));
-      setDb(h);
-      setFatal(false);
-      setError("");
-    } catch {
-      setFatal(true);
-    }
-    return () => h?.closeSync();
+    let active = true;
+    // Async açılış (web işçisi ve iOS için güvenli); kayıt silinmez, birkaç kez otomatik denenir.
+    const timer = setTimeout(
+      () => {
+        openDatabaseAsync("fabrikator.db")
+          .then((handle) => {
+            if (!active) {
+              handle.closeSync();
+              return;
+            }
+            h = handle;
+            setDb(handle);
+            try {
+              show(handle, openWorkshop(handle));
+              setFatal(false);
+              setError("");
+            } catch {
+              // Kayıt okunamadı: veritabanı açık kalır, oyuncu doğrulanmış yedeği kurtarabilir.
+              setFatal(true);
+            }
+          })
+          .catch(() => {
+            if (!active) return;
+            if (retry < AUTO_RETRIES) setRetry((v) => v + 1);
+            else setFatal(true);
+          });
+      },
+      retry ? 400 * retry : 0,
+    );
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      h?.closeSync();
+    };
   }, [retry]);
   useEffect(() => {
     if (!db || !g || fatal) return;
@@ -75,33 +113,90 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       }
     };
-    const timer = setInterval(tick, g.job ? 500 : 2000);
+    // Arka planda zamanlayıcı çalışmaz (pil); öne gelince hemen işlenir.
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const schedule = (on: boolean) => {
+      if (timer) clearInterval(timer);
+      timer = on ? setInterval(tick, g.job ? 500 : 2000) : undefined;
+    };
+    schedule(AppState.currentState === "active");
     const sub = AppState.addEventListener("change", (s) => {
+      schedule(s === "active");
       if (s === "active") tick();
     });
     return () => {
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
       sub.remove();
     };
   }, [db, g, fatal, events]);
+  const clearError = useCallback(() => setError(""), []);
   if (fatal || !db || !g)
     return (
-      <View style={{ flex: 1, justifyContent: "center", padding: 28 }}>
-        <Text>
-          {fatal
-            ? "Atölye kaydı okunamadı. Tekrar açmayı deneyin."
-            : "Atölye açılıyor…"}
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          padding: 28,
+          gap: 18,
+          backgroundColor: color.bg,
+        }}
+      >
+        <Text style={{ color: color.accent, fontSize: 22, letterSpacing: 4, fontWeight: "900" }}>
+          {t.brand}
         </Text>
-        {fatal && (
-          <Button title="Tekrar dene" onPress={() => setRetry((v) => v + 1)} />
+        {fatal ? (
+          <>
+            <Text accessibilityRole="alert" style={{ color: color.textDim, fontSize: 15, textAlign: "center", lineHeight: 21 }}>
+              {t.menu.fatal}
+            </Text>
+            {db ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  try {
+                    recoverWorkshop(db);
+                    setRetry((v) => v + 1);
+                  } catch {
+                    setError("Son işlemle eşleşen yedek bulunamadı.");
+                  }
+                }}
+                style={{ borderWidth: 1, borderColor: color.lineHi, borderRadius: 6, paddingVertical: 12, paddingHorizontal: 20 }}
+              >
+                <Text style={{ color: color.text, fontWeight: "700", fontSize: 15 }}>Son işlemin doğrulanmış yedeğini kurtar</Text>
+              </Pressable>
+            ) : null}
+            {error ? <Text accessibilityRole="alert" style={{ color: color.bad, textAlign: "center" }}>{error}</Text> : null}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setRetry((v) => v + 1)}
+              style={{
+                backgroundColor: color.accent,
+                borderBottomWidth: 3,
+                borderBottomColor: color.accentDeep,
+                borderRadius: 6,
+                paddingVertical: 14,
+                paddingHorizontal: 28,
+              }}
+            >
+              <Text style={{ color: color.onAccent, fontWeight: "800", fontSize: 16 }}>{t.common.retry}</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <ActivityIndicator color={color.accent} />
+            <Text style={{ color: color.muted, fontSize: 14 }}>{t.menu.loading}</Text>
+          </>
         )}
       </View>
     );
-  function execute(cmd: Command, arg: number | Arg = {}) {
-    if (!db || !g) return;
+  function execute(cmd: Command, arg: number | Arg = {}): ExecResult {
+    if (!db || !g) return { ok: false, error: t.menu.loading };
+    if (busy.current) return { ok: false, error: "Önceki işlem sürüyor." };
+    busy.current = true;
     try {
       const time = Date.now();
-      if (cmd === "sell" && day(g, time) !== day(g, now)) {
+      if ((cmd === "sell" || cmd === "plantSell") && day(g, time) !== day(g, now)) {
         setNow(time);
         throw new Error(
           "Yeni gün başladı. Güncel toptancı teklifini kontrol edin.",
@@ -110,17 +205,35 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       show(db, apply(db, cmd, g.rev, time, arg));
       setNow(time);
       setError("");
+      return { ok: true };
     } catch (e) {
-      setError(e instanceof Error ? e.message : "İşlem kaydedilemedi.");
+      const message = e instanceof Error ? e.message : "İşlem kaydedilemedi.";
+      setError(message);
       try {
         show(db, resume(db));
       } catch {
         setFatal(true);
       }
+      return { ok: false, error: message };
+    } finally {
+      busy.current = false;
+    }
+  }
+  function reset(): ExecResult {
+    if (!db || !g) return { ok: false, error: t.menu.loading };
+    try {
+      show(db, resetWorkshop(db, g.rev));
+      setNow(Date.now());
+      setError("");
+      return { ok: true };
+    } catch {
+      const message = "Kayıt sıfırlanamadı. Güncel atölyeyi kontrol edin.";
+      setError(message);
+      return { ok: false, error: message };
     }
   }
   return (
-    <Context.Provider value={{ g, now, log, execute, error, events }}>
+    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events }}>
       {children}
     </Context.Provider>
   );

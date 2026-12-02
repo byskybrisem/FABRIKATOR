@@ -1,5 +1,27 @@
 # Doğrulama kaydı
 
+## Entegrasyon: PR #11 (sanayi üretimi) + Aşama 03 arayüzü
+
+- `feat/production-tycoon` (PR #11) bu dala birleştirildi; Codex'in ekonomi, kayıt (v5, kurtarma, açık onaylı sıfırlama), sanayi, borsa, ödüllü görevler, ses ve EAS işleri korundu. PR #11 ekranları (Sanayi, Borsa, Hedefler, Gizlilik, Ayarlar) yeni tasarım sistemine taşındı; komutlar ve kurallar değişmedi.
+- Yerel: `npm run lint` 0 hata/0 uyarı (PR #11 yapılandırması), `npm run typecheck` temiz, `npm test` 82/82, `npm run test:balance` (10.000 koşu) geçti, `npx expo install --check` temiz, `npm run doctor` 20/20.
+- PR #11'in ayrı iOS iş akışı (`ios-simulator.yml`, "Ana Panel" metnine bağlı) yeni arayüzle geçersizdi; tek iOS iş akışında (`ios-scene.yml`) birleştirildi. Akış Sanayi ("Dokuma tezgâhı") ve Borsa ekranlarını da doğrular; PR #11'in OCR ekran denetimi (`scripts/ios/check-screen.swift`) korunarak bu akışa bağlandı.
+- iOS simülatör kanıtı (Aşama 03 dalı, önceki koşular): Release derleme, kurulum, açılış menüsü, şirket kurma, Fabrika 3B sahnesi, Personel atama ve Tedarik alımı iOS 26.5 / iPhone 17 Pro'da geçti. iOS'a özgü iki hata bulundu ve giderildi: SVG geçişinde rgba alfasının uygulanmaması (butonlarda opak beyaz kutu) ve Maestro klavye/metin alanı adımlarının güvenilmezliği. GitHub macOS runner kapasitesi nedeniyle iki koşu hiç başlamadı (kod dışı).
+
+## Aşama 03 (premium oyun arayüzü)
+
+Yerel (Linux konteyner, Node 22.23):
+- `npm run typecheck` temiz. `npm test` 71/71 (önceki 58 + 13 yeni: para/süre biçimleri, WCAG kontrastı, üretim danışmanının motorun `start` sınırı ve gerçek satış sonucuyla eşleşmesi, ilerleme koşulları, bildirim tekrar koruması/birleştirme/okundu, satış bildiriminde gerçek kasa farkı, kritik uyarılar, tercih ayrıştırma ve şirket kurmanın kaydı silmemesi).
+- Lint (eslint-config-expo 58, depoya eklenmeden): 0 hata, 1 uyarı (`src/workshop.ts` kullanılmayan disable yorumu; PR #11 çakışmasını önlemek için dokunulmadı). Main'deki 9 hata giderildi.
+- Emoji taraması (`app`, `src`, `web` metinleri): sistem emojisi yok.
+- Gerçek etkileşim (react-native-web önizleme + Chromium yazılım GL, 393×852, gerçek SQLite web kaydı): açılış menüsü → şirket kur → çalışanı hatta ata → ham madde al → ürün detayından üretim başlat (bildirim, kasa −₺500, ilerleme, 3B durum "Üretimde") → 60 sn sonra mamul depoda → satış (+₺7.775 bildirimi) → tüm alt ekranlar, kilit açıklaması, bildirim merkezi. Görüntüler: `docs/images/ui/after-*.jpg`, önceki arayüz `before-*.jpg`.
+- Bağımsız görsel inceleme 15 bulgu verdi (4 yüksek); hepsi giderildi ve yeniden görüntülendi.
+- Bulunan ve giderilen mevcut hata: expo-router 58'de `href: null` rotayı erişilemez yapıyordu (main'de Siparişler, Finans, Banka açılmıyordu).
+- Oyunun web sürümü olmayacak (kullanıcı kararı): web demo testleri (`tests/web_browser.py`) ve web oyununun Pages yayını kaldırıldı; Pages yalnız gizlilik/destek sayfalarını yayımlar. 3B sahne (motor) testi CI'da kalır. Yukarıdaki react-native-web önizlemesi yalnız ekran görüntüsü aracıydı, ürün değildir.
+
+CI (PR #25): sonuçlar aşağıya işlenecek.
+
+Doğrulanamayan: fiziksel iPhone'da görünüm, ses/titreşim hissi, kare hızı, pil ve ısınma; Dynamic Island'lı cihazda güvenli alan yalnız simülatör/önizlemeyle denetlendi.
+
 ## Aşama 02 (grafik motoru)
 
 Yerel (Linux konteyner, Node 22.23):
@@ -19,3 +41,20 @@ iOS (`.github/workflows/ios-scene.yml`, macOS 26, iOS 26.5 simülatör, iPhone 1
 - Simülatör GL'i CI'da yazılım çizimiyle yavaş; cihaz performansı hakkında bilgi vermez.
 
 Doğrulanamayan: fiziksel iPhone'da çizim, pil tüketimi ve ısınma; imzalı App Store derlemesinde expo-gl (EAS iş akışı elle tetiklenir, bu aşamada çalıştırılmadı).
+
+## PR #11 (sanayi üretimi) doğrulama geçmişi
+
+- Node 24 ile temiz npm kurulumu, lint, TypeScript, web derlemesi ve 46 otomatik test geçti. Testler yetersiz stok/bakiye, kredi, sipariş, kayıt taşıma, işlem tekrarı, açık onaylı sıfırlama ve kurtarmayı kapsıyor.
+- Expo Doctor 20/20 geçti. İlk denemede Expo API ağına doğrudan erişim kesildi. Ortamın ağ vekiliyle tekrar çalıştırınca expo-audio için eksik expo-asset bağımlılığı bulundu ve eklendi.
+- Web demosunun 20 Chromium ve 20 WebKit testi yerel tarayıcıda geçti. Yerel WebKit için sistem kitaplıkları sağlandı. Tarayıcı testlerinin güncel commit sonucu PR kontrollerinde ayrıca izlenir.
+- iOS ve Android için Expo JS paketlemesi çalıştı. İmzalı App Store arşivi ve fiziksel cihaz ölçümü bekliyor.
+- Dört strateji için 10.000 deterministik koşu 5 ve 30 dakika ile 1, 10 ve 100 saati kapsıyor. Her ziyaret sonunda bilanço denkliği doğrulanıyor. 3.622.829 durum geçişi gerçekleşti. İlk ölçümde 8,1 saniye ve 95.560 KiB tepe RSS görüldü. Bunlar Node simülatörünün değerleridir. Ayrıntılar qa/economy-simulation.json dosyasında. Eğlence ve uzun vadeli oyuncu tutma için gerçek oyun testi gerekir.
+- Ayrı 30 günlük tekstil senaryosu, üretim sırasını, bakım ihtiyacını ve dönüş ziyaretlerinde nakit akışını kontrol ediyor.
+
+- v5 kayıt güncellemesinde web tarayıcı paketi Chromium 21/21 ve WebKit 21/21 geçti. iOS ve Android yerel proje dosyaları Expo prebuild ile oluşturuldu. Simülatör için derleme, başlatma ve ekran görüntüsü kontrolleri eklendi. Sonuç GitHub Actions üzerinde izleniyor.
+
+- 8f6329f simülatör koşusunda ana panel görüntüsü doğrulandı. Dış bağlantı sistem onayında kaldı ve ikinci ekran kontrolü hata verdi. Menü üzerinden gezinme testi aynı üç ekranı erişilebilir öğeler ve görüntüdeki metinlerle doğrular. [İlk simülatör koşusu](https://github.com/byskybrisem/FABRIKATOR/actions/runs/46378023902)
+
+- Main 366e977 ile birleştirilen adayda lint uyarısız, TypeScript ve 46/46 test başarılı. Dört stratejiyle 10.000 ekonomi simülasyonu 3.622.829 durum geçişini doğruladı. iOS ve Android JS paketleri üretildi. Birleştirme sırasında web regresyonları Chromium 21/21 ve WebKit 21/21, Expo Doctor 20/20 geçti. Son main güncellemesi yalnız mobil arayüzü değiştirdi. Şirketim menüsü için gerçek iOS simülatörü sonucu PR kontrolünde izleniyor.
+
+- 3893d47 simülatör kaydında "Ana Panel" doğrulaması geçti, ilk ekran görüntüsünde Maestro yol denetimi başarısız oldu. Düzeltme sonrasında yerelde akıştaki üç dosya adı, kabuk sözdizimi, lint, TypeScript ve 46/46 test doğrulandı. Doğrudan simülatör kanıtı yeni CI koşusundan bekleniyor. [Önceki iOS koşusu](https://github.com/byskybrisem/FABRIKATOR/actions/runs/46490611698)

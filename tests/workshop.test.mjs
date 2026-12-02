@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openWorkshop, apply, resume, read } from "../src/store.ts";
+import { openWorkshop, recoverWorkshop, resetWorkshop, apply, resume, read } from "../src/store.ts";
 import {
   CAPITAL,
   DAY,
@@ -288,4 +288,31 @@ test("yeni günde biten üretim, maaşı kendi satırında gösterir", (t) => {
     ["finish", 0],
   ]);
   assert.equal(g.goods.chair.qty, 10);
+});
+
+test("explicit recovery restores the latest sale, rejects stale copies and cannot replay it", t => {
+  const d = db(t);
+  let g = started(d);
+  g = resume(d, g.ready);
+  const old = d.getFirstSync("SELECT * FROM factory_checkpoint");
+  g = apply(d, "sell", g.rev, g.last, 10);
+  d.execSync("UPDATE factory_save SET data='broken'");
+  assert.throws(() => openWorkshop(d, g.last));
+  assert.deepEqual(recoverWorkshop(d), g);
+  assert.deepEqual(openWorkshop(d, g.last), g);
+  assert.throws(() => apply(d, "sell", g.rev, g.last, 10));
+  d.runSync("UPDATE factory_checkpoint SET revision=?,data=?", old.revision, old.data);
+  assert.throws(() => recoverWorkshop(d), /son işlemi/i);
+  assert.deepEqual(read(d), g);
+});
+
+test("confirmed reset clears financial history and rejects a tap from the old workshop", t => {
+  const d = db(t), old = started(d);
+  const fresh = resetWorkshop(d, old.rev, old.last + 1);
+  assert.equal(fresh.cash, CAPITAL);
+  assert.equal(fresh.job, 0);
+  assert.equal(fresh.rev, old.rev + 1);
+  assert.throws(() => apply(d, "buy", old.rev, fresh.last));
+  assert.equal(d.getFirstSync("SELECT SUM(movement) AS amount FROM factory_log").amount, CAPITAL);
+  assert.deepEqual(recoverWorkshop(d),fresh);
 });

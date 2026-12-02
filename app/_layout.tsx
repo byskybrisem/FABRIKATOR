@@ -1,43 +1,90 @@
-import { Tabs } from "expo-router";
-import { StatusBar } from "react-native";
-import { Icon, type IconName } from "../src/icons";
+import { useEffect, useState } from "react";
+import { StatusBar, View } from "react-native";
+import { Tabs, router } from "expo-router";
+import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SessionProvider } from "../src/session";
-import { c } from "../src/ui";
-const icon = (glyph: IconName) =>
-  function TabIcon({ focused }: { focused: boolean }) {
-    return <Icon name={glyph} color={focused ? c.accent : c.muted} size={22} />;
-  };
-const tab = (title: string, glyph: IconName) => ({
-  title,
-  tabBarIcon: icon(glyph),
-});
+import { PrefsProvider, usePrefs } from "../src/prefs";
+import { FeedbackProvider } from "../src/feedback/FeedbackProvider";
+import { GameTabBar } from "../src/design/TabBar";
+import { MainMenu } from "../src/design/MainMenu";
+import { color, font } from "../src/design/tokens";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** Lisans: SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
+const FONTS = {
+  [font.display]: require("../assets/fonts/BarlowCondensed-ExtraBold.ttf"),
+  [font.title]: require("../assets/fonts/BarlowCondensed-Bold.ttf"),
+  [font.label]: require("../assets/fonts/BarlowCondensed-SemiBold.ttf"),
+  [font.body]: require("../assets/fonts/Barlow-Regular.ttf"),
+  [font.medium]: require("../assets/fonts/Barlow-Medium.ttf"),
+  [font.semibold]: require("../assets/fonts/Barlow-SemiBold.ttf"),
+  [font.bold]: require("../assets/fonts/Barlow-Bold.ttf"),
+};
+
+/**
+ * Alt ekranlar: özel sekme çubuğu yalnız beş ana bölümü çizer, bunlar üst sekmeyi aktif
+ * gösterir. `href: null` kullanılmaz: expo-router 58'de rotayı tamamen erişilemez yapar.
+ */
+const HIDDEN = ["fabrikam", "depo", "piyasa", "siparisler", "finans", "banka", "ayarlar", "urun", "sanayi", "borsa", "hedefler", "gizlilik"];
+
 export default function Layout() {
+  const [loaded, failed] = useFonts(FONTS);
+  useEffect(() => {
+    if (loaded || failed) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded, failed]);
+  if (!loaded && !failed) return null;
   return (
-    <SessionProvider>
-      <StatusBar barStyle="light-content" />
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: c.bg },
-          tabBarActiveTintColor: c.accent,
-          tabBarInactiveTintColor: c.muted,
-          tabBarStyle: {
-            backgroundColor: c.bar,
-            borderTopColor: c.line,
-          },
-          tabBarLabelStyle: { fontWeight: "700", fontSize: 11 },
-        }}
-      >
-        <Tabs.Screen name="index" options={tab("Panel", "panel")} />
-        <Tabs.Screen name="fabrikam" options={tab("Fabrikam", "factory")} />
-        <Tabs.Screen name="uretim" options={tab("Üretim", "gear")} />
-        <Tabs.Screen name="depo" options={tab("Depo", "crate")} />
-        <Tabs.Screen name="piyasa" options={tab("Piyasa", "market")} />
-        <Tabs.Screen name="sirket" options={tab("Şirketim", "office")} />
-        <Tabs.Screen name="siparisler" options={{ href: null }} />
-        <Tabs.Screen name="finans" options={{ href: null }} />
-        <Tabs.Screen name="banka" options={{ href: null }} />
-      </Tabs>
-    </SessionProvider>
+    <SafeAreaProvider>
+      <PrefsProvider>
+        <SessionProvider>
+          <FeedbackProvider>
+            <GameShell />
+          </FeedbackProvider>
+        </SessionProvider>
+      </PrefsProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function GameShell() {
+  const { reduceMotion } = usePrefs();
+  // Açılış menüsü her soğuk açılışta bir kez gösterilir.
+  const [entered, setEntered] = useState(false);
+  return (
+    <>
+            <StatusBar barStyle="light-content" />
+            <View style={{ flex: 1, backgroundColor: color.bg }}>
+              <Tabs
+                backBehavior="history"
+                tabBar={(props) => <GameTabBar {...props} />}
+                screenOptions={{
+                  headerShown: false,
+                  sceneStyle: { backgroundColor: color.bg },
+                  animation: reduceMotion ? "none" : "fade",
+                }}
+              >
+                <Tabs.Screen name="index" />
+                <Tabs.Screen name="uretim" />
+                <Tabs.Screen name="sirket" />
+                <Tabs.Screen name="gorevler" />
+                <Tabs.Screen name="magaza" />
+                {HIDDEN.map((name) => (
+                  <Tabs.Screen key={name} name={name} />
+                ))}
+              </Tabs>
+              {!entered ? (
+                <MainMenu
+                  onEnter={() => setEntered(true)}
+                  onSettings={() => {
+                    setEntered(true);
+                    router.navigate("/ayarlar");
+                  }}
+                />
+              ) : null}
+            </View>
+    </>
   );
 }

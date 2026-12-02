@@ -12,6 +12,7 @@ on:
       - 'package*.json'
       - 'app.json'
       - 'scripts/ios-scene/**'
+      - 'scripts/ios/**'
       - '.github/workflows/ios-scene.yml'
   workflow_dispatch:
 permissions:

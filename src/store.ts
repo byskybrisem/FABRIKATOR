@@ -105,6 +105,25 @@ function record(db: DB, g: Game, kind: string, movement: number) {
     g.last,
   );
 }
+// An independent logical copy at the same revision can repair a damaged save row.
+// The player chooses recovery. A stale copy must never undo a completed sale.
+function ensureCheckpoint(db: DB, g: Game) {
+  db.execSync("CREATE TABLE IF NOT EXISTS factory_checkpoint(id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, data TEXT NOT NULL)");
+  db.runSync("INSERT OR IGNORE INTO factory_checkpoint VALUES(1,?,?)", g.rev, JSON.stringify(g));
+}
+export function recoverWorkshop(db: DB) {
+  return transaction(db, () => {
+    const row = db.getFirstSync<{revision: number; data: string}>("SELECT revision,data FROM factory_checkpoint WHERE id=1");
+    const log = db.getFirstSync<Entry>("SELECT * FROM factory_log ORDER BY revision DESC LIMIT 1");
+    if (!row || !log) throw new Error("Kurtarılabilir kayıt bulunamadı.");
+    const g = upgradeGame(JSON.parse(row.data));
+    validate(g);
+    if (row.revision !== g.rev || log.revision !== g.rev || log.balance !== g.cash)
+      throw new Error("Yedek son işlemi içermiyor.");
+    db.runSync("INSERT OR REPLACE INTO factory_save VALUES(1,?,?)", g.rev, JSON.stringify(g));
+    return g;
+  });
+}
 export function openWorkshop(db: DB, now = Date.now()) {
   transaction(db, () => {
     if (
@@ -118,6 +137,7 @@ export function openWorkshop(db: DB, now = Date.now()) {
       );
       if (entry?.revision !== g.rev || entry.balance !== g.cash)
         throw new Error("Hareket defteri kayıtla eşleşmiyor.");
+      ensureCheckpoint(db, g);
       return;
     }
     const g = legacy(db, now);
@@ -130,6 +150,7 @@ export function openWorkshop(db: DB, now = Date.now()) {
       JSON.stringify(g),
     );
     record(db, g, "opening", g.cash);
+    ensureCheckpoint(db, g);
   });
   return resume(db, now);
 }
@@ -165,6 +186,8 @@ function save(db: DB, g: Game, kind: string, movement: number) {
     g.rev,
     JSON.stringify(g),
   );
+  const mirrored = db.runSync("UPDATE factory_checkpoint SET revision=?, data=? WHERE id=1", g.rev, JSON.stringify(g));
+  if (mirrored.changes !== 1) throw new Error("Kurtarma kopyası güncellenemedi.");
   record(db, g, kind, movement);
 }
 export function resume(db: DB, now = Date.now()) {
@@ -173,4 +196,18 @@ export function resume(db: DB, now = Date.now()) {
   for (let cmd = due(g, now); cmd; cmd = due(g, now))
     g = apply(db, cmd, g.rev, now);
   return g;
+}
+
+/** The caller has obtained the player's explicit reset confirmation. */
+export function resetWorkshop(db: DB, revision: number, now = Date.now()) {
+  return transaction(db, () => {
+    const prev = read(db);
+    if (prev.rev !== revision) throw new Error("Atölye değişti.");
+    const g = initial(now);
+    g.rev = prev.rev + 1;
+    db.execSync("DELETE FROM factory_log");
+    // Use the same revision sequence across resets to invalidate delayed taps.
+    save(db, g, "opening", g.cash);
+    return g;
+  });
 }

@@ -1,0 +1,144 @@
+{
+  "seeds": 10000,
+  "checkpointsMinutes": [
+    5,
+    30,
+    60,
+    600,
+    6000
+  ],
+  "transitions": 3622829,
+  "unit": "kuruş",
+  "strategies": {
+    "manufacturer": [
+      {
+        "minCash": 14832500,
+        "maxCash": 15568250,
+        "players": 2500,
+        "averageEquity": 15736605
+      },
+      {
+        "minCash": 17308250,
+        "maxCash": 20285165,
+        "players": 2500,
+        "averageEquity": 19208811
+      },
+      {
+        "minCash": 21044500,
+        "maxCash": 24871485,
+        "players": 2500,
+        "averageEquity": 23284510
+      },
+      {
+        "minCash": 21901050,
+        "maxCash": 25716435,
+        "players": 2500,
+        "averageEquity": 24123328
+      },
+      {
+        "minCash": 28598500,
+        "maxCash": 33773035,
+        "players": 2500,
+        "averageEquity": 31546024
+      }
+    ],
+    "saver": [
+      {
+        "minCash": 13200375,
+        "maxCash": 15568250,
+        "players": 2500,
+        "averageEquity": 15735138
+      },
+      {
+        "minCash": 12452250,
+        "maxCash": 19405985,
+        "players": 2500,
+        "averageEquity": 19221387
+      },
+      {
+        "minCash": 13483700,
+        "maxCash": 22671265,
+        "players": 2500,
+        "averageEquity": 23334752
+      },
+      {
+        "minCash": 13917080,
+        "maxCash": 23235205,
+        "players": 2500,
+        "averageEquity": 24294709
+      },
+      {
+        "minCash": 14158825,
+        "maxCash": 27885830,
+        "players": 2500,
+        "averageEquity": 33568847
+      }
+    ],
+    "investor": [
+      {
+        "minCash": 14300055,
+        "maxCash": 15555405,
+        "players": 2500,
+        "averageEquity": 15732463
+      },
+      {
+        "minCash": 16330450,
+        "maxCash": 20003565,
+        "players": 2500,
+        "averageEquity": 19189010
+      },
+      {
+        "minCash": 18699530,
+        "maxCash": 23999420,
+        "players": 2500,
+        "averageEquity": 23220856
+      },
+      {
+        "minCash": 19444290,
+        "maxCash": 25055980,
+        "players": 2500,
+        "averageEquity": 24060269
+      },
+      {
+        "minCash": 24500965,
+        "maxCash": 32363155,
+        "players": 2500,
+        "averageEquity": 31509867
+      }
+    ],
+    "borrower": [
+      {
+        "minCash": 15228500,
+        "maxCash": 15964260,
+        "players": 2500,
+        "averageEquity": 15732319
+      },
+      {
+        "minCash": 17288250,
+        "maxCash": 20265215,
+        "players": 2500,
+        "averageEquity": 19197220
+      },
+      {
+        "minCash": 21158250,
+        "maxCash": 24874145,
+        "players": 2500,
+        "averageEquity": 23270017
+      },
+      {
+        "minCash": 21758360,
+        "maxCash": 25822750,
+        "players": 2500,
+        "averageEquity": 24111074
+      },
+      {
+        "minCash": 28354410,
+        "maxCash": 34125835,
+        "players": 2500,
+        "averageEquity": 31524584
+      }
+    ]
+  },
+  "elapsedSeconds": 10.2,
+  "maxRssKiB": 96832
+}
