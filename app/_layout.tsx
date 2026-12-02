@@ -9,6 +9,7 @@ import { PrefsProvider, usePrefs } from "../src/prefs";
 import { FeedbackProvider } from "../src/feedback/FeedbackProvider";
 import { GameTabBar } from "../src/design/TabBar";
 import { MainMenu } from "../src/design/MainMenu";
+import { sceneGate } from "../src/scene/sceneGate";
 import { color, font } from "../src/design/tokens";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -53,6 +54,8 @@ function GameShell() {
   const { reduceMotion } = usePrefs();
   // Açılış menüsü her soğuk açılışta bir kez gösterilir.
   const [entered, setEntered] = useState(false);
+  // Açılış menüsü açıkken arkadaki 3B sahne kurulmaz/çizilmez.
+  useEffect(() => sceneGate.set(!entered), [entered]);
   return (
     <>
             <StatusBar barStyle="light-content" />

@@ -10,6 +10,7 @@ import type { QualityTier } from "../engine/quality";
 import { useAtolye } from "../session";
 import { FactoryView3D, SceneBoundary } from "./FactoryView3D";
 import { graphicsStore, resolveTier } from "./graphicsSettings";
+import { sceneGate } from "./sceneGate";
 import { Txt } from "../design/components";
 import { Icon } from "../design/icons";
 import { color, radius, space } from "../design/tokens";
@@ -24,7 +25,9 @@ export function FactoryStage({ height: wanted }: { height?: number }) {
   const [auto, setAuto] = useState<QualityTier | null>(null);
   const [hit, setHit] = useState<PickHit | null>(null);
   const [focus, setFocus] = useState<PickHit | null>(null);
-  const tier = mode === "AUTO" ? (auto ?? resolveTier("AUTO")) : resolveTier(mode);
+  const covered = useSyncExternalStore(sceneGate.subscribe, sceneGate.get, sceneGate.get);
+  // Menü sahneyi örterken GL sahnesi hiç kurulmaz (paket çözme ve çizim menü kapanınca).
+  const tier = covered ? null : mode === "AUTO" ? (auto ?? resolveTier("AUTO")) : resolveTier(mode);
   const height = wanted ?? Math.round(Math.min(420, Math.max(240, screen * 0.38)));
   // 3B kapalıyken veya GL açılamazsa: animasyonlu 2B atölye (PR #11).
   const flat = (
