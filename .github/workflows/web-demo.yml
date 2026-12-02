@@ -1,6 +1,8 @@
-name: FABRIKATOR Web
-# Oyunun web sürümü yok: bu iş akışı mobil derlemeyi doğrular ve GitHub Pages'te yalnız
-# mağaza için gereken gizlilik ve destek sayfalarını yayımlar.
+name: FABRIKATOR Mobile
+# FABRİKATÖR yalnız iOS ve Android oyunudur; web oyun sürümü yoktur. Bu iş akışı ortak motor,
+# ekonomi ve 3B mantık testlerini, iOS/Android paketlemesini doğrular ve GitHub Pages'te yalnız
+# mağaza için gereken gizlilik ve destek sayfalarını yayımlar. Tarayıcı/WebGL render testleri
+# zorunlu CI'da değildir (isteğe bağlı yerel araç: npm run test:scene).
 on:
   pull_request:
     branches: [main]
@@ -29,18 +31,6 @@ jobs:
       - run: npx expo export --platform all --output-dir dist/native --max-workers 2
         env:
           EXPO_NO_TELEMETRY: 1
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install playwright==1.62.0 && python -m playwright install --with-deps chromium
-      - name: 3D scene (WebGL, same engine code)
-        run: npm run build:scene && python tests/scene_browser.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: fabrikator-scene
-          path: qa/scene/
-          if-no-files-found: warn
       - name: Gizlilik ve destek sayfaları
         run: |
           mkdir -p dist/pages

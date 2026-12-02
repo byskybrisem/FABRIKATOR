@@ -4,7 +4,7 @@
 
 Yerel (Linux konteyner, Node 22.23, Blender 5.3 bpy, Chromium yazılım GL):
 - `npm run typecheck` temiz, `npm run lint` 0 hata/0 uyarı, `npm test` 94/94 (önceki 82 + 12 yeni `tests/world.test.mjs`: varlık kaydı ve bütçe, model yükleme ve geometri paylaşımı, eksik paket/varlık, makine animasyon geçişleri ve andon, gerçek tekstil üretimi (`plantBuy` → `plantStart` → bitiş → `plantSell`) ile sahne bağı, parsel durumları, kalite profilleri, işçi kalabalığı, 100+ ürün ailesi, ses manzarası, gün/gece + temizlik/yeniden açma, sektör paket işaretleri), `npm run test:balance` geçti.
-- `npm run test:scene` 10/10 (8 önceki + gerçek sanayi üretimi/işçi/teslimat, bölge genel görünümü LOW/HIGH, gece, yedi sektör yakın çekimi). Temizlik: sahne geometrisi 0; doku LOW 0, PBR profillerinde three'nin paylaşılan DFG LUT dokusu 1 (PMREM ortam haritası bırakılıyor).
+- `npm run test:scene` 10/10 (isteğe bağlı yerel görsel araç; platform kararıyla zorunlu CI'dan çıkarıldı) (8 önceki + gerçek sanayi üretimi/işçi/teslimat, bölge genel görünümü LOW/HIGH, gece, yedi sektör yakın çekimi). Temizlik: sahne geometrisi 0; doku LOW 0, PBR profillerinde three'nin paylaşılan DFG LUT dokusu 1 (PMREM ortam haritası bırakılıyor).
 - `npx expo export --platform ios` derlendi (üç paketle 7,5 MB Hermes; bütün paketlerle CI çıktısına bakın).
 - Blender: 11 paket, 48 varlık; hepsi `build-report.json`'da üçgen/düğüm/işaret/malzeme kaydıyla. Bütçeler testte (paket ≤ 30 bin üçgen).
 
