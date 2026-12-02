@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { Matrix4, Vector3 } from "three";
+import { Color, Matrix4, Vector3 } from "three";
 import { AssetManager } from "../src/engine/assets.ts";
 import { FactoryScene, CROWD, TRIPS } from "../src/engine/factoryScene.ts";
 import { instantiate, loadPack, PACK_SOURCES, markerPose } from "../src/engine/models/library.ts";
@@ -13,7 +13,6 @@ import { lampMaterial } from "../src/engine/models/materials.ts";
 import { Crowd, pose } from "../src/engine/world/crowd.ts";
 import { PLOTS } from "../src/engine/world/district.ts";
 import { applyDaylight, daylight } from "../src/engine/lighting.ts";
-import { Color } from "three";
 import { FAMILIES, familyPrefab, prefabGeometry, PREFABS, SECTOR_GOODS } from "../src/engine/prefabs.ts";
 import { plotsOf, snapshot, plantProgress } from "../src/game/factoryState.ts";
 import { loopsFor, oneShots } from "../src/game/soundscape.ts";
