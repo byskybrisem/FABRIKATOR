@@ -16,7 +16,7 @@ export type LightRig = {
   hemi: HemisphereLight;
   ambient: AmbientLight;
   lights: Object3D[];
-  /** Gece lambaları (yalnız HIGH; gündüz kapalı). */
+  /** Atölye tavan lambaları (yalnız HIGH): iç aydınlatma gündüz de yanar (yoğunluk 4), gece 10. */
   lamps: PointLight[];
   dispose(): void;
 };

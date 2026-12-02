@@ -12,7 +12,8 @@ import { MachineMotion, suffixOf } from "../src/engine/models/motion.ts";
 import { lampMaterial } from "../src/engine/models/materials.ts";
 import { Crowd, pose } from "../src/engine/world/crowd.ts";
 import { PLOTS } from "../src/engine/world/district.ts";
-import { daylight } from "../src/engine/lighting.ts";
+import { applyDaylight, daylight } from "../src/engine/lighting.ts";
+import { Color } from "three";
 import { FAMILIES, familyPrefab, prefabGeometry, PREFABS, SECTOR_GOODS } from "../src/engine/prefabs.ts";
 import { plotsOf, snapshot, plantProgress } from "../src/game/factoryState.ts";
 import { loopsFor, oneShots } from "../src/game/soundscape.ts";
@@ -302,6 +303,12 @@ test("gün/gece: öğlen aydınlık, gece lambalar; temizlik ve yeniden açma s�
   assert.equal(daylight(12).night, 0);
   assert.equal(daylight(23).night, 1);
   assert.ok(daylight(12).keyIntensity > daylight(23).keyIntensity);
+  // İç tavan lambaları (HIGH) gündüz de yanar, gece güçlenir: bilinçli tasarım.
+  const rig = { key: { color: new Color(), castShadow: true }, hemi: { color: new Color() }, ambient: {}, lamps: [{ intensity: 0 }] };
+  applyDaylight(rig, 12);
+  assert.equal(rig.lamps[0].intensity, 4);
+  applyDaylight(rig, 23);
+  assert.equal(rig.lamps[0].intensity, 10);
   for (let k = 0; k < 2; k++) {
     let g = operator();
     g = advance(g, "plantBuy", g.last, { sector: "textile" });
