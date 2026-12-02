@@ -38,17 +38,17 @@ function Art({ icon, glow, size = 64 }: { icon: IconName; glow: string; size?: n
 }
 
 const COMPARE: [string, string, string][] = [
-  ["Bütün oyun içeriği", "Açık", "Açık"],
-  ["Zorunlu reklam", "Yok", "Yok"],
-  ["Ödüllü reklam", "İsteğe bağlı", "İsteğe bağlı"],
-  ["Günlük VIP avantajı", "—", "Planlanıyor"],
-  ["Özel kozmetikler", "—", "Planlanıyor"],
+  [S.rowAll, S.open, S.open],
+  [S.rowAds, S.none, S.none],
+  [S.rowRewarded, S.optional, S.optional],
+  [S.rowDaily, S.dash, S.planned],
+  [S.rowCosmetics, S.dash, S.planned],
 ];
 
 export default function Store() {
   return (
-    <Screen title={S.title} overline="Premium" testID="screen-store">
-      <Panel kind="gold" overline="Durum" title={S.banner} icon="info" testID="store-banner">
+    <Screen title={S.title} overline={S.overlinePremium} testID="screen-store">
+      <Panel kind="gold" overline={S.overlineStatus} title={S.banner} icon="info" testID="store-banner">
         <Txt variant="small" color={color.textDim}>{S.bannerBody}</Txt>
       </Panel>
 
@@ -80,17 +80,17 @@ export default function Store() {
             <View key={k} style={[styles.tr, i === COMPARE.length - 1 && { borderBottomWidth: 0 }]}>
               <Txt variant="small" color={color.textDim} style={{ flex: 1.6 }}>{k}</Txt>
               <Txt variant="small" color={color.text} style={styles.td}>{a}</Txt>
-              <Txt variant="small" color={b === "Planlanıyor" ? color.gold : color.text} style={styles.td}>{b}</Txt>
+              <Txt variant="small" color={b === S.planned ? color.gold : color.text} style={styles.td}>{b}</Txt>
             </View>
           ))}
         </View>
         <View style={{ flexDirection: "row", gap: space.sm }}>
           <View style={styles.plan}>
-            <Txt variant="label" color={color.text}>Aylık VIP</Txt>
+            <Txt variant="label" color={color.text}>{S.monthly}</Txt>
             <Txt variant="small" color={color.muted}>{S.notAvailable}</Txt>
           </View>
           <View style={styles.plan}>
-            <Txt variant="label" color={color.text}>Yıllık VIP</Txt>
+            <Txt variant="label" color={color.text}>{S.yearly}</Txt>
             <Txt variant="small" color={color.muted}>{S.notAvailable}</Txt>
           </View>
           <View style={styles.plan}>

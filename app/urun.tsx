@@ -34,28 +34,28 @@ export default function ProductDetail() {
     {
       ok: !g.job,
       wait: !!g.job,
-      label: g.job ? "Hat dolu · " + clock(g.ready - now) : "Hat boş",
-      detail: g.job ? "Süren parti bitince yeni parti başlatılabilir" : "Hat yeni iş bekliyor",
-      fix: g.job ? { label: "Fabrikada izle", route: ROUTES.factory } : undefined,
+      label: g.job ? t.production.lineBusy(clock(g.ready - now)) : t.production.lineFree,
+      detail: g.job ? t.production.lineBusyDetail : t.production.lineFreeDetail,
+      fix: g.job ? { label: t.production.watchFactory, route: ROUTES.factory } : undefined,
     },
-    { ok: lots <= g.level, label: "Makine kapasitesi", detail: "Seviye " + g.level + " · çevrimde en çok " + g.level + " parti" },
+    { ok: lots <= g.level, label: t.production.machineCapacity, detail: t.production.machineCapacityDetail(g.level) },
     {
       ok: g.workers >= lots,
-      label: "Hat ekibi",
-      detail: g.workers + " çalışan hatta · " + lots + " parti için " + lots + " gerekli",
-      fix: g.workers >= lots ? undefined : { label: "Personel", route: ROUTES.staff },
+      label: t.production.crew,
+      detail: t.production.crewDetail(g.workers, lots),
+      fix: g.workers >= lots ? undefined : { label: t.production.staff, route: ROUTES.staff },
     },
     {
       ok: lotsOf(g, id) >= lots,
-      label: "Ham madde",
-      detail: lotsOf(g, id) >= lots ? "Depoda " + lotsOf(g, id) + " partilik malzeme var" : "Eksik: " + missingFor(g, id, lots).join(", "),
-      fix: lotsOf(g, id) >= lots ? undefined : { label: "Ham madde al", route: ROUTES.supply + "?product=" + id },
+      label: t.production.rawMaterial,
+      detail: lotsOf(g, id) >= lots ? t.production.stocked(lotsOf(g, id)) : t.production.missing(missingFor(g, id, lots).join(", ")),
+      fix: lotsOf(g, id) >= lots ? undefined : { label: t.production.buyRaw, route: ROUTES.supply + "?product=" + id },
     },
     {
       ok: g.cash >= q.running,
-      label: "Enerji ve paketleme",
-      detail: money(q.running) + " kasadan ödenir",
-      fix: g.cash >= q.running ? undefined : { label: "Satış yap", route: ROUTES.market },
+      label: t.production.energyPack,
+      detail: t.production.paidFromCash(money(q.running)),
+      fix: g.cash >= q.running ? undefined : { label: t.production.sell, route: ROUTES.market },
     },
   ];
   const ready = !locked && checks.every((c) => c.ok);
@@ -63,7 +63,7 @@ export default function ProductDetail() {
   const firstFail = checks.find((c) => !c.ok);
 
   return (
-    <Screen title={r.name} overline="Montaj hattı" back={ROUTES.production} testID="screen-product">
+    <Screen title={r.name} overline={t.production.assembly} back={ROUTES.production} testID="screen-product">
       <Panel kind="hero">
         <View style={{ flexDirection: "row", gap: space.lg, alignItems: "center" }}>
           <ProductArt id={id} size={124} locked={locked} />
@@ -71,36 +71,36 @@ export default function ProductDetail() {
             <Pill text={t.status[p.status]} tone={STATUS_TONE[p.status]} />
             <Txt variant="small" color={color.muted}>{r.group}</Txt>
             <Txt variant="small" color={color.textDim}>
-              Bugünkü toptan fiyat {money(q.price)} / adet
+              {t.production.wholesalePrice(money(q.price))}
             </Txt>
-            {p.need ? <Pill text={"Açık sipariş için " + p.need + " adet"} tone="tech" icon="orders" /> : null}
+            {p.need ? <Pill text={t.production.orderNeed(p.need)} tone="tech" icon="orders" /> : null}
           </View>
         </View>
       </Panel>
 
       {locked ? (
-        <GameButton label="Neden kilitli?" icon="lock" variant="secondary" onPress={() => setWhy(id)} />
+        <GameButton label={t.production.whyLocked} icon="lock" variant="secondary" onPress={() => setWhy(id)} />
       ) : (
         <>
-          <Panel overline="Parti miktarı" title={q.units + " " + r.short} icon="production">
-            <Stepper value={lots} min={1} max={top} onChange={setWant} label="Parti" format={(v) => v + " parti"} />
+          <Panel overline={t.production.batchOverline} title={q.units + " " + r.short} icon="production">
+            <Stepper value={lots} min={1} max={top} onChange={setWant} label={t.production.partLabel} format={(v) => t.production.lotsLabel(v)} />
             <Txt variant="small" color={color.muted}>
-              1 parti = {r.batch} adet · Makine seviyesi {g.level}: çevrimde en çok {top} parti
+              {t.production.batchInfo(r.batch, g.level, top)}
             </Txt>
           </Panel>
 
-          <Panel overline="Tahmini sonuç" title={moneyShort(q.profit, { sign: true }) + " kâr"} icon="finance" kind={q.profit >= 0 ? "plate" : "danger"}>
-            <Row icon="raw" label={"Ham madde (" + r.boards * lots + " " + materials.board.name.toLocaleLowerCase("tr-TR") + ", " + r.kits * lots + " set)"} value={money(q.material)} />
-            <Row icon="energy" label="Enerji ve paketleme" value={money(q.running)} />
-            <Row icon="truck" label="Nakliye ve %5 vergi" value={money(q.freight + q.tax)} />
-            <Row icon="money" label={"Satış geliri (" + q.units + " × " + money(q.price) + ")"} value={money(q.gross)} />
-            <Row icon="time" label="Üretim süresi" value={duration(q.time)} />
-            <Row label="Adet başına kâr" value={moneyShort(Math.round(q.profit / q.units / 100) * 100, { sign: true })} tone={q.profit >= 0 ? "good" : "bad"} strong last />
+          <Panel overline={t.production.estimateOverline} title={t.production.profitTitle(moneyShort(q.profit, { sign: true }))} icon="finance" kind={q.profit >= 0 ? "plate" : "danger"}>
+            <Row icon="raw" label={t.production.rawLine(r.boards * lots, materials.board.name.toLocaleLowerCase("tr-TR"), r.kits * lots)} value={money(q.material)} />
+            <Row icon="energy" label={t.production.energyPack} value={money(q.running)} />
+            <Row icon="truck" label={t.production.shipping} value={money(q.freight + q.tax)} />
+            <Row icon="money" label={t.production.saleLine(q.units, money(q.price))} value={money(q.gross)} />
+            <Row icon="time" label={t.production.productionTime} value={duration(q.time)} />
+            <Row label={t.production.profitPerUnit} value={moneyShort(Math.round(q.profit / q.units / 100) * 100, { sign: true })} tone={q.profit >= 0 ? "good" : "bad"} strong last />
           </Panel>
 
           <Panel
-            overline={running ? "Sonraki parti için" : "Koşullar"}
-            title={ready ? "Üretime hazır" : running ? "Hat şu an çalışıyor" : "Eksik koşul var"}
+            overline={running ? t.production.nextOverline : t.production.conditions}
+            title={ready ? t.production.readyTitle : running ? t.production.runningTitle : t.production.missingTitle}
             icon={ready ? "done" : running ? "time" : "alert"}
             kind={ready ? "plate" : running ? "tech" : "accent"}
           >
@@ -119,24 +119,24 @@ export default function ProductDetail() {
           </Panel>
 
           {g.job ? (
-            <Panel overline="Üretim kuyruğu" title={g.job + " " + catalog[g.jobProduct || "chair"].short + " hatta"} icon="time" right={<Txt variant="h3" color={color.accent}>{clock(g.ready - now)}</Txt>}>
+            <Panel overline={t.production.queueOverline} title={t.production.queueTitle(g.job, catalog[g.jobProduct || "chair"].short)} icon="time" right={<Txt variant="h3" color={color.accent}>{clock(g.ready - now)}</Txt>}>
               <Meter value={progress(snapshot(g), now)} tone="good" active label="Üretim ilerlemesi" />
-              <Txt variant="small" color={color.muted}>Atölyede tek hat var; yeni parti bu iş bitince başlar.</Txt>
+              <Txt variant="small" color={color.muted}>{t.production.oneLine}</Txt>
             </Panel>
           ) : null}
 
           <GameButton
             testID="start-production"
-            label={q.units + " " + r.short + " üret"}
+            label={t.production.produce(q.units, r.short)}
             sub={money(q.running) + " · " + duration(q.time)}
             icon="production"
-            successLabel="Üretim başladı"
+            successLabel={t.production.started}
             locked={ready ? undefined : firstFail?.detail}
             lockIcon={running ? "time" : "lock"}
             onPress={() => execute("start", { product: id, qty: lots })}
           />
           {lotsOf(g, id) < lots ? (
-            <GameButton label="Ham madde al" icon="raw" variant="secondary" size="md" onPress={() => router.navigate((ROUTES.supply + "?product=" + id) as never)} />
+            <GameButton label={t.production.buyRaw} icon="raw" variant="secondary" size="md" onPress={() => router.navigate((ROUTES.supply + "?product=" + id) as never)} />
           ) : null}
         </>
       )}

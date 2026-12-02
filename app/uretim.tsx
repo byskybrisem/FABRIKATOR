@@ -23,8 +23,8 @@ export default function Production() {
   return (
     <Screen title={t.tabs.production} overline={t.advisor.facility} testID="screen-production">
       {g.job ? (
-        <Panel kind="accent" overline="Hatta" title={g.job + " " + catalog[g.jobProduct || "chair"].short} right={<Txt variant="h3" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(g.ready - now)}</Txt>}>
-          <Meter value={progress(snap, now)} tone="good" active label="Üretim ilerlemesi" />
+        <Panel kind="accent" overline={t.production.liveJob} title={g.job + " " + catalog[g.jobProduct || "chair"].short} right={<Txt variant="h3" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(g.ready - now)}</Txt>}>
+          <Meter value={progress(snap, now)} tone="good" active label={t.production.progress} />
         </Panel>
       ) : null}
       {products.map((id) => {
@@ -38,7 +38,7 @@ export default function Production() {
             key={id}
             testID={"product-" + id}
             accessibilityRole="button"
-            accessibilityLabel={r.name + ", " + t.status[p.status] + (locked ? ", " + blocker?.text : ", tahmini kâr " + moneyShort(p.one.profit))}
+            accessibilityLabel={r.name + ", " + t.status[p.status] + (locked ? ", " + blocker?.text : ", " + t.production.estimatedProfit + " " + moneyShort(p.one.profit))}
             onPress={() => (locked ? setWhy(id) : router.navigate(ROUTES.product(id) as never))}
             style={({ pressed }) => [styles.card, isRec && !locked && styles.cardRec, pressed && { transform: [{ scale: 0.985 }], backgroundColor: color.surfaceHi }]}
           >
@@ -49,8 +49,8 @@ export default function Production() {
                   {locked || p.status === "ready" || !isRec ? (
                     <Pill text={t.status[p.status]} tone={STATUS_TONE[p.status]} icon={locked ? "lock" : p.status === "ready" ? "check" : "alert"} />
                   ) : null}
-                  {isRec && !locked ? <Pill text="Önerilen" tone="gold" icon="star" /> : null}
-                  {p.need > 0 ? <Pill text={"Sipariş " + p.need} tone="tech" icon="orders" /> : null}
+                  {isRec && !locked ? <Pill text={t.production.recommended} tone="gold" icon="star" /> : null}
+                  {p.need > 0 ? <Pill text={t.production.orderPill(String(p.need))} tone="tech" icon="orders" /> : null}
                 </View>
                 <Txt variant="h2" numberOfLines={1}>{r.name}</Txt>
                 <Txt variant="small" color={color.muted} numberOfLines={1}>{r.group} · {r.batch} adetlik parti</Txt>
@@ -61,7 +61,7 @@ export default function Production() {
               <View style={styles.lockRow}>
                 <Icon name="lock" size={16} color={color.accent} />
                 <Txt variant="small" color={color.accentHi} style={{ flex: 1 }}>{blocker?.text}</Txt>
-                <Txt variant="label" color={color.accent}>Neden?</Txt>
+                <Txt variant="label" color={color.accent}>{t.production.why}</Txt>
               </View>
             ) : (
               <>
@@ -70,15 +70,15 @@ export default function Production() {
                   <Need id="kit" have={g.materials.kit.qty} need={r.kits} />
                 </View>
                 <View style={styles.metrics}>
-                  <Metric label="Maliyet" value={moneyShort(p.one.cost)} />
-                  <Metric label="Net gelir" value={moneyShort(p.one.revenue)} />
-                  <Metric label="Kâr" value={moneyShort(p.one.profit, { sign: true })} tone={p.one.profit >= 0 ? color.good : color.bad} />
-                  <Metric label="Süre" value={duration(p.one.time)} />
+                  <Metric label={t.production.cost} value={moneyShort(p.one.cost)} />
+                  <Metric label={t.production.netRevenue} value={moneyShort(p.one.revenue)} />
+                  <Metric label={t.production.profit} value={moneyShort(p.one.profit, { sign: true })} tone={p.one.profit >= 0 ? color.good : color.bad} />
+                  <Metric label={t.production.time} value={duration(p.one.time)} />
                 </View>
                 {blocker ? (
                   <Note icon="alert" tone={STATUS_TONE[blocker.status]}>{blocker.text}</Note>
                 ) : (
-                  <Note icon="info">Kapasite: çevrimde {p.capacity} adet · Şu an en çok {p.maxLots} parti</Note>
+                  <Note icon="info">{t.production.capacity(p.capacity, p.maxLots)}</Note>
                 )}
               </>
             )}
@@ -86,7 +86,7 @@ export default function Production() {
         );
       })}
       <Txt variant="small" color={color.faint}>
-        Gelir bugünkü toptan fiyatından vergi (%5) ve nakliye düşülerek hesaplanır. Fiyat gün içinde sabit, günden güne değişir.
+        {t.production.priceNote}
       </Txt>
       <LockSheet id={why} onClose={() => setWhy(null)} />
     </Screen>

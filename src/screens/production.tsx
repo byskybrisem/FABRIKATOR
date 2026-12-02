@@ -22,7 +22,7 @@ export const STATUS_TONE: Record<ProductStatus, Tone> = {
 export function Need({ id, have, need }: { id: "board" | "kit"; have: number; need: number }) {
   const ok = have >= need;
   return (
-    <View style={styles.need} accessible accessibilityLabel={materials[id].name + ": " + need + " gerekli, stokta " + have}>
+    <View style={styles.need} accessible accessibilityLabel={t.production.needA11y(materials[id].name, need, have)}>
       <ProductArt id={id} size={26} plate={false} />
       <Txt variant="bodyStrong" color={ok ? color.good : color.bad} style={{ fontVariant: ["tabular-nums"] }}>
         {have}/{need}
@@ -45,7 +45,7 @@ export function LockSheet({ id, onClose }: { id: ProductId | null; onClose: () =
             <ProductArt id={u.id} size={88} locked />
             <View style={{ flex: 1, gap: 4 }}>
               <Txt variant="overline" color={color.accent}>{t.progression.lockedWhy.toLocaleUpperCase("tr-TR")}</Txt>
-              <Txt variant="small" color={color.textDim}>Bu ürün hattı aşağıdaki koşullar sağlanınca kendiliğinden açılır.</Txt>
+              <Txt variant="small" color={color.textDim}>{t.production.unlockNote}</Txt>
             </View>
           </View>
           {u.requirements.map((r) => (
@@ -61,7 +61,7 @@ export function LockSheet({ id, onClose }: { id: ProductId | null; onClose: () =
               <Txt variant="small" color={color.muted}>{r.hint}</Txt>
               {!r.met ? (
                 <GameButton
-                  label={r.key === "rep" ? "Siparişlere git" : "Makineyi geliştir"}
+                  label={r.key === "rep" ? t.production.goRep : t.production.upgradeMachine}
                   size="sm"
                   variant="secondary"
                   icon="chevronRight"
@@ -73,7 +73,7 @@ export function LockSheet({ id, onClose }: { id: ProductId | null; onClose: () =
               ) : null}
             </View>
           ))}
-          <Txt variant="overline" color={color.gold}>AÇILINCA</Txt>
+          <Txt variant="overline" color={color.gold}>{t.production.opensWhen.toLocaleUpperCase("tr-TR")}</Txt>
           {u.benefits.map((b) => (
             <View key={b} style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>
               <Icon name="star" size={14} color={color.gold} />

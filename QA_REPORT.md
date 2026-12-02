@@ -1,5 +1,13 @@
 # Doğrulama kaydı
 
+## UI/UX: sabit metinlerin sözlüğe taşınması (üretim, ürün detayı, mağaza, görevler)
+
+- `app/uretim.tsx`, `app/urun.tsx`, `src/screens/production.tsx`, `src/screens/Milestones.tsx`, `app/magaza.tsx` içindeki sabit Türkçe arayüz metinleri `src/i18n/tr.ts` altına (`production`, `milestones`, `store`) taşındı. Davranış ve veri değişmedi.
+- Sistem emojisi taraması (`app`, `src`): 0 bulgu.
+- Yeni `tests/i18n.test.mjs`: sözlükte pictograph yok; üretim metinlerinin parametre birleşimi doğrulandı.
+- Yerel: `npm run typecheck` temiz; `npx eslint app src web scripts tests` 0 hata / 0 uyarı; `npm test` 85/85.
+- Görsel doğrulama bu adımda yapılmadı: metin kaynağı değişti, yerleşim değişmedi. Gerçek ekran görüntüsü ve iOS akışı bekliyor.
+
 ## Entegrasyon: PR #11 (sanayi üretimi) + Aşama 03 arayüzü
 
 - `feat/production-tycoon` (PR #11) bu dala birleştirildi; Codex'in ekonomi, kayıt (v5, kurtarma, açık onaylı sıfırlama), sanayi, borsa, ödüllü görevler, ses ve EAS işleri korundu. PR #11 ekranları (Sanayi, Borsa, Hedefler, Gizlilik, Ayarlar) yeni tasarım sistemine taşındı; komutlar ve kurallar değişmedi.
