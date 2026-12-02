@@ -13,6 +13,7 @@ import { lampMaterial } from "../src/engine/models/materials.ts";
 import { Crowd, pose } from "../src/engine/world/crowd.ts";
 import { PLOTS } from "../src/engine/world/district.ts";
 import { applyDaylight, daylight } from "../src/engine/lighting.ts";
+import { FrameGovernor, pickTier } from "../src/engine/quality.ts";
 import { FAMILIES, familyPrefab, prefabGeometry, PREFABS, SECTOR_GOODS } from "../src/engine/prefabs.ts";
 import { plotsOf, snapshot, plantProgress } from "../src/game/factoryState.ts";
 import { loopsFor, oneShots } from "../src/game/soundscape.ts";
@@ -339,4 +340,18 @@ test("sektör paketleri: her sahip olunan sektör için hol, hat ve gerekli işa
     assert.ok(sectors[id].crew >= 1);
     assets.dispose();
   }
+});
+
+test("kalite: simülatör otomatik LOW, fiziksel cihaz aynı; aşırı yavaş kareler hemen düşürür", () => {
+  const phone = { platform: "ios", osVersion: 26, pixelRatio: 3, shortSide: 402 };
+  assert.equal(pickTier(phone), "HIGH");
+  assert.equal(pickTier({ ...phone, simulator: true }), "LOW");
+  assert.equal(pickTier({ ...phone, simulator: false }), "HIGH");
+  const g = new FrameGovernor("HIGH");
+  // 2 sn süren kareler: saniyede 10 kare hiç birikmez; yine de 3 karede bir kademe düşer.
+  assert.equal(g.record(0, 2000), undefined);
+  assert.equal(g.record(2000, 2000), undefined);
+  assert.equal(g.record(4000, 2000), "MEDIUM");
+  const ok = new FrameGovernor("HIGH");
+  for (let t = 0; t < 5000; t += 16) assert.equal(ok.record(t, 4), undefined, "hızlı cihaz düşürülmez");
 });

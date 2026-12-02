@@ -71,6 +71,11 @@ export type DeviceHints = {
   shortSide: number;
   /** Düşük güç modu veya erişilebilirlikte hareket azaltma. */
   lowPower?: boolean;
+  /**
+   * Simülatör/emülatör: donanım GPU'su garanti değildir (CI sanal makineleri yazılımla çizer).
+   * Otomatik profil LOW başlar; fiziksel cihazların profili bundan etkilenmez.
+   */
+  simulator?: boolean;
 };
 
 /**
@@ -78,7 +83,7 @@ export type DeviceHints = {
  * Yeni iPhone'lar (iOS 17+, 3x ekran) HIGH, eski Android ve 1x ekranlar LOW başlar.
  */
 export function pickTier(d: DeviceHints): QualityTier {
-  if (d.lowPower) return "LOW";
+  if (d.lowPower || d.simulator) return "LOW";
   if (d.platform === "ios") {
     if ((d.osVersion ?? 0) >= 17 && d.pixelRatio >= 3) return "HIGH";
     return (d.osVersion ?? 0) >= 15 ? "MEDIUM" : "LOW";
@@ -89,6 +94,8 @@ export function pickTier(d: DeviceHints): QualityTier {
   }
   return d.pixelRatio >= 2 ? "MEDIUM" : "LOW";
 }
+
+const budget4 = (fps: number) => (4 * 1000) / fps;
 
 export const lower = (t: QualityTier): QualityTier =>
   TIERS[Math.max(0, TIERS.indexOf(t) - 1)];
@@ -102,6 +109,7 @@ export class FrameGovernor {
   tier: QualityTier;
   private frames: number[] = [];
   private slowSince = -1;
+  private veryslow = 0;
   readonly window: number;
   constructor(tier: QualityTier, window = 3000) {
     this.tier = tier;
@@ -119,6 +127,17 @@ export class FrameGovernor {
     this.frames.push(at);
     while (this.frames.length && at - this.frames[0] > 1000) this.frames.shift();
     // Sürekli çizim sırasında saniyedeki kare; tek kareler (boş sahne) karar vermez.
+    // Aşırı yavaş kareler (bütçenin 4 katı) art arda 3 kez: saniyede 10 kare hiç birikmeyeceği
+    // için ayrıca yakalanır (zayıf/yazılım GPU); hemen bir kademe düşürülür.
+    if (renderMs > budget4(this.profile.fps)) this.veryslow++;
+    else this.veryslow = 0;
+    if (this.veryslow >= 3 && this.tier !== "LOW") {
+      this.tier = lower(this.tier);
+      this.frames = [];
+      this.slowSince = -1;
+      this.veryslow = 0;
+      return this.tier;
+    }
     if (this.frames.length < 10) return;
     const span = Math.max(1, at - this.frames[0]);
     const fps = ((this.frames.length - 1) * 1000) / span;

@@ -89,7 +89,8 @@ Animasyon sözlüğü (`src/engine/models/motion.ts`, `scripts/blender/README.md
 | Lazy loading | sektör paketi yalnız sahip olunduğunda dinamik import ile çözülür |
 | Kaynak temizleme | `AssetManager` tek nokta; PMREM ortam haritası `SceneManager.dispose` ile bırakılır |
 | Uyku | boşta sahne kare çizmez; yerinde bekleyen işçi sahneyi uyandırmaz |
-| Arka plan | `AppState` / odak: çizim ve sesler durur |
+| Arka plan | `AppState` / odak: çizim ve sesler durur; açılış menüsü açıkken sahne hiç kurulmaz (`sceneGate`) |
+| Profil seçimi | Otomatik: cihaz sınıfı + `FrameGovernor` (3 sn yavaşlık veya art arda 3 aşırı yavaş kare: bir kademe düşer). Simülatörde (CI sanal makinesi, GPU garanti değil) otomatik LOW; fiziksel cihazlar etkilenmez |
 
 Kare hızı: konteyner ve CI yazılım GL'dir (SwiftShader). Telefon GPU'sunda ölçüm yapılmadı; 30/60 fps hedefleri doğrulanmış sayılmaz. Ölçümler `QA_REPORT.md`.
 
