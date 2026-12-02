@@ -354,6 +354,9 @@ export class FactoryScene {
     this.lastHour = h;
     const d = applyDaylight(this.lights, h);
     this.night = d.night;
+    // Ortam yansıması (PMREM) gece kısılır; aksi hâlde gece gündüz gibi parlak görünür.
+    const env = this.scene.userData.environment as number;
+    this.scene.environmentIntensity = env * (1 - 0.75 * d.night);
     (this.scene.background as Color).copy(d.sky);
     this.scene.fog?.color.copy(d.sky);
     this.district.night = d.night;

@@ -35,9 +35,10 @@ export function daylight(hour: number) {
   return {
     night,
     key,
-    keyIntensity: 0.22 + sun * 1.98,
-    hemi: 0.14 + sun * 1.06,
-    ambient: 0.04 + sun * 0.26,
+    // Gece okunaklılık tabanı: oyun sahnesi gece de net görünmeli (ay ışığı + soğuk ton).
+    keyIntensity: 0.5 + sun * 1.7,
+    hemi: 0.45 + sun * 0.75,
+    ambient: 0.16 + sun * 0.14,
     sky: new Color("#1b2124").lerp(new Color("#0b1016"), night),
     elevation: 0.35 + sun * 0.6,
   };
@@ -48,8 +49,9 @@ export function applyDaylight(rig: LightRig, hour: number) {
   rig.key.color.copy(d.key);
   rig.key.intensity = d.keyIntensity * (rig.key.castShadow ? 1 : 0.8);
   rig.hemi.intensity = d.hemi;
-  rig.hemi.color.set("#dfe8ee").lerp(new Color("#6a80b0"), d.night);
-  rig.ambient.intensity = d.ambient + (rig.key.castShadow ? 0 : 0.15);
+  rig.hemi.color.set("#dfe8ee").lerp(new Color("#8fa2c8"), d.night);
+  // LOW (Lambert, ortam yansıması yok) gece daha çok dolgu ışığı ister: okunaklılık.
+  rig.ambient.intensity = d.ambient + (rig.key.castShadow ? 0 : 0.15 + d.night * 0.55);
   for (const l of rig.lamps) l.intensity = 4 + d.night * 6;
   return d;
 }

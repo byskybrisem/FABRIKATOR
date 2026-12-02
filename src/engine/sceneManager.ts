@@ -126,7 +126,7 @@ export class SceneManager {
       pm.dispose();
     }
     world.scene.environment = this.env.texture;
-    world.scene.environmentIntensity = world.scene.userData.environment as number;
+    // Yoğunluk dünyada (gün/gece) ayarlanır; burada yalnız doku bağlanır.
   }
 
   setWorld(world: World | null) {
