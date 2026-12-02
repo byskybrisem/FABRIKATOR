@@ -64,6 +64,8 @@ appId: com.fabrikator.oyun
       id: "buy-chair"
     direction: DOWN
     timeout: 20000
+    # Öğe ortalanır: aksi hâlde alt kenarda kalan buton yerine sekme çubuğuna dokunuluyordu.
+    centerElement: true
 - tapOn:
     id: "buy-chair"
 - takeScreenshot: tedarik
@@ -87,6 +89,8 @@ appId: com.fabrikator.oyun
       id: "start-production"
     direction: DOWN
     timeout: 20000
+    # Öğe ortalanır: aksi hâlde alt kenarda kalan buton yerine sekme çubuğuna dokunuluyordu.
+    centerElement: true
 - takeScreenshot: tani-3-baslat-gorunur
 - tapOn:
     id: "start-production"
