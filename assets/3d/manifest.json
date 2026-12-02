@@ -1,31 +1,510 @@
 {
-  "version": 1,
-  "kinds": ["machine", "factory", "vehicle", "character", "product", "material", "animation", "texture", "icon", "prop"],
-  "licenses": {
-    "original": "FABRIKATOR için bu depoda üretildi; tüm hakları proje sahibine aittir. Üçüncü taraf varlık içermez.",
-    "MIT": "Kod kütüphanesi lisansı (three.js)."
+ "version": 1,
+ "kinds": [
+  "machine",
+  "factory",
+  "vehicle",
+  "character",
+  "product",
+  "material",
+  "animation",
+  "texture",
+  "icon",
+  "prop",
+  "sound"
+ ],
+ "licenses": {
+  "original": "FABRIKATOR için bu depoda üretildi (Blender betikleri, prosedürel kod, sentez sesler); tüm hakları proje sahibine aittir. Üçüncü taraf varlık içermez.",
+  "MIT": "Kod kütüphanesi lisansı (three.js)."
+ },
+ "assets": [
+  {
+   "id": "chair",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "chair",
+   "license": "original"
   },
-  "assets": [
-    { "id": "chair", "kind": "product", "source": "procedural", "prefab": "chair", "license": "original" },
-    { "id": "table", "kind": "product", "source": "procedural", "prefab": "table", "license": "original" },
-    { "id": "shelf", "kind": "product", "source": "procedural", "prefab": "shelf", "license": "original" },
-    { "id": "board", "kind": "material", "source": "procedural", "prefab": "board", "license": "original" },
-    { "id": "kit", "kind": "material", "source": "procedural", "prefab": "kit", "license": "original" },
-    { "id": "pallet", "kind": "prop", "source": "procedural", "prefab": "pallet", "license": "original" },
-    { "id": "roller", "kind": "prop", "source": "procedural", "prefab": "roller", "license": "original" },
-    { "id": "panel-saw", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#MachineRenderer", "license": "original" },
-    { "id": "sector-line", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#PlantRenderer", "license": "original" },
-    { "id": "conveyor", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#ConveyorRenderer", "license": "original" },
-    { "id": "workshop", "kind": "factory", "source": "procedural", "module": "src/engine/renderers.ts#buildEnvironment", "license": "original" },
-    { "id": "worker", "kind": "character", "source": "procedural", "module": "src/engine/renderers.ts#WorkerRenderer", "license": "original" },
-    { "id": "machine-run", "kind": "animation", "source": "procedural", "module": "src/engine/renderers.ts#MachineRenderer.update", "license": "original" },
-    { "id": "worker-work", "kind": "animation", "source": "procedural", "module": "src/engine/renderers.ts#WorkerRenderer.update", "license": "original" },
-    { "id": "atlas", "kind": "texture", "source": "procedural", "module": "src/engine/assets.ts#atlasPixels", "license": "original" },
-    { "id": "floor", "kind": "texture", "source": "procedural", "module": "src/engine/assets.ts#floorTexture", "license": "original" },
-    { "id": "ui-icons", "kind": "icon", "source": "svg", "module": "src/icons.tsx", "license": "original" }
-  ],
-  "libraries": [
-    { "name": "three", "version": "0.187.0", "license": "MIT", "use": "WebGL sahne çizimi, GLTFLoader" },
-    { "name": "expo-gl", "version": "~58.0.4", "license": "MIT", "use": "iOS/Android OpenGL ES yüzeyi" }
-  ]
+  {
+   "id": "table",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "table",
+   "license": "original"
+  },
+  {
+   "id": "shelf",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "shelf",
+   "license": "original"
+  },
+  {
+   "id": "board",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "board",
+   "license": "original"
+  },
+  {
+   "id": "kit",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "kit",
+   "license": "original"
+  },
+  {
+   "id": "pallet",
+   "kind": "prop",
+   "source": "procedural",
+   "prefab": "pallet",
+   "license": "original"
+  },
+  {
+   "id": "roller",
+   "kind": "prop",
+   "source": "procedural",
+   "prefab": "roller",
+   "license": "original"
+  },
+  {
+   "id": "panel-saw",
+   "kind": "machine",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#MachineRenderer",
+   "license": "original"
+  },
+  {
+   "id": "sector-line",
+   "kind": "machine",
+   "source": "procedural",
+   "module": "src/engine/world/plant.ts#PlantSite",
+   "license": "original"
+  },
+  {
+   "id": "conveyor",
+   "kind": "machine",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#ConveyorRenderer",
+   "license": "original"
+  },
+  {
+   "id": "workshop",
+   "kind": "factory",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#buildEnvironment",
+   "license": "original"
+  },
+  {
+   "id": "worker-fallback",
+   "kind": "character",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#WorkerRenderer",
+   "license": "original"
+  },
+  {
+   "id": "machine-run",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#MachineRenderer.update",
+   "license": "original"
+  },
+  {
+   "id": "worker-work",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#WorkerRenderer.update",
+   "license": "original"
+  },
+  {
+   "id": "atlas",
+   "kind": "texture",
+   "source": "procedural",
+   "module": "src/engine/assets.ts#atlasPixels",
+   "license": "original"
+  },
+  {
+   "id": "floor",
+   "kind": "texture",
+   "source": "procedural",
+   "module": "src/engine/assets.ts#floorTexture",
+   "license": "original"
+  },
+  {
+   "id": "ui-icons",
+   "kind": "icon",
+   "source": "svg",
+   "module": "src/icons.tsx",
+   "license": "original"
+  },
+  {
+   "id": "textile:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "textile:product",
+   "thumb": "assets/products/textile-product.png",
+   "license": "original"
+  },
+  {
+   "id": "textile:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "textile:material",
+   "thumb": "assets/products/textile-material.png",
+   "license": "original"
+  },
+  {
+   "id": "plastics:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "plastics:product",
+   "thumb": "assets/products/plastics-product.png",
+   "license": "original"
+  },
+  {
+   "id": "plastics:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "plastics:material",
+   "thumb": "assets/products/plastics-material.png",
+   "license": "original"
+  },
+  {
+   "id": "food:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "food:product",
+   "thumb": "assets/products/food-product.png",
+   "license": "original"
+  },
+  {
+   "id": "food:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "food:material",
+   "thumb": "assets/products/food-material.png",
+   "license": "original"
+  },
+  {
+   "id": "metal:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "metal:product",
+   "thumb": "assets/products/metal-product.png",
+   "license": "original"
+  },
+  {
+   "id": "metal:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "metal:material",
+   "thumb": "assets/products/metal-material.png",
+   "license": "original"
+  },
+  {
+   "id": "building:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "building:product",
+   "thumb": "assets/products/building-product.png",
+   "license": "original"
+  },
+  {
+   "id": "building:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "building:material",
+   "thumb": "assets/products/building-material.png",
+   "license": "original"
+  },
+  {
+   "id": "electronics:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "electronics:product",
+   "thumb": "assets/products/electronics-product.png",
+   "license": "original"
+  },
+  {
+   "id": "electronics:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "electronics:material",
+   "thumb": "assets/products/electronics-material.png",
+   "license": "original"
+  },
+  {
+   "id": "automotive:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "automotive:product",
+   "thumb": "assets/products/automotive-product.png",
+   "license": "original"
+  },
+  {
+   "id": "automotive:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "automotive:material",
+   "thumb": "assets/products/automotive-material.png",
+   "license": "original"
+  },
+  {
+   "id": "district-roads",
+   "kind": "prop",
+   "source": "procedural",
+   "module": "src/engine/world/district.ts#roadGeometry",
+   "license": "original"
+  },
+  {
+   "id": "worker-clips",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/world/crowd.ts#pose",
+   "license": "original"
+  },
+  {
+   "id": "machine-motion",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/models/motion.ts#MachineMotion",
+   "license": "original"
+  },
+  {
+   "id": "detail-maps",
+   "kind": "texture",
+   "source": "procedural",
+   "module": "src/engine/models/materials.ts#detailHeight",
+   "license": "original"
+  },
+  {
+   "id": "sound:industry",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/industry.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:press",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/press.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:alarm",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/alarm.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:forklift",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/forklift.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:complete",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/complete.wav",
+   "license": "original"
+  },
+  {
+   "id": "worker",
+   "kind": "character",
+   "source": "blender",
+   "pack": "characters",
+   "glb": "assets/3d/glb/characters.glb",
+   "module": "src/engine/models/data/characters.ts",
+   "script": "scripts/blender/assets/characters.py",
+   "tris": 3520,
+   "lod1": 0,
+   "animated": [
+    "bootL",
+    "bootR",
+    "forearmL",
+    "forearmR",
+    "handL",
+    "handR",
+    "head",
+    "helmet",
+    "pelvis",
+    "shinL",
+    "shinR",
+    "thighL",
+    "thighR",
+    "torso",
+    "upperarmL",
+    "upperarmR",
+    "vest"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "plastics.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 9272,
+   "lod1": 2626,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "plastics.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 6510,
+   "lod1": 1678,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "inj.spinx",
+    "mould.clamp",
+    "out.belt",
+    "robot.slide"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "plastics.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 1552,
+   "lod1": 1104,
+   "animated": [
+    "gran.spinx"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "plastics.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 1708,
+   "lod1": 1184,
+   "animated": [
+    "stack.lift"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "textile.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 8158,
+   "lod1": 2286,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "textile.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 8112,
+   "lod1": 1666,
+   "animated": [
+    "a.cloth",
+    "a.shaft1",
+    "a.shaft2",
+    "a.sley",
+    "a.warp",
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "b.cloth",
+    "b.shaft1",
+    "b.shaft2",
+    "b.sley",
+    "b.warp"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "textile.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 3344,
+   "lod1": 658,
+   "animated": [
+    "c.cloth",
+    "c.shaft1",
+    "c.shaft2",
+    "c.sley",
+    "c.warp"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "textile.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 520,
+   "lod1": 324,
+   "animated": [
+    "roll"
+   ],
+   "license": "original"
+  }
+ ],
+ "libraries": [
+  {
+   "name": "three",
+   "version": "0.187.0",
+   "license": "MIT",
+   "use": "WebGL sahne çizimi"
+  },
+  {
+   "name": "expo-gl",
+   "version": "~58.0.4",
+   "license": "MIT",
+   "use": "iOS/Android OpenGL ES yüzeyi"
+  },
+  {
+   "name": "Blender (bpy)",
+   "version": "5.3.0",
+   "license": "GPL-3.0-or-later (araç)",
+   "use": "Model üretimi; çıktı modeller araç lisansından bağımsızdır ve projeye aittir"
+  }
+ ]
 }

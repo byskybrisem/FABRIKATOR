@@ -1,10 +1,10 @@
 // Sanayi bölgesi (PR #11 ekonomisi): sektör fabrikası satın alma, vardiya üretimi, satış,
 // bakım ve teknoloji. Komutlar ve kurallar aynen korunur; yalnız arayüz tasarım sistemine taşındı.
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { GameButton, Meter, Note, Panel, Pill, Row, Stat, StatGrid, Txt } from "../src/design/components";
+import { GameButton, Meter, Note, Panel, Pill, ProductArt, Row, Stat, StatGrid, Txt } from "../src/design/components";
 import { Icon } from "../src/design/icons";
 import { clock, duration, money, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
@@ -48,9 +48,14 @@ export default function Industry() {
       </ScrollView>
 
       <Panel kind="hero" overline={spec.name} title={spec.machine} icon="machine">
-        <Txt variant="small" color={color.textDim}>
-          {spec.material} → {spec.batch} × {spec.product}
-        </Txt>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <ProductArt id={id + ":material"} size={56} />
+          <Icon name="chevronRight" size={16} color={color.muted} />
+          <ProductArt id={id + ":product"} size={56} />
+          <Txt variant="small" color={color.textDim} style={{ flex: 1 }}>
+            {spec.material} → {spec.batch} × {spec.product}
+          </Txt>
+        </View>
         <StatGrid>
           <Stat label="Liste fiyatı" value={money(spec.price)} hint="adet başı" />
           <Stat label="Vardiya maliyeti" value={money(shiftCost(id))} hint={spec.crew + " kişilik vardiya dahil"} />

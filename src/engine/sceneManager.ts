@@ -4,11 +4,14 @@
 import {
   ACESFilmicToneMapping,
   PCFShadowMap,
+  PMREMGenerator,
+  type Texture,
   SRGBColorSpace,
   WebGLRenderer,
   type Camera,
   type Scene,
 } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { FrameGovernor, PROFILES, type QualityTier } from "./quality.ts";
 
 export type World = {
@@ -103,8 +106,34 @@ export class SceneManager {
     return this.governor.tier;
   }
 
+  private env: Texture | null = null;
+
+  /**
+   * Metal yüzeyler için küçük ortam yansıması (PMREM, tek sefer). LOW profilde yok.
+   * Dünya `scene.userData.environment` ile ister; doku temizlikte bırakılır.
+   */
+  private environment(world: World) {
+    if (!world.scene.userData.environment || this.governor.tier === "LOW") return;
+    if (!this.env) {
+      const pm = new PMREMGenerator(this.renderer);
+      const room = new RoomEnvironment();
+      this.env = pm.fromScene(room, 0.04).texture;
+      room.traverse((o) => {
+        const m = o as { geometry?: { dispose(): void }; material?: { dispose(): void } };
+        m.geometry?.dispose();
+        m.material?.dispose();
+      });
+      pm.dispose();
+    }
+    world.scene.environment = this.env;
+    world.scene.environmentIntensity = world.scene.userData.environment as number;
+  }
+
   setWorld(world: World | null) {
     this.world = world;
+    if (world) this.environment(world);
+    // Tembel yüklenen model paketi gelince yeni kare.
+    if (world && "onWake" in world) (world as { onWake: () => void }).onWake = () => this.requestRender();
     world?.camera.resize(this.host.width, this.host.height);
     this.requestRender();
   }
@@ -201,6 +230,8 @@ export class SceneManager {
     this.stop();
     this.world?.dispose();
     this.world = null;
+    this.env?.dispose();
+    this.env = null;
     /** Dünya bırakıldıktan sonra GPU'da kalan geometri/doku sayısı (sızıntı denetimi). */
     this.leftover = { ...this.renderer.info.memory };
     this.renderer.renderLists.dispose();

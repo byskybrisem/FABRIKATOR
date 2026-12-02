@@ -50,14 +50,14 @@ class SceneTest(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
 
-    def open(self, state="running", tier="MEDIUM", intro="0", scale=1, size=(430, 460)):
+    def open(self, state="running", tier="MEDIUM", intro="0", scale=1, size=(430, 460), hour=11):
         page = self.browser.new_page(
             viewport={"width": size[0], "height": size[1]}, device_scale_factor=scale, has_touch=True
         )
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(f"{self.base}?tier={tier}&state={state}&intro={intro}")
-        page.wait_for_function("window.__scene && window.__scene.ready", timeout=20000)
+        page.goto(f"{self.base}?tier={tier}&state={state}&intro={intro}&hour={hour}")
+        page.wait_for_function("window.__scene && window.__scene.ready", timeout=60000)
         self.addCleanup(page.close)
         self.addCleanup(lambda: self.assertEqual(errors, []))
         return page
@@ -186,6 +186,56 @@ class SceneTest(unittest.TestCase):
         s = self.stats(page)
         self.assertAlmostEqual(s["zoom"], 1.0, places=3)
         page.screenshot(path=str(OUT / "portrait-high.png"))
+
+    def look(self, page, x, z, zoom, wait=1500):
+        page.evaluate(f"window.__scene.look({x}, {z}, {zoom})")
+        page.wait_for_timeout(wait)
+
+    def test_real_plant_production_workers_and_delivery(self):
+        # Gerçek komutlar: 10 satış, tekstil fabrikası satın alma, parti başlatma.
+        page = self.open(state="plant", tier="HIGH", scale=2, size=(430, 520))
+        plots = {p["id"]: p for p in page.evaluate("window.__scene.plots()")}
+        self.assertEqual(plots["textile"]["plot"], "owned")
+        self.assertTrue(plots["textile"]["ready"], "sektör modeli tembel yüklendi")
+        self.assertEqual(plots["textile"]["phase"], "running")
+        self.assertEqual(plots["food"]["plot"], "locked")
+        self.assertGreater(page.evaluate("window.__scene.crowd()"), 2, "vardiya ekibi ve atölye işçileri")
+        self.look(page, 21.2, -1, 1.15)
+        page.screenshot(path=str(OUT / "plant-running.png"))
+        self.look(page, 21.2, 0.5, 2.4)
+        page.screenshot(path=str(OUT / "plant-closeup.png"))
+        # Gerçek ham madde alımı: kamyon gelir, forklift paletleri taşır.
+        page.evaluate("window.__scene.buy()")
+        page.wait_for_timeout(300)
+        self.assertGreaterEqual(page.evaluate("window.__scene.trips()"), 1, "teslimat seferi")
+        self.look(page, -8.5, -2.0, 1.25, wait=5500)
+        page.screenshot(path=str(OUT / "logistics.png"))
+
+    def test_district_overview_profiles_and_night(self):
+        report = {}
+        for tier in ("LOW", "HIGH"):
+            page = self.open(state="district", tier=tier, scale=2, size=(430, 760))
+            ready = [p for p in page.evaluate("window.__scene.plots()") if p["ready"]]
+            self.assertEqual(len(ready), 7, "yedi sektör modeli")
+            self.look(page, 2, 2, 0.42, wait=2500)
+            s = self.stats(page)
+            report[tier] = {"draw_calls": s["drawCalls"], "triangles": s["triangles"], "textures": s["textures"]}
+            page.screenshot(path=str(OUT / f"district-{tier.lower()}.png"))
+        self.assertLess(report["LOW"]["triangles"], report["HIGH"]["triangles"])
+        self.report["district"] = report
+        night = self.open(state="district", tier="HIGH", scale=2, size=(430, 760), hour=22)
+        self.look(night, 10, 6, 0.75, wait=2500)
+        night.screenshot(path=str(OUT / "district-night.png"))
+        # Her sektörün yakın görüntüsü (gündüz).
+        page = self.open(state="district", tier="HIGH", scale=2, size=(430, 520))
+        for sector in ("textile", "plastics", "food", "metal", "building", "electronics", "automotive"):
+            x, z = page.evaluate(f"(() => {{ const s = window.__scene.world.district.site('{sector}'); return [s.x, s.z]; }})()")
+            self.look(page, x + 1.2, z - 0.5, 1.15, wait=1800)
+            page.screenshot(path=str(OUT / f"sector-{sector}.png"))
+        phases = {p["id"]: p["phase"] for p in page.evaluate("window.__scene.plots()")}
+        self.assertEqual(phases["food"], "broken")
+        self.assertEqual(phases["metal"], "worn")
+        self.assertEqual(phases["building"], "idle")
 
 
 if __name__ == "__main__":

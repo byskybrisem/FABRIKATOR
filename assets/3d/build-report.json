@@ -1,0 +1,373 @@
+{
+ "blender": "5.3.0",
+ "packs": {
+  "characters": {
+   "assets": {
+    "worker": {
+     "bounds": [
+      [
+       -0.28,
+       -0.2,
+       0.0
+      ],
+      [
+       0.28,
+       0.2,
+       1.81
+      ]
+     ],
+     "markers": [
+      "worker.mk.carry"
+     ],
+     "materials": [
+      "matte"
+     ],
+     "parts": [
+      "worker.bootL",
+      "worker.bootR",
+      "worker.forearmL",
+      "worker.forearmR",
+      "worker.handL",
+      "worker.handR",
+      "worker.head",
+      "worker.helmet",
+      "worker.pelvis",
+      "worker.shinL",
+      "worker.shinR",
+      "worker.thighL",
+      "worker.thighR",
+      "worker.torso",
+      "worker.upperarmL",
+      "worker.upperarmR",
+      "worker.vest"
+     ],
+     "tris": {
+      "lod0": 0,
+      "lod1": 0,
+      "parts": 3520
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 215360,
+   "glb": "assets/3d/glb/characters.glb",
+   "hash": "e0190156e185ded2",
+   "license": "original",
+   "seconds": 0.3,
+   "source": "blender"
+  },
+  "plastics": {
+   "assets": {
+    "plastics.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       7.24
+      ]
+     ],
+     "markers": [
+      "plastics.hall.mk.dock",
+      "plastics.hall.mk.office",
+      "plastics.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 9272,
+      "lod1": 2626,
+      "parts": 0
+     }
+    },
+    "plastics.line": {
+     "bounds": [
+      [
+       -3.36,
+       2.54,
+       0.03
+      ],
+      [
+       5.8,
+       5.4,
+       3.94
+      ]
+     ],
+     "markers": [
+      "plastics.line.mk.belt0",
+      "plastics.line.mk.belt1",
+      "plastics.line.mk.crew0",
+      "plastics.line.mk.crew1",
+      "plastics.line.mk.crew2",
+      "plastics.line.mk.crew3",
+      "plastics.line.mk.fx",
+      "plastics.line.mk.raw",
+      "plastics.line.mk.service",
+      "plastics.line.mk.smoke",
+      "plastics.line.mk.stock"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "plastics.line.andon.lamp_amber",
+      "plastics.line.andon.lamp_green",
+      "plastics.line.andon.lamp_red",
+      "plastics.line.inj.spinx",
+      "plastics.line.mould.clamp",
+      "plastics.line.out.belt",
+      "plastics.line.robot.slide"
+     ],
+     "tris": {
+      "lod0": 5230,
+      "lod1": 1678,
+      "parts": 1280
+     }
+    },
+    "plastics.tech2": {
+     "bounds": [
+      [
+       -1.92,
+       -0.4,
+       0.02
+      ],
+      [
+       1.32,
+       2.31,
+       2.64
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "plastics.tech2.gran.spinx"
+     ],
+     "tris": {
+      "lod0": 1384,
+      "lod1": 1104,
+      "parts": 168
+     }
+    },
+    "plastics.tech3": {
+     "bounds": [
+      [
+       1.5,
+       -1.83,
+       0.0
+      ],
+      [
+       4.53,
+       -0.28,
+       2.8
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "light",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "plastics.tech3.stack.lift"
+     ],
+     "tris": {
+      "lod0": 1328,
+      "lod1": 1184,
+      "parts": 380
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1957560,
+   "glb": "assets/3d/glb/plastics.glb",
+   "hash": "b0b3b32b7a4771ef",
+   "license": "original",
+   "seconds": 5.1,
+   "source": "blender"
+  },
+  "textile": {
+   "assets": {
+    "textile.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       6.4
+      ]
+     ],
+     "markers": [
+      "textile.hall.mk.dock",
+      "textile.hall.mk.office",
+      "textile.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 8158,
+      "lod1": 2286,
+      "parts": 0
+     }
+    },
+    "textile.line": {
+     "bounds": [
+      [
+       -5.2,
+       1.06,
+       0.0
+      ],
+      [
+       5.8,
+       4.44,
+       2.3
+      ]
+     ],
+     "markers": [
+      "textile.line.mk.belt0",
+      "textile.line.mk.belt1",
+      "textile.line.mk.crew0",
+      "textile.line.mk.crew1",
+      "textile.line.mk.crew2",
+      "textile.line.mk.crew3",
+      "textile.line.mk.fx",
+      "textile.line.mk.raw",
+      "textile.line.mk.service",
+      "textile.line.mk.smoke",
+      "textile.line.mk.stock"
+     ],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "textile.line.a.cloth",
+      "textile.line.a.shaft1",
+      "textile.line.a.shaft2",
+      "textile.line.a.sley",
+      "textile.line.a.warp",
+      "textile.line.andon.lamp_amber",
+      "textile.line.andon.lamp_green",
+      "textile.line.andon.lamp_red",
+      "textile.line.b.cloth",
+      "textile.line.b.shaft1",
+      "textile.line.b.shaft2",
+      "textile.line.b.sley",
+      "textile.line.b.warp"
+     ],
+     "tris": {
+      "lod0": 6316,
+      "lod1": 1666,
+      "parts": 1796
+     }
+    },
+    "textile.tech2": {
+     "bounds": [
+      [
+       -3.25,
+       -0.85,
+       0.0
+      ],
+      [
+       1.04,
+       1.04,
+       1.53
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "textile.tech2.c.cloth",
+      "textile.tech2.c.shaft1",
+      "textile.tech2.c.shaft2",
+      "textile.tech2.c.sley",
+      "textile.tech2.c.warp"
+     ],
+     "tris": {
+      "lod0": 2524,
+      "lod1": 658,
+      "parts": 820
+     }
+    },
+    "textile.tech3": {
+     "bounds": [
+      [
+       3.74,
+       3.35,
+       0.0
+      ],
+      [
+       6.66,
+       4.35,
+       1.79
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "textile.tech3.roll"
+     ],
+     "tris": {
+      "lod0": 428,
+      "lod1": 324,
+      "parts": 92
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1851296,
+   "glb": "assets/3d/glb/textile.glb",
+   "hash": "ddec9c39ec639ce6",
+   "license": "original",
+   "seconds": 4.6,
+   "source": "blender"
+  }
+ }
+}

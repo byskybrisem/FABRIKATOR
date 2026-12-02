@@ -20,12 +20,16 @@ type Emitter = {
   spread: number;
   life: number;
 };
-export type EmitterKind = "dust" | "smoke" | "spark";
+export type EmitterKind = "dust" | "smoke" | "spark" | "steam" | "lint" | "flour" | "grit";
 
 const KINDS: Record<EmitterKind, Omit<Emitter, "x" | "y" | "z">> = {
   dust: { rate: 0.03, color: new Color("#e6c48f"), rise: 0.0006, spread: 0.0016, life: 900 },
   smoke: { rate: 0.05, color: new Color("#3a3d3f"), rise: 0.0009, spread: 0.0007, life: 2600 },
   spark: { rate: 0, color: new Color("#ffe08a"), rise: 0.0025, spread: 0.002, life: 700 },
+  steam: { rate: 0.03, color: new Color("#e9eef0"), rise: 0.0011, spread: 0.0005, life: 2200 },
+  lint: { rate: 0.012, color: new Color("#f4f1ea"), rise: 0.0003, spread: 0.0009, life: 1800 },
+  flour: { rate: 0.025, color: new Color("#f6f2e8"), rise: 0.0004, spread: 0.0012, life: 1400 },
+  grit: { rate: 0.03, color: new Color("#b8b5ac"), rise: 0.0005, spread: 0.0014, life: 1200 },
 };
 
 export class ParticleEffects {
@@ -69,7 +73,11 @@ export class ParticleEffects {
     scene.add(this.points);
   }
 
+  /** Yangın/arıza dışındaki sürekli efektler düşük profilde kapatılabilir. */
+  continuous = true;
+
   emitter(id: string, kind: EmitterKind | null, at?: [number, number, number]) {
+    if (kind && kind !== "smoke" && !this.continuous) kind = null;
     if (!kind || !at) {
       this.emitters.delete(id);
       return;

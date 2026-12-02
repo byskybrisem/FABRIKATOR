@@ -8,7 +8,7 @@ import { InteractionController, TAP_SLOP } from "../src/engine/interaction.ts";
 import { FrameGovernor, pickTier, PROFILES } from "../src/engine/quality.ts";
 import { AssetManager, mergeParts, atlasPixels, ATLAS_SIZE } from "../src/engine/assets.ts";
 import { PREFABS, prefabFor, prefabGeometry, ARCHETYPES } from "../src/engine/prefabs.ts";
-import { FactoryScene } from "../src/engine/factoryScene.ts";
+import { FactoryScene, PLOTS } from "../src/engine/factoryScene.ts";
 import { LAYOUT, CAPS } from "../src/engine/renderers.ts";
 import { snapshot } from "../src/game/factoryState.ts";
 import { describe as describeHit } from "../src/game/selection.ts";
@@ -236,7 +236,10 @@ test("sahne: arızalı hat kırmızı ikaz ve duman; seçim ve odak", () => {
   assert.ok(Math.abs(scene.camera.target.x - LAYOUT.machine.x) < 1e-6);
   scene.camera.reset(1, t);
   scene.update(t + 10, 16);
-  const q = new Vector3(LAYOUT.plants.x0, 0.8, LAYOUT.plants.z).project(scene.camera.camera);
+  // Sanayi parseli bölge haritasında: kamera parsele gider, dokunma hattı seçer.
+  scene.camera.focus(PLOTS.textile[0] + 1.2, PLOTS.textile[1] - 1, 1, 1, t + 20);
+  scene.update(t + 40, 16);
+  const q = new Vector3(PLOTS.textile[0] + 1.2, 1.5, PLOTS.textile[1] - 1).project(scene.camera.camera);
   assert.equal(scene.pick(q.x, q.y)?.kind, "plant");
   assert.match(describeHit({ kind: "plant", id: "textile" }, g, 0).lines[0][1], /Arızalı/);
   assert.match(describeHit({ kind: "machine", id: "workshop" }, running(), 0).title, /makine/);

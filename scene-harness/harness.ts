@@ -15,6 +15,7 @@ const tier = (TIERS as string[]).includes(params.get("tier") ?? "")
   : "MEDIUM";
 const state = params.get("state") ?? "running";
 const intro = params.get("intro") !== "0";
+const hourParam = params.get("hour");
 
 /** Gerçek komut dizisiyle durum: atölye kurulur, ekip atanır, üretim başlar. */
 function build(now: number): Game {
@@ -35,6 +36,14 @@ function build(now: number): Game {
   t = g.ready;
   run("finish");
   if (state === "idle") return g;
+  if (state === "plant") {
+    // Gerçek komutlarla: 10 satış -> tekstil fabrikası -> parti başlatılır.
+    run("sell", 10);
+    g = advance(g, "plantBuy", (t += 10), { sector: "textile" } as never);
+    g = advance(g, "plantStart", now - 20_000, { sector: "textile", qty: 1 } as never);
+    return g;
+  }
+
   if (state === "blocked") {
     run("unassign");
     run("unassign");
@@ -42,6 +51,23 @@ function build(now: number): Game {
   }
   // Süren parti: birkaç saniye önce başladı (gerçek süre: 1 parti, 2 kişilik ekip).
   g = advance(g, "start", now - 3000, 1);
+  if (state === "district" || state === "growth") {
+    // Vitrin kaydı: birden çok sektörün görünümü için hazırlanmış (geçerli alanlarla) kayıt.
+    const P = (o: Partial<Record<string, number>>) => ({ technology: 1, cycles: 4, wear: 2, queue: 0, ready: 0, wip: 0, qty: 0, cost: 0, soldDay: 0, taken: 0, ...o });
+    const run = (sec: number) => ({ queue: 1, ready: now + sec * 1000 });
+    const plants = state === "growth"
+      ? { textile: P({ ...run(80), qty: 12, cost: 1 }) }
+      : {
+          textile: P({ ...run(80), qty: 16, cost: 1, technology: 2 }),
+          plastics: P({ ...run(60), technology: 3, qty: 30, cost: 1 }),
+          food: P({ wear: 10, qty: 24, cost: 1 }),
+          metal: P({ ...run(50), wear: 8, qty: 10, cost: 1 }),
+          building: P({ qty: 60, cost: 1, technology: 2 }),
+          electronics: P({ ...run(120), technology: 3, qty: 8, cost: 1 }),
+          automotive: P({ ...run(40), technology: 2, qty: 12, cost: 1 }),
+        };
+    return { ...g, sold: state === "growth" ? 60 : 400, plants } as unknown as Game;
+  }
   if (state === "broken")
     return { ...g, plants: { textile: { wear: 10, technology: 1, queue: 0 }, food: { wear: 3, technology: 2, queue: 1 } } } as Game;
   return g;
@@ -62,7 +88,13 @@ bus.sync(game, Date.now());
 const mgr = new SceneManager({ gl, canvas, width, height, pixelRatio: dpr }, tier);
 // Profil çözünürlük sınırı (uygulamada GLView ölçeklemesiyle aynı).
 mgr.resize(width, height, Math.min(dpr, [1, 1.5, 2][TIERS.indexOf(tier)]));
-const world = new FactoryScene({ tier, products, maxStaff: MAX_STAFF, pixelRatio: dpr });
+const world = new FactoryScene({
+  tier,
+  products,
+  maxStaff: MAX_STAFF,
+  pixelRatio: dpr,
+  hour: hourParam ? () => Number(hourParam) : () => 11,
+});
 world.apply(snapshot(game));
 if (intro) world.camera.intro(performance.now());
 const events: string[] = [];
@@ -106,9 +138,9 @@ canvas.addEventListener("pointerup", up);
 canvas.addEventListener("pointercancel", up);
 document.addEventListener("visibilitychange", () => (document.hidden ? mgr.stop() : mgr.start()));
 
-// Test kancası.
-(window as unknown as Record<string, unknown>).__scene = {
-  ready: true,
+// Test kancası: çekirdek model paketleri yüklenince hazır.
+const hook: Record<string, unknown> = {
+  ready: false,
   mgr,
   world,
   tier,
@@ -136,4 +168,32 @@ document.addEventListener("visibilitychange", () => (document.hidden ? mgr.stop(
     mgr.dispose();
     return { leftover: mgr.leftover, assets: world.assets.stats() };
   },
+  /** Kamerayı parsele/konuma götürür (ekran görüntüsü). */
+  look: (x: number, z: number, zoom: number) => {
+    world.camera.focus(x, z, zoom, 1, performance.now());
+    mgr.requestRender();
+  },
+  plots: () => world.district.sites.map((s) => ({ id: s.id, plot: s.plot, ready: s.ready, phase: s.phase })),
+  crowd: () => world.crowd.agents.length,
+  trips: () => world.logistics.active,
+  /** Gerçek sanayi satışı (plantSell): stok düşer, sevkiyat kamyonu gelir. */
+  plantSell: (sector: string, qty: number) => {
+    game = advance(game, "plantSell", Math.max(Date.now(), game.last), { sector, qty } as never);
+    bus.sync(game, Date.now());
+    world.apply(snapshot(game));
+    mgr.requestRender();
+    return game.plants[sector as "textile"]?.qty;
+  },
+  buy: () => {
+    game = advance(game, "buy", Math.max(Date.now(), game.last), 2);
+    bus.sync(game, Date.now());
+    world.apply(snapshot(game));
+    mgr.requestRender();
+  },
 };
+(window as unknown as Record<string, unknown>).__scene = hook;
+world.loaded().then(() => {
+  world.apply(snapshot(game));
+  mgr.requestRender();
+  hook.ready = true;
+});

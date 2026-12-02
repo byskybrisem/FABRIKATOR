@@ -22,12 +22,24 @@
 7. **[2026-12-01] No web version: web tests removed, Pages hosts only gizlilik/destek**
    Do instead: never add web-demo tests or web preview work; CI keeps typecheck, tests, expo export, 3D scene (engine) test, iOS simulator.
 
+## 3D Asset Pipeline
+1. **[2026-12-02] Blender is available as pip `bpy==5.3.0` (Python 3.13), headless**
+   Do instead: venv in scratchpad, `pip install bpy==5.3.0`; build with `python scripts/blender/build.py <pack> --previews`, then `node scripts/assets/pack.mjs` and `node scripts/assets/manifest.mjs`. GLBs are local (gitignored); commit FBM1 `src/engine/models/data/*.ts`.
+2. **[2026-12-02] Blender -> game axes: Blender +y = engine -z; camera sees -y/+x sides**
+   Do instead: back walls at Blender +y/-x; markers' local +X = facing; animated node behaviour comes from name suffix (scripts/blender/README.md).
+3. **[2026-12-02] three GLTFLoader strips dots from node names**
+   Do instead: read GLB JSON directly (pack.mjs `readGLB`) when node names carry meaning.
+4. **[2026-12-02] Scene must still sleep when idle**
+   Do instead: idle workers use clip "idle" (doesn't wake loop); only running/done/broken phases return true from update.
+
 ## Shell & Command Reliability
-1. **[2026-12-02] Maestro iOS: tap after scrollUntilVisible can land on the tab bar**
+1. **[2026-12-02] Python string surgery: `s.index(x)` finds the first match anywhere**
+   Do instead: `s.index(x, start)` after the anchor; assert `old in s` before replace (empty old_str inserts everywhere).
+2. **[2026-12-02] Maestro iOS: tap after scrollUntilVisible can land on the tab bar**
    Do instead: always `centerElement: true`; wait for target screen testID after each tap; avoid openLink (iOS confirm sheet) and hideKeyboard/inputText; take diagnostic screenshots before guessing.
-2. **[2026-12-01] Node playwright is global, not in repo**
+3. **[2026-12-01] Node playwright is global, not in repo**
    Do instead: import from `/opt/node-tools/node_modules/playwright/index.mjs`; Python tests use `pip install playwright==1.62.0` + `CHROME_PATH`.
-3. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
+4. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
    Do instead: `xcodebuild -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'`, then install on first available iPhone UDID.
 
 ## Domain Behavior Guardrails

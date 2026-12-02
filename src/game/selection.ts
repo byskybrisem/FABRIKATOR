@@ -1,6 +1,7 @@
 // Sahnede seçilen nesnenin oyun verisiyle açıklaması (React Native kartı için saf veri).
 import { catalog, materials, products, type Game } from "../workshop.ts";
-import { progress, snapshot, WEAR_LIMIT } from "./factoryState.ts";
+import { plantProgress, progress, snapshot, WEAR_LIMIT } from "./factoryState.ts";
+import { sectors, type Sector } from "../industry.ts";
 
 export type Selected = { kind: string; id: string };
 export type Description = { title: string; lines: [string, string][] };
@@ -79,15 +80,42 @@ export function describe(hit: Selected, g: Game, now: number): Description {
       };
     case "plant": {
       const p = s.plants.find((x) => x.id === hit.id);
+      const sec = sectors[hit.id as Sector];
+      const state = !p
+        ? "Kayıt yok"
+        : p.broken
+          ? "Arızalı, bakım bekliyor"
+          : p.running && now >= p.readyAt
+            ? "Parti bitti, depoya alınıyor"
+            : p.running
+              ? "Üretimde " + percent(plantProgress(p, now))
+              : p.worn
+                ? "Hazır (aşınma yüksek)"
+                : "Hazır, iş bekliyor";
       return {
-        title: "Sanayi hattı: " + hit.id,
+        title: sec ? sec.name + ": " + sec.machine : "Sanayi hattı: " + hit.id,
         lines: p
           ? [
-              ["Durum", p.broken ? "Arızalı" : p.running ? "Üretimde" : "Hazır"],
+              ["Durum", state],
               ["Aşınma", p.wear + " / " + WEAR_LIMIT],
               ["Teknoloji", String(p.technology)],
+              ["Depo", p.qty + " " + (sec ? sec.product.toLocaleLowerCase("tr") : "adet")],
             ]
-          : [["Durum", "Kayıt yok"]],
+          : [["Durum", state]],
+      };
+    }
+    case "plot": {
+      const plot = s.plots.find((x) => x.id === hit.id);
+      const sec = sectors[hit.id as Sector];
+      return {
+        title: (sec?.name ?? hit.id) + " parseli",
+        lines:
+          plot?.state === "available"
+            ? [["Durum", "Satın alınabilir"], ["Nereden", "Şirket > Sanayi bölgesi"]]
+            : [
+                ["Durum", "Kilitli"],
+                ["Açılış", g.sold + " / " + (sec?.unlockSales ?? 0) + " satış"],
+              ],
       };
     }
     default:
