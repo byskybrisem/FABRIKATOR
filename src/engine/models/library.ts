@@ -176,6 +176,41 @@ export function instantiate(
   return { root, nodes, markers };
 }
 
+/**
+ * Birden çok örneğin statik gövdelerini ("static:*") sınıf başına tek ağda birleştirir ve
+ * örneklerden çıkarır (ör. hol + hat: parsel başına ~6 çizim çağrısı). Örnekler aynı yerel uzayda.
+ */
+export function mergeStatics(assets: AssetManager, roots: Object3D[], o: { quality: MaterialQuality; shadows: boolean }) {
+  const byClass = new Map<MaterialClass, BufferGeometry[]>();
+  for (const root of roots) {
+    root.updateMatrix();
+    for (const child of [...root.children]) {
+      const mesh = child as Mesh;
+      if (!mesh.isMesh || !mesh.name.startsWith("static:")) continue;
+      const cls = mesh.userData.cls as MaterialClass;
+      (byClass.get(cls) ?? byClass.set(cls, []).get(cls)!).push(mesh.geometry.clone().applyMatrix4(root.matrix));
+      root.remove(mesh);
+      mesh.geometry.dispose();
+    }
+  }
+  const group = new Group();
+  group.name = "statics";
+  for (const [cls, list] of byClass) {
+    const merged = list.length === 1 ? list[0] : mergeGeometries(list, false);
+    if (list.length > 1) for (const g of list) g.dispose();
+    if (!merged) continue;
+    assets.track(merged);
+    merged.computeBoundingSphere();
+    const mesh = new Mesh(merged, classMaterial(assets, cls, o.quality));
+    mesh.castShadow = o.shadows && cls !== "glass" && cls !== "light";
+    mesh.receiveShadow = o.shadows;
+    mesh.userData.cls = cls;
+    mesh.name = "static:" + cls;
+    group.add(mesh);
+  }
+  return group;
+}
+
 function isUnder(nodes: PackNode[], i: number, root: number) {
   let p = nodes[i].p,
     guard = 0;

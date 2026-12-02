@@ -58,13 +58,13 @@ function build(now: number): Game {
     const plants = state === "growth"
       ? { textile: P({ ...run(80), qty: 12, cost: 1 }) }
       : {
-          textile: P({ ...run(80), qty: 16, cost: 1, technology: 2 }),
-          plastics: P({ ...run(60), technology: 3, qty: 30, cost: 1 }),
+          textile: P({ ...run(600), qty: 16, cost: 1, technology: 2 }),
+          plastics: P({ ...run(600), technology: 3, qty: 30, cost: 1 }),
           food: P({ wear: 10, qty: 24, cost: 1 }),
-          metal: P({ ...run(50), wear: 8, qty: 10, cost: 1 }),
+          metal: P({ ...run(600), wear: 8, qty: 10, cost: 1 }),
           building: P({ qty: 60, cost: 1, technology: 2 }),
-          electronics: P({ ...run(120), technology: 3, qty: 8, cost: 1 }),
-          automotive: P({ ...run(40), technology: 2, qty: 12, cost: 1 }),
+          electronics: P({ ...run(600), technology: 3, qty: 8, cost: 1 }),
+          automotive: P({ ...run(600), technology: 2, qty: 12, cost: 1 }),
         };
     return { ...g, sold: state === "growth" ? 60 : 400, plants } as unknown as Game;
   }

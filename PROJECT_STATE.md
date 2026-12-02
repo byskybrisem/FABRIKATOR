@@ -1,5 +1,7 @@
 # FABRİKATÖR çalışma durumu
 
+**Aşama 04 (premium 3B dünya):** Blender (bpy 5.3) varlık hattı, 11 model paketi (7 sektör fabrikası + teknoloji modülleri, mobilya atölyesi, eklemli işçi, forklift/transpalet/kamyonlar, bölge dekorları ve parsel durumları), sanayi bölgesi haritası (parseller kayıttan: kilitli / açılmaya hazır / sahip olunan), gerçek üretime bağlı makine animasyonları, instanced işçiler, olay tabanlı lojistik, gün/gece, sektör efektleri, sentez ses manzarası. Mimari: `docs/GRAPHICS.md`; varlık kaydı ve lisans: `assets/3d/manifest.json`, `assets/3d/README.md`; kanıt: `QA_REPORT.md`.
+
 **Aşama 03 + PR #11 entegrasyonu tamamlandı.** PR #25 main'e birleştirildi (041454a); PR #11 (`feat/production-tycoon`, Codex) onunla birlikte main'de. Web CI ve iOS simülatör akışı yeşil. Devam noktası: `git log` ve `QA_REPORT.md`.
 
 - Arayüz: tasarım sistemi `src/design/*` (tokenlar, Barlow OFL, 60 özgün SVG ikon, oyun bileşenleri, HUD, sekme çubuğu, açılış menüsü). Kullanım: `docs/DESIGN_SYSTEM.md`. Sistem emojisi yok.

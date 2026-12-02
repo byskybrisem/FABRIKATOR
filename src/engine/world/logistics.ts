@@ -36,7 +36,7 @@ type Trip = {
   wait: number;
 };
 
-const TRUCK_SPEED = 7 / 1000,
+const TRUCK_SPEED = 9 / 1000,
   LIFT_SPEED = 2.4 / 1000;
 
 export class Logistics {

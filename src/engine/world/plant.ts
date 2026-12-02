@@ -16,7 +16,7 @@ import type { AssetManager } from "../assets.ts";
 import { prefabGeometry, SECTOR_GOODS } from "../prefabs.ts";
 import { woodMaterial } from "../renderers.ts";
 import type { ParticleEffects, EmitterKind } from "../particles.ts";
-import { instantiate, loadPack, markerPose, packLoaded, type ModelInstance } from "../models/library.ts";
+import { instantiate, loadPack, markerPose, mergeStatics, packLoaded, type ModelInstance } from "../models/library.ts";
 import { MachineMotion, type MachinePhase } from "../models/motion.ts";
 import type { MaterialQuality } from "../models/materials.ts";
 import type { Agent, Crowd } from "./crowd.ts";
@@ -82,6 +82,10 @@ export class PlantSite {
   private lastQueue = -1;
   private clock = 0;
   phase: MachinePhase = "idle";
+  private near: Group | null = null;
+  private farStatics: Group | null = null;
+  private far = false;
+  private staffed = false;
 
   constructor(ctx: SiteContext, id: Sector, x: number, z: number) {
     this.ctx = ctx;
@@ -149,6 +153,10 @@ export class PlantSite {
       if (part.startsWith("tech")) inst.root.visible = false;
       this.group.add(inst.root);
     }
+    // Hol + hat statik gövdeleri parsel başına sınıf başına tek ağ (çizim çağrısı azaltma).
+    const fixed = ["hall", "line"].map((k) => this.models[k]?.root).filter(Boolean) as Object3D[];
+    this.near = mergeStatics(assets, fixed, { quality, shadows });
+    this.group.add(this.near);
     this.group.updateMatrixWorld(true);
     for (const inst of Object.values(this.models))
       for (const [k, m] of inst.markers) this.markers.set(k, markerPose(m));
@@ -169,6 +177,27 @@ export class PlantSite {
     this.rack = make(goods.product, PLANT_CAPS.rack);
     this.raw = make(goods.material, PLANT_CAPS.raw);
     if (this.view) this.setPlant(this.view, this.clock);
+  }
+
+  /**
+   * Uzak görünüm (genel bakış): statik gövdeler LOD1 sürümüne geçer (tembel kurulur).
+   * LOW profil zaten LOD1 kullanır.
+   */
+  setFar(far: boolean) {
+    if (!this.ready || this.ctx.lod1 || far === this.far) return;
+    this.far = far;
+    if (far && !this.farStatics) {
+      const pack = packLoaded(this.id);
+      if (!pack) return;
+      const { assets, quality, shadows } = this.ctx;
+      const roots = ["hall", "line"]
+        .filter((k) => this.models[k])
+        .map((k) => instantiate(assets, this.id, pack, `${this.id}.${k}`, { quality, shadows, lod1: true, merge: true }).root);
+      this.farStatics = mergeStatics(assets, roots, { quality, shadows });
+      this.group.add(this.farStatics);
+    }
+    if (this.near) this.near.visible = !far;
+    if (this.farStatics) this.farStatics.visible = far;
   }
 
   /** Çizim gruplarına ürün kopyalarını ekler (dünya koordinatı). */
@@ -257,6 +286,7 @@ export class PlantSite {
     const svc = this.marker("service");
     if (svc && (ph === "broken" || now < this.repairUntil))
       want.push({ role: "maintenance", at: svc, clip: now < this.repairUntil ? "repair" : "inspect" });
+    const first = !this.staffed;
     const entry = this.marker("ramp") ?? { x: this.x + 4.6, y: 0, z: this.z + 4, yaw: 0 };
     // Fazla ekip rampaya yürür ve ayrılır; eksik ekip rampadan gelir.
     while (this.crew.length > want.length) {
@@ -267,7 +297,9 @@ export class PlantSite {
     want.forEach((w, i) => {
       let a = this.crew[i];
       if (!a) {
-        const added = crowd.add(w.role, entry.x, entry.z, 0, "walk");
+        // İlk kurulumda ekip yerinde başlar; sonraki vardiyalar rampadan yürüyerek gelir.
+        const from = this.staffed ? entry : w.at;
+        const added = crowd.add(w.role, from.x, from.z, w.at.yaw, w.clip);
         if (!added) return;
         a = added;
         this.crew[i] = a;
@@ -280,6 +312,7 @@ export class PlantSite {
         a.yaw = w.at.yaw;
       } else crowd.walk(a, [{ x: w.at.x, z: w.at.z }], w.clip, w.at.yaw);
     });
+    if (first) this.staffed = true;
   }
 
   private place(mesh: InstancedMesh, i: number, x: number, y: number, z: number, yaw: number) {

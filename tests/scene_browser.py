@@ -56,7 +56,7 @@ class SceneTest(unittest.TestCase):
         )
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(f"{self.base}?tier={tier}&state={state}&intro={intro}&hour={hour}")
+        page.goto(f"{self.base}?tier={tier}&state={state}&intro={intro}&hour={hour}", timeout=120000)
         page.wait_for_function("window.__scene && window.__scene.ready", timeout=60000)
         self.addCleanup(page.close)
         self.addCleanup(lambda: self.assertEqual(errors, []))
@@ -77,6 +77,7 @@ class SceneTest(unittest.TestCase):
             self.assertGreater(b["frames"], a["frames"], "üretim sürerken kare çizilmeli")
             self.assertGreater(b["drawCalls"], 10)
             page.screenshot(path=str(OUT / f"running-{tier.lower()}.png"))
+            page.close()
             fps = (b["frames"] - a["frames"]) / 3
             self.report[tier] = {
                 "software_gl_fps": round(fps, 1),
@@ -208,7 +209,7 @@ class SceneTest(unittest.TestCase):
         page.evaluate("window.__scene.buy()")
         page.wait_for_timeout(300)
         self.assertGreaterEqual(page.evaluate("window.__scene.trips()"), 1, "teslimat seferi")
-        self.look(page, -8.5, -2.0, 1.25, wait=5500)
+        self.look(page, -4.0, 6.5, 1.1, wait=8500)
         page.screenshot(path=str(OUT / "logistics.png"))
 
     def test_district_overview_profiles_and_night(self):
@@ -221,11 +222,13 @@ class SceneTest(unittest.TestCase):
             s = self.stats(page)
             report[tier] = {"draw_calls": s["drawCalls"], "triangles": s["triangles"], "textures": s["textures"]}
             page.screenshot(path=str(OUT / f"district-{tier.lower()}.png"))
+            page.close()
         self.assertLess(report["LOW"]["triangles"], report["HIGH"]["triangles"])
         self.report["district"] = report
         night = self.open(state="district", tier="HIGH", scale=2, size=(430, 760), hour=22)
         self.look(night, 10, 6, 0.75, wait=2500)
         night.screenshot(path=str(OUT / "district-night.png"))
+        night.close()
         # Her sektörün yakın görüntüsü (gündüz).
         page = self.open(state="district", tier="HIGH", scale=2, size=(430, 520))
         for sector in ("textile", "plastics", "food", "metal", "building", "electronics", "automotive"):

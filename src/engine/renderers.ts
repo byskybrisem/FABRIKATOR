@@ -464,7 +464,8 @@ export class WorkerRenderer {
         r.root.visible = false;
         let a = this.agents[i];
         if (visible && !a) {
-          const made = this.crowd.add("operator", bx, bz + 1.5, rot, "idle");
+          // İlk yerleşim doğrudan yerinde (açılışta yürüyüş yok); sonraki değişiklikler yürür.
+          const made = this.crowd.add("operator", x, z, rot, "idle");
           if (made) a = this.agents[i] = made;
         }
         if (a && !visible) {

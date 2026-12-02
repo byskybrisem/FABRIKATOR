@@ -35,9 +35,9 @@ export function daylight(hour: number) {
   return {
     night,
     key,
-    keyIntensity: 0.35 + sun * 1.85,
-    hemi: 0.35 + sun * 0.85,
-    ambient: 0.12 + sun * 0.18,
+    keyIntensity: 0.22 + sun * 1.98,
+    hemi: 0.14 + sun * 1.06,
+    ambient: 0.04 + sun * 0.26,
     sky: new Color("#1b2124").lerp(new Color("#0b1016"), night),
     elevation: 0.35 + sun * 0.6,
   };
@@ -48,6 +48,7 @@ export function applyDaylight(rig: LightRig, hour: number) {
   rig.key.color.copy(d.key);
   rig.key.intensity = d.keyIntensity * (rig.key.castShadow ? 1 : 0.8);
   rig.hemi.intensity = d.hemi;
+  rig.hemi.color.set("#dfe8ee").lerp(new Color("#6a80b0"), d.night);
   rig.ambient.intensity = d.ambient + (rig.key.castShadow ? 0 : 0.15);
   for (const l of rig.lamps) l.intensity = 4 + d.night * 6;
   return d;

@@ -194,6 +194,11 @@ export class District {
     }
   }
 
+  /** Genel bakış: parseller LOD1 gövdeye, ağaçlar kalır. */
+  setFar(far: boolean) {
+    for (const s of this.sites) s.setFar(far);
+  }
+
   update(t: number, dt: number, now: number) {
     let active = false;
     for (const s of this.sites) if (s.update(t, dt, now)) active = true;

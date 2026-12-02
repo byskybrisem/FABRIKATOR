@@ -106,7 +106,7 @@ export class SceneManager {
     return this.governor.tier;
   }
 
-  private env: Texture | null = null;
+  private env: { texture: Texture; dispose(): void } | null = null;
 
   /**
    * Metal yüzeyler için küçük ortam yansıması (PMREM, tek sefer). LOW profilde yok.
@@ -117,7 +117,7 @@ export class SceneManager {
     if (!this.env) {
       const pm = new PMREMGenerator(this.renderer);
       const room = new RoomEnvironment();
-      this.env = pm.fromScene(room, 0.04).texture;
+      this.env = pm.fromScene(room, 0.04);
       room.traverse((o) => {
         const m = o as { geometry?: { dispose(): void }; material?: { dispose(): void } };
         m.geometry?.dispose();
@@ -125,7 +125,7 @@ export class SceneManager {
       });
       pm.dispose();
     }
-    world.scene.environment = this.env;
+    world.scene.environment = this.env.texture;
     world.scene.environmentIntensity = world.scene.userData.environment as number;
   }
 

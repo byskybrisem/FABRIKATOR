@@ -32,6 +32,8 @@ import type { GameEvent } from "../game/events.ts";
 
 /** Bu yakınlığın altında küçük ayrıntılar gizlenir. */
 export const LOD_ZOOM = 0.9;
+/** Bu yakınlığın altında parsel gövdeleri LOD1 (genel bakış). */
+export const FAR_ZOOM = 0.62;
 /** Kalabalık kapasitesi (işçi) ve eşzamanlı lojistik seferi: profile göre. */
 export const CROWD = { LOW: 16, MEDIUM: 32, HIGH: 48 } as const;
 export const TRIPS = { LOW: 1, MEDIUM: 2, HIGH: 3 } as const;
@@ -261,25 +263,29 @@ export class FactoryScene {
     this.wake();
   }
 
+  /** Atölye seferi: ön yoldan (kameraya bakan taraf) gelir; forklift açık cepheden girer. */
   private workshopTrip(kind: "delivery" | "shipment", cargo: string) {
+    const lane = 10.9;
+    const raw = LAYOUT.raw[2],
+      rack = LAYOUT.racks[0];
     const spec: TripSpec =
       kind === "delivery"
         ? {
             id: "workshop:in",
             kind,
-            lane: [{ x: -10.9, z: -48 }, { x: -10.9, z: -2.6 }, { x: -10.9, z: 48 }],
-            yard: { x: -8.6, z: 0.8 },
-            route: [{ x: -9.4, z: -2.6 }, { x: -7.2, z: -2.6 }, { x: LAYOUT.raw[1][0] + 1.0, z: LAYOUT.raw[1][1] }],
+            lane: [{ x: -36, z: lane }, { x: -4.6, z: lane }, { x: 48, z: lane }],
+            yard: { x: -2.6, z: 8.6 },
+            route: [{ x: -4.6, z: 9.3 }, { x: -4.4, z: 5.4 }, { x: raw[0] + 1.1, z: raw[1] }],
             cargo,
             loads: 2,
-            flatbed: false,
+            flatbed: true,
           }
         : {
             id: "workshop:out",
             kind,
-            lane: [{ x: 10.9, z: 48 }, { x: 10.9, z: 1.2 }, { x: 10.9, z: -48 }],
-            yard: { x: 8.8, z: 5.2 },
-            route: [{ x: 9.4, z: 1.2 }, { x: LAYOUT.racks[0].x + 1.1, z: LAYOUT.racks[0].z }],
+            lane: [{ x: -36, z: lane }, { x: 6.4, z: lane }, { x: 48, z: lane }],
+            yard: { x: 3.6, z: 8.6 },
+            route: [{ x: 6.4, z: 9.3 }, { x: 7.3, z: 5.8 }, { x: rack.x + 1.1, z: rack.z }],
             cargo,
             loads: 1,
             flatbed: false,
@@ -362,7 +368,11 @@ export class FactoryScene {
       this.near = near;
       for (const d of this.workers.details) d.visible = near;
     }
-    if (cam) this.followShadow();
+    if (cam) {
+      this.followShadow();
+      // Uzak görünüm LOD'u: genel bakışta parsel gövdeleri LOD1.
+      this.district.setFar(this.camera.zoom < FAR_ZOOM);
+    }
     this.daylight();
     const anim = this.animation.update(now);
     return cam || anim;
