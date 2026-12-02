@@ -23,9 +23,11 @@
    Do instead: never add web-demo tests or web preview work; CI keeps typecheck, tests, expo export, 3D scene (engine) test, iOS simulator.
 
 ## Shell & Command Reliability
-1. **[2026-12-01] Node playwright is global, not in repo**
+1. **[2026-12-02] Maestro iOS: tap after scrollUntilVisible can land on the tab bar**
+   Do instead: always `centerElement: true`; wait for target screen testID after each tap; avoid openLink (iOS confirm sheet) and hideKeyboard/inputText; take diagnostic screenshots before guessing.
+2. **[2026-12-01] Node playwright is global, not in repo**
    Do instead: import from `/opt/node-tools/node_modules/playwright/index.mjs`; Python tests use `pip install playwright==1.62.0` + `CHROME_PATH`.
-2. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
+3. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
    Do instead: `xcodebuild -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'`, then install on first available iPhone UDID.
 
 ## Domain Behavior Guardrails
