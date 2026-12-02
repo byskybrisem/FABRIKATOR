@@ -217,7 +217,7 @@ def build():
     u.cyl(0.42, 1.3, (kx + 1.85, ky + 0.25, 0.7), "red", axis="Y", seg=16, bevel=0.01)  # buhar kazanı
     u.box((0.6, 0.4, 0.3), (kx + 1.85, ky + 0.25, 0.15), "steel_dark", bevel=0)
     p = u.part("boil.glow", (kx + 1.85, ky - 0.42, 0.7))
-    u.cyl(0.1, 0.03, (kx + 1.85, ky - 0.42, 0.7), "glow", axis="Y", seg=12, part=p)
+    u.cyl(0.1, 0.03, (kx + 1.85, ky - 0.42, 0.7), "off", axis="Y", seg=12, part=p)
     u.cyl(0.08, 1.6, (kx + 1.85, ky + 0.7, 1.9), "steel_dark", seg=8)
     u.tube([(kx + 1.85, ky + 0.25, 1.1), (kx + 1.85, ky + 0.25, 2.2), (kx + 1.3, ky + 0.25, 2.2)], 0.05, "galv",
            seg=6)

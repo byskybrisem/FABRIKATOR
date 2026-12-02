@@ -95,7 +95,7 @@ def sack(a, at, color="sack", rot=0.0, w=0.62, d=0.4, h=0.16, lod=0, part=None):
 def sack_pallet(a, at, color="sack", layers=4, rot=0.0, lod_from=2):
     """Palet üzerinde örgülü çuval istifi (2 x 2, katlar arası kaydırmalı)."""
     x, y, z = at
-    a.pallet((x, y, z), rot=rot)
+    pallet_lite(a, (x, y, z), rot=rot)
     for L in range(layers):
         zz = z + 0.2 + L * 0.15
         sh = 0.025 if L % 2 else -0.025
@@ -109,7 +109,7 @@ def sack_pallet(a, at, color="sack", layers=4, rot=0.0, lod_from=2):
 def block_pallet(a, at, rot=0.0, layers=4, mat="block"):
     """Palet üzerinde delikli yapı bloğu istifi (ön yüzde delikler)."""
     x, y, z = at
-    a.pallet((x, y, z), rot=rot)
+    pallet_lite(a, (x, y, z), rot=rot)
     for L in range(layers):
         for i in range(3):
             for j in range(2):
@@ -342,3 +342,18 @@ def rack_lite(a, at, w=2.4, d=1.0, h=3.0, levels=3, color="orange", beams="blue"
             a.box((w, 0.05, 0.11), P(0, dy, zz), color, bevel=0, rot=(0, 0, rot))
         if i:
             a.box((w - 0.05, d - 0.02, 0.02), P(0, 0, zz + 0.05), decks, bevel=0, rot=(0, 0, rot), lod=1)
+
+
+def pallet_lite(a, at, rot=0.0, color="wood", lod_top=0):
+    """Euro palet (düşük üçgen): 3 kızak, 7 üst tahta, 3 alt tahta."""
+    x, y, z = at
+    for dy in (-0.44, 0.0, 0.44):
+        ox, oy = R(rot, 0, dy)
+        a.box((1.2, 0.1, 0.1), (x + ox, y + oy, z + 0.06), "wood_dark", bevel=0, rot=(0, 0, rot))
+    for k in range(7):
+        ox, oy = R(rot, -0.52 + k * 0.173, 0)
+        a.box((0.13, 1.0, 0.022), (x + ox, y + oy, z + 0.121), color, bevel=0, rot=(0, 0, rot),
+              lod=lod_top if k % 2 else 0)
+    for dx in (-0.5, 0.0, 0.5):
+        ox, oy = R(rot, dx, 0)
+        a.box((0.14, 1.0, 0.02), (x + ox, y + oy, z + 0.01), color, bevel=0, rot=(0, 0, rot), lod=1)
