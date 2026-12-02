@@ -73,17 +73,21 @@ appId: com.fabrikator.oyun
     visible:
       id: "screen-production"
     timeout: 20000
+# Tanı: sekme geçişinden sonra cihazda gerçekten hangi ekranın göründüğü.
+- takeScreenshot: tani-1-uretim-sekmesi
 - tapOn:
     id: "product-chair"
 - extendedWaitUntil:
     visible:
       id: "screen-product"
     timeout: 20000
+- takeScreenshot: tani-2-urun-detayi
 - scrollUntilVisible:
     element:
       id: "start-production"
     direction: DOWN
     timeout: 20000
+- takeScreenshot: tani-3-baslat-gorunur
 - tapOn:
     id: "start-production"
 - takeScreenshot: uretim-basladi
