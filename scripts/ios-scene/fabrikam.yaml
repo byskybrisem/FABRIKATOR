@@ -88,9 +88,12 @@ appId: com.fabrikator.oyun
     element:
       id: "start-production"
     direction: DOWN
-    timeout: 20000
+    timeout: 30000
     # Öğe ortalanır: aksi hâlde alt kenarda kalan buton yerine sekme çubuğuna dokunuluyordu.
     centerElement: true
+    # Sayfa sonunda buton ortalanamaz; tanı görüntüsünde buton tam görünürken %100 eşiği düşüyordu.
+    visibilityPercentage: 90
+    waitToSettleTimeoutMs: 500
 - takeScreenshot: tani-3-baslat-gorunur
 - tapOn:
     id: "start-production"
