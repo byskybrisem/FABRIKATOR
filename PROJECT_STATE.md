@@ -1,6 +1,6 @@
 # FABRİKATÖR çalışma durumu
 
-**Aşama 03 + PR #11 entegrasyonu.** Dal `claude/fabrikator-ui-ux-overhaul-9pa27l` (PR #25). PR #11 (`feat/production-tycoon`, Codex) bu dala birleştirildi; PR #25 main'e alınınca ikisi birlikte gelir. Devam noktası için `git log` ve PR kontrollerini oku.
+**Aşama 03 + PR #11 entegrasyonu tamamlandı.** PR #25 main'e birleştirildi (041454a); PR #11 (`feat/production-tycoon`, Codex) onunla birlikte main'de. Web CI ve iOS simülatör akışı yeşil. Devam noktası: `git log` ve `QA_REPORT.md`.
 
 - Arayüz: tasarım sistemi `src/design/*` (tokenlar, Barlow OFL, 60 özgün SVG ikon, oyun bileşenleri, HUD, sekme çubuğu, açılış menüsü). Kullanım: `docs/DESIGN_SYSTEM.md`. Sistem emojisi yok.
 - Navigasyon: 5 sekme (Fabrika, Üretim, Şirket, Görevler, Mağaza). Alt ekranlar: Tedarik, Satış, Siparişler, Personel ve makine, Finans, Banka, Sanayi bölgesi, Borsa, Hedefler, Ayarlar, Gizlilik, Ürün detayı. `href: null` kullanılmaz (expo-router 58'de rotayı erişilemez yapar).
