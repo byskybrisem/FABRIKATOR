@@ -110,6 +110,7 @@ appId: com.fabrikator.oyun
     element: "Yüksek"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn: "Yüksek"
 - tapOn:
     id: "tab-index"
@@ -133,6 +134,7 @@ appId: com.fabrikator.oyun
       id: "company-sanayi"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "company-sanayi"
 - extendedWaitUntil:
@@ -152,6 +154,7 @@ appId: com.fabrikator.oyun
       id: "company-borsa"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "company-borsa"
 - extendedWaitUntil:
