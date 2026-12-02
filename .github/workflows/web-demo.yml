@@ -12,8 +12,14 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  checks:
+    name: Native checks / ${{ matrix.task }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        task: [lint, balance, types-and-tests, expo-checks, native-export, scene]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,26 +27,44 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run test:balance
-      - run: npm run typecheck && npm test
-      - run: npx expo install --check
-      - run: npm run doctor
-      - run: npx expo export --platform all --output-dir dist/native --max-workers 2
+      - if: matrix.task == 'lint'
+        run: npm run lint
+      - if: matrix.task == 'balance'
+        run: npm run test:balance
+      - if: matrix.task == 'types-and-tests'
+        run: npm run typecheck && npm test
+      - if: matrix.task == 'expo-checks'
+        run: npx expo install --check && npm run doctor
+      - if: matrix.task == 'native-export'
+        run: npx expo export --platform all --output-dir dist/native --max-workers 2
         env:
           EXPO_NO_TELEMETRY: 1
-      - uses: actions/setup-python@v5
+      - if: matrix.task == 'scene'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install playwright==1.62.0 && python -m playwright install --with-deps chromium
+      - if: matrix.task == 'scene'
+        run: pip install playwright==1.62.0 && python -m playwright install --with-deps chromium
       - name: 3D scene (WebGL, same engine code)
+        if: matrix.task == 'scene'
         run: npm run build:scene && python tests/scene_browser.py
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.task == 'scene'
         with:
           name: fabrikator-scene
           path: qa/scene/
           if-no-files-found: warn
+
+  verify:
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all native checks
+        env:
+          RESULT: ${{ needs.checks.result }}
+        run: test "$RESULT" = success
+      - uses: actions/checkout@v4
       - name: Gizlilik ve destek sayfaları
         run: |
           mkdir -p dist/pages
