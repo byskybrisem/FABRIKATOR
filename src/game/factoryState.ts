@@ -66,6 +66,8 @@ export type FactorySnapshot = {
   faults: number;
   /** Bütün sanayi parselleri (sektör sırası sabit). */
   plots: PlotView[];
+  /** "Lüks Fabrika" görünümü satın alındı (kayıttaki `owned` listesi). Yalnız kozmetik. */
+  luxury: boolean;
 };
 
 /** Sanayi hattı bu aşınmada bakım bekler (sanayi kuralı: aşınma + kuyruk ≤ 10). */
@@ -117,6 +119,12 @@ export function plantsOf(g: Game): PlantView[] {
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
+/** `owned` listesinde "luxury" varsa Lüks Fabrika görünümü; alan yoksa veya bozuksa false. */
+export function luxuryOf(g: Game): boolean {
+  const owned = (g as Game & { owned?: unknown }).owned;
+  return Array.isArray(owned) && owned.includes("luxury");
+}
+
 export function snapshot(g: Game): FactorySnapshot {
   const plants = plantsOf(g);
   const product = g.job ? g.jobProduct : "";
@@ -149,6 +157,7 @@ export function snapshot(g: Game): FactorySnapshot {
     plants,
     faults: plants.filter((p) => p.broken).length,
     plots: plotsOf(g),
+    luxury: luxuryOf(g),
   };
 }
 

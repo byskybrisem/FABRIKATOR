@@ -10,6 +10,9 @@ import { AssetManager, mergeParts, atlasPixels, ATLAS_SIZE } from "../src/engine
 import { PREFABS, prefabFor, prefabGeometry, ARCHETYPES } from "../src/engine/prefabs.ts";
 import { FactoryScene, PLOTS } from "../src/engine/factoryScene.ts";
 import { LAYOUT, CAPS } from "../src/engine/renderers.ts";
+import { keyTintMix, luxuryStyle, MAX_ACCENT_LIGHTS, MAX_DECOR_DRAWS } from "../src/engine/luxury.ts";
+import { CLASS_SPECS, classMaterial } from "../src/engine/models/materials.ts";
+import { floorPixels, signPixels } from "../src/engine/world/luxury.ts";
 import { snapshot } from "../src/game/factoryState.ts";
 import { describe as describeHit } from "../src/game/selection.ts";
 import { advance, initial, products, MAX_STAFF, catalog } from "../src/workshop.ts";
@@ -317,4 +320,122 @@ test("GLB yükleme: Blender biçimindeki model çözülür, kaynakları yönetic
   assert.ok(a.stats().extra >= 2);
   a.dispose();
   assert.equal(a.stats().extra, 0);
+});
+
+// ---------- Lüks Fabrika görünümü (kozmetik) ----------
+
+const withOwned = (g, owned) => ({ ...structuredClone(g), owned });
+
+test("lüks: snapshot.luxury yalnız owned listesindeki 'luxury'den gelir; başka alan değişmez", () => {
+  const g = running();
+  const base = snapshot(g);
+  assert.equal(base.luxury, false, "yeni oyunda lüks yok");
+  assert.equal(snapshot(withOwned(g, ["production"])).luxury, false);
+  assert.equal(snapshot(withOwned(g, ["luxury"])).luxury, true);
+  assert.equal(snapshot(withOwned(g, ["production", "luxury", "empire"])).luxury, true);
+  assert.equal(snapshot({ ...g, owned: undefined }).luxury, false, "alan yoksa güvenli");
+  assert.equal(snapshot({ ...g, owned: "luxury" }).luxury, false, "bozuk kayıt sahneyi düşürmez");
+  const { luxury, ...rest } = snapshot(withOwned(g, ["luxury"]));
+  const { luxury: off, ...restOff } = base;
+  assert.deepEqual(rest, restOff, "görünüm bayrağı oyun durumunu değiştirmez");
+});
+
+test("lüks: bayrak -> malzeme/ışık parametre seçimi (saf işlev) ve kalite bütçeleri", () => {
+  for (const tier of ["LOW", "MEDIUM", "HIGH"]) {
+    const off = luxuryStyle(false, tier);
+    assert.deepEqual([off.on, off.brass, off.floor, off.accentLights, off.glow, off.decor], [false, null, null, 0, false, false]);
+    assert.equal(keyTintMix(off, 0), 0, "kapalıyken ışık tonu karışmaz");
+  }
+  const low = luxuryStyle(true, "LOW"),
+    mid = luxuryStyle(true, "MEDIUM"),
+    high = luxuryStyle(true, "HIGH");
+  // LOW: pahalı etki yok; yalnız renk/doku farkı.
+  assert.equal(low.pbr, false);
+  assert.equal(low.accentLights, 0);
+  assert.equal(low.glow, false);
+  assert.equal(low.floor.metalness, 0);
+  assert.ok(low.brass && low.decor && low.key.mix > 0, "LOW'da pirinç rengi, süs ve altın ışık tonu var");
+  // MEDIUM: parlak zemin ve metalik pirinç, ek ışık yok. HIGH: sınırlı ek lamba.
+  assert.ok(mid.pbr && mid.floor.roughness < 0.3 && mid.floor.metalness > 0.2);
+  assert.ok(mid.brass.metalness > 0.8 && mid.brass.roughness < CLASS_SPECS.metal.rough + 0.1);
+  assert.equal(mid.accentLights, 0);
+  assert.equal(high.accentLights, MAX_ACCENT_LIGHTS);
+  assert.ok(high.accentLights <= PROFILES.HIGH.extraLights * 2 && PROFILES.MEDIUM.extraLights === false);
+  // Anahtar ışık tonu: gündüz tam, gece ay ışığına bırakır, sınırlı.
+  assert.ok(keyTintMix(mid, 0) > 0 && keyTintMix(mid, 1) === 0);
+  assert.ok(keyTintMix(mid, 0.5) < keyTintMix(mid, 0) && keyTintMix(mid, -3) === keyTintMix(mid, 0));
+  // Doku üreticileri deterministik ve boyutlu.
+  assert.deepEqual(floorPixels(), floorPixels());
+  const sp = signPixels();
+  assert.equal(sp.px.length, sp.w * sp.h * 4);
+  assert.ok(sp.px.some((v, i) => i % 4 === 3 && v === 255), "tabela yazısı boş değil");
+});
+
+test("lüks: sahnede yerinde açılıp kapanır; çizim/ışık bütçesi, uyku ve temizlik", () => {
+  const count = (scene) => {
+    let decor = 0,
+      lights = 0,
+      names = [];
+    scene.scene.traverse((o) => {
+      if (o.name?.startsWith("luxury.")) {
+        decor++;
+        names.push(o.name);
+      }
+      if (o.isPointLight && o.visible) lights++;
+    });
+    return { decor, lights, names };
+  };
+  for (const tier of ["LOW", "MEDIUM", "HIGH"]) {
+    const g = running();
+    // Öğlen (altın ışık tonu gündüz tam; gece ay ışığına bırakır).
+    const scene = new FactoryScene({ tier, products, maxStaff: MAX_STAFF, clock: () => 0, hour: () => 12 });
+    scene.camera.resize(390, 460);
+    scene.apply(snapshot(g));
+    const before = count(scene);
+    assert.equal(before.decor, 0, "lüks yokken süs kurulmaz");
+    const metal = classMaterial(scene.assets, "metal", { cheap: tier === "LOW", detail: tier !== "LOW" });
+    const rest = [metal.color.getHex(), metal.emissive.getHex(), metal.metalness, metal.roughness];
+    const keyOff = scene.scene.children.find((o) => o.isDirectionalLight).color.getHex();
+    // Satın alma: aynı sahnede, yeniden kurulmadan.
+    scene.apply(snapshot(withOwned(g, ["luxury"])));
+    assert.equal(scene.luxury, true);
+    const on = count(scene);
+    assert.ok(on.decor >= 3 && on.decor <= MAX_DECOR_DRAWS, tier + " süs çizim çağrısı: " + on.decor);
+    assert.equal(on.lights - before.lights, luxuryStyle(true, tier).accentLights, tier + " ek ışık");
+    assert.ok(on.lights - before.lights <= MAX_ACCENT_LIGHTS);
+    if (tier === "LOW") assert.ok(!on.names.includes("luxury.glow"), "LOW'da ışıma şeridi yok");
+    assert.notEqual(metal.color.getHex(), 0xffffff, "metal sınıfı pirinç tonunda");
+    assert.notEqual(scene.scene.children.find((o) => o.isDirectionalLight).color.getHex(), keyOff, "anahtar ışık altına çekilir");
+    // Aynı kayıt tekrar gelirse süs ikilenmez.
+    scene.apply(snapshot(withOwned(g, ["luxury"])));
+    assert.equal(count(scene).decor, on.decor);
+    // Boştayken uyuma bozulmaz: hareket yoksa döngü durur.
+    scene.apply(snapshot(withOwned(advance(g, "finish", g.ready), ["luxury"])));
+    let frames = 0;
+    while (scene.update(100 + frames * 16, 16) && frames < 400) frames++;
+    // HIGH'ta boştaki ortam hareketi (işçi nefesi, lamba) tasarım gereği sürer; lüks bunu değiştirmez.
+    if (tier !== "HIGH") assert.ok(frames < 400, tier + ": lüks açıkken boşta sahne uyumalı");
+    // Kapanış: süsler ve ışıklar gider, malzeme eski haline döner.
+    scene.apply(snapshot(withOwned(g, [])));
+    assert.equal(scene.luxury, false);
+    const off = count(scene);
+    assert.deepEqual([off.decor, off.lights], [0, before.lights]);
+    assert.deepEqual([metal.color.getHex(), metal.emissive.getHex(), metal.metalness, metal.roughness], rest);
+    assert.equal(scene.scene.children.find((o) => o.isDirectionalLight).color.getHex(), keyOff);
+    // Açıkken sökülürse hiçbir kaynak kalmaz.
+    scene.apply(snapshot(withOwned(g, ["luxury"])));
+    scene.dispose();
+    assert.deepEqual(scene.assets.stats(), { geometries: 0, materials: 0, textures: 0, extra: 0 });
+    assert.equal(scene.scene.children.length, 0);
+  }
+});
+
+test("lüks: ekonomiyi çağırmaz, durum yalnız okunur", () => {
+  const g = withOwned(running(), ["luxury"]);
+  const frozen = JSON.stringify(g);
+  const scene = sceneFor("HIGH", () => 0);
+  scene.apply(snapshot(g));
+  scene.update(0, 16);
+  scene.dispose();
+  assert.equal(JSON.stringify(g), frozen);
 });
