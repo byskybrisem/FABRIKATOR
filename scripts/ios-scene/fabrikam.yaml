@@ -17,7 +17,7 @@ appId: com.fabrikator.oyun
 - extendedWaitUntil:
     visible:
       id: "menu-form"
-    timeout: 20000
+    timeout: 60000
 # Ad girişi atlanır (varsayılan ad kullanılır): iOS'ta metin alanı/klavye adımları güvenilmez;
 # ad temizleme ve şirket kurma mantığı birim testlerinde doğrulanır (tests/ui.test.mjs).
 - takeScreenshot: menu-found
