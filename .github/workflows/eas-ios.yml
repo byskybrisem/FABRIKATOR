@@ -13,6 +13,14 @@ on:
         description: "sign-and-build: Apple sertifika sınırı (409) dolarsa hesaptaki dağıtım sertifikalarını iptal edip yenisini aç. Varsayılan AÇIK: bu hesapta yalnızca bu boru hattı imzalıyor. Mac'te kendi Xcode sertifikanı kullanmaya başlarsan kapat."
         type: boolean
         default: true
+      expected_version:
+        description: "build/sign-and-build/submit: app.json expo.version ve üretilen .ipa'nın CFBundleShortVersionString değeri bununla birebir eşleşmezse iş durur (Apple 90062/90186 önlemi)"
+        type: string
+        default: "1.1.0"
+      build_id:
+        description: "submit: TestFlight'a gönderilecek EAS build kimliği (build adımının özetinde yazar). Boşsa submit reddedilir; --latest kullanılmaz."
+        type: string
+        default: ""
       account:
         description: "init için Expo hesap adı (kişisel hesap: lvstedy; takım: lvstedys-team)"
         type: string
@@ -92,6 +100,15 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "Apple API anahtarı hazır (değerler yazdırılmadı)."
 
+      - name: Kaynak sürümü doğrula (app.json)
+        if: inputs.action == 'build' || inputs.action == 'sign-and-build'
+        env:
+          EXPECTED: ${{ inputs.expected_version }}
+        run: |
+          v=$(node -p "require('./app.json').expo.version")
+          echo "app.json expo.version = $v (beklenen $EXPECTED)"
+          if [ "$v" != "$EXPECTED" ]; then echo "::error::app.json sürümü $v, beklenen $EXPECTED"; exit 1; fi
+
       - name: Doğrula (typecheck + test)
         if: inputs.action == 'build' || inputs.action == 'sign-and-build'
         run: npm run typecheck && npm test
@@ -107,12 +124,28 @@ jobs:
 
       - name: iOS production build (API ile imzalı)
         if: inputs.action == 'sign-and-build'
-        run: eas build --platform ios --profile production-local-creds --non-interactive --wait
+        run: eas build --platform ios --profile production-local-creds --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
 
       - name: iOS production build (imzalı)
         if: inputs.action == 'build'
-        run: eas build --platform ios --profile production --non-interactive --wait
+        run: eas build --platform ios --profile production --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
 
-      - name: TestFlight'a gönder
+      - name: Build'in sürümünü doğrula (.ipa Info.plist dahil)
+        id: verify
+        if: inputs.action == 'build' || inputs.action == 'sign-and-build'
+        run: python3 scripts/verify_ios_build.py "$RUNNER_TEMP/build.json" "${{ inputs.expected_version }}"
+
+      - name: Gönderilecek build'i doğrula
         if: inputs.action == 'submit'
-        run: eas submit --platform ios --profile production --latest --non-interactive --wait
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          if [ -z "$BUILD_ID" ]; then echo "::error::build_id girdisi zorunlu (--latest kullanılmaz)"; exit 1; fi
+          eas build:view "$BUILD_ID" --json > "$RUNNER_TEMP/build.json"
+          python3 scripts/verify_ios_build.py "$RUNNER_TEMP/build.json" "${{ inputs.expected_version }}"
+
+      - name: TestFlight'a gönder (yalnızca doğrulanan build)
+        if: inputs.action == 'submit'
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: eas submit --platform ios --profile production --id "$BUILD_ID" --non-interactive --wait
