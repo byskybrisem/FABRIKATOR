@@ -11,6 +11,8 @@ export type StoreState = {
   status: StoreStatus;
   /** App Store'dan gelen yerelleştirilmiş fiyat metni (ör. "₺49,99"). Gelmediyse ürün satılmaz. */
   prices: Partial<Record<IapId, string>>;
+  /** Mağaza bölgesi ve para birimi (ör. "TUR · TRY"); fiyatların hangi mağaza bölgesinden geldiğini gösterir. Yoksa "". */
+  region: string;
   /** Oyuncuya gösterilecek son durum/hata iletisi (boş = yok). */
   message: string;
   buy: (id: IapId) => Promise<void>;
@@ -20,6 +22,7 @@ export const noStore: StoreState = {
   available: false,
   status: "unavailable",
   prices: {},
+  region: "",
   message: "",
   buy: async () => {},
   restore: async () => {},

@@ -35,9 +35,6 @@ export const iapText = {
   failTitle: "Satın alma yapılamadı",
   restoreTitle: "Geri yükleme",
   pendingTitle: "Onay bekleniyor",
-  confirmTitle: "Satın almayı onayla",
-  confirmBuy: "Satın al",
-  cancel: "Vazgeç",
   ok: "Tamam",
 } as const;
 
@@ -63,9 +60,7 @@ export const storeText = {
   valueOf: (pct: number) => "Tüm fabrika, araştırma ve borsa yatırımlarının yaklaşık %" + pct,
   valueOver: (times: string) => "Bu yatırımların yaklaşık " + times + " katı; fazlası kasada kalır",
   noSkip: "Satış ve seviye kapılarını açmaz",
-  confirmConsumable: "Sanal para kasana eklenir; süresi dolmaz ve geri yüklenmez.",
-  confirmPermanent: "Kalıcı avantaj; yeni cihazda 'Satın alımları geri yükle' ile geri alınır.",
-  price: "Fiyat",
+  region: (r: string) => "Mağaza bölgesi: " + r + ". Fiyat ve vergiyi App Store bu bölgeye göre belirler.",
   legalTitle: "Bilmen gerekenler",
   legal: [
     "Satın alma zorunlu değildir. FABRİKATÖR ücretsiz oynanır; zorunlu reklam yoktur.",

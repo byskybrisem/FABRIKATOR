@@ -2,7 +2,7 @@
 // Mağaza yoksa (Expo Go, sürüm dışı) düğmeler kilitli ve nedeni yazılıdır. Sahte indirim, geri sayım
 // veya "son fırsat" yoktur; paket değeri oyun içi karşılığıyla dürüstçe anlatılır.
 import { useEffect } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { router } from "expo-router";
 import { Screen } from "../src/design/Screen";
@@ -71,16 +71,13 @@ export default function Store() {
     if (working || store.status === "loading") return iapText.busy;
     return undefined;
   };
-  const confirm = (id: IapId) => {
-    const p = iapProducts[id];
-    Alert.alert(
-      iapText.confirmTitle,
-      `${p.name}\n${p.description}\n\n${T.price}: ${store.prices[id]}\n${p.kind === "consumable" ? T.confirmConsumable : T.confirmPermanent}`,
-      [
-        { text: iapText.cancel, style: "cancel" },
-        { text: iapText.confirmBuy, onPress: () => void store.buy(id) },
-      ],
-    );
+  /**
+   * Doğrudan StoreKit/Play satın alma ekranı açılır: uygulama kendi onay penceresini göstermez (Apple'ın zorunlu
+   * onayı tek onaydır). Çift dokunma, "işlem sürüyor" durumu, iptal ve hata yönetimi `store.buy` ve düğme
+   * kilidinde (`locked`) kalır. Sonuç mağaza dinleyicisinden gelir; düğme başarı göstermez ("dialog").
+   */
+  const purchase = (id: IapId) => {
+    void store.buy(id);
     return "dialog" as const;
   };
   const buyButton = (id: IapId) => (
@@ -92,7 +89,7 @@ export default function Store() {
       size="md"
       icon="store"
       locked={why(id)}
-      onPress={() => confirm(id)}
+      onPress={() => purchase(id)}
     />
   );
 
@@ -189,6 +186,7 @@ export default function Store() {
         {T.legal.map((line) => (
           <Note key={line}>{line}</Note>
         ))}
+        {store.region ? <Note>{T.region(store.region)}</Note> : null}
         <Pressable accessibilityRole="link" accessibilityLabel={T.privacy} hitSlop={8} onPress={() => router.navigate("/gizlilik" as never)}>
           <Txt variant="label" color={color.accent}>{T.privacy}</Txt>
         </Pressable>

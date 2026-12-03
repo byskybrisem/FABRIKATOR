@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pricesFromProducts } from "../src/monetization/iap/prices.ts";
+import { currencyOf, pricesFromProducts, regionLabel } from "../src/monetization/iap/prices.ts";
 import { iapBySku, iapIds, iapProducts } from "../src/monetization/catalog.ts";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -46,7 +46,7 @@ test("bilinmeyen ürün, boş veya metin olmayan fiyat atlanır; fiyat uydurulma
 test("arayüz fiyatı yalnız mağaza metninden gösterir: sabit para birimi/USD ve targetTRY arayüze girmez", () => {
   const provider = read("../src/monetization/IapProvider.tsx");
   assert.match(provider, /pricesFromProducts\(items, iapBySku\)/);
-  assert.doesNotMatch(provider, /\.price\b|toFixed|NumberFormat|toLocaleString|currency/i);
+  assert.doesNotMatch(provider, /\.price\b|toFixed|NumberFormat|toLocaleString/);
   const store = read("../app/magaza.tsx");
   assert.match(store, /store\.prices\[id\]/);
   assert.doesNotMatch(store, /targetTRY|toFixed|style:\s*["']currency|\bUSD\b|US\$/i);
@@ -59,4 +59,41 @@ test("fiyat yoksa ürün satılmaz (mağaza fiyatı görünmeden satın alma aç
   const provider = read("../src/monetization/IapProvider.tsx");
   assert.match(provider, /if \(!pricesRef\.current\[id\]\) return setMessage\(iapText\.priceMissing\)/);
   assert.match(read("../app/magaza.tsx"), /if \(!store\.prices\[id\]\) return iapText\.priceLoading/);
+});
+
+test("mağaza bölgesi bilgisi: ortak para birimi ve biçimi bozuk değerler elenir", () => {
+  assert.equal(currencyOf([{ currency: "TRY" }, { currency: "try" }]), "TRY");
+  assert.equal(currencyOf([{ currency: "TRY" }, { currency: "USD" }]), "", "karışıksa yok");
+  assert.equal(currencyOf([{}, { currency: 5 }, null]), "");
+  assert.equal(regionLabel("TUR", "TRY"), "TUR · TRY");
+  assert.equal(regionLabel("usa", "usd"), "USA · USD");
+  assert.equal(regionLabel("<x>", "TRY"), "TRY");
+  assert.equal(regionLabel(undefined, undefined), "");
+});
+
+test("satın al düğmesi doğrudan StoreKit'i açar: uygulama onay penceresi yok, korumalar yerinde", () => {
+  const store = read("../app/magaza.tsx");
+  assert.doesNotMatch(store, /Alert\.alert|confirm\(|confirmBuy|confirmTitle/);
+  assert.match(store, /const purchase = \(id: IapId\) => \{\s*void store\.buy\(id\);\s*return "dialog" as const;/);
+  assert.match(store, /onPress=\{\(\) => purchase\(id\)\}/);
+  assert.match(store, /locked=\{why\(id\)\}/, "işlem sürerken düğme kilitli");
+  assert.match(store, /if \(working \|\| store\.status === "loading"\) return iapText\.busy/);
+  const provider = read("../src/monetization/IapProvider.tsx");
+  // çift satın alma: yalnız ready/pending durumunda başlar, ardından "purchasing"
+  assert.match(provider, /if \(statusRef\.current !== "ready" && statusRef\.current !== "pending"\) return setMessage\(iapText\.busy\)/);
+  assert.match(provider, /put\("purchasing", ""\)/);
+  // iptal, ağ ve hata yönetimi
+  assert.match(provider, /code === "user-cancelled"\) settle\(""\)/);
+  assert.match(provider, /Alert\.alert\(iapText\.failTitle, text\)/);
+  assert.match(provider, /BUY_TIMEOUT_MS/);
+  const strings = read("../src/monetization/iap/strings.ts");
+  assert.doesNotMatch(strings, /confirmBuy|confirmTitle|confirmConsumable|confirmPermanent/);
+});
+
+test("fiyatlar uygulama öne gelince StoreKit'ten tazelenir; işlem sürerken yenilenmez", () => {
+  const provider = read("../src/monetization/IapProvider.tsx");
+  assert.match(provider, /statusRef\.current !== "ready"/);
+  assert.match(provider, /PRICE_REFRESH_MS/);
+  assert.match(provider, /iap\.fetchProducts\(\{ skus: \[\.\.\.iapSkus\], type: "in-app" \}\)/);
+  assert.match(read("../app/magaza.tsx"), /T\.region\(store\.region\)/);
 });
