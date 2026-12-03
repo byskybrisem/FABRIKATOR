@@ -10,7 +10,7 @@ export default function Privacy() {
         <Note>Üretim, para, portföy, görev ve ses tercihlerin cihazında tutulur. Oyunu oynamak için kimlik, e-posta veya hesap gerekmez. Uygulama bu kayıtları geliştiriciye göndermez. Oyun içi sayaçlar (ör. günlük aktiflik) yalnız cihazda kalır, ağa gönderilmez.</Note>
       </Panel>
       <Panel overline="Reklamlar" icon="shield">
-        <Note>Ödüllü reklamlar tamamen isteğe bağlıdır ve yalnız sen istediğinde gösterilir. Reklamları Google AdMob sunar; Google reklam için cihaz ve reklam tanımlayıcılarını işleyebilir. Bölgene göre onay formu (UMP) ve iOS izleme izni (ATT) sorulur; reddedersen oyun aynı şekilde çalışır. Onayını Ayarlar'daki reklam gizliliği seçeneğinden değiştirebilirsin.</Note>
+        <Note>Ödüllü reklamlar tamamen isteğe bağlıdır ve yalnız sen istediğinde gösterilir. Reklamları Google AdMob sunar; Google reklam için cihaz ve reklam tanımlayıcılarını işleyebilir. Bölgene göre onay formu (UMP) ve iOS izleme izni (ATT) sorulur; reddedersen oyun aynı şekilde çalışır. Onayını Ayarlar ekranındaki reklam gizliliği seçeneğinden değiştirebilirsin.</Note>
       </Panel>
       <Panel overline="Satın almalar" icon="shield">
         <Note>Satın almalar Apple App Store (veya Google Play) tarafından işlenir; kart veya ödeme bilgilerini geliştirici görmez. Satın alma kayıtları işlem kimliğiyle yalnız cihazında tutulur. Kalıcı avantajlar “Satın alımları geri yükle” ile yeni cihazda geri alınabilir.</Note>
