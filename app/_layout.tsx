@@ -7,6 +7,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SessionProvider } from "../src/session";
 import { PrefsProvider, usePrefs } from "../src/prefs";
 import { FeedbackProvider } from "../src/feedback/FeedbackProvider";
+import { IapProvider } from "../src/monetization/IapProvider";
+import { AdsProvider } from "../src/monetization/AdsProvider";
 import { GameTabBar } from "../src/design/TabBar";
 import { MainMenu } from "../src/design/MainMenu";
 import { sceneGate } from "../src/scene/sceneGate";
@@ -42,7 +44,11 @@ export default function Layout() {
       <PrefsProvider>
         <SessionProvider>
           <FeedbackProvider>
-            <GameShell />
+            <IapProvider>
+              <AdsProvider>
+                <GameShell />
+              </AdsProvider>
+            </IapProvider>
           </FeedbackProvider>
         </SessionProvider>
       </PrefsProvider>

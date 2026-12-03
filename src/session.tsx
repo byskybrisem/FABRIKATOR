@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { ActivityIndicator, AppState, Pressable, Text, View } from "react-native";
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
-import { apply, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry } from "./store";
+import { apply, grantReward, hasLedger, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry, type GrantSource } from "./store";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
 import { GameEventBus } from "./game/events";
 import { progress, snapshot } from "./game/factoryState";
@@ -18,6 +18,8 @@ import { t } from "./i18n";
 
 /** İşlem sonucu: arayüz başarı/başarısızlık geri bildirimini buna göre gösterir. */
 export type ExecResult = { ok: true } | { ok: false; error: string };
+/** Kimlikli ödül sonucu: `duplicate` true ise bu işlem daha önce ödüllendirilmişti, para eklenmedi. */
+export type GrantOutcome = { ok: true; duplicate: boolean; amount: number } | { ok: false; error: string };
 type Session = {
   g: Game;
   now: number;
@@ -25,6 +27,13 @@ type Session = {
   log: Entry[];
   error: string;
   clearError: () => void;
+  /**
+   * Satın alma, günlük ve reklam ödülü: `txId` tek kullanımlıktır (mağaza işlem kimliği veya reklam
+   * nonce'u). Kayıt ve defter tek SQL işleminde yazılır; yalnız doğrulanmış işlemle çağrılır.
+   */
+  grant: (source: GrantSource, txId: string, id: string) => GrantOutcome;
+  /** Mağaza işlemi daha önce ödüllendirildiyse true (işlemi bitirme kararı için). */
+  rewarded: (txId: string) => boolean;
   /** Açık onaydan sonra çağrılır: kaydı ve hareket defterini sıfırlar (PR #11). */
   reset: () => ExecResult;
   /** Kayıtlı durum değişikliklerinden türetilen tekrarsız olaylar (görsel, ses, haptik). */
@@ -219,6 +228,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       busy.current = false;
     }
   }
+  function grant(source: GrantSource, txId: string, id: string): GrantOutcome {
+    if (!db || !g) return { ok: false, error: t.menu.loading };
+    if (busy.current) return { ok: false, error: "Önceki işlem sürüyor." };
+    busy.current = true;
+    try {
+      const time = Date.now();
+      const r = grantReward(db, source, txId, id, time, -new Date(time).getTimezoneOffset());
+      show(db, r.game);
+      setNow(time);
+      return { ok: true, duplicate: r.duplicate, amount: r.amount };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : "Ödül verilemedi." };
+    } finally {
+      busy.current = false;
+    }
+  }
+  function rewarded(txId: string) {
+    return !!db && hasLedger(db, txId);
+  }
   function reset(): ExecResult {
     if (!db || !g) return { ok: false, error: t.menu.loading };
     try {
@@ -233,7 +261,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events }}>
+    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events, grant, rewarded }}>
       {children}
     </Context.Provider>
   );
