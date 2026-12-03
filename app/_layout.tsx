@@ -13,6 +13,7 @@ import { AnalyticsProvider } from "../src/monetization/AnalyticsProvider";
 import { GameTabBar } from "../src/design/TabBar";
 import { MainMenu } from "../src/design/MainMenu";
 import { sceneGate } from "../src/scene/sceneGate";
+import { AudioDirector } from "../src/audio/AudioDirector";
 import { color, font } from "../src/design/tokens";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -87,6 +88,7 @@ function GameShell() {
                   <Tabs.Screen key={name} name={name} />
                 ))}
               </Tabs>
+              <AudioDirector menuOpen={!entered} />
               {!entered ? (
                 <MainMenu
                   onEnter={() => setEntered(true)}

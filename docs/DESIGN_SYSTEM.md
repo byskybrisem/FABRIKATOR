@@ -59,7 +59,7 @@ Durumlar: normal, basılı (çökme + ölçek), devre dışı, işleniyor (göst
 
 - Ürün/ham madde küçük görselleri oyundaki 3B prefablardan üretilir: `npm run build:scene && node scripts/render-thumbs.mjs` → `assets/products/*.png`.
 - Açılış arka planı aynı motorun yüksek kalite çiziminden (`assets/brand/menu-factory.jpg`).
-- Ses efektleri prosedüreldir: `python3 scripts/make-sounds.py` → `assets/audio/*.wav`.
+- Sesler özgün sentezdir: `python3 scripts/audio/build.py` → `assets/audio/{music,loops,sfx}/*.m4a` (ayrıntı: `docs/AUDIO.md`).
 
 ## Yeni ekran eklerken
 

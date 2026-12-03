@@ -127,6 +127,25 @@ appId: com.fabrikator.oyun
     visible:
       id: "screen-settings"
     timeout: 30000
+# Ses ayarları (Aşama 01): panel çizilir, seviye çubuğu dokunuşla değişir, varsayılana dönülür.
+# Akış boyunca müzik/makine sesleri gerçek expo-audio modülüyle çalar (çökme olmamalı).
+- scrollUntilVisible:
+    element:
+      id: "volume-music"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "volume-music"
+- takeScreenshot: ayarlar-ses
+- scrollUntilVisible:
+    element:
+      id: "settings-audio-reset"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "settings-audio-reset"
 # Kalite değişimi elle "Orta" seçilerek sınanır (sahne yeni profille yeniden kurulur).
 # CI simülatöründe GPU yoktur: premium HIGH profil yazılımla çizilir ve gerçek cihazı temsil
 # etmez; HIGH görsel doğrulaması gerçek WebGL görüntüleri ve fiziksel cihazla yapılır.

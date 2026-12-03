@@ -75,7 +75,7 @@ Animasyon sözlüğü (`src/engine/models/motion.ts`, `scripts/blender/README.md
 
 ## Ses
 
-`scripts/make-factory-sounds.py` (özgün sentez): sanayi uğultusu (döngü), pres darbesi, arıza ikazı (döngü), forklift, tamamlanma. `src/game/soundscape.ts` saf işlevle gerçek durumdan döngüleri ve tek seferlik sesleri türetir; `src/WorkshopAudio.tsx` yalnız Fabrika ekranı açık ve uygulama öndeyken, "Ortam sesi" ve "Efektler" tercihlerine uyarak çalar; arka planda durur.
+Sesler `docs/AUDIO.md`'de anlatılan merkezi ses motorundan çalar. `src/game/soundscape.ts` saf işlevle gerçek durumdan döngüleri ve tek seferlik sesleri türetir; `src/audio/director.ts` bunları sektörün makine sesine eşler; yalnız üretim sahnesi görünen ekranlarda ve uygulama öndeyken çalar.
 
 ## Performans
 

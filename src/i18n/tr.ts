@@ -180,6 +180,23 @@ export const tr = {
     title: "Şirket",
     hubHint: "Yönetim merkezleri",
   },
+  audio: {
+    title: "Ses",
+    muteAll: "Tüm sesleri kapat",
+    muteAllHint: "Müzik, efekt ve makine sesleri susar; seviyeler korunur.",
+    master: "Ana ses seviyesi",
+    level: "Seviye",
+    music: "Oyun müziği",
+    musicHint: "Ekran değişince kesilmeden sürer.",
+    sfxHint: "Para, teslimat, görev ve arayüz sesleri.",
+    ambience: "Makine ve ortam sesi",
+    ambienceHint: "Yalnız fabrika ekranlarında, yalnız çalışan makineler.",
+    notify: "Bildirim sesleri",
+    notifyHint: "Yeni iş teklifi, geciken teslimat ve kritik uyarı.",
+    reset: "Varsayılan ses ayarları",
+    resetDone: "Varsayılana döndü",
+    silentNote: "iPhone sessiz moddayken oyun sesleri çalmaz; dinlediğin müzik kesilmez. Reklam ve satın alma sırasında oyun sesi kısılır.",
+  },
 } as const;
 
 export type Strings = typeof tr;

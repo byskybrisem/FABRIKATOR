@@ -1,8 +1,12 @@
 // Oyuncu tercihleri ve şirket profili: ekonomi kaydından ayrı tutulur (kv-store).
 // Ad/amblem yalnızca görünümdür; değiştirmek oyun kaydını etkilemez veya sıfırlamaz.
+import { cleanVolume } from "./audio/mixer.ts";
 export const EMBLEMS = ["factory", "gear", "crate", "machine", "energy", "crown"] as const;
 export type Emblem = (typeof EMBLEMS)[number];
 export const EMBLEM_COLORS = ["#F2A23A", "#5AA9FF", "#4FD08A", "#F4CE5B", "#E8742A", "#B7C3D3"] as const;
+
+/** Ses ayarları şeması. */
+export const AUDIO_V = 1;
 
 export type Prefs = {
   /** Şirket kuruldu mu (açılış ekranında "Şirketini kur" yerine "Devam et"). */
@@ -15,8 +19,21 @@ export type Prefs = {
   /** Oyuncunun animasyon tercihi; sistem "hareketi azalt" ayrıca uygulanır. */
   motion: boolean;
   notices: boolean;
-  /** Atölye ortam sesi (sürekli döngü); varsayılan kapalı. */
+  /** Fabrika ortamı ve makine sesleri (yalnız üretim ekranlarında). */
   ambience: boolean;
+  /** Oyun müziği. */
+  music: boolean;
+  /** Bildirim sesleri (yeni teklif, geciken teslimat, kritik uyarı). */
+  notifySounds: boolean;
+  /** Tüm sesleri kapat; seviye ayarları korunur. */
+  muted: boolean;
+  /** Ses seviyeleri (0–1, 0,1 adımlı). */
+  volMaster: number;
+  volMusic: number;
+  volSfx: number;
+  volAmbience: number;
+  /** Ses ayarları şema sürümü (0: Aşama 01 öncesi kayıt). */
+  audioV: number;
   /** Üretim bitince yerel bildirim; açık onayla açılır, varsayılan kapalı. */
   notifyProduction: boolean;
   /** Fabrika ekranındaki günlük ödül kartının kapatıldığı yerel gün (0 = hiç). */
@@ -37,7 +54,15 @@ export const DEFAULT_PREFS: Prefs = {
   haptics: true,
   motion: true,
   notices: true,
-  ambience: false,
+  ambience: true,
+  music: true,
+  notifySounds: true,
+  muted: false,
+  volMaster: 0.8,
+  volMusic: 0.6,
+  volSfx: 0.8,
+  volAmbience: 0.7,
+  audioV: AUDIO_V,
   notifyProduction: false,
   dailyHintDay: 0,
   offerDismissed: [],
@@ -46,6 +71,12 @@ export const DEFAULT_PREFS: Prefs = {
 };
 
 export const NAME_MAX = 24;
+
+/** Ses ayarlarının varsayılanları ("Varsayılan ayarlara dön" yalnız bunları geri yükler). */
+export const AUDIO_KEYS = ["sound", "haptics", "ambience", "music", "notifySounds", "muted", "volMaster", "volMusic", "volSfx", "volAmbience"] as const;
+export function audioDefaults(): Pick<Prefs, (typeof AUDIO_KEYS)[number]> {
+  return Object.fromEntries(AUDIO_KEYS.map((k) => [k, DEFAULT_PREFS[k]])) as Pick<Prefs, (typeof AUDIO_KEYS)[number]>;
+}
 /** Teklif kimlikleri (küçük harf ve alt çizgi). */
 const ID = /^[a-z_]{1,40}$/;
 
@@ -72,6 +103,11 @@ export function parsePrefs(raw: string | null): Prefs {
     Array.isArray(x) ? [...new Set(x.filter((e): e is string => typeof e === "string" && ID.test(e)))].slice(0, 20) : [];
   const bool = (k: keyof Prefs) => (typeof v[k] === "boolean" ? (v[k] as boolean) : (DEFAULT_PREFS[k] as boolean));
   const emblem = (EMBLEMS as readonly string[]).includes(v.emblem as string) ? (v.emblem as Emblem) : DEFAULT_PREFS.emblem;
+  // Aşama 01 öncesi kayıt: eski "atölye ortam sesi" varsayılan olarak kapalıydı ve ayrı bir
+  // tercih olarak kaydediliyordu. Fabrika ortamı artık oyun deneyiminin parçası olduğundan eski
+  // kayıtta bir kez açılır; ancak oyuncu efekt seslerini kapatmışsa (sessiz oynuyorsa) kapalı kalır.
+  const legacy = !(Number.isSafeInteger(v.audioV) && (v.audioV as number) >= 1);
+  const ambience = legacy && raw ? v.sound !== false : bool("ambience");
   const colorIdx = Number.isInteger(v.emblemColor) && (v.emblemColor as number) >= 0 && (v.emblemColor as number) < EMBLEM_COLORS.length
     ? (v.emblemColor as number)
     : 0;
@@ -84,7 +120,15 @@ export function parsePrefs(raw: string | null): Prefs {
     haptics: bool("haptics"),
     motion: bool("motion"),
     notices: bool("notices"),
-    ambience: bool("ambience"),
+    ambience,
+    music: bool("music"),
+    notifySounds: bool("notifySounds"),
+    muted: bool("muted"),
+    volMaster: cleanVolume(v.volMaster, DEFAULT_PREFS.volMaster),
+    volMusic: cleanVolume(v.volMusic, DEFAULT_PREFS.volMusic),
+    volSfx: cleanVolume(v.volSfx, DEFAULT_PREFS.volSfx),
+    volAmbience: cleanVolume(v.volAmbience, DEFAULT_PREFS.volAmbience),
+    audioV: AUDIO_V,
     notifyProduction: bool("notifyProduction"),
     dailyHintDay: day(v.dailyHintDay),
     offerDismissed: ids(v.offerDismissed),

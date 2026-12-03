@@ -164,6 +164,7 @@ export function Screen({
               testID="screen-back"
               icon="chevronLeft"
               label={t.common.back}
+              sound="back"
               onPress={() => (router.canGoBack() ? router.back() : router.navigate(back as never))}
             />
           ) : null}

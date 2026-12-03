@@ -278,46 +278,6 @@
    "license": "original"
   },
   {
-   "id": "sound:industry",
-   "kind": "sound",
-   "source": "synth",
-   "module": "scripts/make-factory-sounds.py",
-   "file": "assets/audio/industry.wav",
-   "license": "original"
-  },
-  {
-   "id": "sound:press",
-   "kind": "sound",
-   "source": "synth",
-   "module": "scripts/make-factory-sounds.py",
-   "file": "assets/audio/press.wav",
-   "license": "original"
-  },
-  {
-   "id": "sound:alarm",
-   "kind": "sound",
-   "source": "synth",
-   "module": "scripts/make-factory-sounds.py",
-   "file": "assets/audio/alarm.wav",
-   "license": "original"
-  },
-  {
-   "id": "sound:forklift",
-   "kind": "sound",
-   "source": "synth",
-   "module": "scripts/make-factory-sounds.py",
-   "file": "assets/audio/forklift.wav",
-   "license": "original"
-  },
-  {
-   "id": "sound:complete",
-   "kind": "sound",
-   "source": "synth",
-   "module": "scripts/make-factory-sounds.py",
-   "file": "assets/audio/complete.wav",
-   "license": "original"
-  },
-  {
    "id": "automotive.hall",
    "kind": "factory",
    "source": "blender",
@@ -1076,6 +1036,14 @@
     "router.slide",
     "router.spindle.spin"
    ],
+   "license": "original"
+  },
+  {
+   "id": "sound:all",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/audio/build.py",
+   "file": "assets/audio/manifest.json",
    "license": "original"
   }
  ],

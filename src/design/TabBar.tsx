@@ -8,7 +8,7 @@ import { Icon, type IconName } from "./icons";
 import { Txt } from "./components";
 import { color, motion, space } from "./tokens";
 import { usePrefs } from "../prefs";
-import { hapticFor } from "../feedback/cues";
+import { hapticFor, playSound } from "../feedback/cues";
 import { useFeedback } from "../feedback/FeedbackProvider";
 import { t } from "../i18n";
 
@@ -74,6 +74,7 @@ export function GameTabBar({ state, navigateToTab }: BottomTabBarProps) {
             accessibilityState={{ selected: focused }}
             onPress={() => {
               if (prefs.haptics) hapticFor("select");
+              if (prefs.sound) playSound("open");
               if (route) navigateToTab(route.key);
             }}
             style={({ pressed }) => [styles.tab, pressed && { transform: [{ scale: 0.92 }] }]}

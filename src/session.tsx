@@ -12,6 +12,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { apply, grantReward, hasLedger, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry, type GrantSource } from "./store";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
 import { GameEventBus } from "./game/events";
+import { CommandFeed } from "./game/commandFeed";
 import { progress, snapshot } from "./game/factoryState";
 import { color } from "./design/tokens";
 import { t } from "./i18n";
@@ -40,6 +41,8 @@ type Session = {
   reset: () => ExecResult;
   /** Kayıtlı durum değişikliklerinden türetilen tekrarsız olaylar (görsel, ses, haptik). */
   events: GameEventBus;
+  /** Oyuncu komutlarının sonucu (ses geri bildirimi); ekonomiyi etkilemez. */
+  commands: CommandFeed;
 };
 const Context = createContext<Session | null>(null);
 export function useAtolye() {
@@ -55,6 +58,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [log, setLog] = useState<Entry[]>([]),
     [now, setNow] = useState(Date.now);
   const [events] = useState(() => new GameEventBus());
+  const [commands] = useState(() => new CommandFeed());
   const [fatal, setFatal] = useState(false),
     [retry, setRetry] = useState(0),
     [error, setError] = useState(""),
@@ -233,6 +237,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       show(db, apply(db, cmd, g.rev, time, arg));
       setNow(time);
       setError("");
+      commands.emit({ kind: "command", cmd, ok: true });
       return { ok: true };
     } catch (e) {
       const message = e instanceof Error ? e.message : "İşlem kaydedilemedi.";
@@ -242,6 +247,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       } catch (e2) {
         fail("işlem sonrası", e2);
       }
+      commands.emit({ kind: "command", cmd, ok: false });
       return { ok: false, error: message };
     } finally {
       busy.current = false;
@@ -256,6 +262,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const r = grantReward(db, source, txId, id, time, -new Date(time).getTimezoneOffset());
       show(db, r.game);
       setNow(time);
+      commands.emit({ kind: "grant", source, ok: true, duplicate: r.duplicate });
       return { ok: true, duplicate: r.duplicate, amount: r.amount };
     } catch (e) {
       return { ok: false, error: e instanceof Error ? e.message : "Ödül verilemedi." };
@@ -280,7 +287,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events, grant, rewarded }}>
+    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events, commands, grant, rewarded }}>
       {children}
     </Context.Provider>
   );

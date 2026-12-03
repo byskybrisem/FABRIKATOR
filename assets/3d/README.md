@@ -6,7 +6,7 @@
 
 - `blender`: `scripts/blender/assets/<paket>.py` deterministik bpy betiği (Blender 5.3). Çıktı `glb/<paket>.glb` yerel derlemedir (depoda değil, `build.py` ile yeniden üretilir); çalışma zamanı paketi `src/engine/models/data/<paket>.ts` (FBM1). Önizleme `previews/<paket>.png`.
 - `procedural`: kodda üretilir (`src/engine/prefabs.ts` ürün/ham madde aileleri, `src/engine/world/district.ts` yollar, kutu yedek görünüm).
-- `synth`: sentez sesler (`scripts/make-sounds.py`, `scripts/make-factory-sounds.py`).
+- `synth`: sentez sesler (`scripts/audio/build.py`; ayrıntılı kayıt `assets/audio/manifest.json`).
 - `svg`: arayüz ikonları.
 
 ## Blender paketleri
