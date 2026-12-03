@@ -1,26 +1,37 @@
-// Mağaza vitrini: planlanan ürün modeli premium görsel dille gösterilir. Ödeme sistemi
-// açılmadığı için fiyat, satın alma, ödül ve ödeme taklidi YOKTUR; kartlar "Yakında" durumundadır.
-import { StyleSheet, View } from "react-native";
+// Mağaza: gerçek uygulama içi satın alma. Fiyat yalnız mağazadan (StoreKit/Play) gelir; kodda yoktur.
+// Mağaza yoksa (Expo Go, sürüm dışı) düğmeler kilitli ve nedeni yazılıdır. Sahte indirim, geri sayım
+// veya "son fırsat" yoktur; paket değeri oyun içi karşılığıyla dürüstçe anlatılır.
+import { useEffect } from "react";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
+import { router } from "expo-router";
 import { Screen } from "../src/design/Screen";
-import { Note, Panel, Pill, Txt } from "../src/design/components";
+import { GameButton, Note, Panel, Pill, Resource, Section, Txt } from "../src/design/components";
 import { Icon, type IconName } from "../src/design/icons";
+import { money } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
-import { t } from "../src/i18n";
+import { useAtolye } from "../src/session";
+import { useStore } from "../src/monetization/contracts";
+import { track } from "../src/monetization/analytics";
+import { entitlementIds, iapProducts, type Entitlement, type IapId, type IapProduct } from "../src/monetization/catalog";
+import { packRatio } from "../src/monetization/iap/economy";
+import { iapText, storeText as T } from "../src/monetization/iap/strings";
 
-type Item = { key: string; icon: IconName; title: string; body: string; glow: string };
-const S = t.store;
-const ITEMS: Item[] = [
-  { key: "gold", icon: "gold", title: S.premium, body: S.premiumBody, glow: color.gold },
-  { key: "starter", icon: "gift", title: S.starter, body: S.starterBody, glow: color.accent },
-  { key: "special", icon: "star", title: S.special, body: S.specialBody, glow: color.orange },
-  { key: "boosts", icon: "boost", title: S.boosts, body: S.boostsBody, glow: color.tech },
-  { key: "cosmetics", icon: "palette", title: S.cosmetics, body: S.cosmeticsBody, glow: color.good },
-  { key: "rewarded", icon: "ad", title: S.rewarded, body: S.rewardedBody, glow: color.textDim },
+const PACKS: { id: IapId; icon: IconName; glow: string }[] = [
+  { id: "cash_250k", icon: "money", glow: color.good },
+  { id: "cash_750k", icon: "money", glow: color.accent },
+  { id: "cash_2500k", icon: "gold", glow: color.gold },
+  { id: "cash_5000k", icon: "bank", glow: color.accent },
+  { id: "cash_10000k", icon: "bank", glow: color.orange },
+];
+const ADVANTAGES: { id: IapId; icon: IconName; glow: string; covers?: Entitlement }[] = [
+  { id: "premium_production", icon: "production", glow: color.tech, covers: "production" },
+  { id: "luxury_factory", icon: "factory", glow: color.gold, covers: "luxury" },
+  { id: "premium_empire", icon: "crown", glow: color.gold },
 ];
 
-function Art({ icon, glow, size = 64 }: { icon: IconName; glow: string; size?: number }) {
-  const id = "glow-" + icon;
+function Art({ icon, glow, size = 56 }: { icon: IconName; glow: string; size?: number }) {
+  const id = "store-glow-" + icon + glow.replace("#", "");
   return (
     <View style={[styles.art, { width: size, height: size }]}>
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
@@ -37,83 +48,151 @@ function Art({ icon, glow, size = 64 }: { icon: IconName; glow: string; size?: n
   );
 }
 
-const COMPARE: [string, string, string][] = [
-  ["Bütün oyun içeriği", "Açık", "Açık"],
-  ["Zorunlu reklam", "Yok", "Yok"],
-  ["Ödüllü reklam", "İsteğe bağlı", "İsteğe bağlı"],
-  ["Günlük VIP avantajı", "—", "Planlanıyor"],
-  ["Özel kozmetikler", "—", "Planlanıyor"],
-];
+const pct = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+/** Paketin oyun içi karşılığı: gerçek yatırım kalemleri toplamına göre, abartısız. */
+function valueLine(cash: number) {
+  const ratio = packRatio(cash);
+  return ratio >= 1.5 ? T.valueOver(pct.format(ratio)) : T.valueOf(Math.round(ratio * 100));
+}
 
 export default function Store() {
+  const { g } = useAtolye();
+  const store = useStore();
+  useEffect(() => track("store_visit", {}), []);
+
+  const working = store.status === "purchasing" || store.status === "restoring";
+  const ownedAll = (p: IapProduct) => p.kind === "nonConsumable" && p.entitlements.every((e) => g.owned.includes(e));
+  const empire = g.owned.includes("empire");
+
+  /** Düğmenin kilit nedeni (boş = satın alınabilir). */
+  const why = (id: IapId): string | undefined => {
+    if (!store.available) return store.message || iapText.noStoreNative;
+    if (!store.prices[id]) return iapText.priceLoading + ". " + iapText.priceMissing;
+    if (working || store.status === "loading") return iapText.busy;
+    return undefined;
+  };
+  const confirm = (id: IapId) => {
+    const p = iapProducts[id];
+    Alert.alert(
+      iapText.confirmTitle,
+      `${p.name}\n${p.description}\n\n${T.price}: ${store.prices[id]}\n${p.kind === "consumable" ? T.confirmConsumable : T.confirmPermanent}`,
+      [
+        { text: iapText.cancel, style: "cancel" },
+        { text: iapText.confirmBuy, onPress: () => void store.buy(id) },
+      ],
+    );
+    return "dialog" as const;
+  };
+  const buyButton = (id: IapId) => (
+    <GameButton
+      testID={"store-buy-" + id}
+      label={T.buy}
+      sub={store.prices[id] ?? iapText.priceLoading}
+      variant={iapProducts[id].kind === "nonConsumable" ? "premium" : "primary"}
+      size="md"
+      icon="store"
+      locked={why(id)}
+      onPress={() => confirm(id)}
+    />
+  );
+
+  const state = store.available ? (working ? "work" : "ok") : store.status === "loading" ? "load" : "off";
   return (
-    <Screen title={S.title} overline="Premium" testID="screen-store">
-      <Panel kind="gold" overline="Durum" title={S.banner} icon="info" testID="store-banner">
-        <Txt variant="small" color={color.textDim}>{S.bannerBody}</Txt>
+    <Screen title={T.title} overline={T.overline} testID="screen-store">
+      <Panel kind={state === "off" ? "danger" : "gold"} overline={T.status} title={state === "ok" ? T.connected : state === "off" ? T.unavailable : state === "work" ? T.working : T.connecting} icon="store" testID="store-status">
+        <View style={styles.statusRow}>
+          <Resource icon="money" value={money(g.cash)} label={T.balance} tone="gold" />
+          {working || state === "load" ? <ActivityIndicator color={color.accent} accessibilityLabel={T.working} /> : null}
+        </View>
+        {store.message ? (
+          <Txt variant="small" color={state === "off" ? color.bad : color.textDim} accessibilityLiveRegion="polite" testID="store-message">
+            {store.message}
+          </Txt>
+        ) : null}
+        {g.owned.length ? (
+          <View style={styles.badges}>
+            {entitlementIds
+              .filter((e) => g.owned.includes(e))
+              .map((e) => (
+                <Pill key={e} tone="gold" icon="check" text={e === "production" ? "Premium Üretim" : e === "luxury" ? "Lüks Fabrika" : "Premium İmparatorluk"} />
+              ))}
+          </View>
+        ) : null}
       </Panel>
 
-      <View style={styles.vip}>
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none">
-          <Defs>
-            <RadialGradient id="vip-bg" cx="85%" cy="0%" r="95%">
-              <Stop offset="0" stopColor={color.gold} stopOpacity="0.35" />
-              <Stop offset="1" stopColor={color.bg} stopOpacity="0" />
-            </RadialGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#vip-bg)" />
-        </Svg>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-          <Art icon="crown" glow={color.gold} size={76} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Pill text={t.common.soon} tone="gold" icon="time" />
-            <Txt variant="h1" color={color.gold}>{S.vip}</Txt>
-            <Txt variant="small" color={color.textDim}>{S.vipBody}</Txt>
-          </View>
-        </View>
-        <View style={styles.table} accessible accessibilityLabel={S.compare}>
-          <View style={[styles.tr, styles.th]}>
-            <Txt variant="micro" color={color.muted} style={{ flex: 1.6 }}>{S.compare.toLocaleUpperCase("tr-TR")}</Txt>
-            <Txt variant="micro" color={color.textDim} style={styles.td}>{S.free.toLocaleUpperCase("tr-TR")}</Txt>
-            <Txt variant="micro" color={color.gold} style={styles.td}>{S.vipShort}</Txt>
-          </View>
-          {COMPARE.map(([k, a, b], i) => (
-            <View key={k} style={[styles.tr, i === COMPARE.length - 1 && { borderBottomWidth: 0 }]}>
-              <Txt variant="small" color={color.textDim} style={{ flex: 1.6 }}>{k}</Txt>
-              <Txt variant="small" color={color.text} style={styles.td}>{a}</Txt>
-              <Txt variant="small" color={b === "Planlanıyor" ? color.gold : color.text} style={styles.td}>{b}</Txt>
+      <Section title={T.packs} hint={T.packsHint} />
+      <View style={styles.grid}>
+        {PACKS.map(({ id, icon, glow }) => {
+          const p = iapProducts[id];
+          return (
+            <View key={id} style={styles.card} testID={"store-pack-" + id}>
+              <Art icon={icon} glow={glow} />
+              <Txt variant="h3" numberOfLines={2}>{p.name}</Txt>
+              <Txt variant="number" color={color.gold} style={styles.num} numberOfLines={1} adjustsFontSizeToFit>
+                {money(p.cash)}
+              </Txt>
+              <Txt variant="small" color={color.muted}>
+                {T.value}: {valueLine(p.cash)}.
+              </Txt>
+              <Txt variant="micro" color={color.faint}>{T.noSkip}</Txt>
+              <View style={{ marginTop: "auto", paddingTop: space.sm }}>{buyButton(id)}</View>
             </View>
-          ))}
-        </View>
-        <View style={{ flexDirection: "row", gap: space.sm }}>
-          <View style={styles.plan}>
-            <Txt variant="label" color={color.text}>Aylık VIP</Txt>
-            <Txt variant="small" color={color.muted}>{S.notAvailable}</Txt>
-          </View>
-          <View style={styles.plan}>
-            <Txt variant="label" color={color.text}>Yıllık VIP</Txt>
-            <Txt variant="small" color={color.muted}>{S.notAvailable}</Txt>
-          </View>
-          <View style={styles.plan}>
-            <Txt variant="label" color={color.text}>{S.lifetime}</Txt>
-            <Txt variant="small" color={color.muted}>{S.notAvailable}</Txt>
-          </View>
-        </View>
+          );
+        })}
       </View>
 
-      <View style={styles.grid}>
-        {ITEMS.map((it) => (
-          <View key={it.key} style={styles.card} accessible accessibilityLabel={it.title + ", " + t.common.soon + ". " + it.body}>
-            <Art icon={it.icon} glow={it.glow} />
-            <Txt variant="h3" numberOfLines={2}>{it.title}</Txt>
-            <Txt variant="small" color={color.muted} numberOfLines={3}>{it.body}</Txt>
-            <View style={styles.soon}>
-              <Icon name="lock" size={14} color={color.muted} />
-              <Txt variant="label" color={color.muted}>{t.common.soon}</Txt>
+      <Section title={T.advantages} hint={T.advantagesHint} />
+      <View style={{ gap: space.sm }}>
+        {ADVANTAGES.map(({ id, icon, glow, covers }) => {
+          const p = iapProducts[id];
+          const owned = ownedAll(p);
+          const included = !owned && covers !== undefined && empire;
+          return (
+            <View key={id} style={styles.row} testID={"store-adv-" + id}>
+              <Art icon={icon} glow={glow} size={64} />
+              <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
+                <Txt variant="h3" numberOfLines={2}>{p.name}</Txt>
+                <Txt variant="small" color={color.muted}>{p.description}</Txt>
+                {owned ? (
+                  <View style={{ flexDirection: "row" }}>
+                    <Pill tone="good" icon="check" text={iapText.owned} />
+                  </View>
+                ) : included ? (
+                  <View style={{ flexDirection: "row" }}>
+                    <Pill tone="good" icon="check" text={iapText.covered} />
+                  </View>
+                ) : (
+                  <View style={{ paddingTop: space.xs }}>{buyButton(id)}</View>
+                )}
+              </View>
             </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
-      <Note>{S.model}</Note>
+
+      <GameButton
+        testID="store-restore"
+        label={T.restore}
+        sub={T.restoreSub}
+        variant="secondary"
+        size="md"
+        icon="unlock"
+        locked={store.available ? (working || store.status === "loading" ? iapText.busy : undefined) : store.message || iapText.noStoreNative}
+        onPress={() => {
+          void store.restore();
+          return "dialog";
+        }}
+      />
+      <Note>{T.restoreNote}</Note>
+
+      <Panel kind="inset" overline={T.legalTitle} icon="shield" testID="store-legal">
+        {T.legal.map((line) => (
+          <Note key={line}>{line}</Note>
+        ))}
+        <Pressable accessibilityRole="link" accessibilityLabel={T.privacy} hitSlop={8} onPress={() => router.navigate("/gizlilik" as never)}>
+          <Txt variant="label" color={color.accent}>{T.privacy}</Txt>
+        </Pressable>
+      </Panel>
     </Screen>
   );
 }
@@ -128,32 +207,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  vip: {
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: "rgba(244,206,91,0.55)",
-    backgroundColor: color.surface,
-    overflow: "hidden",
-  },
-  table: { borderRadius: radius.sm, borderWidth: 1, borderColor: color.line, backgroundColor: "rgba(7,11,18,0.5)" },
-  tr: { flexDirection: "row", alignItems: "center", paddingVertical: 8, paddingHorizontal: space.md, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.line },
-  th: { backgroundColor: "rgba(255,255,255,0.03)" },
-  td: { flex: 1, textAlign: "center" },
-  plan: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
-    paddingVertical: space.md,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: color.lineHi,
-  },
+  statusRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md },
+  badges: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   card: {
-    flexBasis: "48%",
+    flexBasis: "47%",
     flexGrow: 1,
     gap: 6,
     padding: space.md,
@@ -162,11 +220,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.line,
   },
-  soon: {
+  num: { fontVariant: ["tabular-nums"] },
+  row: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginTop: "auto",
-    paddingTop: space.sm,
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: color.line,
   },
 });

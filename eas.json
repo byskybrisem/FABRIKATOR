@@ -16,6 +16,11 @@
     "production": {
       "ios": {
         "autoIncrement": true
+      },
+      "environment": "production",
+      "env": {
+        "ADMOB_IOS_APP_ID": "ca-app-pub-9601930001788206~2024607966",
+        "EXPO_PUBLIC_ADMOB_IOS_REWARDED": "ca-app-pub-9601930001788206/4380354744"
       }
     },
     "production-local-creds": {
@@ -24,6 +29,18 @@
     },
     "simulator": {
       "extends": "development"
+    },
+    "testflight": {
+      "extends": "production",
+      "env": {
+        "EXPO_PUBLIC_ADMOB_FORCE_TEST": "1"
+      }
+    },
+    "testflight-local-creds": {
+      "extends": "production-local-creds",
+      "env": {
+        "EXPO_PUBLIC_ADMOB_FORCE_TEST": "1"
+      }
     }
   },
   "submit": {

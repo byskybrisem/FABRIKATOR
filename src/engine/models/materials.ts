@@ -16,6 +16,7 @@ import {
   type Material,
 } from "three";
 import type { AssetManager } from "../assets.ts";
+import type { LuxuryStyle } from "../luxury.ts";
 import type { MaterialClass } from "./format.ts";
 
 type Spec = { metal: number; rough: number; normal: number; detail: Detail };
@@ -127,4 +128,22 @@ export function classMaterial(assets: AssetManager, cls: MaterialClass, q: Mater
 export function lampMaterial(assets: AssetManager, tone: "red" | "amber" | "green" | "blue" | "white" | "orange") {
   const hex = { red: "#ff3b30", amber: "#ffab2e", green: "#38d66b", blue: "#3aa0ff", white: "#fff4d6", orange: "#ff7a2a" }[tone];
   return assets.material("lamp:" + tone, () => new MeshBasicMaterial({ color: new Color(hex), toneMapped: false }));
+}
+
+/**
+ * Lüks görünüm: "metal" sınıfı (makine çerçevesi, korkuluk, direk) pirinç tonuna çekilir veya
+ * eski haline döner. Paylaşılan tek materyalin parametreleri yerinde değişir: yeni materyal,
+ * shader derlemesi veya çizim çağrısı eklenmez; sonradan yüklenen sektör paketleri de aynı
+ * (güncel) materyali kullanır.
+ */
+export function applyLuxuryMetal(assets: AssetManager, q: MaterialQuality, style: LuxuryStyle) {
+  const m = classMaterial(assets, "metal", q) as MeshStandardMaterial | MeshLambertMaterial;
+  const spec = CLASS_SPECS.metal;
+  const b = style.on ? style.brass : null;
+  m.color.set(b ? b.color : "#ffffff");
+  m.emissive.set(b ? b.emissive : "#000000");
+  if ("metalness" in m) {
+    m.metalness = b ? b.metalness : spec.metal;
+    m.roughness = b ? b.roughness : spec.rough;
+  }
 }

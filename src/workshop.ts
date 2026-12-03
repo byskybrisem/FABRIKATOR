@@ -1,4 +1,7 @@
 import { milestones, rewardTotal, type Milestone } from "./milestones.ts";
+import { applyGrant, rollRewards, scaleSpan, speedBps, validateRewards } from "./monetization/grant.ts";
+import { initialRewards, type Rewards } from "./monetization/rewards.ts";
+import type { Entitlement } from "./monetization/catalog.ts";
 import { issuers, symbols, shareQuote, bookValue, floatShares, validateHoldings, type Portfolio, type SymbolId } from "./exchange.ts";
 import { sectors, sectorIds, emptyPlant, capacity, industryMarket, shiftCost, shiftTime, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
 import {
@@ -65,6 +68,7 @@ export type Command =
   | "deliver"
   | "finish"
   | "reward"
+  | "grant"
   | "shareBuy" | "shareSell"
   | "plantBuy" | "plantStart" | "plantFinish" | "plantSell" | "plantResearch" | "plantService"
   | "payroll"
@@ -85,6 +89,8 @@ export type Arg = {
   loan?: LoanKind;
   /** Oyuncunun onayladığı toplam geri ödeme; koşullar değiştiyse işlem reddedilir. */
   quote?: number;
+  /** "grant" komutu: cihazın saat dilimi (dakika). Yerel gün sınırı için. */
+  tz?: number;
 };
 export type Loan = {
   id: string;
@@ -121,6 +127,14 @@ export type Offer = {
 export type Order = Omit<Offer, "ceiling"> & { reserved: number };
 
 export type Game = {
+  /** Satın alma, günlük ve reklam ödülleriyle eklenen toplam sanal para (kuruş). Kâr sayılmaz. */
+  grants: number;
+  /** Kalıcı satın alma avantajları (premium üretim, lüks fabrika, imparatorluk). */
+  owned: Entitlement[];
+  /** Günlük ödül, görev ve reklam sınırı durumu. */
+  rewards: Rewards;
+  /** Süren iş/partinin hız çarpanı (baz puan); "main" = atölye hattı, diğerleri sektör kimliği. */
+  pace: Record<string, number>;
   claimed: Milestone[];
   portfolio: Portfolio;
   tradingIncome: number;
@@ -190,6 +204,10 @@ const materialIds = Object.keys(materials) as MaterialId[];
 
 export function initial(now: number): Game {
   const g: Game = {
+    grants: 0,
+    owned: [],
+    rewards: initialRewards(),
+    pace: {},
     claimed: [],
     portfolio: {},
     tradingIncome: 0,
@@ -254,7 +272,7 @@ export const profit = (g: Game) =>
 /** Toplam kredi borcu (kalan anapara + eklenen gecikme bedelleri). */
 export const debt = (g: Game) => g.loans.reduce((s, l) => s + l.balance, 0);
 /** Özkaynak: başlangıç sermayesi + birikmiş net kâr. */
-export const equity = (g: Game) => CAPITAL + profit(g);
+export const equity = (g: Game) => CAPITAL + profit(g) + g.grants;
 export const day = (g: Game, now: number) =>
   1 + Math.floor((Math.max(g.last, now) - g.born) / DAY);
 
@@ -454,6 +472,13 @@ export function upgradeGame(raw: unknown): Game {
     g.dividends = 0;
   }
   if (g.claimed === undefined) g.claimed = [];
+  if (g.grants === undefined) {
+    // Gelir paketi öncesi kayıt: dış kaynaklı para yok, avantaj yok, ödül sayaçları sıfır.
+    g.grants = 0;
+    g.owned = [];
+    g.rewards = initialRewards();
+    g.pace = {};
+  }
   return g as Game;
 }
 
@@ -500,6 +525,7 @@ export function validate(g: Game) {
   for (const key of scalars) if (!int(g[key])) bad();
   if (!Array.isArray(g.claimed) || new Set(g.claimed).size !== g.claimed.length ||
       g.claimed.some(id => !Object.hasOwn(milestones,id) || milestones[id].progress(g) < milestones[id].goal)) bad();
+  validateRewards(g);
   validateLoans(g);
   validatePlants(g.plants);
   validateHoldings(g.portfolio);
@@ -585,7 +611,7 @@ export function validate(g: Game) {
     !!g.job !== !!g.wip ||
     g.bankDay > day(g, g.last) ||
     g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment !==
-      CAPITAL + profit(g) + debt(g)
+      CAPITAL + profit(g) + debt(g) + g.grants
   )
     bad("Atölye kaydındaki bakiye veya stok doğrulanamadı.");
 }
@@ -658,7 +684,7 @@ export function credit(g: Game) {
 export function creditLimit(g: Game) {
   const { score } = credit(g);
   if (score < MIN_SCORE || g.loans.some((l) => l.missed > 0)) return 0;
-  const room = Math.floor((equity(g) * (score - 300)) / 1000) - debt(g);
+  const room = Math.floor(((CAPITAL + profit(g)) * (score - 300)) / 1000) - debt(g);
   return Math.max(0, Math.floor(room / 100000) * 100000);
 }
 /** Kredi teklifi: nota göre faiz, toplam geri ödeme ve ilk taksit. */
@@ -857,6 +883,7 @@ export function advance(
     id,
     loan,
     quote,
+    tz,
   } = typeof arg === "number" ? { qty: arg } : arg;
   need(Object.hasOwn(catalog, product), "Geçersiz ürün.");
   const p = catalog[product];
@@ -867,11 +894,13 @@ export function advance(
     goods: { ...previous.goods },
     taken: { ...previous.taken },
     loans: previous.loans.map((l) => ({ ...l })),
+    pace: { ...previous.pace },
     last: Math.max(now, previous.last),
     rev: previous.rev + 1,
   };
   for (const m of materialIds) g.materials[m] = { ...g.materials[m] };
   for (const k of products) g.goods[k] = { ...g.goods[k] };
+  rollRewards(g);
   const today = day(g, g.last);
   if (g.marketDay !== today) {
     g.marketDay = today;
@@ -887,6 +916,10 @@ export function advance(
   }
   const q = market(g, g.last, product);
   switch (cmd) {
+    case "grant": {
+      applyGrant(g, id, tz);
+      break;
+    }
     case "reward": {
       need(id && Object.hasOwn(milestones,id), "Görev bulunamadı.");
       const mission = id as Milestone;
@@ -926,14 +959,23 @@ export function advance(
         if (!previousPlant?.ready || previousPlant.ready > g.last) continue;
         const plant = { ...previousPlant };
         while (plant.queue && plant.ready <= g.last) {
-          plant.wear++;
+          // Verimlilik bonusu penceresinde biten parti makineyi aşındırmaz.
+          if (plant.ready > g.rewards.effUntil) plant.wear++;
           plant.cycles++;
           // One rejected unit at high wear. The batch cost stays with the good units.
           plant.qty += sectors[id].batch - (plant.wear >= 8 ? 1 : 0);
           plant.cost += shiftCost(id);
           plant.wip -= shiftCost(id);
           plant.queue--;
-          plant.ready = plant.queue ? plant.ready + shiftTime(id, plant) : 0;
+          if (plant.queue) {
+            const bps = speedBps(g, plant.ready);
+            plant.ready += scaleSpan(shiftTime(id, plant), bps);
+            if (bps !== 10_000) g.pace = { ...g.pace, [id]: bps };
+            else delete g.pace[id];
+          } else {
+            plant.ready = 0;
+            delete g.pace[id];
+          }
         }
         g.plants[id] = plant;
         completed = true;
@@ -968,7 +1010,10 @@ export function advance(
         g.cash -= expense;
         plant.wip = expense;
         plant.queue = qty;
-        plant.ready = g.last + shiftTime(sector, plant);
+        const bps = speedBps(g, g.last);
+        plant.ready = g.last + scaleSpan(shiftTime(sector, plant), bps);
+        if (bps !== 10_000) g.pace = { ...g.pace, [sector]: bps };
+        else delete g.pace[sector];
       } else if (cmd === "plantSell") {
         const market = industryMarket(sector, plant, today);
         need(Number.isSafeInteger(qty) && qty >= 1 && qty <= Math.min(plant.qty, market.demand), "Stok veya günlük talep yetersiz.");
@@ -1112,7 +1157,10 @@ export function advance(
       g.wip = used + expense;
       g.job = qty * p.batch;
       g.jobProduct = product;
-      g.ready = g.last + cycle(g.level, qty, g.workers, product);
+      const bps = speedBps(g, g.last);
+      g.ready = g.last + scaleSpan(cycle(g.level, qty, g.workers, product), bps);
+      if (bps !== 10_000) g.pace.main = bps;
+      else delete g.pace.main;
       break;
     }
     case "finish": {
@@ -1127,6 +1175,7 @@ export function advance(
       g.job = 0;
       g.jobProduct = "";
       g.ready = 0;
+      delete g.pace.main;
       break;
     }
     case "sell": {

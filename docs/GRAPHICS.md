@@ -94,6 +94,38 @@ Animasyon sözlüğü (`src/engine/models/motion.ts`, `scripts/blender/README.md
 
 Kare hızı: konteyner ve CI yazılım GL'dir (SwiftShader). Telefon GPU'sunda ölçüm yapılmadı; 30/60 fps hedefleri doğrulanmış sayılmaz. Ölçümler `QA_REPORT.md`.
 
+## Lüks Fabrika görünümü (satın alınabilir, kozmetik)
+
+`FactorySnapshot.luxury` kayıttaki `owned` listesinde `"luxury"` varsa açıktır (`luxuryOf`; alan yok/bozuksa kapalı). Sahne yalnız `snapshot` okur; ekonomiye yazmaz, oynanışı ve hızı değiştirmez. Yeni GLB/Blender varlığı yoktur: her şey çalışma zamanında prosedürel geometri, `DataTexture` ve malzeme parametresiyle kurulur.
+
+![Normal ve lüks karşılaştırma](images/world/luxury-compare.jpg)
+
+*Görüntü: yerel yazılım GL (SwiftShader) ile HIGH profil; gerçek cihaz görüntüsü değildir.*
+
+| Öğe | Uygulama | Maliyet |
+|---|---|---|
+| Pirinç makine ve donanım | `metal` sınıfı materyalinin rengi/metalik/pürüzlülüğü yerinde değişir (`applyLuxuryMetal`): makine çerçevesi, korkuluk, sokak lambası direkleri | yeni materyal/çizim çağrısı yok |
+| Parlatılmış zemin | atölye zemininin üstüne mermer dama (krem/koyu, altın derz), PBR'de pürüzlülük 0,1 / metalik 0,4; eski sarı yürüme yolu altına dönüşür | 1 çizim |
+| Altın şeritler | korniş, lambri çıtası (sarmal kapıda kesilir), köşe pilastrı, zemin çerçevesi ve eşik | 1 çizim (birleşik, köşe rengi) |
+| Premium tabela ve flamalar | koyu panel, altın çerçeve, dişli amblem; "FABRİKATÖR" piksel yazısı; arka duvarda iki asılı flama | tabela yazısı 1 çizim |
+| Işıma şeritleri | korniş, tabela ve flama çubukları altında MeshBasic ışıma (ışık kaynağı değil) | 1 çizim (yalnız MEDIUM/HIGH) |
+| Altın anahtar ışık | anahtar ışık ve hemisfer rengi sıcak altına karışır; gece ay ışığına yerini bırakır (`keyTintMix`) | sıfır |
+| Vurgu lambaları | tabela önü ve zemin üstünde en fazla 2 gölgesiz PointLight | yalnız HIGH (`extraLights`) |
+
+Kalite katmanları (`luxuryStyle(luxury, tier)`, saf işlev, `src/engine/luxury.ts`):
+
+| Katman | Davranış |
+|---|---|
+| LOW | yalnız renk ve doku farkı: pirinç tonu, dama zemin (Lambert), altın ışık tonu. Yansıma, ışıma şeridi ve ek ışık **kapalı** (süs: 3 çizim) |
+| MEDIUM | + parlatılmış metalik zemin, metalik pirinç, ışıma şeritleri (süs: 4 çizim), ek ışık yok |
+| HIGH | + en fazla 2 vurgu lambası |
+
+Bütçe: süsler en fazla `MAX_DECOR_DRAWS` (4) çizim çağrısı, ek ışık en fazla `MAX_ACCENT_LIGHTS` (2); süsler gölge atmaz. Lüks yokken süs hiç kurulmaz (bellek/çizim maliyeti sıfır).
+
+Yaşam döngüsü: `FactoryScene.apply` bayrak değişince `setLuxury` ile sahneyi yeniden kurmadan açar/kapatır. Kapanışta süsler (`LuxuryDecor.dispose`) geometri, doku ve materyaliyle bırakılır, metal materyali ve ışık eski haline döner; vurgu lambaları `visible = false` olur (ışık sayısına girmez). Açılış/kapanışta ışık sayısı değiştiği için shader bir kez yeniden derlenir (satın alma anında tek seferlik). Sahne boştayken uyuma korunur (süsler animasyon istemez). Uygulanan doğrulama: `tests/engine.test.mjs` (bayrak, saf parametre seçimi, bütçe, aç/kapat, sızıntı) ve yerel `npm run test:scene` harness'inde `?luxury=1` + `__scene.setLuxury()` ile aç/kapat sonrası GPU geometri/doku sayıları başlangıçla birebir aynıdır.
+
+Not: Sektör fabrikalarına altın şerit/süs eklenmedi; yalnız atölye (ana fabrika) süslenir, sektör makinelerinin metal kısımları pirinç tonu alır. Süsler atölye duvarlarının iç yüzüne (arka z = -7, sol x = -7) göre yerleşir; Blender kabuğu ve yedek prosedürel kabuk aynı yerleşimi paylaşır. Yedek prosedürel makine (`MachineRenderer`) pirinç tonu almaz.
+
 ## Yeni ürün, makine, sektör
 
 - Ürün: `src/engine/prefabs.ts` `PREFABS` satırı veya `FAMILIES` ailesi (`familyPrefab(aile, kimlik)`: aynı kimlik her cihazda aynı model). Küçük görsel: `scene-harness/thumbs.ts` + `node scripts/render-thumbs.mjs`.

@@ -184,6 +184,7 @@ const stat = (label: string, value: string, sub = "", tone: Tone | "" = "") =>
 const badge = (text: string, tone: Tone) =>
   '<b class="badge ' + tone + '">' + text + "</b>";
 const names: Record<Command | "opening", string> = {
+  grant: "Ödül / satın alma",
   plantBuy: "Fabrika yatırımı",
   plantFinish: "Sanayi üretimi tamamlandı",
   plantStart: "Vardiya ve malzeme",

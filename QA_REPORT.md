@@ -82,3 +82,10 @@ Doğrulanamayan: fiziksel iPhone'da çizim, pil tüketimi ve ısınma; imzalı A
 - Main 366e977 ile birleştirilen adayda lint uyarısız, TypeScript ve 46/46 test başarılı. Dört stratejiyle 10.000 ekonomi simülasyonu 3.622.829 durum geçişini doğruladı. iOS ve Android JS paketleri üretildi. Birleştirme sırasında web regresyonları Chromium 21/21 ve WebKit 21/21, Expo Doctor 20/20 geçti. Son main güncellemesi yalnız mobil arayüzü değiştirdi. Şirketim menüsü için gerçek iOS simülatörü sonucu PR kontrolünde izleniyor.
 
 - 3893d47 simülatör kaydında "Ana Panel" doğrulaması geçti, ilk ekran görüntüsünde Maestro yol denetimi başarısız oldu. Düzeltme sonrasında yerelde akıştaki üç dosya adı, kabuk sözdizimi, lint, TypeScript ve 46/46 test doğrulandı. Doğrudan simülatör kanıtı yeni CI koşusundan bekleniyor. [Önceki iOS koşusu](https://github.com/byskybrisem/FABRIKATOR/actions/runs/46490611698)
+
+
+## Gelir güncellemesi (monetization)
+
+- `npm test` 216/216, `tsc`, `eslint`, `expo-doctor` 20/20, `expo export` (iOS+Android) ve `expo prebuild` (iOS+Android; Info.plist/Manifest'te AdMob, ATT, SKAdNetwork) geçti. `npm run test:balance` ekonomi değişmezi (`varlık − borç = özkaynak`) `grants` ile korunuyor.
+- Mantık Node testleriyle doğrulandı: ödül defteri/idempotency, günlük/reklam sınırları, JWS zinciri (üretilmiş test zinciri + gerçek Apple Root G3 parmak izi), satın alma akış sırası, reklam kapısı, analitik KPI, bildirim zamanlama.
+- Cihazda/simülatörde DOĞRULANMADI: StoreKit/Play, AdMob, bildirimler, mağaza ve lüks görünümün görseli. Bkz. `docs/monetization/SANDBOX_TEST_PLAN.md`.

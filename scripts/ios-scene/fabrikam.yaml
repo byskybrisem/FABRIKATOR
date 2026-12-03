@@ -146,6 +146,11 @@ appId: com.fabrikator.oyun
 - takeScreenshot: gorevler
 - tapOn:
     id: "tab-magaza"
+# Gerçek mağaza ekranı (fiyatlar simülatörde StoreKit olmadan gelmez; paketler yine görünür).
+- extendedWaitUntil:
+    visible:
+      id: "screen-store"
+    timeout: 30000
 - takeScreenshot: magaza
 - tapOn:
     id: "tab-sirket"

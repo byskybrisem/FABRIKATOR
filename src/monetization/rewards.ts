@@ -1,0 +1,86 @@
+// Ücretsiz ödül kuralları (giriş serisi, günlük paket, görevler, ödüllü reklam sınırları).
+// Saf veri ve fonksiyonlar: motor (workshop.ts) ve testler kullanır. Tutarlar kuruştur.
+const TL = 100;
+const MIN = 60_000;
+export const DAY_MS = 86_400_000;
+
+/** 7 günlük giriş serisi; 7. günden sonra başa döner. */
+export const LOGIN_REWARDS = [1000, 1500, 2000, 2500, 3000, 4000, 8000].map((v) => v * TL);
+export const FREE_PACK = 3000 * TL;
+
+export type TaskId = "sell" | "deliver" | "batch";
+export type Counters = { sold: number; delivered: number; cycles: number };
+export const dailyTasks: Record<TaskId, { name: string; detail: string; goal: number; reward: number; key: keyof Counters }> = {
+  sell: { name: "Günlük satış", detail: "Bugün 20 ürün sat.", goal: 20, reward: 2000 * TL, key: "sold" },
+  deliver: { name: "Günlük teslimat", detail: "Bugün 1 müşteri siparişi teslim et.", goal: 1, reward: 3000 * TL, key: "delivered" },
+  batch: { name: "Sanayi vardiyası", detail: "Bugün sanayi hatlarında 2 parti tamamla.", goal: 2, reward: 2000 * TL, key: "cycles" },
+};
+export const taskIds = Object.keys(dailyTasks) as TaskId[];
+
+export type AdKind = "coin" | "double" | "taskBonus" | "boost" | "speedup" | "efficiency";
+/** Günlük sınırlar ve değerler. `cap`: bir yerel günde en fazla kaç ödül. */
+export const adRules: Record<AdKind, { cap: number; amount?: number; minutes?: number; bps?: number; label: string; detail: string }> = {
+  coin: { cap: 2, amount: 3000 * TL, label: "Ücretsiz sermaye", detail: "Reklam izle, 3.000 sanal TL kazan." },
+  double: { cap: 1, label: "Günlük ödülü ikiye katla", detail: "Bugünkü giriş ödülünü bir kez daha al." },
+  taskBonus: { cap: 1, label: "Ek görev ödülü", detail: "Bugün aldığın görev ödüllerinin yarısı kadar ek ödül." },
+  boost: { cap: 2, minutes: 30, bps: 3000, label: "Üretim bonusu", detail: "30 dakika boyunca üretim %30 daha hızlı başlar." },
+  speedup: { cap: 3, label: "Üretimi hızlandır", detail: "Süren işlerin kalan süresini yarıya indir." },
+  efficiency: { cap: 2, minutes: 30, label: "Makine verimliliği", detail: "30 dakika boyunca biten sanayi partileri makineyi aşındırmaz." },
+};
+export const adKinds = Object.keys(adRules) as AdKind[];
+/** Bütün ödüllü reklam türleri için günlük toplam üst sınır. */
+export const AD_DAILY_TOTAL = 8;
+/** İki ödül arası en az süre (ms): art arda tetiklemeyi engeller. */
+export const AD_MIN_GAP = 20_000;
+/** Üretim bonusu en fazla bu kadar süre biriktirilir. */
+export const BOOST_MAX_MS = 60 * MIN;
+
+export type Rewards = {
+  /** Cihaz saat dilimi (dakika, UTC'den ileri +). Yerel gün sınırı için. */
+  tz: number;
+  /** Sayaçların ait olduğu yerel gün (epoch gün). */
+  day: number;
+  /** Son giriş ödülü günü ve seri (1–7). */
+  loginDay: number;
+  streak: number;
+  /** Bugün: günlük paket alındı mı, giriş ödülü ikiye katlandı mı (0/1). */
+  free: number;
+  doubled: number;
+  /** Bugünkü ödüllü reklam sayısı (tür bazında) ve son ödül zamanı. */
+  ads: Partial<Record<AdKind, number>>;
+  lastAdAt: number;
+  /** Bugün alınan görev ödülleri ve gün başı sayaçları. */
+  tasks: TaskId[];
+  base: Counters;
+  /** Geçici bonuslar: bitiş zamanı (ms). */
+  boostUntil: number;
+  effUntil: number;
+};
+
+export const initialRewards = (): Rewards => ({
+  tz: 0,
+  day: 0,
+  loginDay: 0,
+  streak: 0,
+  free: 0,
+  doubled: 0,
+  ads: {},
+  lastAdAt: 0,
+  tasks: [],
+  base: { sold: 0, delivered: 0, cycles: 0 },
+  boostUntil: 0,
+  effUntil: 0,
+});
+
+/** Yerel takvim günü numarası (epoch günü, cihaz saat dilimiyle). */
+export const localDay = (at: number, tz: number) => Math.floor((at + tz * MIN) / DAY_MS);
+export const adCount = (r: Rewards) => Object.values(r.ads).reduce((s, n) => s + (n ?? 0), 0);
+
+/** Giriş ödülü: bugünkü seri gününe göre tutar (henüz alınmadıysa sıradaki). */
+export function nextLogin(r: Rewards, today: number) {
+  const claimedToday = r.loginDay === today;
+  const streak = claimedToday ? r.streak : r.loginDay === today - 1 ? (r.streak % LOGIN_REWARDS.length) + 1 : 1;
+  return { claimedToday, streak, amount: LOGIN_REWARDS[streak - 1] };
+}
+/** Bu reklam türünden bugün kaç hak kaldı. */
+export const adLeft = (r: Rewards, kind: AdKind) => Math.max(0, adRules[kind].cap - (r.ads[kind] ?? 0));

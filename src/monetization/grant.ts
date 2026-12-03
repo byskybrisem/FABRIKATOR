@@ -1,0 +1,188 @@
+// Dışarıdan gelen ödüller ("grant" komutu): satın alma, günlük ödüller, ödüllü reklam.
+// advance() içinde çalışır; tek bir yerde `grants` sayacı artar, böylece kasa değişimi her zaman
+// kayıt doğrulamasındaki bakiye değişmeziyle (kasa + varlıklar = sermaye + kâr + borç + grants)
+// eşleşir. Satın alma kimliği (idempotency) store.ts'deki deftere bağlıdır.
+import type { Game } from "../workshop.ts";
+import {
+  adCount,
+  adLeft,
+  adRules,
+  AD_DAILY_TOTAL,
+  AD_MIN_GAP,
+  BOOST_MAX_MS,
+  dailyTasks,
+  FREE_PACK,
+  LOGIN_REWARDS,
+  localDay,
+  nextLogin,
+  taskIds,
+  type AdKind,
+  type Counters,
+  type Rewards,
+  type TaskId,
+} from "./rewards.ts";
+import { entitlementIds, iapProducts, isIapId, PREMIUM_SPEED_BPS, type Entitlement } from "./catalog.ts";
+
+const MIN = 60_000;
+const fail = (message: string): never => {
+  throw new Error(message);
+};
+
+export const counters = (g: Pick<Game, "sold" | "delivered" | "plants">): Counters => ({
+  sold: g.sold,
+  delivered: g.delivered,
+  cycles: Object.values(g.plants).reduce((s, p) => s + (p?.cycles ?? 0), 0),
+});
+
+/** Üretim hızı (baz puan, 10000 = normal): premium kalıcı avantaj + süreli reklam bonusu. */
+export function speedBps(g: Pick<Game, "owned" | "rewards">, at: number) {
+  let bps = 10_000;
+  if (g.owned.includes("production")) bps += PREMIUM_SPEED_BPS;
+  if (at < g.rewards.boostUntil) bps += adRules.boost.bps ?? 0;
+  return bps;
+}
+/** `span` ms'lik işin hızlandırılmış süresi. */
+export const scaleSpan = (span: number, bps: number) => Math.ceil((span * 10_000) / bps);
+
+/** Yerel gün değiştiyse günlük sayaçları sıfırlar (kopya üzerinde). Her komutta çağrılır. */
+export function rollRewards(g: Game) {
+  const r = g.rewards;
+  const today = localDay(g.last, r.tz);
+  if (r.day >= today) return;
+  g.rewards = { ...r, day: today, free: 0, doubled: 0, ads: {}, tasks: [], base: counters(g) };
+}
+
+/** Bugünün görev ilerlemesi (hedefle sınırlanmaz). */
+export const taskProgress = (g: Game, id: TaskId) => {
+  const key = dailyTasks[id].key;
+  return Math.max(0, counters(g)[key] - g.rewards.base[key]);
+};
+
+function adGate(g: Game, kind: AdKind) {
+  const r = g.rewards;
+  if (adLeft(r, kind) < 1) fail("Bu ödülün bugünkü hakkı doldu.");
+  if (adCount(r) >= AD_DAILY_TOTAL) fail("Bugünkü reklam ödülü sınırına ulaşıldı.");
+  if (r.lastAdAt && g.last - r.lastAdAt < AD_MIN_GAP) fail("Çok hızlı. Birkaç saniye sonra tekrar deneyin.");
+  r.ads = { ...r.ads, [kind]: (r.ads[kind] ?? 0) + 1 };
+  r.lastAdAt = g.last;
+}
+
+const runningAt = (g: Game) =>
+  (g.job > 0 && g.ready - g.last >= MIN) || Object.values(g.plants).some((p) => p && p.queue > 0 && p.ready - g.last >= MIN);
+
+/**
+ * `g` zaten bir kopyadır ve `rollRewards` uygulanmıştır. Başarısızlık Error fırlatır (kayıt değişmez).
+ * Dönen değer: eklenen sanal para (kuruş), arayüz ve analitik için.
+ */
+export function applyGrant(g: Game, id: string | undefined, tz?: number): number {
+  if (typeof id !== "string") return fail("Ödül bulunamadı.");
+  if (tz !== undefined) {
+    if (!Number.isInteger(tz) || tz < -840 || tz > 840) fail("Geçersiz saat dilimi.");
+    if (tz !== g.rewards.tz) {
+      g.rewards = { ...g.rewards, tz };
+      rollRewards(g);
+    }
+  }
+  g.rewards = { ...g.rewards, ads: { ...g.rewards.ads }, tasks: [...g.rewards.tasks], base: { ...g.rewards.base } };
+  const r = g.rewards;
+  const today = localDay(g.last, r.tz);
+  let amount = 0;
+  const [kind, sub = ""] = id.split(":");
+  if (kind === "iap") {
+    if (!isIapId(sub)) return fail("Ürün bulunamadı.");
+    const product = iapProducts[sub];
+    const owned = new Set(g.owned);
+    amount = product.cash;
+    // Kalıcı avantajlar kalıcıdır ve para vermez (yalnız tüketilebilir paketler para verir).
+    if (product.kind === "nonConsumable") {
+      g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
+    }
+  } else if (kind === "restore") {
+    // Mağazadaki GEÇERLİ kalıcı satın almanın avantajlarını geri yazar. Para HİÇ vermez:
+    // yeni cihaz/yeniden kurulum ve iade sonrası eşitleme için.
+    if (!isIapId(sub)) return fail("Ürün bulunamadı.");
+    const product = iapProducts[sub];
+    if (product.kind !== "nonConsumable") return fail("Yalnız kalıcı avantajlar geri yüklenir.");
+    const owned = new Set(g.owned);
+    g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
+  } else if (kind === "revoke") {
+    // İade/iptal: yalnız `owned` değişir. Kasa, `grants` ve bakiye değişmezi DOKUNULMAZ (oyuncu kaydı
+    // bozulmaz). İmparatorluk iptalinde üretim ve lüks de gider; üretim/lüks iptalinde de
+    // imparatorluk düşer (kaydın değişmezi: imparatorluk ikisini de içerir). "cash": tüketilebilir paket
+    // iadesi yalnız deftere not düşer, kasadan para geri çekilmez.
+    if (sub === "cash") return 0;
+    if (!entitlementIds.includes(sub as Entitlement)) return fail("Avantaj bulunamadı.");
+    const drop = new Set<Entitlement>([sub as Entitlement]);
+    if (sub === "empire") drop.add("production").add("luxury");
+    else drop.add("empire");
+    g.owned = g.owned.filter((e) => !drop.has(e));
+  } else if (id === "login") {
+    const login = nextLogin(r, today);
+    if (login.claimedToday) fail("Bugünkü giriş ödülü alındı.");
+    r.loginDay = today;
+    r.streak = login.streak;
+    amount = login.amount;
+  } else if (id === "free") {
+    if (r.free) fail("Günlük ücretsiz paket bugün alındı.");
+    r.free = 1;
+    amount = FREE_PACK;
+  } else if (kind === "task") {
+    if (!taskIds.includes(sub as TaskId)) return fail("Görev bulunamadı.");
+    const task = dailyTasks[sub as TaskId];
+    if (r.tasks.includes(sub as TaskId)) fail("Görev ödülü alındı.");
+    if (taskProgress(g, sub as TaskId) < task.goal) fail("Görev henüz tamamlanmadı.");
+    r.tasks.push(sub as TaskId);
+    amount = task.reward;
+  } else if (kind === "ad") {
+    if (!Object.hasOwn(adRules, sub)) return fail("Ödül bulunamadı.");
+    const ad = sub as AdKind;
+    const rule = adRules[ad];
+    // Önkoşullar adGate'ten ÖNCE denetlenir: reddedilen istek hak tüketmez.
+    if (ad === "double") {
+      if (r.loginDay !== today) fail("Önce günlük giriş ödülünü alın.");
+      if (r.doubled) fail("Günlük ödül bugün zaten ikiye katlandı.");
+    }
+    if (ad === "taskBonus" && !r.tasks.length) fail("Önce bir görev ödülü alın.");
+    if (ad === "boost" && r.boostUntil - g.last > BOOST_MAX_MS - (rule.minutes ?? 0) * MIN) fail("Üretim bonusu zaten yeterince uzun.");
+    if (ad === "speedup" && !runningAt(g)) fail("Hızlandırılacak ve en az 1 dakikası kalan bir iş yok.");
+    adGate(g, ad);
+    if (ad === "coin") amount = rule.amount ?? 0;
+    else if (ad === "double") {
+      r.doubled = 1;
+      amount = LOGIN_REWARDS[r.streak - 1];
+    } else if (ad === "taskBonus") {
+      amount = Math.floor(r.tasks.reduce((s, t) => s + dailyTasks[t].reward, 0) / 2);
+    } else if (ad === "boost") {
+      r.boostUntil = Math.max(r.boostUntil, g.last) + (rule.minutes ?? 0) * MIN;
+    } else if (ad === "efficiency") {
+      r.effUntil = Math.max(r.effUntil, g.last) + (rule.minutes ?? 0) * MIN;
+    } else if (ad === "speedup") {
+      const half = (ready: number) => g.last + Math.ceil((ready - g.last) / 2);
+      if (g.job > 0 && g.ready - g.last >= MIN) g.ready = half(g.ready);
+      g.plants = Object.fromEntries(
+        Object.entries(g.plants).map(([k, p]) => [k, p && p.queue > 0 && p.ready - g.last >= MIN ? { ...p, ready: half(p.ready) } : p]),
+      ) as Game["plants"];
+    }
+  } else fail("Ödül bulunamadı.");
+  g.cash += amount;
+  g.grants += amount;
+  return amount;
+}
+
+/** Kayıt doğrulaması: ödül ve sahiplik alanları. Hata fırlatır. */
+export function validateRewards(g: Game) {
+  const bad = (): never => fail("Atölye kaydı tutarsız.");
+  const ok = (v: unknown, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) <= max;
+  const r = g.rewards as Rewards | undefined;
+  if (!r || !ok(g.grants) || !Array.isArray(g.owned)) return bad();
+  if (new Set(g.owned).size !== g.owned.length || g.owned.some((e) => !entitlementIds.includes(e))) bad();
+  if (g.owned.includes("empire") && !(g.owned.includes("production") && g.owned.includes("luxury"))) bad();
+  if (!Number.isInteger(r.tz) || r.tz < -840 || r.tz > 840) bad();
+  for (const k of ["day", "loginDay", "lastAdAt", "boostUntil", "effUntil"] as const) if (!ok(r[k])) bad();
+  if (!ok(r.streak, 7) || !ok(r.free, 1) || !ok(r.doubled, 1)) bad();
+  if (!r.ads || typeof r.ads !== "object" || Object.entries(r.ads).some(([k, v]) => !Object.hasOwn(adRules, k) || !ok(v, adRules[k as AdKind].cap))) bad();
+  if (!Array.isArray(r.tasks) || new Set(r.tasks).size !== r.tasks.length || r.tasks.some((t) => !taskIds.includes(t))) bad();
+  if (!r.base || !(["sold", "delivered", "cycles"] as const).every((k) => ok(r.base[k]))) bad();
+  if (r.boostUntil > g.last + BOOST_MAX_MS + MIN || r.effUntil > g.last + BOOST_MAX_MS + MIN) bad();
+  if (!g.pace || typeof g.pace !== "object" || Object.values(g.pace).some((v) => !Number.isSafeInteger(v) || v < 10_000 || v > 30_000)) bad();
+}
