@@ -17,6 +17,15 @@ export type Prefs = {
   notices: boolean;
   /** Atölye ortam sesi (sürekli döngü); varsayılan kapalı. */
   ambience: boolean;
+  /** Üretim bitince yerel bildirim; açık onayla açılır, varsayılan kapalı. */
+  notifyProduction: boolean;
+  /** Fabrika ekranındaki günlük ödül kartının kapatıldığı yerel gün (0 = hiç). */
+  dailyHintDay: number;
+  /** Kalıcı olarak kapatılan premium teklifler. */
+  offerDismissed: string[];
+  /** Son teklifin gösterildiği yerel gün ve teklif (gün başına en fazla bir). */
+  offerDay: number;
+  offerShown: string;
 };
 
 export const DEFAULT_PREFS: Prefs = {
@@ -29,9 +38,16 @@ export const DEFAULT_PREFS: Prefs = {
   motion: true,
   notices: true,
   ambience: false,
+  notifyProduction: false,
+  dailyHintDay: 0,
+  offerDismissed: [],
+  offerDay: 0,
+  offerShown: "",
 };
 
 export const NAME_MAX = 24;
+/** Teklif kimlikleri (küçük harf ve alt çizgi). */
+const ID = /^[a-z_]{1,40}$/;
 
 /** Ad temizliği: kontrol karakterleri atılır, boşluk sadeleşir, uzunluk sınırlanır. */
 export function cleanName(raw: string) {
@@ -51,6 +67,9 @@ export function parsePrefs(raw: string | null): Prefs {
   } catch {
     v = {};
   }
+  const day = (x: unknown) => (Number.isSafeInteger(x) && (x as number) >= 0 ? (x as number) : 0);
+  const ids = (x: unknown) =>
+    Array.isArray(x) ? [...new Set(x.filter((e): e is string => typeof e === "string" && ID.test(e)))].slice(0, 20) : [];
   const bool = (k: keyof Prefs) => (typeof v[k] === "boolean" ? (v[k] as boolean) : (DEFAULT_PREFS[k] as boolean));
   const emblem = (EMBLEMS as readonly string[]).includes(v.emblem as string) ? (v.emblem as Emblem) : DEFAULT_PREFS.emblem;
   const colorIdx = Number.isInteger(v.emblemColor) && (v.emblemColor as number) >= 0 && (v.emblemColor as number) < EMBLEM_COLORS.length
@@ -66,6 +85,11 @@ export function parsePrefs(raw: string | null): Prefs {
     motion: bool("motion"),
     notices: bool("notices"),
     ambience: bool("ambience"),
+    notifyProduction: bool("notifyProduction"),
+    dailyHintDay: day(v.dailyHintDay),
+    offerDismissed: ids(v.offerDismissed),
+    offerDay: day(v.offerDay),
+    offerShown: typeof v.offerShown === "string" && ID.test(v.offerShown) ? v.offerShown : "",
   };
 }
 
