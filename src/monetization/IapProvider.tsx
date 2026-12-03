@@ -11,6 +11,7 @@ import { iapBySku, iapProducts, iapSkus, type IapId } from "./catalog";
 import { StoreContext, type StoreState, type StoreStatus } from "./contracts";
 import { track } from "./analytics";
 import { isUnfinished, processPurchase, type FlowDeps, type Origin, type Outcome, type StorePurchase } from "./iap/flow";
+import { pricesFromProducts } from "./iap/prices";
 import { iapText } from "./iap/strings";
 
 type IapModule = typeof import("expo-iap");
@@ -183,12 +184,7 @@ export function IapProvider({ children }: { children: ReactNode }) {
     try {
       await iap.initConnection();
       const items = (await iap.fetchProducts({ skus: [...iapSkus], type: "in-app" })) ?? [];
-      const next: Partial<Record<IapId, string>> = {};
-      for (const item of items) {
-        const product = iapBySku(item.id);
-        const shown = typeof item.displayPrice === "string" ? item.displayPrice.trim() : "";
-        if (product && shown) next[product.id] = shown;
-      }
+      const next = pricesFromProducts(items, iapBySku);
       if (!alive.current) return;
       pricesRef.current = next;
       setPrices(next);
