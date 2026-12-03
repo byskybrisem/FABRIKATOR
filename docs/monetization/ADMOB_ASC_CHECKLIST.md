@@ -81,4 +81,6 @@ Aşağıdaki liste bütün "sizden" işlerinin tek yerde toplanmış halidir. "N
 - Resmî kaynakla doğrulandı: AdMob `app-ads.txt` taraması ve Marketing URL; ödüllü reklam opt-in kuralı; UMP/IDFA/ATT sıralaması; Apple ATT kuralları; Play "Contains ads" beyanı; ödeme profili gereksinimi.
 - **Doğrulanmadı:** AdMob arayüz etiketleri, Google örnek kimliklerinin adı, hesap düzeyi vergi/PIN ayrıntıları, uygulamadaki gerçek ATT/UMP sırası, Play ürün kuralları.
 
+**Sürüm:** mağazadaki sürüm 1.0 (iTunes sorgusu, 2026-12-02); bu güncelleme `1.1.0`. **TestFlight yapıları test reklamlıdır** (`testflight` profili); incelemeye gidecek yapı `channel: appstore` ile alınır.
+
 **Güncel durum:** App Store Connect'te 8 IAP ürününün tamamı oluşturuldu (10 milyonluk paket korunuyor). iOS AdMob kimlikleri `eas.json` üretim profilinde. Apple incelemesine gönderim yapılmadı; onayınızı bekler.

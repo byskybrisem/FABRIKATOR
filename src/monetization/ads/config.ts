@@ -37,6 +37,8 @@ export type UnitEnv = {
   /** EXPO_PUBLIC_ADMOB_IOS_REWARDED / EXPO_PUBLIC_ADMOB_ANDROID_REWARDED (boş olabilir). */
   iosUnit?: string;
   androidUnit?: string;
+  /** EXPO_PUBLIC_ADMOB_FORCE_TEST=1: TestFlight yapısı. Gerçek kimlik tanımlı olsa bile test birimi kullanılır. */
+  forceTest?: boolean;
   /** TestIds.REWARDED (yerel kütüphaneden). */
   testId: string;
 };
@@ -45,11 +47,11 @@ export type UnitChoice =
   | { enabled: false; reason: "no_unit" | "bad_unit" | "test_unit_in_prod" };
 
 /**
- * Kural: geliştirmede HER ZAMAN test kimliği. Üretimde gerçek (biçimi doğru, Google örnek yayıncısı olmayan)
+ * Kural: geliştirmede ve TestFlight yapısında (`forceTest`) HER ZAMAN test kimliği. Üretimde gerçek (biçimi doğru, Google örnek yayıncısı olmayan)
  * birim kimliği YOKSA reklamlar KAPALI: canlı ya da test reklam gerçek kimlik olmadan açılmaz.
  */
 export function resolveRewardedUnit(env: UnitEnv): UnitChoice {
-  if (env.dev) return env.testId ? { enabled: true, unitId: env.testId, test: true } : { enabled: false, reason: "no_unit" };
+  if (env.dev || env.forceTest) return env.testId ? { enabled: true, unitId: env.testId, test: true } : { enabled: false, reason: "no_unit" };
   const raw = (env.platform === "ios" ? env.iosUnit : env.androidUnit)?.trim();
   if (!raw) return { enabled: false, reason: "no_unit" };
   if (!isUnitId(raw)) return { enabled: false, reason: "bad_unit" };

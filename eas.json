@@ -29,6 +29,18 @@
     },
     "simulator": {
       "extends": "development"
+    },
+    "testflight": {
+      "extends": "production",
+      "env": {
+        "EXPO_PUBLIC_ADMOB_FORCE_TEST": "1"
+      }
+    },
+    "testflight-local-creds": {
+      "extends": "production-local-creds",
+      "env": {
+        "EXPO_PUBLIC_ADMOB_FORCE_TEST": "1"
+      }
     }
   },
   "submit": {

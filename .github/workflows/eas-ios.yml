@@ -9,6 +9,11 @@ on:
         type: choice
         options: [init, build, sign-and-build, submit]
         default: build
+      channel:
+        description: "build/sign-and-build için: testflight = TEST reklamlı yapı (TestFlight denemeleri; varsayılan, güvenli) · appstore = gerçek reklam kimlikli nihai App Store yapısı. İnceleme için appstore yapısını seç."
+        type: choice
+        options: [testflight, appstore]
+        default: testflight
       revoke_all:
         description: "sign-and-build: Apple sertifika sınırı (409) dolarsa hesaptaki dağıtım sertifikalarını iptal edip yenisini aç. Varsayılan AÇIK: bu hesapta yalnızca bu boru hattı imzalıyor. Mac'te kendi Xcode sertifikanı kullanmaya başlarsan kapat."
         type: boolean
@@ -107,11 +112,21 @@ jobs:
 
       - name: iOS production build (API ile imzalı)
         if: inputs.action == 'sign-and-build'
-        run: eas build --platform ios --profile production-local-creds --non-interactive --wait
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          profile=testflight-local-creds; [ "$CHANNEL" = "appstore" ] && profile=production-local-creds
+          echo "Profil: $profile"
+          eas build --platform ios --profile "$profile" --non-interactive --wait
 
       - name: iOS production build (imzalı)
         if: inputs.action == 'build'
-        run: eas build --platform ios --profile production --non-interactive --wait
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          profile=testflight; [ "$CHANNEL" = "appstore" ] && profile=production
+          echo "Profil: $profile"
+          eas build --platform ios --profile "$profile" --non-interactive --wait
 
       - name: TestFlight'a gönder
         if: inputs.action == 'submit'

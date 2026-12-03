@@ -17,6 +17,7 @@ import { adText } from "./ads/strings";
 const ENV = {
   iosUnit: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED,
   androidUnit: process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED,
+  forceTest: process.env.EXPO_PUBLIC_ADMOB_FORCE_TEST === "1",
   testDevices: process.env.EXPO_PUBLIC_ADMOB_TEST_DEVICES,
   debugEea: process.env.EXPO_PUBLIC_ADMOB_DEBUG_EEA === "1",
   ssv: process.env.EXPO_PUBLIC_ADMOB_SSV === "1",
@@ -31,7 +32,7 @@ function makeController() {
   }
   return new AdsController({
     adapter,
-    env: { dev: __DEV__, iosUnit: ENV.iosUnit, androidUnit: ENV.androidUnit },
+    env: { dev: __DEV__, forceTest: ENV.forceTest, iosUnit: ENV.iosUnit, androidUnit: ENV.androidUnit },
     track,
     now: Date.now,
     timers: { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id as ReturnType<typeof setTimeout>) },

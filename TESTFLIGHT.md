@@ -5,7 +5,7 @@ Bu adımlar hesap girişi gerektirir; bulut oturumunda yapılamaz. Kimlik bilgil
 ## Bilgisayarda (bir kez)
 1. `git checkout main && git pull && npm ci`
 2. `npx eas-cli login` (Expo hesabı) ve `npx eas-cli init` → `app.json`'a `extra.eas.projectId` ve `owner` yazılır; bu değişikliği commit et.
-3. `npx eas-cli build --platform ios --profile production`
+3. `npx eas-cli build --platform ios --profile testflight` (TestFlight denemeleri; **test reklamı** zorlanır). İncelemeye gidecek nihai yapı: `--profile production` (gerçek reklam kimlikleri)
    - İlk seferde Apple Developer girişi, dağıtım sertifikası ve provisioning profile'ı EAS'e oluşturtmayı kabul et.
    - Log'da Xcode sürümünün 26+ olduğunu kontrol et (STORE_CHECKLIST.md §0).
 4. `npx eas-cli submit --platform ios --profile production --latest` (App Store Connect'te uygulama kaydı yoksa EAS oluşturmayı önerir).
@@ -23,7 +23,7 @@ Bu adımlar hesap girişi gerektirir; bulut oturumunda yapılamaz. Kimlik bilgil
 `.github/workflows/eas-ios.yml` elle çalışır (Actions → **EAS iOS** → Run workflow; GitHub mobil uygulamasından da olur):
 1. `action: init` (hesap adı girdisi: kişisel `lvstedy`) → projeyi Expo hesabına bağlar, `app.json` değişikliğini `chore/eas-project-link` dalına yollar. PR açıp main'e al.
 2. **İlk imzalama bir kez bilgisayarda, etkileşimli yapılmalı:** `npx eas-cli login` sonra `npx eas-cli credentials -p ios` (veya ilk `eas build -p ios --profile production`) ile Apple girişi yapıp sertifika/provisioning profile'ı EAS'e kaydettir. `--non-interactive` Actions build'i bu kayıt yokken hata verir.
-3. `action: build` → typecheck + test, sonra imzalı production build.
+3. `action: build` → typecheck + test, sonra imzalı build. `channel: testflight` (varsayılan) test reklamlı; `channel: appstore` gerçek reklam kimlikli nihai yapı (App Store incelemesi için bunu seçin).
 4. `action: submit` → son build'i TestFlight'a gönderir. Otomatik gönderim için EAS'te App Store Connect API anahtarı tanımlı olmalı (EAS credentials sihirbazı sorar); yoksa adım 4'ü bilgisayarda `eas submit` ile yap.
 Token hiçbir adımda yazdırılmaz.
 

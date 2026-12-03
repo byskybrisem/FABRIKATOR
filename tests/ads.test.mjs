@@ -106,6 +106,15 @@ test("eas.json: yalnız production gerçek iOS AdMob kimliklerini taşır; dev/p
   // production-local-creds production'dan türer; diğer profillerde kimlik yok.
   assert.equal(eas.build["production-local-creds"].extends, "production");
   for (const name of ["development", "preview", "simulator"]) assert.equal(eas.build[name].env, undefined, name);
+  // TestFlight profilleri test reklamı zorlar; nihai (production) profilleri zorlamaz.
+  for (const name of ["testflight", "testflight-local-creds"]) assert.equal(eas.build[name].env.EXPO_PUBLIC_ADMOB_FORCE_TEST, "1", name);
+  assert.equal(eas.build.testflight.extends, "production");
+  assert.equal(eas.build["testflight-local-creds"].extends, "production-local-creds");
+  for (const name of ["production", "production-local-creds"]) assert.equal(eas.build[name].env?.EXPO_PUBLIC_ADMOB_FORCE_TEST, undefined, name);
+  const live = { platform: "ios", iosUnit: env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, testId: TEST_ID };
+  assert.deepEqual(resolveRewardedUnit({ ...live, dev: false, forceTest: true }), { enabled: true, unitId: TEST_ID, test: true });
+  assert.equal(resolveRewardedUnit({ ...live, dev: false, forceTest: false }).test, false);
+  assert.equal(resolveRewardedUnit({ ...live, dev: false, forceTest: true, platform: "android", iosUnit: undefined }).unitId, TEST_ID);
   // Üretimde seçilen birim gerçek; geliştirmede aynı ortamla bile test.
   const ios = { platform: "ios", iosUnit: env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, androidUnit: undefined, testId: TEST_ID };
   assert.deepEqual(resolveRewardedUnit({ ...ios, dev: false }), { enabled: true, unitId: env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, test: false });

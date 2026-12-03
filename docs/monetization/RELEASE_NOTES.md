@@ -4,7 +4,7 @@
 
 ## 1. Apple alan sınırları (doğrulanmış)
 
-[Apple platform sürüm bilgisi](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information): **What's New** 4000 karakter ve **ilk sürümden sonraki her sürümde zorunlu** (ilk sürümde gerekmez; `app.json` sürümü 0.1.0 → ilk herkese açık sürümse alan istenmeyebilir); **Promotional Text** 170; **Description** 4000, yalnız düz metin; **Keywords** 100 **bayt**; **Support URL** zorunlu ve gerçek iletişim bilgisine götürmeli; **Marketing URL** isteğe bağlı. Alt başlık (30) ve ad sınırı bu sayfada yok → önceki belgedeki 30 değeri **doğrulanmadı** olarak kalır.
+[Apple platform sürüm bilgisi](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information): **What's New** 4000 karakter ve **ilk sürümden sonraki her sürümde zorunlu** (ilk sürümde gerekmez; `app.json` sürümü 1.1.0; mağazada 1.0 yayında olduğundan bu bir güncellemedir ve What's New **zorunludur**); **Promotional Text** 170; **Description** 4000, yalnız düz metin; **Keywords** 100 **bayt**; **Support URL** zorunlu ve gerçek iletişim bilgisine götürmeli; **Marketing URL** isteğe bağlı. Alt başlık (30) ve ad sınırı bu sayfada yok → önceki belgedeki 30 değeri **doğrulanmadı** olarak kalır.
 
 ## 2. Yenilikler (What's New) — Türkçe (823 karakter)
 
