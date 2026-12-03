@@ -168,8 +168,9 @@ export function apply(
   now = Date.now(),
   arg: number | Arg = {},
 ) {
-  // Satın alma ödülü yalnız grantPurchase üzerinden verilir: arayüz doğrudan `iap:` ödülü yazamaz.
-  if (cmd === "grant" && typeof arg === "object" && String(arg.id ?? "").startsWith("iap:"))
+  // Mağaza kaynaklı ödül/avantaj değişimi (`iap:`, `restore:`, `revoke:`) yalnız grantReward üzerinden,
+  // doğrulanmış işlem kimliğiyle yapılır: arayüz bunları doğrudan yazamaz.
+  if (cmd === "grant" && typeof arg === "object" && /^(iap|restore|revoke):/.test(String(arg.id ?? "")))
     throw new Error("Satın alma ödülü yalnız doğrulanmış işlemle verilir.");
   return transaction(db, () => {
     let prev = read(db);
