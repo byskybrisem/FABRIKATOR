@@ -14,6 +14,7 @@ import { Crowd, pose } from "../src/engine/world/crowd.ts";
 import { PLOTS } from "../src/engine/world/district.ts";
 import { applyDaylight, daylight } from "../src/engine/lighting.ts";
 import { FrameGovernor, pickTier } from "../src/engine/quality.ts";
+import { sceneGate } from "../src/scene/sceneGate.ts";
 import { FAMILIES, familyPrefab, prefabGeometry, PREFABS, SECTOR_GOODS } from "../src/engine/prefabs.ts";
 import { plotsOf, snapshot, plantProgress } from "../src/game/factoryState.ts";
 import { loopsFor, oneShots } from "../src/game/soundscape.ts";
@@ -354,4 +355,16 @@ test("kalite: simülatör otomatik LOW, fiziksel cihaz aynı; aşırı yavaş ka
   assert.equal(g.record(4000, 2000), "MEDIUM");
   const ok = new FrameGovernor("HIGH");
   for (let t = 0; t < 5000; t += 16) assert.equal(ok.record(t, 4), undefined, "hızlı cihaz düşürülmez");
+});
+
+test("sahne kapısı: uygulama menüyle açılır, kapı başta kapalı; menü kapanınca açılır", () => {
+  assert.equal(sceneGate.get(), true, "açılışta 3B sahne kurulmaz");
+  let calls = 0;
+  const off = sceneGate.subscribe(() => calls++);
+  sceneGate.set(false);
+  sceneGate.set(false);
+  assert.equal(sceneGate.get(), false);
+  assert.equal(calls, 1, "aynı değer bildirim üretmez");
+  off();
+  sceneGate.set(true);
 });
