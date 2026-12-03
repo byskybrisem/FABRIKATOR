@@ -1,14 +1,15 @@
 // AdMob ödüllü reklam sağlayıcısı. Mantık ads/controller.ts'dedir; burası yalnız React bağlamasıdır.
 // Reklam hatası hiçbir koşulda oyunu bloklamaz ya da çökertmez: her çağrı korumalıdır.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
+import * as Application from "expo-application";
 import { useAtolye } from "../session";
 import { AdsContext, noAds, type AdResult, type AdsState } from "./contracts";
 import { track } from "./analytics";
 import type { AdKind } from "./rewards";
 import { createNativeAdapter } from "./ads/adapter";
-import { makeNonce, parseTestDevices } from "./ads/config";
-import { AdsController } from "./ads/controller";
+import { adsTestMode, makeNonce, parseTestDevices, type StoreEnv } from "./ads/config";
+import { AdsController, type AdsSnapshot } from "./ads/controller";
 import { adGate } from "./ads/gate";
 import { AdsStatusContext } from "./ads/status";
 import { adText } from "./ads/strings";
@@ -23,7 +24,19 @@ const ENV = {
   ssv: process.env.EXPO_PUBLIC_ADMOB_SSV === "1",
 };
 
-function makeController() {
+const PLATFORM = Platform.OS === "ios" ? "ios" : "android";
+/** Mağaza ortamı en çok bu kadar beklenir; gelmezse test reklamı (güvenli taraf). */
+const STORE_ENV_TIMEOUT_MS = 5_000;
+const NO_SNAP: AdsSnapshot = { phase: "off", offReason: "", privacyOptionsRequired: false, failed: false };
+const NO_SUBSCRIBE = () => () => {};
+
+function detectStoreEnv(): Promise<StoreEnv> {
+  const read = Application.getAppleStoreEnvironmentAsync().catch(() => null as StoreEnv);
+  const timeout = new Promise<StoreEnv>((resolve) => setTimeout(() => resolve(null), STORE_ENV_TIMEOUT_MS));
+  return Promise.race([read, timeout]);
+}
+
+function makeController(forceTest: boolean) {
   let adapter = null;
   try {
     adapter = createNativeAdapter();
@@ -32,7 +45,7 @@ function makeController() {
   }
   return new AdsController({
     adapter,
-    env: { dev: __DEV__, forceTest: ENV.forceTest, iosUnit: ENV.iosUnit, androidUnit: ENV.androidUnit },
+    env: { dev: __DEV__, forceTest, iosUnit: ENV.iosUnit, androidUnit: ENV.androidUnit },
     track,
     now: Date.now,
     timers: { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id as ReturnType<typeof setTimeout>) },
@@ -45,8 +58,24 @@ function makeController() {
 
 export function AdsProvider({ children }: { children: ReactNode }) {
   const { g, grant } = useAtolye();
-  const [controller] = useState(makeController);
-  const snap = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
+  // iOS'ta mağaza ortamı (TestFlight/App Store) belli olana kadar denetleyici kurulmaz: karar gelmeden gerçek reklam istenmez.
+  const [forceTest, setForceTest] = useState<boolean | null>(ENV.forceTest ? true : PLATFORM === "ios" ? null : false);
+  useEffect(() => {
+    if (forceTest !== null) return;
+    let alive = true;
+    void detectStoreEnv().then((storeEnv) => {
+      if (alive) setForceTest(adsTestMode({ platform: PLATFORM, forceFlag: false, storeEnv }));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [forceTest]);
+  const controller = useMemo(() => (forceTest === null ? null : makeController(forceTest)), [forceTest]);
+  const snap = useSyncExternalStore(
+    controller?.subscribe ?? NO_SUBSCRIBE,
+    controller?.getSnapshot ?? (() => NO_SNAP),
+    controller?.getSnapshot ?? (() => NO_SNAP),
+  );
   // Oyun durumunun ve `grant`ın en güncel hali (gösterim sırasında kapanan closure'lar için).
   const live = useRef({ g, grant });
   useEffect(() => {
@@ -55,6 +84,7 @@ export function AdsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Menüyü bloklamamak için gecikmeli; ATT iletişim kutusu uygulama etkinken gösterilebilir.
+    if (!controller) return;
     let cancelled = false;
     const run = () => {
       if (!cancelled) void controller.start().catch(() => {});
@@ -78,9 +108,10 @@ export function AdsProvider({ children }: { children: ReactNode }) {
       enabled: snap.phase !== "off" && snap.phase !== "starting",
       ready: snap.phase === "ready",
       privacyOptionsRequired: snap.privacyOptionsRequired,
-      openPrivacyOptions: () => controller.openPrivacyOptions(),
+      openPrivacyOptions: () => (controller ? controller.openPrivacyOptions() : Promise.resolve()),
       show: async (kind: AdKind): Promise<AdResult> => {
         try {
+          if (!controller) return { ok: false, reason: "error", message: adText.showError };
           return await controller.show(kind, {
             gate: (k) => {
               const now = Date.now();

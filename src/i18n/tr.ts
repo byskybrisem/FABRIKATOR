@@ -40,6 +40,7 @@ export const tr = {
     defaultName: "Atölye A.Ş.",
     loading: "Fabrika açılıyor",
     fatal: "Fabrika kaydı okunamadı. Kayıt silinmedi; tekrar açmayı deneyin.",
+    fatalDetail: "Ayrıntı:",
   },
   status: {
     ready: "Üretilebilir",

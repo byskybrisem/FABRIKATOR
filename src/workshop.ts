@@ -472,13 +472,12 @@ export function upgradeGame(raw: unknown): Game {
     g.dividends = 0;
   }
   if (g.claimed === undefined) g.claimed = [];
-  if (g.grants === undefined) {
-    // Gelir paketi öncesi kayıt: dış kaynaklı para yok, avantaj yok, ödül sayaçları sıfır.
-    g.grants = 0;
-    g.owned = [];
-    g.rewards = initialRewards();
-    g.pace = {};
-  }
+  // Gelir paketi öncesi kayıt: dış kaynaklı para yok, avantaj yok, ödül sayaçları sıfır.
+  // Alanlar tek tek tamamlanır: yarım yazılmış bir geçişte de eksik alan kayıt kaybettirmeden doldurulur.
+  if (g.grants === undefined) g.grants = 0;
+  if (g.owned === undefined) g.owned = [];
+  if (g.rewards === undefined) g.rewards = initialRewards();
+  if (g.pace === undefined) g.pace = {};
   return g as Game;
 }
 

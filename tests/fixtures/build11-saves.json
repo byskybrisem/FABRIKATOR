@@ -1,0 +1,27 @@
+{
+ "note": "Build 11 (6de344d) motoruyla üretilmiş gerçek kayıtlar; 'grants' alanı yoktur.",
+ "saves": {
+  "claimedMilestones": {
+   "revision": 2231,
+   "data": "{\"claimed\":[\"firstSale\"],\"portfolio\":{},\"tradingIncome\":0,\"tradingCost\":0,\"dividends\":0,\"plants\":{},\"maintenance\":0,\"cash\":0,\"staff\":0,\"workers\":0,\"level\":1,\"materials\":{\"board\":{\"qty\":418,\"cost\":6270000},\"kit\":{\"qty\":172,\"cost\":1720000}},\"goods\":{\"chair\":{\"qty\":0,\"cost\":0,\"reserved\":0},\"table\":{\"qty\":0,\"cost\":0,\"reserved\":0},\"shelf\":{\"qty\":0,\"cost\":0,\"reserved\":0}},\"job\":0,\"jobProduct\":\"\",\"wip\":0,\"ready\":0,\"born\":1700000000000,\"last\":1701495752243,\"marketDay\":4986,\"taken\":{\"chair\":0,\"table\":0,\"shelf\":0},\"sold\":10,\"income\":896750,\"cogs\":450000,\"tax\":44839,\"freight\":30000,\"investment\":0,\"wages\":7155000,\"penalties\":251911,\"writeoffs\":0,\"paidDay\":4986,\"rep\":0,\"offerDay\":4986,\"offers\":[{\"id\":\"4986-0\",\"customer\":8,\"product\":\"chair\",\"qty\":10,\"price\":900000,\"shipping\":28000,\"rep\":1,\"dueDay\":4988,\"ceiling\":939743},{\"id\":\"4986-1\",\"customer\":7,\"product\":\"chair\",\"qty\":10,\"price\":450000,\"shipping\":32000,\"rep\":1,\"dueDay\":4987,\"ceiling\":476452}],\"orders\":[],\"delivered\":0,\"bank\":0,\"loans\":[],\"interest\":0,\"lateFees\":0,\"interestIncome\":0,\"onTime\":0,\"late\":0,\"bankDay\":4986,\"rev\":2231}",
+   "log": {
+    "revision": 2231,
+    "kind": "payroll",
+    "movement": 0,
+    "balance": 0,
+    "at": 1701495752243
+   }
+  },
+  "basic": {
+   "revision": 7,
+   "data": "{\"claimed\":[],\"portfolio\":{},\"tradingIncome\":0,\"tradingCost\":0,\"dividends\":0,\"plants\":{},\"maintenance\":0,\"cash\":14225000,\"staff\":1,\"workers\":1,\"level\":1,\"materials\":{\"board\":{\"qty\":0,\"cost\":0},\"kit\":{\"qty\":0,\"cost\":0}},\"goods\":{\"chair\":{\"qty\":10,\"cost\":450000,\"reserved\":0},\"table\":{\"qty\":0,\"cost\":0,\"reserved\":0},\"shelf\":{\"qty\":0,\"cost\":0,\"reserved\":0}},\"job\":0,\"jobProduct\":\"\",\"wip\":0,\"ready\":0,\"born\":1700000000000,\"last\":1700004380000,\"marketDay\":15,\"taken\":{\"chair\":0,\"table\":0,\"shelf\":0},\"sold\":0,\"income\":0,\"cogs\":0,\"tax\":0,\"freight\":0,\"investment\":0,\"wages\":225000,\"penalties\":0,\"writeoffs\":0,\"paidDay\":15,\"rep\":10,\"offerDay\":15,\"offers\":[{\"id\":\"15-0\",\"customer\":0,\"product\":\"chair\",\"qty\":20,\"price\":1140000,\"shipping\":72000,\"rep\":1,\"dueDay\":18,\"ceiling\":1226555},{\"id\":\"15-1\",\"customer\":8,\"product\":\"chair\",\"qty\":20,\"price\":1150000,\"shipping\":86000,\"rep\":1,\"dueDay\":16,\"ceiling\":1213325}],\"orders\":[],\"delivered\":0,\"bank\":100000,\"loans\":[],\"interest\":0,\"lateFees\":0,\"interestIncome\":0,\"onTime\":0,\"late\":0,\"bankDay\":15,\"rev\":7}",
+   "log": {
+    "revision": 7,
+    "kind": "deposit",
+    "movement": -100000,
+    "balance": 14225000,
+    "at": 1700004380000
+   }
+  }
+ }
+}
