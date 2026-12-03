@@ -104,8 +104,8 @@ appId: com.fabrikator.oyun
     visible:
       id: "stage-running"
     timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
+# Görüntü "Üretimde" doğrulandığı anda alınır: üretim sürerken 3B sahne sürekli canlıdır
+# (animasyon bitmez); beklemek yavaş simülatörde 60 sn'lik partinin bitmesine yol açıyordu.
 - takeScreenshot: fabrika-running
 # Ayarlara Şirket sekmesinden gidilir: üst HUD'daki ayar düğmesi üretim bitince çıkan bildirim
 # kartının altında kalabiliyordu (dokunuş bildirime düşüp Satış ekranını açıyordu).
