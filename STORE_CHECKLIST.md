@@ -1,7 +1,7 @@
 # App Store / TestFlight gönderim kontrol listesi — FABRİKATÖR
 
 Durum: ☑ doğrulandı · ☐ yapılacak · **doğrulanmalı** = teyit edilemedi.
-Apple bilgileri 30 Kasım 2026'da resmî sayfalardan okundu (aşağıdaki linkler).
+Apple bilgileri 30 Kasım 2026'da resmî sayfalardan okundu (aşağıdaki linkler). **3 Aralık 2026 güncellemesi:** reklam (Google AdMob), uygulama içi satın alma ve ATT/UMP eklendi; §1 ve §4 buna göre değişti. Ayrıntılı belgeler: `docs/monetization/`.
 
 ## Resmî kaynaklar
 
@@ -21,12 +21,12 @@ Apple bilgileri 30 Kasım 2026'da resmî sayfalardan okundu (aşağıdaki linkle
 
 ## 1. Gizlilik etiketleri (App Privacy)
 
-Önerilen cevap: **Veri toplanmıyor (Data Not Collected)**.
+**Eski cevap "Veri toplanmıyor (Data Not Collected)" artık geçerli değildir.** Google AdMob SDK'sı eklendi (monetization dalı); önerilen yeni cevaplar ve izleme kararı: `docs/monetization/PRIVACY_AND_APP_PRIVACY.md` §4. Aşağıdaki "ağ çağrısı yok" dayanağı yalnız main dalındaki **monetization öncesi** durumu anlatır:
 
-Dayanak (ağ çağrısı yok):
+Eski dayanak (ağ çağrısı yok; monetization öncesi):
 - ☑ `app/` ve `src/` içinde `fetch(`, `XMLHttpRequest`, `WebSocket`, `axios`, `EventSource`, `sendBeacon` yok; tek `https://` `src/links.ts` içinde (kullanıcı dokunuşuyla Safari'de açılan gizlilik/destek bağlantıları).
 - ☑ Kayıt `src/store.ts` içinde yerel `expo-sqlite` (web: `web/storage.ts`, IndexedDB).
-- ☑ `package.json`: reklam, analiz, çökme raporu, ödeme (IAP) paketi yok. `expo-dev-client` yalnızca development profilinde (release build'e girmez; **doğrulanmalı**: .ipa içinde `expo-dev-launcher` bulunmaması).
+- ☑ (monetization öncesi) `package.json`: reklam, analiz, çökme raporu, ödeme (IAP) paketi yok. Monetization dalı `expo-iap`, `react-native-google-mobile-ads`, `expo-tracking-transparency`, `expo-notifications` ekliyor → yukarıdaki dayanak artık geçersiz; imzalı arşivde ağ trafiği/SDK manifestleri yeniden denetlenmeli. `expo-dev-client` yalnızca development profilinde (release build'e girmez; **doğrulanmalı**: .ipa içinde `expo-dev-launcher` bulunmaması).
 - ☑ Web tarafında tek `fetch(req)` `web/worker.template.js` (aynı site önbellek geri dönüşü).
 - ☐ Gizlilik Politikası URL'si: `https://byskybrisem.github.io/FABRIKATOR/gizlilik.html`. Bu çalışma bitince main'e merge edilip Pages'e yayımlanınca canlı olmalı (30 Kasım'da kök sayfa 200, bu iki sayfa henüz 404'tü).
 
@@ -52,12 +52,14 @@ Güncel değerler sayfasından okunan kategoriler (Capabilities, Mature Themes, 
 | Cinsel içerik / çıplaklık / suggestive tema | Yok |
 | Küfür, korku, alkol/tütün/uyuşturucu | Yok |
 | Tıbbi / sağlık bilgisi | Yok |
-| Kumar, simüle kumar, loot box, yarışma | Yok (şans tabanlı ödül yok; teklifler gün tohumuyla belirlenir) |
+| Kumar, simüle kumar, loot box, yarışma | Yok (şans tabanlı ödül yok; teklifler gün tohumuyla belirlenir; IAP'ler sabit). *Simulated Gambling* tanımı ASC'de okunup Borsa için doğrulanmalı |
 | Sosyal medya, kullanıcı içeriği, sohbet | Yok |
-| Sınırsız web erişimi | Yok (yalnız gizlilik/destek sayfası bağlantısı) |
-| Gerçek para ile satın alma / reklam | Yok |
+| Sınırsız web erişimi | Yok (gizlilik/destek bağlantıları dış tarayıcıda; uygulama içi serbest tarayıcı yok) |
+| Reklam (Advertising) | **Evet** (isteğe bağlı ödüllü video; Apple tablosunda 4+ kademesi). Eski cevap "Yok" idi |
+| Loot box / rastgele satılan öğe | Yok (tüm IAP paketleri sabit içerik) |
+| Gerçek para ile uygulama içi satın alma | Anket sorusu değil; ürün sayfasında "In-App Purchases" görünür. Eski "Yok" cevabı artık geçersiz |
 
-Kurgusal kredi/faiz için ayrı soru olup olmadığı gönderim sırasında bakılmalı; sorulursa "oyun içi, kurgusal, gerçek finansal hizmet yok" olarak yanıtla. Sonuç Apple tarafından hesaplanır (beklenen: 4+; **tahmindir**).
+Kurgusal kredi/faiz için ayrı soru olup olmadığı gönderim sırasında bakılmalı; sorulursa "oyun içi, kurgusal, gerçek finansal hizmet yok" olarak yanıtla. Sonuç Apple tarafından hesaplanır (beklenen: 4+; **tahmindir**). Güncel soru listesi ve yeni cevapların gerekçesi: `docs/monetization/PRIVACY_AND_APP_PRIVACY.md` §6.
 
 ## 5. Ekran görüntüleri
 
