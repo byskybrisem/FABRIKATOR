@@ -57,9 +57,9 @@ Aşağıdaki liste bütün "sizden" işlerinin tek yerde toplanmış halidir. "N
 |---|---|---|---|---|
 | 1 | Paid Apps Agreement imzası, banka, vergi (Account Holder) | App Store Connect → Business | Ürünleri sandbox'ta test etmeden önce | Apple hesabı (repoya yazılmaz) |
 | 2 | AdMob hesabı + ödeme profili doğrulaması | AdMob → Payments | Gerçek reklam beklenmeden önce | AdMob hesabı |
-| 3 | AdMob **iOS App ID** `ca-app-pub-9601930001788206~…` | AdMob → Apps | Release build'den önce | `app.json` → `react-native-google-mobile-ads.iosAppId` (şu an test kimliği); önerilen EAS değişkeni `ADMOB_IOS_APP_ID` (app.config gerektirir, `app.json` bu görevde değişmedi) |
+| 3 | AdMob **iOS App ID** `ca-app-pub-9601930001788206~…` | AdMob → Apps | Release build'den önce | **Tamam:** `eas.json` → `build.production.env.ADMOB_IOS_APP_ID` (`app.config.js` okur; dev/preview/simulator test kimliğinde kalır) |
 | 4 | AdMob **Android App ID** | AdMob → Apps | Android build'den önce | `app.json` → `androidAppId`; önerilen `ADMOB_ANDROID_APP_ID` |
-| 5 | **iOS rewarded ad unit ID** `ca-app-pub-9601930001788206/…` | AdMob → Ad units | Release build'den önce | Önerilen `EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID` (EAS, herkese açık değer; sır değil) |
+| 5 | **iOS rewarded ad unit ID** `ca-app-pub-9601930001788206/…` | AdMob → Ad units | Release build'den önce | **Tamam:** `eas.json` → `build.production.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED` (herkese açık değer; sır değil). `EXPO_PUBLIC_ADMOB_TEST_DEVICES` için `ADMOB_SETUP.md` §7 |
 | 6 | **Android rewarded ad unit ID** | AdMob → Ad units | Android build'den önce | Önerilen `EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_UNIT_ID` |
 | 7 | Test cihazı kimlikleri (isteğe bağlı) | Cihaz günlüğü/AdMob | Geliştirme | Yerel; repoya yazılmaz |
 | 8 | `byskybrisem/byskybrisem.github.io` deposu + `app-ads.txt` yayını | GitHub (`store/app-ads/README.md`) | Gerçek reklamdan en az 24 saat önce | GitHub Pages kökü |
@@ -80,3 +80,5 @@ Aşağıdaki liste bütün "sizden" işlerinin tek yerde toplanmış halidir. "N
 
 - Resmî kaynakla doğrulandı: AdMob `app-ads.txt` taraması ve Marketing URL; ödüllü reklam opt-in kuralı; UMP/IDFA/ATT sıralaması; Apple ATT kuralları; Play "Contains ads" beyanı; ödeme profili gereksinimi.
 - **Doğrulanmadı:** AdMob arayüz etiketleri, Google örnek kimliklerinin adı, hesap düzeyi vergi/PIN ayrıntıları, uygulamadaki gerçek ATT/UMP sırası, Play ürün kuralları.
+
+**Güncel durum:** App Store Connect'te 8 IAP ürününün tamamı oluşturuldu (10 milyonluk paket korunuyor). iOS AdMob kimlikleri `eas.json` üretim profilinde. Apple incelemesine gönderim yapılmadı; onayınızı bekler.

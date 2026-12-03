@@ -17,7 +17,11 @@
       "ios": {
         "autoIncrement": true
       },
-      "environment": "production"
+      "environment": "production",
+      "env": {
+        "ADMOB_IOS_APP_ID": "ca-app-pub-9601930001788206~2024607966",
+        "EXPO_PUBLIC_ADMOB_IOS_REWARDED": "ca-app-pub-9601930001788206/4380354744"
+      }
     },
     "production-local-creds": {
       "extends": "production",

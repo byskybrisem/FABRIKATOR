@@ -23,6 +23,7 @@ import {
 import { adGate, adRemaining } from "../src/monetization/ads/gate.ts";
 import { AdsController } from "../src/monetization/ads/controller.ts";
 import { adText } from "../src/monetization/ads/strings.ts";
+import { readFileSync } from "node:fs";
 import appConfig, { withAdMobIds } from "../app.config.js";
 
 const T0 = 10 * DAY_MS + 3 * 3600_000;
@@ -91,6 +92,30 @@ test("app.config.js: kimlik yoksa app.json aynen döner; varsa yalnız AdMob ekl
   const both = withAdMobIds(base, { ADMOB_IOS_APP_ID: "ca-app-pub-1234567890123456~1234567890", ADMOB_ANDROID_APP_ID: "ca-app-pub-1234567890123456~0987654321" });
   assert.equal(both.plugins[1][1].androidAppId, "ca-app-pub-1234567890123456~0987654321");
   assert.equal(JSON.stringify(base), snapshot, "girdi değiştirilmemeli");
+});
+
+test("eas.json: yalnız production gerçek iOS AdMob kimliklerini taşır; dev/preview/simulator test kimliğiyle kalır", () => {
+  const eas = JSON.parse(readFileSync(new URL("../eas.json", import.meta.url), "utf8"));
+  const env = eas.build.production.env;
+  assert.equal(env.ADMOB_IOS_APP_ID, "ca-app-pub-9601930001788206~2024607966");
+  assert.equal(env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, "ca-app-pub-9601930001788206/4380354744");
+  assert.ok(isAppId(env.ADMOB_IOS_APP_ID) && isUnitId(env.EXPO_PUBLIC_ADMOB_IOS_REWARDED));
+  // Uygulama ve reklam birimi aynı yayıncıya (app-ads.txt) ait olmalı.
+  assert.equal(env.ADMOB_IOS_APP_ID.split("~")[0], env.EXPO_PUBLIC_ADMOB_IOS_REWARDED.split("/")[0]);
+  assert.match(readFileSync(new URL("../store/app-ads/app-ads.txt", import.meta.url), "utf8"), /pub-9601930001788206/);
+  // production-local-creds production'dan türer; diğer profillerde kimlik yok.
+  assert.equal(eas.build["production-local-creds"].extends, "production");
+  for (const name of ["development", "preview", "simulator"]) assert.equal(eas.build[name].env, undefined, name);
+  // Üretimde seçilen birim gerçek; geliştirmede aynı ortamla bile test.
+  const ios = { platform: "ios", iosUnit: env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, androidUnit: undefined, testId: TEST_ID };
+  assert.deepEqual(resolveRewardedUnit({ ...ios, dev: false }), { enabled: true, unitId: env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, test: false });
+  assert.equal(resolveRewardedUnit({ ...ios, dev: true }).unitId, TEST_ID);
+  // Android için gerçek birim yok → üretimde reklam kapalı (örnek/test kimliği asla gösterilmez).
+  assert.equal(resolveRewardedUnit({ ...ios, platform: "android", dev: false }).enabled, false);
+  // app.config.js: production ortamında gerçek uygulama kimliği, ortamsız test kimliği.
+  const base = { plugins: [["react-native-google-mobile-ads", { iosAppId: "ca-app-pub-3940256099942544~1458002511" }]] };
+  assert.equal(withAdMobIds(base, env).plugins[0][1].iosAppId, env.ADMOB_IOS_APP_ID);
+  assert.equal(withAdMobIds(base, {}).plugins[0][1].iosAppId, "ca-app-pub-3940256099942544~1458002511");
 });
 
 // ---------- Kapı kuralları (gösterimden önce) ----------

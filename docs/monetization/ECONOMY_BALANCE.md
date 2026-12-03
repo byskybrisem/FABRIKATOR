@@ -56,7 +56,9 @@ paket, tek hatla yaklaşık 100 saatlik kârdan büyüktür; ancak fabrikalı oy
 - 5 milyon TL paketi (%185) tüm sinkleri, işletme sermayesini ve güvenlik payını zaten karşılar; 10 milyon TL paketi
   bunun iki katıdır ve fazlası kullanılamaz.
 
-## 4. Öneriler (karar sizde; kod değiştirilmedi)
+## 4. Öneriler
+
+**Karar verildi:** 10 milyon TL paketi korunuyor (ASC'de oluşturuldu); aşağıdaki seçenekler bilgi amaçlıdır, kod değiştirilmedi.
 
 1. **Mağaza ekranı bugünkü hâliyle dürüst:** her kartta "oyun içi karşılığı" yazar (%9 / %28 / %92 / "yaklaşık 3,7 katı;
    fazlası kasada kalır") ve "satış ve seviye kapılarını açmaz" notu vardır. Bu, kararınız ne olursa olsun korunmalı.

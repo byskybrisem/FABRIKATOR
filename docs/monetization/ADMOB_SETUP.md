@@ -50,7 +50,9 @@ Sürümler: `react-native-google-mobile-ads` 17.4.0, `expo-tracking-transparency
 
 ## 2. Ortam değişkenleri
 
-Gerçek kimlikler **repoya yazılmaz**. Hepsi uygulama içinde görünür kimliklerdir (gizli anahtar değildir), ama repoda sabit durması hesap karışıklığına yol açar.
+**Durum (iOS):** gerçek iOS kimlikleri `eas.json` → `build.production.env` içinde tanımlıdır (uygulama kimliği `ca-app-pub-9601930001788206~2024607966`, ödüllü birim `ca-app-pub-9601930001788206/4380354744`). Bunlar herkese açık tanımlayıcılardır (uygulama paketinde ve `Info.plist`'te zaten görünür), gizli anahtar değildir. `production-local-creds` bu profilden türediği için aynı kimlikleri alır. `development`, `preview` ve `simulator` profillerinde kimlik **yoktur**: Google test kimlikleri kalır ve geliştirme (`__DEV__`) yapısı her zaman `TestIds.REWARDED` kullanır. Bu bağlantı `tests/ads.test.mjs` içinde kilitlidir. Android kimlikleri verilmedi: Android üretim yapısında reklam KAPALI kalır (yukarıdaki kurallar).
+
+Aşağıdaki tablo kimliklerin nereden okunduğunu gösterir. Başka bir hesap/uygulama için ya da Android için kimlikleri `eas.json`'a değil EAS ortam değişkeni olarak (bölüm "EAS'a verme") girebilirsiniz; `eas.json` `env` değeri EAS ortam değişkenine göre önceliklidir, aynı adı iki yerde tanımlamayın.
 
 | Değişken | Nerede okunur | Ne zaman | Örnek biçim |
 | --- | --- | --- | --- |
@@ -80,7 +82,7 @@ eas env:set --name EXPO_PUBLIC_ADMOB_IOS_REWARDED    --value "ca-app-pub-.../...
 eas env:set --name EXPO_PUBLIC_ADMOB_ANDROID_REWARDED --value "ca-app-pub-.../..." --environment production --visibility plaintext
 ```
 
-`eas.json`'da üretim profilinin bu ortamı kullandığından emin olun (`"build": { "production": { "environment": "production" } }`). **Şu an `eas.json`'da `environment` alanı yok**; eklemek bu işin dışındaydı, size kalır (profil adından otomatik eşleşme **doğrulanmadı**). Yerel derleme: değişkenleri kabukta dışa aktarıp `npx expo prebuild` / `eas build --local`.
+`eas.json` üretim profili `"environment": "production"` kullanır (tanımlı). iOS için kimlikler ayrıca `env` ile profilde verildiğinden bu komutlar yalnız **Android** (ve isteğe bağlı `EXPO_PUBLIC_ADMOB_TEST_DEVICES`) için gerekir. Yerel derleme: değişkenleri kabukta dışa aktarıp `npx expo prebuild` / `eas build --local`.
 
 Not: `app.config.js` yalnız **uygulama kimliklerini** ekler. Eklenti bunları iOS `Info.plist` (`GADApplicationIdentifier`) ve Android manifestine yazar, bu yüzden değişiklik sonrası yeni **native derleme** gerekir (OTA güncelleme yetmez).
 
@@ -133,6 +135,7 @@ Yayıncı kimliği: `pub-9601930001788206` (`store/app-ads/app-ads.txt` içinde)
 ## 7. Test cihazı kaydı ve test reklamları
 
 - Geliştirme yapısı test birimi kullanır (kayıt gerekmez); iOS simülatörü otomatik test cihazıdır.
+- **TestFlight uyarısı:** TestFlight yapısı `production` profilidir, yani **gerçek** reklam birimini kullanır; TestFlight'ta gelen reklamlar test reklamı OLMAZ. Cihazınızı test cihazı olarak kaydetmeden reklama tıklamayın (geçersiz etkinlik riski). İlk TestFlight açılışında Xcode/Konsol günlüğündeki "To get test ads on this device, set: ..." kimliğini alın, EAS'a `eas env:set --name EXPO_PUBLIC_ADMOB_TEST_DEVICES --value "<kimlik>" --environment production --visibility plaintext` ile girip yeni build alın (ya da AdMob > Ayarlar > Test cihazları). Yeni oluşturulmuş birimde ilk saatlerde/günlerde "no fill" normaldir. Yayın (App Store) sürümünden önce bu değişkeni **silin**.
 - Gerçek birim kimliğiyle QA yapacaksanız cihazı kaydedin, **kendi canlı reklamınıza tıklamayın** (hesap "geçersiz etkinlik" ile işaretlenebilir). iOS: konsolda "To get test ads on this device, set:" satırındaki kimlik; Android: logcat `I/Ads` satırındaki `setTestDeviceIds(...)` kimliği. Kimliği `EXPO_PUBLIC_ADMOB_TEST_DEVICES` ile verin, yayın yapısında **kaldırın**. Test reklamında "Test mode / Test Ad" etiketi görünür.
 - Reklam denetçisi: AdMob > Ayarlar > Test cihazları (hesap arayüzünde de cihaz eklenebilir; **adımlar doğrulanmadı**).
 
@@ -182,7 +185,7 @@ Kod tarafı hazırdır. Sizde yapılacaklar sırayla:
 
 - [ ] AdMob hesabı, ödeme ve vergi bilgileri tamam; yayıncı kimliği `pub-9601930001788206` doğru.
 - [ ] iOS ve Android uygulamaları AdMob'a eklendi; her biri için bir **Ödüllü** birim oluşturuldu (bölüm 3).
-- [ ] EAS ortamına dört kimlik girildi (bölüm 2); `eas.json` üretim profili ilgili `environment`'ı kullanıyor.
+- [x] iOS: App ID ve ödüllü birim kimliği `eas.json` üretim profilinde (bölüm 2). [ ] Android: App ID ve birim kimliği EAS ortamına girilecek (verilmedi; o zamana dek Android üretimde reklam kapalı).
 - [ ] `EXPO_PUBLIC_ADMOB_TEST_DEVICES`, `EXPO_PUBLIC_ADMOB_DEBUG_EEA`, `EXPO_PUBLIC_ADMOB_SSV` üretim ortamında **tanımlı değil** (SSV kullanılmıyorsa).
 - [ ] UMP "Avrupa düzenlemeleri" mesajı **yayında**; Türkiye dışı bir test cihazında/EEA coğrafya simülasyonunda form ve "Reklam gizliliği seçenekleri" satırı denendi.
 - [ ] ATT metni son haliyle onaylandı; gerçek iOS cihazda: ilk açılışta (gecikmeden sonra) önce onay (AB ise), sonra ATT istemi; reddedince oyun ve reklam çalışıyor; tekrar sorulmuyor.
