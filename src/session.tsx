@@ -16,6 +16,7 @@ import { progress, snapshot } from "./game/factoryState";
 import { color } from "./design/tokens";
 import { t } from "./i18n";
 import { safeReason } from "./safeReason";
+import { buildInfoText } from "./buildInfo";
 
 /** İşlem sonucu: arayüz başarı/başarısızlık geri bildirimini buna göre gösterir. */
 export type ExecResult = { ok: true } | { ok: false; error: string };
@@ -168,6 +169,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           <>
             <Text accessibilityRole="alert" style={{ color: color.textDim, fontSize: 15, textAlign: "center", lineHeight: 21 }}>
               {t.menu.fatal}
+            </Text>
+            <Text selectable style={{ color: color.muted, fontSize: 12, textAlign: "center" }}>
+              {buildInfoText()}
             </Text>
             {reason ? (
               <Text selectable style={{ color: color.muted, fontSize: 12, textAlign: "center" }}>

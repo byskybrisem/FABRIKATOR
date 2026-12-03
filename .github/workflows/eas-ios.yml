@@ -127,6 +127,8 @@ jobs:
           profile=testflight-local-creds; [ "$CHANNEL" = "appstore" ] && profile=production-local-creds
           flags=""; [ "$CLEAR_CACHE" = "true" ] && flags="--clear-cache"
           echo "Profil: $profile · önbellek temizliği: ${CLEAR_CACHE:-false} · kaynak commit: $GITHUB_SHA"
+          # Commit SHA'sı uygulamaya girer: EAS arşivi izlenmeyen dosyaları da alır, .git işçiye gitmez.
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > build-info.stamp.json
           eas build --platform ios --profile "$profile" --non-interactive --wait --json $flags > "$RUNNER_TEMP/build.json"
           node -e '
             const b = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/build.json", "utf8"))[0];
@@ -137,6 +139,10 @@ jobs:
             if (!b.gitCommitHash) console.log("::warning::EAS build commit bilgisi dönmedi; EAS panelinden doğrulayın");
             else if (b.gitCommitHash !== process.env.GITHUB_SHA) { console.error("::error::EAS build commit'i çalışma commit'iyle eşleşmiyor (build_id yukarıda)"); process.exit(1); }
           '
+
+      - name: Üretilen .ipa'yı doğrula (sürüm, build no, commit, gerçek AdMob kimliği)
+        if: inputs.action == 'sign-and-build'
+        run: python3 scripts/verify_ipa.py "$RUNNER_TEMP/build.json" "$GITHUB_SHA"
 
       - name: TestFlight'a gönder
         if: inputs.action == 'submit'

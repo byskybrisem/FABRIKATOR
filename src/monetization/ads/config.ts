@@ -59,6 +59,20 @@ export function resolveRewardedUnit(env: UnitEnv): UnitChoice {
   return { enabled: true, unitId: raw, test: false };
 }
 
+/** StoreKit 2 AppTransaction ortamı (expo-application): TestFlight "sandbox", App Store "production". */
+export type StoreEnv = "production" | "sandbox" | "xcode" | null | undefined;
+/**
+ * Test reklamı kararı (gerçek reklam kimlikleri pakette olsa bile). iOS'ta yalnız DOĞRULANMIŞ App Store
+ * ("production") kurulumu gerçek reklam gösterir; TestFlight/sandbox/Xcode ve doğrulanamayan her durum
+ * (null, zaman aşımı) test reklamıdır: geliştirici ve test cihazlarında geçersiz trafik riski olmaz.
+ * Android'de bu kural uygulanmaz (yalnız forceFlag).
+ */
+export function adsTestMode(o: { platform: "ios" | "android"; forceFlag: boolean; storeEnv: StoreEnv }): boolean {
+  if (o.forceFlag) return true;
+  if (o.platform !== "ios") return false;
+  return o.storeEnv !== "production";
+}
+
 /** "ID1, ID2" biçimindeki test cihazı listesini temizler (EXPO_PUBLIC_ADMOB_TEST_DEVICES). */
 export const parseTestDevices = (raw?: string) =>
   (raw ?? "")
