@@ -107,8 +107,26 @@ appId: com.fabrikator.oyun
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: fabrika-running
+# Ayarlara Şirket sekmesinden gidilir: üst HUD'daki ayar düğmesi üretim bitince çıkan bildirim
+# kartının altında kalabiliyordu (dokunuş bildirime düşüp Satış ekranını açıyordu).
 - tapOn:
-    id: "hud-settings"
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "company-ayarlar"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-ayarlar"
+- extendedWaitUntil:
+    visible:
+      id: "screen-settings"
+    timeout: 30000
 # Kalite değişimi elle "Orta" seçilerek sınanır (sahne yeni profille yeniden kurulur).
 # CI simülatöründe GPU yoktur: premium HIGH profil yazılımla çizilir ve gerçek cihazı temsil
 # etmez; HIGH görsel doğrulaması gerçek WebGL görüntüleri ve fiziksel cihazla yapılır.
