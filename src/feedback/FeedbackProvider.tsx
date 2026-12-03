@@ -8,7 +8,8 @@ import Storage from "expo-sqlite/kv-store";
 import { useAtolye } from "../session";
 import { usePrefs } from "../prefs";
 import { alerts, noticeBody, noticeFor, NoticeLog, type Notice } from "../game/notifications";
-import { playCue } from "./cues";
+import { hapticFor } from "./cues";
+import { emitAudio } from "../audio/runtime";
 import { Icon } from "../design/icons";
 import { Txt } from "../design/components";
 import { color, motion, radius, space, tone as tones } from "../design/tokens";
@@ -64,7 +65,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         if (!n) return;
         setLog((l) => persist(l.add(n)));
         const p = prefsRef.current;
-        playCue(n.cue, { sound: p.sound, haptics: p.haptics });
+        // Olayın sesi AudioDirector'da (src/audio); burada yalnız titreşim.
+        if (p.haptics && n.cue !== "none") hapticFor(n.cue);
         if (!p.notices) return;
         setToasts((list) => {
           const same = list.findIndex((x) => x.group === n.group);
@@ -85,8 +87,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     for (const a of critical)
       if (!announced.current.has(a.id)) {
         announced.current.add(a.id);
-        const p = prefsRef.current;
-        playCue("warning", { sound: p.sound, haptics: p.haptics });
+        if (prefsRef.current.haptics) hapticFor("warning");
+        emitAudio("CRITICAL_ALERT");
       }
     for (const id of [...announced.current]) if (!critical.some((a) => a.id === id)) announced.current.delete(id);
   }, [critical]);

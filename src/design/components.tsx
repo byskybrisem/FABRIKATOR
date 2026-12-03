@@ -24,7 +24,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, type IconName } from "./icons";
 import { color, motion, radius, space, splitColor, tone as tones, touch, type, type Tone } from "./tokens";
 import { usePrefs } from "../prefs";
-import { hapticFor, playSound } from "../feedback/cues";
+import { hapticFor, playSound, type SoundName } from "../feedback/cues";
 import { EMBLEM_COLORS, type Emblem as EmblemName } from "../prefsModel";
 import { t } from "../i18n";
 
@@ -595,6 +595,7 @@ export function IconButton({
   badge,
   testID,
   size = 40,
+  sound = "tap",
 }: {
   icon: IconName;
   label: string;
@@ -602,6 +603,8 @@ export function IconButton({
   badge?: number;
   testID?: string;
   size?: number;
+  /** Dokunma sesi (geri düğmesi "back"). */
+  sound?: SoundName;
 }) {
   const { prefs } = usePrefs();
   return (
@@ -612,6 +615,7 @@ export function IconButton({
       hitSlop={6}
       onPress={() => {
         if (prefs.haptics) hapticFor("select");
+        if (prefs.sound) playSound(sound);
         onPress();
       }}
       style={({ pressed }) => [ui.iconBtn, { width: size, height: size }, pressed && { backgroundColor: color.surfaceSteel, transform: [{ scale: 0.94 }] }]}
@@ -638,6 +642,7 @@ export function Chip({ label, active, onPress, disabled, icon }: { label: string
       disabled={disabled}
       onPress={() => {
         if (prefs.haptics) hapticFor("select");
+        if (prefs.sound) playSound("toggle");
         onPress();
       }}
       style={({ pressed }) => [ui.chip, active && ui.chipOn, disabled && { opacity: 0.4 }, pressed && { transform: [{ scale: 0.96 }] }]}
@@ -670,6 +675,7 @@ export function Stepper({
   const set = (v: number) => {
     if (v < min || v > max) return;
     if (prefs.haptics) hapticFor("select");
+    if (prefs.sound) playSound("toggle");
     onChange(v);
   };
   const btn = (icon: IconName, v: number, name: string) => (
@@ -710,12 +716,102 @@ export function ToggleRow({ icon, label, hint, value, onChange }: { icon: IconNa
       <Switch
         accessibilityLabel={label}
         value={value}
-        onValueChange={onChange}
+        onValueChange={(v) => {
+          playSound("toggle");
+          onChange(v);
+        }}
         trackColor={{ false: color.line, true: color.accentDeep }}
         thumbColor={value ? "#FFFFFF" : color.textDim}
         {...({ activeThumbColor: "#FFFFFF" } as object)}
         ios_backgroundColor={color.line}
       />
+    </View>
+  );
+}
+
+/**
+ * Ses seviyesi: 0–100 arası, %10 adımlı, sürüklenebilir ve dokunulabilir seviye çubuğu.
+ * Erişilebilirlik: "ayarlanabilir" rol; VoiceOver'da yukarı/aşağı kaydırma ile değişir.
+ * `onCommit`, parmak kalkınca bir kez çağrılır (ör. yeni seviyede örnek ses).
+ */
+export function VolumeRow({
+  label,
+  value,
+  onChange,
+  onCommit,
+  disabled,
+  testID,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  onCommit?: (v: number) => void;
+  disabled?: boolean;
+  testID?: string;
+}) {
+  const { prefs } = usePrefs();
+  const width = useRef(1);
+  const last = useRef(value);
+  useEffect(() => {
+    last.current = value;
+  }, [value]);
+  const set = (v: number) => {
+    const next = Math.round(Math.min(1, Math.max(0, v)) * 10) / 10;
+    if (next === last.current) return;
+    last.current = next;
+    if (prefs.haptics) hapticFor("select");
+    onChange(next);
+  };
+  const at = (x: number) => set(x / Math.max(1, width.current));
+  const pct = Math.round(value * 100);
+  const steps = 10;
+  return (
+    <View style={[ui.volume, disabled && { opacity: 0.45 }]}>
+      <View style={ui.volumeHead}>
+        <Txt variant="small" color={color.textDim}>{label}</Txt>
+        <Txt variant="label" color={disabled ? color.faint : color.accentHi} style={{ fontVariant: ["tabular-nums"] }}>
+          {"%" + pct}
+        </Txt>
+      </View>
+      <View
+        testID={testID}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={label}
+        accessibilityValue={{ min: 0, max: 100, now: pct, text: "%" + pct }}
+        accessibilityState={{ disabled: !!disabled }}
+        accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+        onAccessibilityAction={(e) => {
+          if (disabled) return;
+          set(value + (e.nativeEvent.actionName === "increment" ? 0.1 : -0.1));
+          onCommit?.(last.current);
+        }}
+        onLayout={(e) => {
+          width.current = e.nativeEvent.layout.width;
+        }}
+        onStartShouldSetResponder={() => !disabled}
+        onMoveShouldSetResponder={() => !disabled}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={(e) => at(e.nativeEvent.locationX)}
+        onResponderMove={(e) => at(e.nativeEvent.locationX)}
+        onResponderRelease={() => onCommit?.(last.current)}
+        hitSlop={{ top: 10, bottom: 10 }}
+        style={ui.volumeTrack}
+      >
+        {Array.from({ length: steps }, (_, i) => {
+          const on = !disabled && i < Math.round(value * steps);
+          return (
+            <View
+              key={i}
+              pointerEvents="none"
+              style={[
+                ui.volumeBar,
+                { height: 8 + i * 1.6, backgroundColor: on ? (i >= 8 ? color.gold : color.accent) : color.line },
+              ]}
+            />
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -1028,6 +1124,10 @@ export const ui = StyleSheet.create({
     justifyContent: "center",
   },
   toggle: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 6, minHeight: touch.min },
+  volume: { gap: space.xs, paddingLeft: 32 + space.md, paddingBottom: space.xs },
+  volumeHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  volumeTrack: { flexDirection: "row", alignItems: "flex-end", gap: 4, height: touch.min - 12, paddingVertical: 2 },
+  volumeBar: { flex: 1, borderRadius: radius.xs },
   artPlate: {
     borderRadius: radius.sm,
     backgroundColor: color.inset,

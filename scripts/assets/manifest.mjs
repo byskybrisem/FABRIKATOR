@@ -50,8 +50,9 @@ upsert({ id: "district-roads", kind: "prop", source: "procedural", module: "src/
 upsert({ id: "worker-clips", kind: "animation", source: "procedural", module: "src/engine/world/crowd.ts#pose", license: "original" });
 upsert({ id: "machine-motion", kind: "animation", source: "procedural", module: "src/engine/models/motion.ts#MachineMotion", license: "original" });
 upsert({ id: "detail-maps", kind: "texture", source: "procedural", module: "src/engine/models/materials.ts#detailHeight", license: "original" });
-for (const n of ["industry", "press", "alarm", "forklift", "complete"])
-  upsert({ id: "sound:" + n, kind: "sound", source: "synth", module: "scripts/make-factory-sounds.py", file: `assets/audio/${n}.wav`, license: "original" });
+// Sesler (Aşama 01): ayrıntılı kaynak/lisans kaydı assets/audio/manifest.json'dadır.
+manifest.assets = manifest.assets.filter((x) => !x.id.startsWith("sound:") || x.id === "sound:all");
+upsert({ id: "sound:all", kind: "sound", source: "synth", module: "scripts/audio/build.py", file: "assets/audio/manifest.json", license: "original" });
 if (!manifest.kinds.includes("sound")) manifest.kinds.push("sound");
 manifest.licenses.original =
   "FABRIKATOR için bu depoda üretildi (Blender betikleri, prosedürel kod, sentez sesler); tüm hakları proje sahibine aittir. Üçüncü taraf varlık içermez.";

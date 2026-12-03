@@ -1,4 +1,4 @@
-// Ayarlar: şirket profili, ses/titreşim/animasyon/bildirim, 3B grafik kalitesi, bağlantılar.
+// Ayarlar: şirket profili, ses (kanal seviyeleri), titreşim/animasyon/bildirim, 3B grafik kalitesi, bağlantılar.
 import { useState, useSyncExternalStore } from "react";
 import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
 import * as Linking from "expo-linking";
@@ -7,17 +7,22 @@ import { router } from "expo-router";
 import { usePrefs } from "../src/prefs";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { Chip, Emblem, GameButton, Note, Panel, ToggleRow, Txt } from "../src/design/components";
+import { Chip, Emblem, GameButton, Note, Panel, ToggleRow, Txt, VolumeRow } from "../src/design/components";
 import { Icon } from "../src/design/icons";
 import { color, font, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { cleanName, EMBLEM_COLORS, EMBLEMS, NAME_MAX } from "../src/prefsModel";
+import { audioDefaults, cleanName, EMBLEM_COLORS, EMBLEMS, NAME_MAX } from "../src/prefsModel";
+import { sfx } from "../src/audio/runtime";
+import type { SoundId } from "../src/audio/catalog";
 import { graphicsStore, MODES, modeLabel, saveMode } from "../src/scene/graphicsSettings";
 import { privacyUrl, supportUrl } from "../src/links";
 import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
 import { useAds } from "../src/monetization/contracts";
 import { adText } from "../src/monetization/ads/strings";
+
+/** Seviye değişince yeni ayarla örnek ses (karıştırıcı bir sonraki karede güncellenir). */
+const preview = (id: SoundId) => setTimeout(() => sfx(id), 80);
 
 const open = (url: string) => Linking.openURL(url).catch(() => Alert.alert("Bağlantı açılamadı", "Adres: " + url));
 
@@ -40,6 +45,7 @@ export default function Settings() {
   const [name, setName] = useState(prefs.companyName);
   const mode = useSyncExternalStore(graphicsStore.subscribe, graphicsStore.get, graphicsStore.get);
   const S = t.settings;
+  const A = t.audio;
   return (
     <Screen title={S.title} overline="Oyun tercihleri" back={ROUTES.company} testID="screen-settings">
       <Panel overline={S.profile} icon="office">
@@ -92,10 +98,22 @@ export default function Settings() {
         <Txt variant="small" color={color.muted}>{t.menu.nameHint}</Txt>
       </Panel>
 
-      <Panel overline="Geri bildirim" icon="sound">
-        <ToggleRow icon="sound" label={S.sound} hint="Sessiz modda çalmaz" value={prefs.sound} onChange={(v) => update({ sound: v })} />
-        <ToggleRow icon="factory" label="Atölye ortam sesi" hint="Fabrika ekranında makine ve bant sesi (sürekli)" value={prefs.ambience} onChange={(v) => update({ ambience: v })} />
+      <Panel overline={A.title} icon="sound" testID="settings-audio">
+        <ToggleRow icon="soundOff" label={A.muteAll} hint={A.muteAllHint} value={prefs.muted} onChange={(v) => update({ muted: v })} />
+        <VolumeRow testID="volume-master" label={A.master} value={prefs.volMaster} disabled={prefs.muted} onChange={(v) => update({ volMaster: v })} onCommit={() => preview("coin_small")} />
+        <ToggleRow icon="sound" label={A.music} hint={A.musicHint} value={prefs.music} onChange={(v) => update({ music: v })} />
+        <VolumeRow testID="volume-music" label={A.level} value={prefs.volMusic} disabled={prefs.muted || !prefs.music} onChange={(v) => update({ volMusic: v })} />
+        <ToggleRow icon="star" label={S.sound} hint={A.sfxHint} value={prefs.sound} onChange={(v) => update({ sound: v })} />
+        <VolumeRow testID="volume-sfx" label={A.level} value={prefs.volSfx} disabled={prefs.muted || !prefs.sound} onChange={(v) => update({ volSfx: v })} onCommit={() => preview("coin_small")} />
+        <ToggleRow icon="factory" label={A.ambience} hint={A.ambienceHint} value={prefs.ambience} onChange={(v) => update({ ambience: v })} />
+        <VolumeRow testID="volume-ambience" label={A.level} value={prefs.volAmbience} disabled={prefs.muted || !prefs.ambience} onChange={(v) => update({ volAmbience: v })} onCommit={() => preview("press_hit")} />
+        <ToggleRow icon="bell" label={A.notify} hint={A.notifyHint} value={prefs.notifySounds} onChange={(v) => update({ notifySounds: v })} />
         <ToggleRow icon="vibration" label={S.haptics} value={prefs.haptics} onChange={(v) => update({ haptics: v })} />
+        <GameButton testID="settings-audio-reset" label={A.reset} variant="secondary" size="md" icon="settings" successLabel={A.resetDone} onPress={() => update(audioDefaults())} />
+        <Txt variant="small" color={color.muted}>{A.silentNote}</Txt>
+      </Panel>
+
+      <Panel overline="Geri bildirim" icon="bell">
         <ToggleRow icon="motion" label={S.motion} hint={S.motionHint} value={prefs.motion} onChange={(v) => update({ motion: v })} />
         <ToggleRow icon="bell" label={S.notices} hint={S.noticesHint} value={prefs.notices} onChange={(v) => update({ notices: v })} />
         <ProductionNotifyRow />
