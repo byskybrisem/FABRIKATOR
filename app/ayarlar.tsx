@@ -119,6 +119,7 @@ export default function Settings() {
       <Panel overline="Çevrimdışı kayıt ve gizlilik" icon="shield">
         <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
         <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
+        <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Oyun sayaçların yalnız bu cihazda tutulur; neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
         {ads.privacyOptionsRequired ? (
           <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
         ) : null}

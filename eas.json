@@ -16,7 +16,8 @@
     "production": {
       "ios": {
         "autoIncrement": true
-      }
+      },
+      "environment": "production"
     },
     "production-local-creds": {
       "extends": "production",
