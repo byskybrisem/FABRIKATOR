@@ -18,6 +18,14 @@ on:
         description: "sign-and-build: Apple sertifika sınırı (409) dolarsa hesaptaki dağıtım sertifikalarını iptal edip yenisini aç. Varsayılan AÇIK: bu hesapta yalnızca bu boru hattı imzalıyor. Mac'te kendi Xcode sertifikanı kullanmaya başlarsan kapat."
         type: boolean
         default: true
+      clear_cache:
+        description: "sign-and-build: EAS build önbelleğini temizle (--clear-cache). Eski/yanlış kaynak şüphesinde AÇIK kullan."
+        type: boolean
+        default: false
+      build_id:
+        description: "submit: TestFlight'a gönderilecek EAS build kimliği (sign-and-build özetinde yazar). Boşsa submit reddedilir; --latest kullanılmaz."
+        type: string
+        default: ""
       account:
         description: "init için Expo hesap adı (kişisel hesap: lvstedy; takım: lvstedys-team)"
         type: string
@@ -114,11 +122,28 @@ jobs:
         if: inputs.action == 'sign-and-build'
         env:
           CHANNEL: ${{ inputs.channel }}
+          CLEAR_CACHE: ${{ inputs.clear_cache }}
         run: |
           profile=testflight-local-creds; [ "$CHANNEL" = "appstore" ] && profile=production-local-creds
-          echo "Profil: $profile"
-          eas build --platform ios --profile "$profile" --non-interactive --wait
+          flags=""; [ "$CLEAR_CACHE" = "true" ] && flags="--clear-cache"
+          echo "Profil: $profile · önbellek temizliği: ${CLEAR_CACHE:-false} · kaynak commit: $GITHUB_SHA"
+          eas build --platform ios --profile "$profile" --non-interactive --wait --json $flags > "$RUNNER_TEMP/build.json"
+          node -e '
+            const b = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/build.json", "utf8"))[0];
+            const line = `build_id=${b.id} buildNumber=${b.appBuildVersion} sürüm=${b.appVersion} profil=${b.buildProfile} commit=${b.gitCommitHash} durum=${b.status}`;
+            console.log(line);
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### EAS build\n`" + line + "`\n");
+            if (b.status !== "FINISHED") process.exit(1);
+            if (!b.gitCommitHash) console.log("::warning::EAS build commit bilgisi dönmedi; EAS panelinden doğrulayın");
+            else if (b.gitCommitHash !== process.env.GITHUB_SHA) { console.error("::error::EAS build commit'i çalışma commit'iyle eşleşmiyor (build_id yukarıda)"); process.exit(1); }
+          '
 
       - name: TestFlight'a gönder
         if: inputs.action == 'submit'
-        run: eas submit --platform ios --profile production --latest --non-interactive --wait
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          if ! printf '%s' "$BUILD_ID" | grep -Eq '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'; then
+            echo "::error::build_id (EAS build kimliği) gerekli; --latest kullanılmaz"; exit 1
+          fi
+          eas submit --platform ios --profile production --id "$BUILD_ID" --non-interactive --wait

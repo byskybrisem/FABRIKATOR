@@ -15,6 +15,7 @@ import { GameEventBus } from "./game/events";
 import { progress, snapshot } from "./game/factoryState";
 import { color } from "./design/tokens";
 import { t } from "./i18n";
+import { safeReason } from "./safeReason";
 
 /** İşlem sonucu: arayüz başarı/başarısızlık geri bildirimini buna göre gösterir. */
 export type ExecResult = { ok: true } | { ok: false; error: string };
@@ -59,9 +60,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [reason, setReason] = useState("");
   /** Kayıt açılamadığında gerçek nedeni (aşama + ileti) saklar ve konsola yazar; hata gizlenmez. */
   const fail = (stage: string, e: unknown) => {
-    const why = `${stage}: ${e instanceof Error ? e.message : String(e)}`;
+    const why = safeReason(stage, e);
     console.error("[fabrikator] kayıt açılamadı —", why);
-    setReason(why.slice(0, 200));
+    setReason(why);
     setFatal(true);
   };
   /** Aynı anda yalnız bir ekonomik işlem: çift dokunuş ikinci kez yazamaz. */

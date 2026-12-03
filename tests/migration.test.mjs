@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
+import { safeReason } from "../src/safeReason.ts";
 import { openWorkshop, read, recoverWorkshop, grantReward, hasLedger } from "../src/store.ts";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/build11-saves.json", import.meta.url), "utf8")).saves;
@@ -126,5 +127,18 @@ test("açılış hatası arayüzde sessizce yutulmaz: session.tsx nedeni kaydede
   const src = readFileSync(new URL("../src/session.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(src, /catch\s*\{\s*(\/\/[^\n]*\n\s*)?setFatal\(true\)/);
   assert.match(src, /fail\("açılış", e\)/);
+  assert.match(src, /safeReason\(stage, e\)/);
   assert.match(src, /fatalDetail/);
+});
+
+test("hata ayrıntısı kişisel bilgi, yol ve anahtar göstermez; uzunluk sınırlıdır", () => {
+  const leaks = new Error(
+    "open /var/mobile/Containers/Data/Application/ABCDEF/Documents/SQLite/fabrikator.db ali@example.com token=" + "Q".repeat(30) + " id 1234567890",
+  );
+  const s = safeReason("açılış", leaks);
+  assert.doesNotMatch(s, /\/var\/|ali@|example\.com|QQQQQQ|1234567890/);
+  assert.ok(s.startsWith("açılış: "));
+  assert.ok(safeReason("açılış", new Error("x".repeat(500))).length <= 120);
+  assert.equal(safeReason("açılış", new Error("Atölye kaydındaki bakiye veya stok doğrulanamadı.")), "açılış: Atölye kaydındaki bakiye veya stok doğrulanamadı.");
+  assert.match(safeReason("açılış", 42), /bilinmeyen hata/);
 });
