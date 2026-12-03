@@ -31,7 +31,29 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-iap",
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "Bu tanımlayıcı, size daha alakalı ödüllü reklamlar göstermek için kullanılır. İzin vermezseniz oyun aynı şekilde çalışır ve reklamlar yine isteğe bağlı kalır."
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "userTrackingUsageDescription": "Bu tanımlayıcı, size daha alakalı ödüllü reklamlar göstermek için kullanılır. İzin vermezseniz oyun aynı şekilde çalışır ve reklamlar yine isteğe bağlı kalır.",
+          "delayAppMeasurementInit": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableBackgroundRemoteNotifications": false
+        }
+      ]
     ],
     "ios": {
       "bundleIdentifier": "com.fabrikator.oyun",
