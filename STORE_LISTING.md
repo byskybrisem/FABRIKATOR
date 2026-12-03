@@ -10,11 +10,11 @@ Alt başlık (≤ 30 karakter):
 
 Kısa açıklama / tanıtım metni (≤ 170 karakter):
 
-> Kurgusal bir atölyeyi büyüt: üret, sat, çalışan al, oyun içi bankadan kurgusal kredi kullan. Çevrimdışı, giriş yok, gerçek para yok.
+> Kurgusal bir atölyeyi büyüt: üret, sat, çalışan al, oyun içi bankadan kurgusal kredi kullan. Oynaması ücretsiz; isteğe bağlı satın alma ve reklam.
 
 ## Uzun açıklama
 
-FABRİKATÖR, küçük bir mobilya atölyesini yönettiğiniz kurgusal bir simülasyon oyunudur. Oyun tamamen çevrimdışı çalışır; hesap açmanız veya giriş yapmanız gerekmez.
+FABRİKATÖR, küçük bir mobilya atölyesini yönettiğiniz kurgusal bir simülasyon oyunudur. Temel oyun çevrimdışı çalışır (mağaza ve reklam için bağlantı gerekir); hesap açmanız veya giriş yapmanız gerekmez.
 
 Oyuna 150.000 TL'lik oyun parasıyla başlarsınız. Malzeme alın, çalışanları montaj hattına yerleştirin, sandalye, masa ve raf üretin, depoyu yönetin ve ürünlerinizi toptancıya ya da kurgusal müşterilerin siparişlerine satın. Makinenizi geliştirip atölyenizi büyütün.
 
@@ -26,9 +26,9 @@ Neler yapabilirsiniz:
 • Kâr ve zarar tablonuzu Finans ekranından izleyin
 • Oyun içi bankada kasanızla hesabınız arasında para aktarın, kredi notunuzu takip edin ve oyun içi kredi kullanın
 
-Önemli bilgi: FABRİKATÖR kurgusal bir oyundur. Oyundaki banka, kredi, faiz, kredi notu, TL tutarları ve şirketler tamamen kurgusaldır. Gerçek bir finansal hizmet sunulmaz, gerçek para kazanılmaz veya harcanmaz, gerçek kredi verilmez. Oyunda satın alma, reklam ya da hesap yoktur.
+Önemli bilgi: FABRİKATÖR kurgusal bir oyundur. Oyundaki banka, kredi, faiz, kredi notu, TL tutarları ve şirketler tamamen kurgusaldır. Gerçek bir finansal hizmet sunulmaz, gerçek kredi verilmez ve oyun içi para gerçek paraya çevrilemez. Oyun ücretsiz oynanır; isteğe bağlı uygulama içi satın almalar (sanal para paketleri, Premium Üretim, Lüks Fabrika, Premium İmparatorluk) ve isteğe bağlı ödüllü reklamlar vardır. Hiçbiri oyunu tamamlamak için zorunlu değildir. Hesap yoktur.
 
-Gizlilik: Oyun ilerlemesi yalnızca cihazınızda saklanır. Uygulama veri toplamaz ve dışarıya veri göndermez.
+Gizlilik: Oyun ilerlemesi yalnızca cihazınızda saklanır ve geliştiriciye gönderilmez. Reklamlar Google AdMob ile sunulur; Google reklam için cihaz kimliği ve benzeri verileri işleyebilir. iOS'ta izleme izni, Avrupa'da onay formu istenir; reddederseniz oyun aynı çalışır.
 
 ## Anahtar kelimeler (taslak, ≤ 100 karakter — doğrulanmalı)
 
@@ -36,7 +36,7 @@ Gizlilik: Oyun ilerlemesi yalnızca cihazınızda saklanır. Uygulama veri topla
 
 ## İnceleme notu (App Review Notes)
 
-Merhaba, FABRİKATÖR kurgusal, çevrimdışı bir atölye simülasyon oyunudur. Giriş veya hesap yoktur; bu yüzden demo hesabı verilmemiştir. Uygulama ağ çağrısı yapmaz; ilerleme cihazdaki yerel SQLite veritabanında tutulur. Satın alma, reklam ve izleme yoktur.
+Merhaba, FABRİKATÖR kurgusal bir atölye simülasyon oyunudur. Giriş veya hesap yoktur; bu yüzden demo hesabı verilmemiştir. İlerleme cihazdaki yerel SQLite veritabanında tutulur. Uygulama ağı yalnız App Store (isteğe bağlı satın alma) ve Google AdMob/UMP (isteğe bağlı ödüllü reklam ve onay) için kullanır. Uygulama içi satın alma ve reklamın nerede olduğu, geri yükleme ve ATT/UMP davranışı için docs/monetization/APP_REVIEW_NOTES.md içindeki güncel not kullanılmalıdır.
 
 Test için: Depo → ham madde alın, Fabrikam → çalışanı hatta atayın, Üretim → üretimi başlatın (ilk çevrim 60 saniye), Piyasa → ürünü satın, Finans → kâr ve zararı görün.
 
@@ -47,7 +47,7 @@ Gizlilik politikası ve destek bağlantıları Finans ekranının altında bulun
 ## Mağaza gönderiminden önce yapılacaklar
 
 - Destek sayfasındaki e-posta yer tutucusu (`web/destek.html`) doldurulmalı.
-- Açıklamada geçen "oyun içi satın alma yoktur" ifadesi kodla doğrulandı (StoreKit/IAP bağımlılığı yok); bu durum değişirse güncellenmeli.
+- Satın alma ve reklam artık vardır (`expo-iap`, `react-native-google-mobile-ads`); açıklama, tanıtım metni ve inceleme notu bunu belirtir. IAP ürün metinleri, fiyat, ekran görüntüsü ve inceleme notları için `docs/monetization/` altındaki belgelere bakın.
 - Yaş derecelendirme anketinin cevapları STORE_CHECKLIST.md'ye göre verilmeli.
 
 ---
@@ -60,7 +60,7 @@ Subtitle (≤ 30):
 
 Promotional text (≤ 170):
 
-> Grow a fictional furniture workshop: produce, sell, hire workers and use in-game bank credit. Offline, no sign-in, no real money.
+> Grow a fictional furniture workshop: produce, sell, hire workers, use in-game bank credit. Free to play; optional purchases and ads.
 
 Keywords (≤ 100):
 
@@ -68,7 +68,7 @@ Keywords (≤ 100):
 
 Description:
 
-FABRİKATÖR is a fictional simulation game in which you run a small furniture workshop. It works fully offline; there is no account and no sign-in.
+FABRİKATÖR is a fictional simulation game in which you run a small furniture workshop. Core play works offline (the store and ads need a connection); there is no account and no sign-in.
 
 You start with 150,000 TL of in-game money. Buy materials, assign workers to the assembly line, produce chairs, tables and shelves, manage your warehouse, and sell to the wholesaler or to orders from fictional customers. Upgrade your machine and grow your workshop.
 
@@ -80,13 +80,13 @@ What you can do:
 • Follow your profit and loss on the Finance screen
 • Move money between your cash and your in-game bank account, track your credit score and use in-game credit
 
-Important: FABRİKATÖR is a fictional game. The bank, credit, interest, credit score, TL amounts and companies in the game are entirely fictional. It provides no real financial service; no real money is earned or spent and no real credit is offered. There are no purchases, ads or accounts in the game.
+Important: FABRİKATÖR is a fictional game. The bank, credit, interest, credit score, TL amounts and companies in the game are entirely fictional. It provides no real financial service, no real credit is offered and in-game currency cannot be converted to real money. The game is free to play; it offers optional in-app purchases (virtual money packs, Premium Production, Luxury Factory, Premium Empire) and optional rewarded ads, and none is required to complete the game. There are no accounts.
 
-Privacy: Game progress is stored only on your device. The app collects no data and sends nothing out.
+Privacy: Game progress is stored only on your device and is not sent to the developer. Ads are served by Google AdMob, which may process device identifiers and similar data for ads. iOS asks for tracking permission and Europe shows a consent form; the game works the same if you decline.
 
 App Review notes (English):
 
-Hello, FABRİKATÖR is a fictional, offline workshop simulation game. There is no login or account, so no demo account is provided. The app makes no network calls; progress is kept in a local SQLite database. There are no purchases, ads or tracking.
+Hello, FABRİKATÖR is a fictional workshop simulation game. There is no login or account, so no demo account is provided. Progress is kept in a local SQLite database. The app uses the network only for the App Store (optional purchases) and Google AdMob/UMP (optional rewarded ads and consent). For where purchases and ads are, Restore Purchases and ATT/UMP behaviour, use the current note in docs/monetization/APP_REVIEW_NOTES.md.
 
 To test: Depo (Warehouse) → buy raw materials, Fabrikam → assign the worker to the line, Üretim (Production) → start production (first cycle takes 60 seconds), Piyasa (Market) → sell the product, Finans (Finance) → see profit and loss.
 
