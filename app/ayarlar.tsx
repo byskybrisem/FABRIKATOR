@@ -2,7 +2,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
 import * as Linking from "expo-linking";
-import Constants from "expo-constants";
 import { router } from "expo-router";
 import { usePrefs } from "../src/prefs";
 import { useAtolye } from "../src/session";
@@ -16,6 +15,7 @@ import { graphicsStore, MODES, modeLabel, saveMode } from "../src/scene/graphics
 import { privacyUrl, supportUrl } from "../src/links";
 import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
+import { buildInfoText } from "../src/buildInfo";
 import { useAds } from "../src/monetization/contracts";
 import { adText } from "../src/monetization/ads/strings";
 
@@ -130,7 +130,10 @@ export default function Settings() {
         <GameButton label={S.privacy} variant="secondary" size="md" icon="shield" onPress={() => void open(privacyUrl)} />
         <GameButton label={S.support} variant="secondary" size="md" icon="info" onPress={() => void open(supportUrl)} />
         <Txt variant="micro" color={color.faint} style={{ textAlign: "center" }}>
-          {S.version(Constants.expoConfig?.version ?? "")} · Barlow yazı tipi SIL OFL 1.1
+          Barlow yazı tipi SIL OFL 1.1
+        </Txt>
+        <Txt testID="settings-build-info" variant="micro" color={color.faint} selectable style={{ textAlign: "center" }}>
+          {buildInfoText()}
         </Txt>
       </Panel>
     </Screen>

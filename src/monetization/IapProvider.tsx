@@ -11,6 +11,7 @@ import { iapBySku, iapProducts, iapSkus, type IapId } from "./catalog";
 import { StoreContext, type StoreState, type StoreStatus } from "./contracts";
 import { track } from "./analytics";
 import { isUnfinished, processPurchase, type FlowDeps, type Origin, type Outcome, type StorePurchase } from "./iap/flow";
+import { currencyOf, pricesFromProducts, regionLabel } from "./iap/prices";
 import { iapText } from "./iap/strings";
 
 type IapModule = typeof import("expo-iap");
@@ -23,6 +24,19 @@ function loadIap(): IapModule | null {
     return null;
   }
 }
+
+/** Bilgi amaçlı: StoreKit mağaza bölgesi + ürünlerin para birimi. Hata vermez. */
+async function storeRegion(iap: IapModule, items: readonly { currency?: unknown }[]): Promise<string> {
+  let storefront: unknown = "";
+  try {
+    storefront = await iap.getStorefront();
+  } catch {
+    // bölge bilgisi fiyat gösterimini etkilemez
+  }
+  return regionLabel(storefront, currencyOf(items));
+}
+/** Uygulama öne gelince fiyatlar en çok bu sıklıkla yenilenir (mağaza hesabı/bölgesi değişmiş olabilir). */
+const PRICE_REFRESH_MS = 20_000;
 
 // Expo yalnız bu açık biçimi derleme anında yerine koyar.
 const VERIFY_URL = (process.env.EXPO_PUBLIC_PURCHASE_VERIFY_URL ?? "").trim() || undefined;
@@ -60,6 +74,7 @@ export function IapProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<StoreStatus>(firstStatus);
   const [available, setAvailable] = useState(false);
   const [prices, setPrices] = useState<Partial<Record<IapId, string>>>({});
+  const [region, setRegion] = useState("");
   const [message, setMessage] = useState<string>(firstMessage);
   const [connectTick, setConnectTick] = useState(0);
   const statusRef = useRef<StoreStatus>(firstStatus);
@@ -73,6 +88,7 @@ export function IapProvider({ children }: { children: ReactNode }) {
   const buyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const alive = useRef(true);
   const lastError = useRef({ at: 0, code: "" });
+  const lastPriceAt = useRef(0);
 
   const put = useCallback((s: StoreStatus, m?: string) => {
     statusRef.current = s;
@@ -183,15 +199,13 @@ export function IapProvider({ children }: { children: ReactNode }) {
     try {
       await iap.initConnection();
       const items = (await iap.fetchProducts({ skus: [...iapSkus], type: "in-app" })) ?? [];
-      const next: Partial<Record<IapId, string>> = {};
-      for (const item of items) {
-        const product = iapBySku(item.id);
-        const shown = typeof item.displayPrice === "string" ? item.displayPrice.trim() : "";
-        if (product && shown) next[product.id] = shown;
-      }
+      const next = pricesFromProducts(items, iapBySku);
+      const where = await storeRegion(iap, items);
       if (!alive.current) return;
       pricesRef.current = next;
       setPrices(next);
+      setRegion(where);
+      lastPriceAt.current = Date.now();
       if (!Object.keys(next).length) throw Object.assign(new Error("no-products"), { code: "no-products" });
       attempt.current = 0;
       availableRef.current = true;
@@ -238,8 +252,27 @@ export function IapProvider({ children }: { children: ReactNode }) {
       if (id) Alert.alert(iapText.failTitle, text);
     };
     const subs = [iap.purchaseUpdatedListener((p) => void enqueue(p as StorePurchase, "live")), iap.purchaseErrorListener(onError)];
+    // Öne gelince: bağlantı yoksa yeniden dene; varsa ve işlem sürmüyorsa fiyatları StoreKit'ten tazele.
+    const refreshPrices = async () => {
+      if (!availableRef.current || statusRef.current !== "ready" || Date.now() - lastPriceAt.current < PRICE_REFRESH_MS) return;
+      lastPriceAt.current = Date.now();
+      try {
+        const items = (await iap.fetchProducts({ skus: [...iapSkus], type: "in-app" })) ?? [];
+        const next = pricesFromProducts(items, iapBySku);
+        if (!alive.current || !Object.keys(next).length) return;
+        const where = await storeRegion(iap, items);
+        if (!alive.current) return;
+        pricesRef.current = next;
+        setPrices(next);
+        setRegion(where);
+      } catch {
+        // Yenileme başarısızsa eski StoreKit fiyatı kalır; satın alma akışı etkilenmez.
+      }
+    };
     const app = AppState.addEventListener("change", (s) => {
-      if (s === "active" && !availableRef.current && alive.current) setConnectTick((n) => n + 1);
+      if (s !== "active" || !alive.current) return;
+      if (!availableRef.current) setConnectTick((n) => n + 1);
+      else void refreshPrices();
     });
     return () => {
       alive.current = false;
@@ -322,8 +355,8 @@ export function IapProvider({ children }: { children: ReactNode }) {
   }, [enqueue, put, settle]);
 
   const value = useMemo<StoreState>(
-    () => ({ available, status, prices, message, buy, restore }),
-    [available, status, prices, message, buy, restore],
+    () => ({ available, status, prices, region, message, buy, restore }),
+    [available, status, prices, region, message, buy, restore],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

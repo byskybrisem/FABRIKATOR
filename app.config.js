@@ -4,6 +4,9 @@
 //   ADMOB_IOS_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~NNNNNNNNNN
 //   ADMOB_ANDROID_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~NNNNNNNNNN
 // Ayrıntı: docs/monetization/ADMOB_SETUP.md
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 const PLUGIN = "react-native-google-mobile-ads";
 const APP_ID = /^ca-app-pub-\d{16}~\d{10}$/;
 
@@ -29,4 +32,27 @@ export function withAdMobIds(config, env = process.env) {
   return { ...config, plugins };
 }
 
-export default ({ config }) => withAdMobIds(config);
+const SHA = /^[0-9a-f]{40}$/;
+
+/**
+ * Sürüm bilgisi için commit SHA'sı: CI'ın build'den önce yazdığı `build-info.stamp.json` (EAS arşivi
+ * çalışma dizinini kopyalar, .git işçiye gitmez) veya EAS'ın kendi ortam değişkeni. Yoksa yapılandırma
+ * AYNEN döner (yerel geliştirme). Değer `Constants.expoConfig.extra.build.commit` olarak uygulamaya girer.
+ */
+export function withBuildInfo(config, env = process.env, read = readStamp) {
+  const stamped = read();
+  const sha = [stamped, env.EAS_BUILD_GIT_COMMIT_HASH].map((v) => (typeof v === "string" ? v.trim().toLowerCase() : "")).find((v) => SHA.test(v));
+  if (!sha) return config;
+  return { ...config, extra: { ...(config.extra ?? {}), build: { commit: sha } } };
+}
+
+function readStamp() {
+  try {
+    const file = join(process.cwd(), "build-info.stamp.json");
+    return JSON.parse(readFileSync(file, "utf8")).commit;
+  } catch {
+    return undefined;
+  }
+}
+
+export default ({ config }) => withBuildInfo(withAdMobIds(config));

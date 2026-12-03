@@ -15,6 +15,8 @@ import { GameEventBus } from "./game/events";
 import { progress, snapshot } from "./game/factoryState";
 import { color } from "./design/tokens";
 import { t } from "./i18n";
+import { safeReason } from "./safeReason";
+import { buildInfoText } from "./buildInfo";
 
 /** İşlem sonucu: arayüz başarı/başarısızlık geri bildirimini buna göre gösterir. */
 export type ExecResult = { ok: true } | { ok: false; error: string };
@@ -55,7 +57,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [events] = useState(() => new GameEventBus());
   const [fatal, setFatal] = useState(false),
     [retry, setRetry] = useState(0),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [reason, setReason] = useState("");
+  /** Kayıt açılamadığında gerçek nedeni (aşama + ileti) saklar ve konsola yazar; hata gizlenmez. */
+  const fail = (stage: string, e: unknown) => {
+    const why = safeReason(stage, e);
+    console.error("[fabrikator] kayıt açılamadı —", why);
+    setReason(why);
+    setFatal(true);
+  };
   /** Aynı anda yalnız bir ekonomik işlem: çift dokunuş ikinci kez yazamaz. */
   const busy = useRef(false);
   function show(h: SQLiteDatabase, game: Game) {
@@ -87,16 +97,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             try {
               show(handle, openWorkshop(handle));
               setFatal(false);
+              setReason("");
               setError("");
-            } catch {
+            } catch (e) {
               // Kayıt okunamadı: veritabanı açık kalır, oyuncu doğrulanmış yedeği kurtarabilir.
-              setFatal(true);
+              fail("açılış", e);
             }
           })
-          .catch(() => {
+          .catch((e) => {
             if (!active) return;
             if (retry < AUTO_RETRIES) setRetry((v) => v + 1);
-            else setFatal(true);
+            else fail("veritabanı", e);
           });
       },
       retry ? 400 * retry : 0,
@@ -117,8 +128,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (due(g, time)) {
         try {
           show(db, resume(db, time));
-        } catch {
-          setFatal(true);
+        } catch (e) {
+          fail("devam", e);
         }
       }
     };
@@ -159,6 +170,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             <Text accessibilityRole="alert" style={{ color: color.textDim, fontSize: 15, textAlign: "center", lineHeight: 21 }}>
               {t.menu.fatal}
             </Text>
+            <Text selectable style={{ color: color.muted, fontSize: 12, textAlign: "center" }}>
+              {buildInfoText()}
+            </Text>
+            {reason ? (
+              <Text selectable style={{ color: color.muted, fontSize: 12, textAlign: "center" }}>
+                {t.menu.fatalDetail} {reason}
+              </Text>
+            ) : null}
             {db ? (
               <Pressable
                 accessibilityRole="button"
@@ -220,8 +239,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setError(message);
       try {
         show(db, resume(db));
-      } catch {
-        setFatal(true);
+      } catch (e2) {
+        fail("işlem sonrası", e2);
       }
       return { ok: false, error: message };
     } finally {
