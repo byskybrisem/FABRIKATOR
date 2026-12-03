@@ -16,6 +16,7 @@ const tier = (TIERS as string[]).includes(params.get("tier") ?? "")
 const state = params.get("state") ?? "running";
 const intro = params.get("intro") !== "0";
 const hourParam = params.get("hour");
+const luxuryParam = params.get("luxury") === "1";
 
 /** Gerçek komut dizisiyle durum: atölye kurulur, ekip atanır, üretim başlar. */
 function build(now: number): Game {
@@ -82,7 +83,9 @@ const width = canvas.clientWidth,
 canvas.width = Math.round(width * dpr);
 canvas.height = Math.round(height * dpr);
 
-let game = build(Date.now());
+/** Satın alınan görünüm: kayıttaki `owned` listesi (yalnız görsel doğrulama; ekonomiyi etkilemez). */
+const withLuxury = (g: Game, on: boolean): Game => ({ ...g, owned: on ? ["luxury"] : [] }) as unknown as Game;
+let game = withLuxury(build(Date.now()), luxuryParam);
 const bus = new GameEventBus();
 bus.sync(game, Date.now());
 const mgr = new SceneManager({ gl, canvas, width, height, pixelRatio: dpr }, tier);
@@ -158,6 +161,12 @@ const hook: Record<string, unknown> = {
     world.apply(snapshot(game));
     mgr.requestRender();
     return game.goods.chair.qty;
+  },
+  /** Lüks görünümü yerinde aç/kapat (sahne yeniden kurulmaz). */
+  setLuxury: (on: boolean) => {
+    game = withLuxury(game, on);
+    world.apply(snapshot(game));
+    mgr.requestRender();
   },
   pause: () => mgr.stop(),
   resume: () => {

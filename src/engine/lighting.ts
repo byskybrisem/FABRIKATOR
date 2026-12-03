@@ -9,6 +9,7 @@ import {
   type Object3D,
   type Scene,
 } from "three";
+import { keyTintMix, luxuryStyle, type LuxuryStyle } from "./luxury.ts";
 import type { QualityProfile } from "./quality.ts";
 
 export type LightRig = {
@@ -18,6 +19,10 @@ export type LightRig = {
   lights: Object3D[];
   /** Atölye tavan lambaları (yalnız HIGH): iç aydınlatma gündüz de yanar (yoğunluk 4), gece 10. */
   lamps: PointLight[];
+  /** Lüks görünümün ince vurgu lambaları (yalnız HIGH; kapalıyken `visible = false`: ışık sayısına girmez). */
+  accent: PointLight[];
+  /** Geçerli lüks görünümü (kapalı: etkisiz). Işık rengi `applyDaylight` içinde buna göre karışır. */
+  luxury: LuxuryStyle;
   dispose(): void;
 };
 
@@ -44,17 +49,36 @@ export function daylight(hour: number) {
   };
 }
 
+const tint = new Color();
+const NO_LUXURY = luxuryStyle(false, "LOW");
+
 export function applyDaylight(rig: LightRig, hour: number) {
   const d = daylight(hour);
+  const lux = rig.luxury ?? NO_LUXURY; // sınama için sahte donanımda alan olmayabilir
+  const mix = keyTintMix(lux, d.night);
   rig.key.color.copy(d.key);
+  // Lüks: sıcak altın anahtar ışık tonu (maliyetsiz; gece ay ışığına yerini bırakır).
+  if (mix > 0) rig.key.color.lerp(tint.set(lux.key.tint), mix);
   rig.key.intensity = d.keyIntensity * (rig.key.castShadow ? 1 : 0.8);
   rig.hemi.intensity = d.hemi;
   rig.hemi.color.set("#dfe8ee").lerp(new Color("#8fa2c8"), d.night);
   // LOW (Lambert, ortam yansıması yok) gece daha çok dolgu ışığı ister: okunaklılık.
   rig.ambient.intensity = d.ambient + (rig.key.castShadow ? 0 : 0.15 + d.night * 0.55);
+  if (mix > 0) rig.hemi.color.lerp(tint.set("#fff0d6"), mix * 0.6);
   for (const l of rig.lamps) l.intensity = 4 + d.night * 6;
+  // Lüks vurgu lambaları: gündüz hafif, gece belirgin; kapalıyken tamamen devre dışı.
+  (rig.accent ?? []).forEach((l, i) => {
+    l.visible = lux.on && i < lux.accentLights;
+    l.intensity = 2.4 + d.night * 3.6;
+  });
   return d;
 }
+
+/** Vurgu lambası konumları: tabela önü ve parlak zemin üstü (gölgesiz, kısa menzilli). */
+const ACCENT_AT: readonly [number, number, number][] = [
+  [-0.95, 3.0, -5.6],
+  [1.8, 3.1, 2.6],
+];
 
 export function createLighting(
   scene: Scene,
@@ -96,12 +120,25 @@ export function createLighting(
       lamps.push(p);
     }
   }
+  // Lüks vurgu lambaları: yalnız `extraLights` profilinde oluşturulur, kapalı başlar.
+  const accent: PointLight[] = [];
+  if (q.extraLights) {
+    for (const [x, y, z] of ACCENT_AT) {
+      const p = new PointLight(new Color("#ffc878"), 2.4, 6, 2);
+      p.position.set(x, y, z);
+      p.visible = false;
+      lights.push(p);
+      accent.push(p);
+    }
+  }
   for (const l of lights) scene.add(l);
   return {
     key,
     hemi,
     ambient,
     lamps,
+    accent,
+    luxury: luxuryStyle(false, q.tier),
     lights,
     dispose() {
       for (const l of lights) {

@@ -6,6 +6,7 @@ import { AssetManager } from "./assets.ts";
 import { AnimationController } from "./animation.ts";
 import { CameraController } from "./camera.ts";
 import { applyDaylight, createLighting, type LightRig } from "./lighting.ts";
+import { luxuryStyle } from "./luxury.ts";
 import { ParticleEffects } from "./particles.ts";
 import { PROFILES, type QualityTier } from "./quality.ts";
 import {
@@ -21,7 +22,8 @@ import { instantiate, loadPack, type ModelInstance } from "./models/library.ts";
 import { MachineMotion, type MachinePhase } from "./models/motion.ts";
 import type { Pack } from "./models/format.ts";
 import { Group } from "three";
-import type { MaterialQuality } from "./models/materials.ts";
+import { applyLuxuryMetal, type MaterialQuality } from "./models/materials.ts";
+import { LuxuryDecor } from "./world/luxury.ts";
 import { Crowd } from "./world/crowd.ts";
 import { District, PLOTS } from "./world/district.ts";
 import { Logistics, type TripSpec } from "./world/logistics.ts";
@@ -81,6 +83,9 @@ export class FactoryScene {
   /** Blender atölyesi (paket yüklenince prosedürel kabuk ve makinenin yerini alır). */
   private shop: { group: Group; motion: MachineMotion; levels: ModelInstance[] } | null = null;
   private wake = () => {};
+  /** "Lüks Fabrika" görünümü açık mı (kayıttaki `owned`); yalnız kozmetik. */
+  private luxuryOn = false;
+  private decor: LuxuryDecor | null = null;
   night = 0;
   selected: PickHit | null = null;
 
@@ -224,6 +229,7 @@ export class FactoryScene {
 
   /** Oyun durumunu sahneye uygular. Aynı revizyon ikinci kez gelirse yalnızca saat ilerler. */
   apply(s: FactorySnapshot) {
+    this.setLuxury(s.luxury);
     // Atölye deposundan mamul çıktı (sipariş teslimi veya toptancı satışı): sevkiyat kamyonu.
     // Sanayi satışı atölye deposunu değiştirmez; parsel kendi stok düşüşünü izler.
     const goods = finishedGoods(s);
@@ -243,6 +249,34 @@ export class FactoryScene {
     const { x, z } = LAYOUT.machine;
     this.particles.emitter("saw", running ? "dust" : null, [x + 0.2, 1.1, z]);
     this.tickProgress();
+  }
+
+  /** Lüks görünüm açık mı (sınama ve harness okur). */
+  get luxury() {
+    return this.luxuryOn;
+  }
+
+  /**
+   * Lüks görünümü yerinde açar/kapatır; sahne yeniden kurulmaz. Açılışta süsler (zemin, altın
+   * şerit, tabela, flama) kurulur ve pirinç metal ile altın ışık tonu uygulanır; kapanışta süsler
+   * GPU kaynaklarıyla birlikte bırakılır, materyal ve ışık eski haline döner. Ekonomiye dokunmaz.
+   */
+  private setLuxury(on: boolean) {
+    if (on === this.luxuryOn || this.disposed) return;
+    this.luxuryOn = on;
+    const style = luxuryStyle(on, this.tier);
+    this.lights.luxury = style;
+    applyLuxuryMetal(this.assets, this.quality, style);
+    this.decor?.dispose();
+    this.decor = null;
+    if (style.decor) {
+      this.decor = new LuxuryDecor(this.assets, style, PROFILES[this.tier].shadows);
+      this.scene.add(this.decor.group);
+    }
+    // Işık tonu hemen yenilenir (aynı saat için de), sahne bir kare çizer.
+    this.lastHour = -1;
+    this.daylight();
+    this.wake();
   }
 
   /** Olaylar yalnızca görsel geri bildirim üretir (kıvılcım, toz, kamyon seferi). */
@@ -409,6 +443,8 @@ export class FactoryScene {
   dispose() {
     this.disposed = true;
     this.animation.clear();
+    this.decor?.dispose();
+    this.decor = null;
     this.district.dispose();
     this.crowd.clear();
     this.lights.dispose();
