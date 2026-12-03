@@ -5,12 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "init: projeyi Expo hesabına bağla · build: iOS production build · sign-and-build: Apple API ile sertifika/profil üret + build (etkileşimsiz imzalama) · submit: son build'i TestFlight'a gönder"
+        description: "sign-and-build: Apple API ile sertifika/profil üret + imzalı build (varsayılan; EAS'te kayıtlı kimlik gerekmez) · submit: son build'i TestFlight'a gönder · init: projeyi Expo hesabına bağla"
         type: choice
-        options: [init, build, sign-and-build, submit]
-        default: build
+        options: [sign-and-build, submit, init]
+        default: sign-and-build
       channel:
-        description: "build/sign-and-build için: testflight = TEST reklamlı yapı (TestFlight denemeleri; varsayılan, güvenli) · appstore = gerçek reklam kimlikli nihai App Store yapısı. İnceleme için appstore yapısını seç."
+        description: "sign-and-build için: testflight = TEST reklamlı yapı (TestFlight denemeleri; varsayılan, güvenli) · appstore = gerçek reklam kimlikli nihai App Store yapısı. İnceleme için appstore yapısını seç."
         type: choice
         options: [testflight, appstore]
         default: testflight
@@ -98,7 +98,7 @@ jobs:
           echo "Apple API anahtarı hazır (değerler yazdırılmadı)."
 
       - name: Doğrula (typecheck + test)
-        if: inputs.action == 'build' || inputs.action == 'sign-and-build'
+        if: inputs.action == 'sign-and-build'
         run: npm run typecheck && npm test
 
       - name: Apple API ile sertifika ve profil üret
@@ -116,15 +116,6 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
         run: |
           profile=testflight-local-creds; [ "$CHANNEL" = "appstore" ] && profile=production-local-creds
-          echo "Profil: $profile"
-          eas build --platform ios --profile "$profile" --non-interactive --wait
-
-      - name: iOS production build (imzalı)
-        if: inputs.action == 'build'
-        env:
-          CHANNEL: ${{ inputs.channel }}
-        run: |
-          profile=testflight; [ "$CHANNEL" = "appstore" ] && profile=production
           echo "Profil: $profile"
           eas build --platform ios --profile "$profile" --non-interactive --wait
 
