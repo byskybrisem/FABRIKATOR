@@ -15,12 +15,15 @@ import { cleanName, EMBLEM_COLORS, EMBLEMS, NAME_MAX } from "../src/prefsModel";
 import { graphicsStore, MODES, modeLabel, saveMode } from "../src/scene/graphicsSettings";
 import { privacyUrl, supportUrl } from "../src/links";
 import { t } from "../src/i18n";
+import { useAds } from "../src/monetization/contracts";
+import { adText } from "../src/monetization/ads/strings";
 
 const open = (url: string) => Linking.openURL(url).catch(() => Alert.alert("Bağlantı açılamadı", "Adres: " + url));
 
 export default function Settings() {
   const { prefs, update } = usePrefs();
   const { reset } = useAtolye();
+  const ads = useAds();
   /** Sıfırlama yalnız açık onayla (geri alınamaz). */
   const confirmReset = () => {
     Alert.alert(
@@ -114,6 +117,9 @@ export default function Settings() {
       <Panel overline="Çevrimdışı kayıt ve gizlilik" icon="shield">
         <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
         <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
+        {ads.privacyOptionsRequired ? (
+          <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
+        ) : null}
         <GameButton testID="settings-reset" label="Yeni oyuna başla" variant="danger" size="md" icon="alert" onPress={confirmReset} />
       </Panel>
 
