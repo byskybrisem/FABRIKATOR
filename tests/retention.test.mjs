@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { advance, initial } from "../src/workshop.ts";
 import { DAY_MS, LOGIN_REWARDS, FREE_PACK, AD_DAILY_TOTAL, AD_MIN_GAP, BOOST_MAX_MS, initialRewards, localDay, dailyTasks } from "../src/monetization/rewards.ts";
 import { adOption, adOptions, claimTxId, dailyView, loginView, projectRewards } from "../src/monetization/retention/model.ts";
@@ -370,4 +371,12 @@ test("yeni tercih alanları: varsayılanlar kapalı/boş, bozuk kayıt temizleni
   assert.equal(p.offerDay, 0);
   assert.equal(p.offerShown, "premium_production");
   assert.equal(parsePrefs(JSON.stringify({ notifyProduction: "evet", offerShown: 7 })).notifyProduction, false);
+});
+
+test("app.json: yalnız yerel bildirim; uzak push (aps-environment) yetkisi eklenmez (imzalama profilinde yok)", () => {
+  const app = JSON.parse(readFileSync(new URL("../app.json", import.meta.url), "utf8")).expo;
+  const entry = app.plugins.find((p) => Array.isArray(p) && p[0] === "expo-notifications");
+  assert.ok(entry, "expo-notifications eklentisi");
+  assert.equal(entry[1].enableRemoteNotifications, false);
+  assert.equal(app.ios?.entitlements?.["aps-environment"], undefined);
 });
