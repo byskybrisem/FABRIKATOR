@@ -12,7 +12,7 @@ import {
 
 type DB = {
   execSync(sql: string): void;
-  getFirstSync<T>(sql: string): T | null;
+  getFirstSync<T>(sql: string, ...params: (number | string)[]): T | null;
   runSync(sql: string, ...params: (number | string)[]): { changes: number };
 };
 export type Entry = {
@@ -22,6 +22,12 @@ export type Entry = {
   balance: number;
   at: number;
 };
+/** Dış kaynaklı (satın alma, reklam, günlük) ödüllerin kalıcı defteri: aynı işlem iki kez ödüllendirilmez. */
+const LEDGER_SQL = `CREATE TABLE IF NOT EXISTS reward_ledger(
+  tx_id TEXT PRIMARY KEY, source TEXT NOT NULL, grant_id TEXT NOT NULL, amount INTEGER NOT NULL,
+  revision INTEGER NOT NULL, at INTEGER NOT NULL)`;
+export type GrantSource = "iap" | "ad" | "daily";
+export type GrantResult = { game: Game; duplicate: boolean; amount: number };
 function transaction<T>(db: DB, work: () => T) {
   db.execSync("BEGIN IMMEDIATE");
   try {
@@ -126,6 +132,7 @@ export function recoverWorkshop(db: DB) {
 }
 export function openWorkshop(db: DB, now = Date.now()) {
   transaction(db, () => {
+    db.execSync(LEDGER_SQL);
     if (
       db.getFirstSync(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='factory_save'",
@@ -161,6 +168,9 @@ export function apply(
   now = Date.now(),
   arg: number | Arg = {},
 ) {
+  // Satın alma ödülü yalnız grantPurchase üzerinden verilir: arayüz doğrudan `iap:` ödülü yazamaz.
+  if (cmd === "grant" && typeof arg === "object" && String(arg.id ?? "").startsWith("iap:"))
+    throw new Error("Satın alma ödülü yalnız doğrulanmış işlemle verilir.");
   return transaction(db, () => {
     let prev = read(db);
     if (prev.rev !== rev)
@@ -179,6 +189,50 @@ export function apply(
     save(db, g, cmd, g.cash - prev.cash);
     return g;
   });
+}
+/**
+ * Kimlikli ödül: `txId` daha önce işlendiyse hiçbir şey yazılmaz (duplicate). Ödül, kayıt ve defter
+ * satırı tek işlemde yazılır; ortada kesilirse ikisi de yazılmaz ve işlem yeniden denenebilir.
+ * Satın almada txId mağaza işlem kimliğidir (StoreKit transactionId / Play orderId).
+ */
+export function grantReward(
+  db: DB,
+  source: GrantSource,
+  txId: string,
+  id: string,
+  now = Date.now(),
+  tz?: number,
+): GrantResult {
+  if (!txId || txId.length > 200) throw new Error("Geçersiz işlem kimliği.");
+  return transaction(db, () => {
+    db.execSync(LEDGER_SQL);
+    let prev = read(db);
+    const seen = db.getFirstSync<{ amount: number }>("SELECT amount FROM reward_ledger WHERE tx_id=?", txId);
+    if (seen) return { game: prev, duplicate: true, amount: seen.amount };
+    for (let auto = due(prev, now); auto; auto = due(prev, now)) {
+      const step = advance(prev, auto, now);
+      save(db, step, auto, step.cash - prev.cash);
+      prev = step;
+    }
+    const g = advance(prev, "grant", now, { id, tz });
+    const amount = g.cash - prev.cash;
+    save(db, g, "grant", amount);
+    db.runSync(
+      "INSERT INTO reward_ledger(tx_id,source,grant_id,amount,revision,at) VALUES(?,?,?,?,?,?)",
+      txId,
+      source,
+      id,
+      amount,
+      g.rev,
+      g.last,
+    );
+    return { game: g, duplicate: false, amount };
+  });
+}
+/** Mağaza işlemi daha önce ödüllendirildi mi (bitirme/finish kararı için). */
+export function hasLedger(db: DB, txId: string) {
+  db.execSync(LEDGER_SQL);
+  return !!db.getFirstSync("SELECT 1 FROM reward_ledger WHERE tx_id=?", txId);
 }
 function save(db: DB, g: Game, kind: string, movement: number) {
   db.runSync(
@@ -204,6 +258,9 @@ export function resetWorkshop(db: DB, revision: number, now = Date.now()) {
     const prev = read(db);
     if (prev.rev !== revision) throw new Error("Atölye değişti.");
     const g = initial(now);
+    // Satın alınan kalıcı avantajlar ve günlük ödül sınırları sıfırlamayla geri alınmaz/yenilenmez.
+    g.owned = [...prev.owned];
+    g.rewards = { ...prev.rewards, ads: { ...prev.rewards.ads }, tasks: [...prev.rewards.tasks], base: { sold: 0, delivered: 0, cycles: 0 } };
     g.rev = prev.rev + 1;
     db.execSync("DELETE FROM factory_log");
     // Use the same revision sequence across resets to invalidate delayed taps.

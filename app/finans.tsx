@@ -45,6 +45,7 @@ const KIND: Record<string, [string, IconName]> = {
   shareBuy: ["Pay alımı", "exchange"],
   shareSell: ["Pay satışı", "exchange"],
   reward: ["Görev ödülü", "achievement"],
+  grant: ["Ödül / satın alma", "gift"],
 };
 
 /** Yatay oran çubuğu (gelir/gider kalemleri). */
