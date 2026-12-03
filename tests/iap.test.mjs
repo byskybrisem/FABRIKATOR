@@ -6,8 +6,8 @@ import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
 import { DatabaseSync } from "node:sqlite";
 import { apply, grantReward, hasLedger, openWorkshop, read } from "../src/store.ts";
-import { equity, assets, debt, validate } from "../src/workshop.ts";
-import { EMPIRE_BONUS, iapProducts } from "../src/monetization/catalog.ts";
+import { CAPITAL, equity, assets, debt, validate } from "../src/workshop.ts";
+import { iapProducts } from "../src/monetization/catalog.ts";
 import { APPLE_ROOT_G3_SHA256, BUNDLE_ID, checkTransaction, verifyAppleTransaction, verifyJws } from "../src/monetization/iap/jws.ts";
 import { isUnfinished, processPurchase, transactionKey } from "../src/monetization/iap/flow.ts";
 import { verifyRemote } from "../src/monetization/iap/remote.ts";
@@ -367,14 +367,15 @@ test("bekleyen (Ask to Buy) ve bilinmeyen ürün: ödül yok, finish yok", async
   assert.equal(r.finished.length, 0);
 });
 
-test("kalıcı avantaj: ilk satın almada ek para bir kez; finish tüketilemez olarak", async (t) => {
+test("kalıcı avantaj: para vermez; finish tüketilemez olarak", async (t) => {
   const r = rig(t);
   const o = await processPurchase(r.base, r.purchase("premium_empire", { transactionId: "e1" }, { transactionId: "e1" }), "live");
   assert.equal(o.kind, "granted");
   assert.equal(r.finished[0].c, false);
   const g = read(r.d);
   assert.deepEqual(g.owned, ["production", "luxury", "empire"]);
-  assert.equal(g.grants, EMPIRE_BONUS);
+  assert.equal(g.grants, 0);
+  assert.equal(g.cash, CAPITAL);
   validate(g);
 });
 
@@ -395,7 +396,7 @@ test("geri yükleme: yeni cihazda kalıcı avantaj PARASIZ geri gelir; tekrar de
   validate(read(r.d));
 });
 
-test("iade: kalıcı avantaj kaldırılır, kasa/grants ve bonus para korunur; tekrar gelirse etkisiz", async (t) => {
+test("iade: kalıcı avantaj kaldırılır, kasa/grants korunur; tekrar gelirse etkisiz", async (t) => {
   const r = rig(t);
   const buy = r.purchase("premium_empire", { transactionId: "e1" }, { transactionId: "e1" });
   await processPurchase(r.base, buy, "live");
@@ -407,7 +408,7 @@ test("iade: kalıcı avantaj kaldırılır, kasa/grants ve bonus para korunur; t
   const after = read(r.d);
   assert.deepEqual(after.owned, []);
   assert.equal(after.cash, before.cash);
-  assert.equal(after.grants, EMPIRE_BONUS);
+  assert.equal(after.grants, 0);
   assert.equal(assets(after) - debt(after), equity(after));
   validate(after);
   assert.equal(r.finished.at(-1).c, false);

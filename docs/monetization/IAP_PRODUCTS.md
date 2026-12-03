@@ -27,7 +27,7 @@
 Tür tanımları (Apple): **Consumable** "bir kez kullanılır, tükenir, yeniden satın alınmalı"; **Non-Consumable** "bir kez satın alınır, sona ermez veya kullanımla azalmaz" ([türler](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-types/)).
 Consumable'ların StoreKit ile geri yüklenmediği Apple geliştirici forumlarında Apple mühendisine atfen aktarılıyor; resmî yardım sayfasında bu cümleyi **bulamadım → doğrulanmadı (forum kaynaklı)**. Bu yüzden tasarım: sanal para paketleri anında oyuncunun yerel kaydına yazılır; "Geri Yükle" yalnız kalıcı ürünler içindir.
 
-## 2. Ürün tablosu (7 ürün)
+## 2. Ürün tablosu (8 ürün)
 
 Fiyat sütunu `catalog.ts` içindeki `targetTRY` hedefidir. Oyun içinde gösterilen fiyat her zaman App Store'dan gelir; fiyat kodda yoktur.
 
@@ -36,10 +36,11 @@ Fiyat sütunu `catalog.ts` içindeki `targetTRY` hedefidir. Oyun içinde göster
 | 1 | `com.fabrikator.oyun.cash.250k` | Consumable | FAB Cash 250K | Atölye Sermayesi | 250.000 sanal TL kasaya eklenir. | Workshop Capital | Adds 250,000 virtual TL to your cash. | 49,99 |
 | 2 | `com.fabrikator.oyun.cash.750k` | Consumable | FAB Cash 750K | Sanayi Sermayesi | Kasaya 750.000 sanal TL eklenir. | Industrial Capital | Adds 750,000 virtual TL to your cash. | 99,99 |
 | 3 | `com.fabrikator.oyun.cash.2500k` | Consumable | FAB Cash 2500K | Holding Sermayesi | Kasaya 2.500.000 sanal TL eklenir. | Holding Capital | Adds 2,500,000 virtual TL to your cash. | 249,99 |
-| 4 | `com.fabrikator.oyun.cash.10000k` | Consumable | FAB Cash 10000K | İmparatorluk Sermayesi | Kasaya 10.000.000 sanal TL eklenir. | Empire Capital | Adds 10,000,000 virtual TL to your cash. | 599,99 |
-| 5 | `com.fabrikator.oyun.premium.production` | Non-Consumable | FAB Premium Production | Premium Üretim | Tüm hatlarda kalıcı %25 hız avantajı. | Premium Production | Permanent 25% production speed boost. | 199,99 |
-| 6 | `com.fabrikator.oyun.luxury.factory` | Non-Consumable | FAB Luxury Factory | Lüks Fabrika | Altın detaylı fabrika görünümü. Oynanış aynı. | Luxury Factory | Gold-detail factory look. Gameplay unchanged. | 149,99 |
-| 7 | `com.fabrikator.oyun.premium.empire` | Non-Consumable | FAB Premium Empire | Premium İmparatorluk | Hız, lüks görünüm ve 5.000.000 sanal TL. | Premium Empire | Speed, luxury look and 5,000,000 virtual TL. | 499,99 |
+| 4 | `com.fabrikator.oyun.cash.5000k` | Consumable | FAB Cash 5000K | Büyük Holding Sermayesi | Kasaya 5.000.000 sanal TL eklenir. | Grand Holding Capital | Adds 5,000,000 virtual TL to your cash. | 399,99 |
+| 5 | `com.fabrikator.oyun.cash.10000k` | Consumable | FAB Cash 10000K | İmparatorluk Sermayesi | Kasaya 10.000.000 sanal TL eklenir. | Empire Capital | Adds 10,000,000 virtual TL to your cash. | 599,99 |
+| 6 | `com.fabrikator.oyun.premium.production` | Non-Consumable | FAB Premium Production | Premium Üretim | Tüm hatlarda kalıcı %25 hız avantajı. | Premium Production | Permanent 25% production speed boost. | 199,99 |
+| 7 | `com.fabrikator.oyun.luxury.factory` | Non-Consumable | FAB Luxury Factory | Lüks Fabrika | Altın detaylı fabrika görünümü. Oynanış aynı. | Luxury Factory | Gold-detail factory look. Gameplay unchanged. | 149,99 |
+| 8 | `com.fabrikator.oyun.premium.empire` | Non-Consumable | FAB Premium Empire | Premium İmparatorluk | Kalıcı hız avantajı ve lüks fabrika görünümü. | Premium Empire | Permanent speed boost and luxury look. | 299,99 |
 
 Karakter denetimi (Python `len`): ad ≤ 22, açıklamalar 32–45 karakter, hepsi sınır içinde.
 
@@ -49,8 +50,8 @@ Karakter denetimi (Python `len`): ad ≤ 22, açıklamalar 32–45 karakter, hep
 
 | # | Cleared for Sale / Availability | Family Sharing önerisi | Vergi kategorisi | İnceleme ekran görüntüsü |
 |---|---|---|---|---|
-| 1–4 | Evet (satışa açık), hedef bölgeler: Türkiye + istediğiniz diğerleri | Uygulanamaz (consumable) | ASC'de seçin (varsayılan uygulama kategorisi) | Mağaza ekranı, ilgili paket kartı ve App Store fiyatı görünür (§5) |
-| 5–7 | Evet | **Kapalı başlayın** (gerekçe §3) | aynı | Mağaza ekranı, ilgili kalıcı ürün kartı ve fiyatı görünür; mümkünse satın alım sonrası "Sahip" durumu ayrı görüntü |
+| 1–5 | Evet (satışa açık), hedef bölgeler: Türkiye + istediğiniz diğerleri | Uygulanamaz (consumable) | ASC'de seçin (varsayılan uygulama kategorisi) | Mağaza ekranı, ilgili paket kartı ve App Store fiyatı görünür (§5) |
+| 6–8 | Evet | **Kapalı başlayın** (gerekçe §3) | aynı | Mağaza ekranı, ilgili kalıcı ürün kartı ve fiyatı görünür; mümkünse satın alım sonrası "Sahip" durumu ayrı görüntü |
 
 "Cleared for Sale" deyimi güncel Apple yardım sayfalarında **geçmiyor**; güncel arayüzde "Availability" (bölge/ülke) ve fiyat programı var. **Doğrulanmadı:** ASC arayüzünde tam etiket. Kural: ürün Türkiye (ve seçtiğiniz bölgelerde) satışa açık, fiyatı ayarlı olmalı.
 
@@ -58,22 +59,16 @@ Karakter denetimi (Python `len`): ad ≤ 22, açıklamalar 32–45 karakter, hep
 
 - Resmî bilgi: yalnız non-consumable ve abonelik; ASC'de açıldıktan sonra kapatılamaz.
 - Oyunun sunucusu yok; kalıcı avantaj cihazdaki kayıtta tutulur. Aile üyesinin paylaşılan ürünü geri yüklemesinin uygulamada nasıl işleneceği (expo-iap davranışı, `ownershipType`) bu çalışmada **doğrulanmadı**.
-- Premium İmparatorluk'un tek seferlik 5.000.000 sanal TL'si aile üyesi başına yeniden verilebilir (bkz. §4).
+- Premium İmparatorluk yalnız kalıcı avantaj verir; para vermediği için aile paylaşımında para çoğalması riski yoktur (bkz. §4).
 - Öneri: v1'de üç ürün için de **kapalı**; kapalıyken sonradan açmak mümkündür (geri dönüşü olmayan yön "açmak"). Karar sizin: **Sizden onay gerekir.**
 
-## 4. Premium İmparatorluk: 5.000.000 sanal TL bonusu
+## 4. Premium İmparatorluk ve 5.000.000 sanal TL paketi
 
-Koddaki davranış (`src/monetization/grant.ts`, `catalog.ts`, `tests/monetization.test.mjs`):
-
-- Ürün üç hakkı verir: `production`, `luxury`, `empire`. Bonus (`EMPIRE_BONUS` = 5.000.000 TL) yalnız oyuncunun kaydında `empire` hakkı **henüz yokken** ve ilk işlemde eklenir.
-- Aynı mağaza işlem kimliği ikinci kez ödül vermez (`reward_ledger`, işlem kimliği birincil anahtar). Aynı kayıtta aynı ürünün ikinci işlemi (örn. geri yükleme) bonusu tekrar vermez (test: `tx-e1` sonra `tx-e2`, toplam hâlâ `EMPIRE_BONUS`).
-- "Yeni oyuna başla" kalıcı avantajları korur; bonus yeniden verilmez.
-- Önceden Premium Üretim veya Lüks Fabrika alan oyuncu Premium İmparatorluk'u tam fiyattan alır (Apple'da yükseltme fiyatı kavramı bu ürünlerde yok); bonus yine verilir. Oyuncuya mağaza metninde açık söyleyin (**karar: Sizden onay gerekir**).
-
-> **AÇIK RİSK (kod incelemesinden):** Bonus kontrolü yerel kayıttaki `owned` listesine ve yerel deftere bağlıdır; sunucu yoktur. **Uygulama silinip yeniden kurulduğunda veya yeni cihazda "Geri Yükle" çalıştırıldığında yerel kayıt/defter boştur; mevcut mantıkla ürün geri yüklenirken 5.000.000 sanal TL bonusu tekrar verilir.** "Geri yüklemede tekrarlanmaz" ifadesi bu nedenle **yalnız aynı kurulum/kayıt içinde** doğrudur. Çözüm seçenekleri (kod gerektirir, bu görevin dışında):
-> 1. Geri yükleme yolunda ayrı hak kimliği kullan (ör. yalnız `entitlements`, bonus yok).
-> 2. Mevcut davranışı bilinçli kabul et ("her yeni kayıt için bir kez") ve inceleme notunda/ürün metninde öyle yaz.
-> Karar verilene kadar `APP_REVIEW_NOTES.md` ve ürün metinleri bonus için "satın alma sırasında tek seferlik" der, "geri yüklemede asla tekrarlanmaz" demez.
+- **Premium İmparatorluk (299,99 TL, Non-Consumable)** yalnız kalıcı avantaj verir: `production` (kalıcı %25 üretim hızı), `luxury` (Lüks Fabrika görünümü) ve `empire` (ikisini kapsadığını gösteren hak). **Sanal para VERMEZ.**
+- **5.000.000 sanal TL (399,99 TL, Consumable)** ayrı üründür (`com.fabrikator.oyun.cash.5000k`); diğer sanal para paketleri gibi her mağaza işlem kimliği için bir kez ödüllendirilir (`reward_ledger`).
+- **Geri Yükle** yalnız kalıcı avantajları geri yazar ve hiçbir koşulda para vermez; harcanabilir paketler geri yüklenmez. Böylece yeniden kurulum, yeni cihaz veya aile paylaşımı ile para çoğaltılamaz (testler: `tests/iap.test.mjs`, `tests/monetization.test.mjs`).
+- "Yeni oyuna başla" kalıcı avantajları korur.
+- Önceden Premium Üretim veya Lüks Fabrika alan oyuncu Premium İmparatorluk'u tam fiyattan alır (Apple'da bu ürünler arasında yükseltme fiyatı kavramı yok). Mağaza ekranı "İmparatorluk kapsıyor" durumunu gösterir; satın alma öncesi oyuncuya sahip olduğu ürünü hatırlatmak isterseniz bu bir ürün kararıdır (**Sizden onay gerekir**).
 
 ## 5. İnceleme ekran görüntüsü (hangi ekran, nasıl alınır)
 
@@ -91,7 +86,7 @@ Koddaki davranış (`src/monetization/grant.ts`, `catalog.ts`, `tests/monetizati
 1. TestFlight'a kurulu imzalı build'i gerçek iPhone'da açın (sandbox fiyatları görünür; TestFlight build'leri sandbox'ta çalışır, tester ücret ödemez: [Apple sandbox sayfası](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox), [ASC yardım](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/)).
 2. Mağaza sekmesinde her kartı ekrana ortalayın; yan tuş + ses artırma ile ekran görüntüsü alın.
 3. Boyutu denetleyin: iPhone 6,9" sınıfı için 1290×2796, 1320×2868 veya 1260×2736 kabul ([özellikler](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)); alfa kanalı olmamalı. AirDrop/Dosyalar ile Mac'e alın.
-4. ASC → ürün → App Review Screenshot alanına yükleyin. 7 ürün için ayrı görüntü önerilir (aynı ekranı paylaşmak mümkün ama "ürünü açıkça gösteren" şartı için her kart görünür olmalı).
+4. ASC → ürün → App Review Screenshot alanına yükleyin. 8 ürün için ayrı görüntü önerilir (aynı ekranı paylaşmak mümkün ama "ürünü açıkça gösteren" şartı için her kart görünür olmalı).
 Sahte veya üretilmiş görüntü kullanmayın; bu çalışmada da oluşturulmadı.
 
 ## 6. App Store Connect'te oluşturma sırası
@@ -105,7 +100,7 @@ Sahte veya üretilmiş görüntü kullanmayın; bu çalışmada da oluşturulmad
 7. **Family Sharing:** §3 kararına göre (öneri: kapalı).
 8. **İnceleme ekran görüntüsü + inceleme notu** (§5; not: `APP_REVIEW_NOTES.md` içindeki ürün notu).
 9. Durum "incelemeye gönderilebilir" olana kadar eksik alanları tamamla (durum adlarının tam metni **doğrulanmadı**).
-10. **Yeni uygulama sürümü oluştur** (TestFlight'ta test edilmiş build'i seç), sürüm sayfasındaki In-App Purchases bölümüne 7 ürünü ekle: Ürün → **Add for Review** → aynı taslak gönderime sürümü ve ürünleri ekle. İlk consumable ve ilk non-consumable bu sürümle gönderilmek zorunda. Gönderim yalnız **sizin açık onayınızla** yapılır: **Sizden onay gerekir.**
+10. **Yeni uygulama sürümü oluştur** (TestFlight'ta test edilmiş build'i seç), sürüm sayfasındaki In-App Purchases bölümüne 8 ürünü ekle: Ürün → **Add for Review** → aynı taslak gönderime sürümü ve ürünleri ekle. İlk consumable ve ilk non-consumable bu sürümle gönderilmek zorunda. Gönderim yalnız **sizin açık onayınızla** yapılır: **Sizden onay gerekir.**
 11. Onay sonrası: sürüm yayımlanınca IAP'ler satışa çıkar; sandbox/TestFlight testleri `SANDBOX_TEST_PLAN.md` ile yapılır (üstveri değişikliği sandbox'ta 1 saat gecikebilir).
 
 ## 7. Android (Google Play) notu
@@ -115,6 +110,6 @@ Aynı 7 Product ID Play Console'da tek seferlik ürün olarak açılabilir. Play
 ## 8. SİZDEN GEREKEN (bu belgeye ait)
 
 - Paid Apps Agreement, banka, vergi (Account Holder).
-- §4 bonus kararı (geri yüklemede bonus), §3 Family Sharing kararı, fiyat basamaklarının ASC'de seçimi.
+- §3 Family Sharing kararı, fiyat basamaklarının ASC'de seçimi.
 - TestFlight'tan gerçek ekran görüntüleri (§5).
 - İncelemeye gönderme: **Sizden onay gerekir.**

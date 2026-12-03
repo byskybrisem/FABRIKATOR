@@ -39,7 +39,7 @@ ATT istemi **UMP kapsamı dışındaki bölgelerde de** (IDFA kullanılıyorsa) 
 2. Uygulama Bilgileri → **Pazarlama URL'si** `https://byskybrisem.github.io` (AdMob taraması için); **Destek URL'si** `https://byskybrisem.github.io/FABRIKATOR/destek.html`; **Gizlilik politikası URL'si** `https://byskybrisem.github.io/FABRIKATOR/gizlilik.html` (PR main'e girip Pages yayımlanınca canlı olur).
 3. **App Privacy** (veri türleri + izleme): `PRIVACY_AND_APP_PRIVACY.md`.
 4. **Yaş derecelendirme anketi:** reklam = **Evet**; yeni cevaplar `STORE_CHECKLIST.md` §4 ve `PRIVACY_AND_APP_PRIVACY.md` §6.
-5. 7 IAP'yi `IAP_PRODUCTS.md`'e göre oluştur; ekran görüntüleri; inceleme notu `APP_REVIEW_NOTES.md`.
+5. 8 IAP'yi `IAP_PRODUCTS.md`'e göre oluştur; ekran görüntüleri; inceleme notu `APP_REVIEW_NOTES.md`.
 6. Yeni sürüm oluştur (ilk IAP bu sürümle gitmeli), "Uygulama İnceleme" bilgisi, ihracat uyumluluğu cevabı.
 7. **Göndermeden önce son onay:** **Sizden onay gerekir.** Hiçbir araç/ajan sizin yerinize incelemeye göndermez.
 
@@ -66,11 +66,11 @@ Aşağıdaki liste bütün "sizden" işlerinin tek yerde toplanmış halidir. "N
 | 9 | ASC **Marketing URL** `https://byskybrisem.github.io` | ASC → Uygulama Bilgileri | AdMob taramasından önce | ASC alanı |
 | 10 | AdMob → Privacy & messaging: GDPR + IDFA mesajı yayımı | AdMob | Release'ten önce | AdMob |
 | 11 | Sorumlu yayıncı adı, adres, e-posta (kamuya açık) | Sizin | Gizlilik sayfası yayımlanmadan önce | `web/gizlilik.html` ve `PRIVACY.md` içindeki yer tutucu; `web/destek.html` e-postasını da doğrulayın (şu an `deneme5dy@gmail.com`) |
-| 12 | 7 IAP: fiyat basamakları, bölgeler, Family Sharing kararı | ASC | IAP oluştururken | ASC |
+| 12 | 8 IAP: fiyat basamakları, bölgeler, Family Sharing kararı | ASC | IAP oluştururken | ASC |
 | 13 | Gerçek iPhone ekran görüntüleri (mağaza + IAP incelemesi) | TestFlight cihazı | Gönderimden önce | ASC |
 | 14 | App Privacy cevapları, yaş anketi, ihracat uyumluluğu | ASC | Gönderimden önce | ASC |
 | 15 | İnceleme iletişim bilgisi (ad/telefon `+90…`/e-posta) | Sizin | Gönderimden önce | ASC (repoya yazılmaz) |
-| 16 | Bonus kararı (geri yüklemede 5M), iade kararı | Sizin | Sandbox testleri sırasında | `IAP_PRODUCTS.md` §4, `SANDBOX_TEST_PLAN.md` S11/S12; gerekirse koda talep |
+| 16 | İade kararı (consumable iadesi kasadan geri çekilmez) | Sizin | Sandbox testleri sırasında | `IAP_PRODUCTS.md` §4, `SANDBOX_TEST_PLAN.md` S11/S12; gerekirse koda talep |
 | 17 | `ASC_API_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`, `APPLE_TEAM_TYPE`, `EXPO_TOKEN` | Zaten mevcut (TESTFLIGHT.md) | İmzalı build | GitHub Secret (yeni sır **gerekmez**; AdMob kimlikleri sır değildir) |
 | 18 | Play Console (Android): Data safety, ads declaration, IAP ürünleri | Play Console | Android yayını | Play Console |
 | 19 | **İncelemeye gönderme onayı** | Sizin | Hazır olduğunda | **Sizden onay gerekir.** |

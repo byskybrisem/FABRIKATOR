@@ -72,7 +72,7 @@ Yanıt:
 ## İade ve iptal politikası
 
 - **Kalıcı avantaj** (Premium Üretim, Lüks Fabrika, Premium İmparatorluk): iade/iptal edilirse yalnız `owned`
-  avantajı kaldırılır. İmparatorlukta ek 5.000.000 sanal TL **kalır**.
+  avantajı kaldırılır. İmparatorluk para vermediğinden kasaya dokunulmaz.
 - **Tüketilebilir sanal para:** iade edilse bile kasadan para **geri çekilmez** (oyuncunun kaydını ve bakiye
   değişmezini bozmamak için); yalnız ödül defterine not düşülür. Bu, geliştirici tercihidir ve istenirse değiştirilebilir.
 - Android iadesi uygulama içinde yalnız oyuncu yeniden doğrulama tetikleyen bir işlem yaptığında görülür (ör.

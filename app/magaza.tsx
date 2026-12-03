@@ -21,6 +21,7 @@ const PACKS: { id: IapId; icon: IconName; glow: string }[] = [
   { id: "cash_250k", icon: "money", glow: color.good },
   { id: "cash_750k", icon: "money", glow: color.accent },
   { id: "cash_2500k", icon: "gold", glow: color.gold },
+  { id: "cash_5000k", icon: "bank", glow: color.accent },
   { id: "cash_10000k", icon: "bank", glow: color.orange },
 ];
 const ADVANTAGES: { id: IapId; icon: IconName; glow: string; covers?: Entitlement }[] = [

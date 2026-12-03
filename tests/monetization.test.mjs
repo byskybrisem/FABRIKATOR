@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { openWorkshop, apply, grantReward, hasLedger, resetWorkshop, read } from "../src/store.ts";
 import { advance, assets, debt, equity, initial, upgradeGame, validate, cycle, CAPITAL } from "../src/workshop.ts";
-import { iapProducts, iapIds, iapBySku, EMPIRE_BONUS } from "../src/monetization/catalog.ts";
+import { iapProducts, iapIds, iapBySku } from "../src/monetization/catalog.ts";
 import { AD_MIN_GAP, DAY_MS, FREE_PACK, LOGIN_REWARDS, adRules } from "../src/monetization/rewards.ts";
 import { speedBps, taskProgress } from "../src/monetization/grant.ts";
 
@@ -22,7 +22,13 @@ test("katalog: ürün kimlikleri benzersiz, tutarlar kuruş, fiyat kodda yok", (
   assert.equal(new Set(iapIds.map((i) => iapProducts[i].sku)).size, iapIds.length);
   assert.equal(iapProducts.cash_250k.cash, 25_000_000);
   assert.equal(iapProducts.cash_10000k.cash, 1_000_000_000);
-  assert.equal(iapProducts.premium_empire.bonus, EMPIRE_BONUS);
+  assert.equal(iapProducts.cash_5000k.cash, 500_000_000);
+  assert.equal(iapProducts.cash_5000k.kind, "consumable");
+  assert.equal(iapProducts.cash_5000k.targetTRY, 399.99);
+  assert.equal(iapProducts.premium_empire.targetTRY, 299.99);
+  assert.equal(iapProducts.premium_empire.kind, "nonConsumable");
+  assert.equal(iapProducts.premium_empire.cash, 0);
+  assert.ok(iapIds.every((i) => iapProducts[i].kind === "consumable" ? iapProducts[i].cash > 0 : iapProducts[i].cash === 0));
   assert.equal(iapBySku("com.fabrikator.oyun.cash.750k")?.id, "cash_750k");
   assert.equal(iapBySku("x"), undefined);
   for (const p of Object.values(iapProducts)) assert.ok(!("price" in p));
@@ -53,15 +59,22 @@ test("aynı işlem kimliği ikinci kez ödül vermez; yeni işlem kimliği verir
   assert.equal(c.game.grants, 2 * 75_000_000);
 });
 
-test("kalıcı avantaj: geri yükleme tekrar ödül vermez, imparatorluk parası bir kez", (t) => {
+test("kalıcı avantaj: para vermez, tekrar işlemde değişmez; 5M ayrı tüketilebilir ürün", (t) => {
   const d = db(t);
   openWorkshop(d, T0);
   const a = grantReward(d, "iap", "tx-e1", "iap:premium_empire", T0 + 1000);
   assert.deepEqual(a.game.owned, ["production", "luxury", "empire"]);
-  assert.equal(a.game.grants, EMPIRE_BONUS);
-  // Geri yükleme farklı bir işlem kimliğiyle gelse bile para tekrar verilmez.
+  assert.equal(a.game.grants, 0);
+  assert.equal(a.game.cash, CAPITAL);
+  // Aynı ürün farklı bir işlem kimliğiyle gelse bile para değişmez.
   const b = grantReward(d, "iap", "tx-e2", "iap:premium_empire", T0 + 2000);
-  assert.equal(b.game.grants, EMPIRE_BONUS);
+  assert.equal(b.game.grants, 0);
+  assert.deepEqual(b.game.owned, ["production", "luxury", "empire"]);
+  // 5 milyon TL ayrı tüketilebilir üründür; her işlem kimliği bir kez ödüllendirir.
+  const m1 = grantReward(d, "iap", "tx-m1", "iap:cash_5000k", T0 + 3000);
+  assert.equal(m1.game.grants, 500_000_000);
+  assert.equal(grantReward(d, "iap", "tx-m1", "iap:cash_5000k", T0 + 4000).duplicate, true);
+  assert.equal(grantReward(d, "iap", "tx-m2", "iap:cash_5000k", T0 + 5000).game.grants, 1_000_000_000);
   // Tek tek alınan avantajlar birleşir.
   const e = db(t);
   openWorkshop(e, T0);

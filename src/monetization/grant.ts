@@ -93,14 +93,13 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
     const product = iapProducts[sub];
     const owned = new Set(g.owned);
     amount = product.cash;
-    // Kalıcı avantajlar kalıcıdır; geri yükleme aynı ürünü ve ek parasını tekrar vermez.
+    // Kalıcı avantajlar kalıcıdır ve para vermez (yalnız tüketilebilir paketler para verir).
     if (product.kind === "nonConsumable") {
-      if (product.bonus && !owned.has("empire")) amount += product.bonus;
       g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
     }
   } else if (kind === "restore") {
-    // Mağazadaki GEÇERLİ kalıcı satın almanın avantajlarını geri yazar. Para vermez (ek para yalnız ilk
-    // satın almada `iap:` ile verilir); yeni cihaz/yeniden kurulum ve iade sonrası eşitleme için.
+    // Mağazadaki GEÇERLİ kalıcı satın almanın avantajlarını geri yazar. Para HİÇ vermez:
+    // yeni cihaz/yeniden kurulum ve iade sonrası eşitleme için.
     if (!isIapId(sub)) return fail("Ürün bulunamadı.");
     const product = iapProducts[sub];
     if (product.kind !== "nonConsumable") return fail("Yalnız kalıcı avantajlar geri yüklenir.");
@@ -108,7 +107,7 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
     g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
   } else if (kind === "revoke") {
     // İade/iptal: yalnız `owned` değişir. Kasa, `grants` ve bakiye değişmezi DOKUNULMAZ (oyuncu kaydı
-    // bozulmaz). İmparatorluk iptalinde üretim ve lüks de gider (ek para kalır); üretim/lüks iptalinde de
+    // bozulmaz). İmparatorluk iptalinde üretim ve lüks de gider; üretim/lüks iptalinde de
     // imparatorluk düşer (kaydın değişmezi: imparatorluk ikisini de içerir). "cash": tüketilebilir paket
     // iadesi yalnız deftere not düşer, kasadan para geri çekilmez.
     if (sub === "cash") return 0;

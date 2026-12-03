@@ -1,6 +1,6 @@
 # Sanal para paketleri: ekonomi dengesi değerlendirmesi
 
-Kapsam: `src/monetization/catalog.ts` içindeki 4 sanal para paketinin (250 bin / 750 bin / 2,5 milyon / 10 milyon TL)
+Kapsam: `src/monetization/catalog.ts` içindeki 5 sanal para paketinin (250 bin / 750 bin / 2,5 milyon / 5 milyon / 10 milyon TL)
 oyunun gerçek harcama kalemlerine göre değerlendirmesi. **Tutarlar değiştirilmedi**; bu belge öneridir.
 Sayılar `src/industry.ts`, `src/exchange.ts` ve `src/workshop.ts` verisinden hesaplandı
 (`src/monetization/iap/economy.ts` aynı hesabı çalışma anında yapar; `tests/iap.test.mjs` değerleri doğrular).
@@ -34,8 +34,10 @@ Harcama olmayan veya para ile atlanamayan kalemler:
 | Atölye Sermayesi | 250.000 | %9 | 20,00 |
 | Sanayi Sermayesi | 750.000 | %28 | 13,33 |
 | Holding Sermayesi | 2.500.000 | %92 | 10,00 |
+| Büyük Holding Sermayesi | 5.000.000 | %185 (1,85 katı) | 8,00 |
 | İmparatorluk Sermayesi | 10.000.000 | **%370 (3,7 katı)** | 6,00 |
-| (Premium İmparatorluk ek parası) | 5.000.000 | %185 | — |
+
+Premium İmparatorluk (299,99 TL) para vermez; yalnız kalıcı avantajdır, bu tabloya girmez.
 
 Doğal ilerleme için referans: `npm run test:balance` (yalnız sandalye hattı, fabrika yatırımı yapmayan 4 strateji)
 100 saatlik simüle oyunda ortalama özkaynağı ≈ 315.000 TL'ye (başlangıç 150.000 TL) taşıyor. Yani 250 bin TL'lik
@@ -51,17 +53,16 @@ paket, tek hatla yaklaşık 100 saatlik kârdan büyüktür; ancak fabrikalı oy
   talebi) hem de mağaza denetimi açısından risktir ("değer sunmayan sanal para" iadeleri).
 - Birim fiyat en düşük pakette en ucuzdur (100 bin için 6,00 vs 20,00): dürüst ekranda "3,7 katı" yazsa da fiyat
   yapısı oyuncuyu ihtiyacından büyük pakete iter.
-- Premium İmparatorluk (5 milyon TL ek para + iki kalıcı avantaj) tek başına yatırım toplamının 1,85 katıdır; yani
-  İmparatorluk alan oyuncu için 10 milyon TL paketi tamamen anlamsızdır.
+- 5 milyon TL paketi (%185) tüm sinkleri, işletme sermayesini ve güvenlik payını zaten karşılar; 10 milyon TL paketi
+  bunun iki katıdır ve fazlası kullanılamaz.
 
 ## 4. Öneriler (karar sizde; kod değiştirilmedi)
 
 1. **Mağaza ekranı bugünkü hâliyle dürüst:** her kartta "oyun içi karşılığı" yazar (%9 / %28 / %92 / "yaklaşık 3,7 katı;
    fazlası kasada kalır") ve "satış ve seviye kapılarını açmaz" notu vardır. Bu, kararınız ne olursa olsun korunmalı.
-2. **Seçenek A (önerilen): 10 milyon TL paketini 5 milyon TL'ye indirin** (≈ 1,85 kat; tüm sinkler + işletme sermayesi
-   + güvenlik payı) ve fiyat hedefini ona göre güncelleyin (ör. ₺349,99). Değer–fiyat uyumu düzelir; hiç boş para satılmaz.
-   Ürün kimliği (`com.fabrikator.oyun.cash.10000k`) yayımlanmadan önce yeniden adlandırılabilir; yayımlandıktan sonra
-   kimlik değişmez, yalnız tutar/ad/fiyat değişir.
+2. **Seçenek A (önerilen): 10 milyon TL paketini listeden çıkarın** (5 milyon TL paketi artık ayrı ürün olarak var ve
+   ihtiyacı karşılıyor). Ürün App Store Connect'e eklenmeden çıkarmak bedavadır; eklendikten sonra yalnız "satışa kapalı"
+   yapılabilir. Kimlik değişmez.
 3. **Seçenek B: tutarı koruyun, yeni sinkler ekleyin.** 10 milyonun anlam kazanması için ≈ 7 milyon TL'lik yeni kalıcı
    harcama gerekir (ör. yeni sektörler, ikinci fabrika hattı, ek borsa ihraççıları, itibar/prestij yatırımları).
    Bu bir oyun tasarımı işidir; ekonomi testleri (`npm test`, `npm run test:balance`) yeniden doğrulanmalıdır.
@@ -71,7 +72,7 @@ paket, tek hatla yaklaşık 100 saatlik kârdan büyüktür; ancak fabrikalı oy
    pay kapasitesi, kasadan fazla paket seçilirse onay penceresinde "Bu paket ihtiyacının üstünde" uyarısı verin.
    Bu, şikâyet/iade riskini düşürür ve dürüstlük ilkesiyle uyumludur. (`economy.ts` bu hesabın temelini içerir.)
 6. **Fiyat ladder:** 250 bin → 750 bin → 2,5 milyon arası birim fiyat düşüşü (%33, %25) makul; son basamaktaki %40'lık düşüş
-   (10,00 → 6,00) seçenek A ile yumuşar.
+   (10,00 → 8,00 → 6,00) 5 milyon basamağı ile yumuşadı; seçenek A ile tamamen kalkar.
 
 ## 5. Sınırlar
 

@@ -7,7 +7,7 @@
 | Ön koşul | Nasıl | Kaynak |
 |---|---|---|
 | Paid Apps Agreement "Active" | ASC → Business/Agreements; sandbox testi için sözleşme aktif olmalı | [IAP yapılandırma](https://developer.apple.com/help/app-store-connect/configure-in-app-purchase-settings/overview-for-configuring-in-app-purchases/) |
-| 7 ürün oluşturuldu, fiyatlı, metadata tam | `IAP_PRODUCTS.md` §6; değişiklik sandbox'a 1 saate kadar gecikebilir | [Apple](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/create-consumable-or-non-consumable-in-app-purchases) |
+| 8 ürün oluşturuldu, fiyatlı, metadata tam | `IAP_PRODUCTS.md` §6; değişiklik sandbox'a 1 saate kadar gecikebilir | [Apple](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/create-consumable-or-non-consumable-in-app-purchases) |
 | Sandbox hesabı | ASC → Users and Access → Sandbox → + : ad, **kullanılmamış e-posta** (gerçek Apple Account olamaz), parola, mağaza bölgesi (Türkiye seçin: TRY fiyatı görmek için). Ad/e-posta/parola sonradan düzenlenemez; hesap başına bölge düzenlenebilir | [Sandbox hesabı oluştur](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/create-a-sandbox-apple-account) |
 | Cihaz | Gerçek iPhone; TestFlight build'i her zaman sandbox'ta çalışır, test ödemesi alınmaz. Sandbox kontrolleri için Medya ve Satın Alımlar'dan gerçek hesabı çıkıp Ayarlar'daki **Developer → Sandbox Apple Account** bölümünde sandbox hesabıyla oturum açılır (Apple sayfası; menü adı **iOS sürümüne göre doğrulanmadı**) | [Sandbox testi](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox), [Genel bakış](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/) |
 | Build | `eas build --profile production` + TestFlight (`TESTFLIGHT.md`). Reklam kimlikleri **test kimlikleri** olabilir (`app.json`'daki Google test uygulama kimlikleri); gerçek kimlikler girilmeden gerçek reklam beklenmez | — |
@@ -33,7 +33,8 @@ Her satır bir test; ürün matrisi §4'tedir. "Beklenen" = kod davranışı + A
 | S1 | Başarılı satın alma (consumable) | Mağaza → `cash.250k` → onay → sandbox parolası | Kasa tam `250.000 TL` artar (`grant` hareketi "Ödül / satın alma"), işlem kimliği `reward_ledger`'a yazılır, Finans'ta bir grant satırı; çift ödül yok. Tekrar satın alma ikinci kez ödül verir (farklı işlem kimliği) |
 | S2 | Başarılı satın alma (non-consumable) | `premium.production` | `owned` içine `production`; üretim süresi `ceil(span×10000/12500)` yani %25 hızlı (süreler 0,8×); kasa değişmez |
 | S3 | Lüks Fabrika | `luxury.factory` | `owned` içine `luxury`; yalnız görünüm; oynanış sayıları değişmez |
-| S4 | Premium İmparatorluk | `premium.empire` | `owned` = production+luxury+empire; kasa +5.000.000 TL (bonus) bir kez; hız avantajı etkin |
+| S4 | Premium İmparatorluk | `premium.empire` | `owned` = production+luxury+empire; kasa DEĞİŞMEZ (para yok); hız avantajı ve lüks görünüm etkin |
+| S4b | 5.000.000 sanal TL | `cash.5000k` | Kasa tam `5.000.000 TL` artar; işlem kimliği deftere yazılır; ikinci satın alma ikinci kez ödüllendirilir; aynı işlem kimliği tekrar gelirse ödül yok |
 | S5 | Kullanıcı iptali | Satın alma sayfasında İptal | Kasa/`owned` değişmez, hata değil sakin iletisi, mağaza tekrar tıklanabilir (`status` `ready`'ye döner), defter satırı yok |
 | S6 | Ask to Buy / bekleyen | Sandbox hesabında Ask to Buy açık (cihaz ayarı) → satın al → onay beklet | `pending` iletisi; ödül **verilmez**; onay sonrası uygulama açılır/ön plana gelirse işlem işlenir ve ödül bir kez verilir; ret edilirse hiçbir şey olmaz. Ask to Buy sandbox'ta test edilebilir (Apple sayfası); eski forumlar çelişiyor → sonuç belirsizse Xcode StoreKit testing ile tekrarlayın (**kısmen doğrulanmadı**) |
 | S7 | Ağ kesintisi | Uçak modunda satın alma dene; sonra satın alma sırasında bağlantıyı kes | Mağaza ürün/fiyat yüklemezse ürün satılmaz ("kullanılamıyor"), tuş pasif; ağ gelince ürünler yüklenir. Kesinti satın alma ortasındaysa işlem tamamlanmazsa ödül **yok**; bağlantı gelince bekleyen işlem işlenir ve **bir kez** ödül verilir |
@@ -41,8 +42,8 @@ Her satır bir test; ürün matrisi §4'tedir. "Beklenen" = kod davranışı + A
 | S9 | Aynı işlem iki kez | Satın alma sonrası uygulamayı öldür ve aynı bekleyen işlem tekrar teslim edilsin (Geri Yükle'ye veya yeniden açılışa basarak) | `rewarded(txId)` doğru → işlem yalnız bitirilir (finish), kasa artmaz. `grantReward` aynı `tx_id` için `duplicate:true` döner ve tutarı geri bildirir ama eklemez (birim testi karşılığı: `tests/monetization.test.mjs`) |
 | S10 | Satın alma ortasında uygulamayı kapatma | Ödeme onaylandı, kasa güncellenmeden uygulamayı sonlandır | Yeniden açılışta bekleyen işlem alınır; ödül **bir kez** verilir; kayıt+defter tek SQL işleminde yazıldığı için "yarım yazılmış" durum yok (ya ikisi ya hiçbiri) |
 | S11 | İade | Sandbox'ta iade **test edilemez/doğrulanmadı**; Xcode StoreKit testing → Transaction Manager "Refund" ile deneyin (doğrulanmadı). Üretimde iade Apple tarafında | **Karar gerekli:** uygulamada sunucu yok; iade bildirimi (iptal/`revocationDate`) uygulamaya ulaşırsa kalıcı hakkın geri alınıp alınmayacağı ve verilmiş sanal paranın geri alınıp alınmayacağı tanımlanmamış. Varsayılan (şu an kodda): hiçbir geri alma yok. Karar: **Sizden onay gerekir**; sonuç belgeye yazılsın |
-| S12 | Yeni cihaz / yeniden kurulum + Geri Yükle | Uygulamayı sil → yeniden kur → Geri Yükle | `owned` Apple geçmişinden geri gelir (kalıcı ürünler). **Açık risk:** yerel `owned`/defter boş olduğundan mevcut mantıkla Premium İmparatorluk **bonus 5.000.000 TL'yi yeniden verir** (`IAP_PRODUCTS.md` §4); sonuç kaydedilip karar verilmeli. Consumable paketler geri gelmez (yerel kayıt zaten silinmiştir) |
-| S13 | Yeni oyuna başla sonrası | Ürünler varken Yeni oyuna başla | Kalıcı avantajlar korunur (`resetWorkshop`), bonus yeniden verilmez, günlük ödül sayaçları sıfırlanıp ücretsiz yeniden alınamaz (gün/`ads` korunur) |
+| S12 | Yeni cihaz / yeniden kurulum + Geri Yükle | Uygulamayı sil → yeniden kur → Geri Yükle | `owned` Apple geçmişinden geri gelir (kalıcı ürünler). **Para ASLA verilmez** (Geri Yükle yalnız avantajları yazar); kasa değişmemeli. Consumable paketler geri gelmez (yerel kayıt zaten silinmiştir) |
+| S13 | Yeni oyuna başla sonrası | Ürünler varken Yeni oyuna başla | Kalıcı avantajlar korunur (`resetWorkshop`), günlük ödül sayaçları sıfırlanıp ücretsiz yeniden alınamaz (gün/`ads` korunur) |
 | S14 | Reklam limitleri | Ödüllü reklamları sırayla izle | `coin` günde en çok 2, `boost` 2, `speedup` 3, `efficiency` 2, `double` 1, `taskBonus` 1; **toplam 8**; iki ödül arası en az 20 sn ("Çok hızlı…"); sınır dolunca reklam gösterilmez/ödül yok; sonraki yerel günde sıfırlanır |
 | S15 | Reklam ön koşulları | `double`: önce giriş ödülü; `taskBonus`: önce bir görev ödülü; `speedup`: ≥1 dk kalan iş; `boost`: zaten 60 dk dolu | Önkoşul sağlanmazsa reklam sonrası değil **reklam öncesi** hata; hak tüketilmez (kod: önkoşullar `adGate`'ten önce) |
 | S16 | Reklam yarıda bırakma | Reklamı erken kapat | Ödül yok (yalnız tamamlanınca); sayaç artmaz |
@@ -60,6 +61,7 @@ Her hücre: **G** (geçti) / **K** (kaldı) / **-** (uygulanamaz); tarih ve buil
 | `cash.250k` | | | | | - | | | | - | | |
 | `cash.750k` | | | | | - | | | | - | | |
 | `cash.2500k` | | | | | - | | | | - | | |
+| `cash.5000k` | | | | | - | | | | - | | |
 | `cash.10000k` | | | | | - | | | | - | | |
 | `premium.production` | | | | | | | | | | | |
 | `luxury.factory` | | | | | | | | | | | |
@@ -79,6 +81,6 @@ Genel senaryolar (ürüne bağlı olmayan):
 
 ## 5. Çıkış ölçütü
 
-- Tüm satırlar G; S11 (iade) ve S12 (yeni cihaz bonusu) için **karar yazılı** ve gerekiyorsa kod değişikliği ayrı iş olarak açılmış olmalı.
+- Tüm satırlar G; S11 (iade) ve S12 (yeni cihazda parasız geri yükleme) için **sonuç yazılı** ve gerekiyorsa kod değişikliği ayrı iş olarak açılmış olmalı.
 - Doğrulanmayan her sonuç (özellikle S6, S11) ASC incelemesi öncesi bir kez daha denenmelidir.
 - Test sırasında gerçek kimlik, parola veya sandbox hesabı bilgisi repoya/PR'a yazılmaz.
