@@ -23,7 +23,7 @@ Bu adımlar hesap girişi gerektirir; bulut oturumunda yapılamaz. Kimlik bilgil
 `.github/workflows/eas-ios.yml` elle çalışır (Actions → **EAS iOS** → Run workflow; GitHub mobil uygulamasından da olur):
 1. `action: init` (hesap adı girdisi: kişisel `lvstedy`) → projeyi Expo hesabına bağlar, `app.json` değişikliğini `chore/eas-project-link` dalına yollar. PR açıp main'e al.
 2. **İlk imzalama bir kez bilgisayarda, etkileşimli yapılmalı:** `npx eas-cli login` sonra `npx eas-cli credentials -p ios` (veya ilk `eas build -p ios --profile production`) ile Apple girişi yapıp sertifika/provisioning profile'ı EAS'e kaydettir. `--non-interactive` Actions build'i bu kayıt yokken hata verir.
-3. `action: build` → typecheck + test, sonra imzalı build. `channel: testflight` (varsayılan) test reklamlı; `channel: appstore` gerçek reklam kimlikli nihai yapı (App Store incelemesi için bunu seçin).
+3. `action: sign-and-build` → typecheck + test, Apple API ile imzalama, sonra build (EAS'te kayıtlı sertifika gerekmez; eski `build` action'ı kaldırıldı, çünkü kayıtlı kimlik olmadan "Credentials are not set up" hatası veriyordu). `channel: testflight` (varsayılan) test reklamlı; `channel: appstore` gerçek reklam kimlikli nihai yapı (App Store incelemesi için bunu seçin).
 4. `action: submit` → son build'i TestFlight'a gönderir. Otomatik gönderim için EAS'te App Store Connect API anahtarı tanımlı olmalı (EAS credentials sihirbazı sorar); yoksa adım 4'ü bilgisayarda `eas submit` ile yap.
 Token hiçbir adımda yazdırılmaz.
 
@@ -32,7 +32,7 @@ Token hiçbir adımda yazdırılmaz.
 2. Apple Developer → Membership details → **Team ID**; hesap türü (Individual / Company).
 3. GitHub → Settings → Secrets and variables → Actions → New repository secret (Safari masaüstü modu):
    `ASC_API_KEY_P8` (.p8 dosyasının tüm metni, BEGIN/END satırlarıyla), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`, `APPLE_TEAM_TYPE` (`INDIVIDUAL` veya `COMPANY_OR_ORGANIZATION`).
-4. Workflow bu secret'ları `EXPO_ASC_*` ortam değişkenlerine çevirir (değerler yazdırılmaz) ve `build` imzalamayı etkileşimsiz dener. İlk sertifika oluşturmada bunun yeterli olup olmadığı **doğrulanmalı**.
+4. Workflow bu secret'ları `EXPO_ASC_*` ortam değişkenlerine çevirir (değerler yazdırılmaz) ve `sign-and-build` imzalamayı etkileşimsiz yapar. İlk sertifika oluşturmada bunun yeterli olup olmadığı **doğrulanmalı**.
 5. `submit` için App Store Connect'te uygulama kaydı (Bundle ID `com.fabrikator.oyun`) açılmalı ve `eas.json` → `submit.production.ios.ascAppId` doldurulmalı.
 
 ## Codespaces olmadan imzalama: `sign-and-build`

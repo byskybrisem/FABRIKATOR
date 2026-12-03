@@ -103,7 +103,7 @@
       [
         "expo-notifications",
         {
-          "enableBackgroundRemoteNotifications": false
+          "enableRemoteNotifications": false
         }
       ]
     ],
