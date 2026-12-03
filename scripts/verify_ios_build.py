@@ -44,7 +44,10 @@ if not url:
 
 with tempfile.TemporaryDirectory() as tmp:
     ipa = os.path.join(tmp, "app.ipa")
-    urllib.request.urlretrieve(url, ipa)
+    req = urllib.request.Request(url, headers={"User-Agent": "curl/8.5.0", "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=300) as r, open(ipa, "wb") as f:
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
     with zipfile.ZipFile(ipa) as z:
         names = [n for n in z.namelist() if n.startswith("Payload/") and n.endswith(".app/Info.plist")
                  and n.count("/") == 2]

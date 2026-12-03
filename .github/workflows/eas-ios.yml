@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "init: projeyi Expo hesabına bağla · build: iOS production build · sign-and-build: Apple API ile sertifika/profil üret + build (etkileşimsiz imzalama) · submit: son build'i TestFlight'a gönder"
+        description: "init: projeyi Expo hesabına bağla · build: iOS production build · sign-and-build: Apple API ile sertifika/profil üret + build (etkileşimsiz imzalama) · verify: build_id'li build'i göndermeden doğrula · submit: build_id'li build'i doğrula ve TestFlight'a gönder"
         type: choice
-        options: [init, build, sign-and-build, submit]
+        options: [init, build, sign-and-build, verify, submit]
         default: build
       revoke_all:
         description: "sign-and-build: Apple sertifika sınırı (409) dolarsa hesaptaki dağıtım sertifikalarını iptal edip yenisini aç. Varsayılan AÇIK: bu hesapta yalnızca bu boru hattı imzalıyor. Mac'te kendi Xcode sertifikanı kullanmaya başlarsan kapat."
@@ -135,8 +135,8 @@ jobs:
         if: inputs.action == 'build' || inputs.action == 'sign-and-build'
         run: python3 scripts/verify_ios_build.py "$RUNNER_TEMP/build.json" "${{ inputs.expected_version }}"
 
-      - name: Gönderilecek build'i doğrula
-        if: inputs.action == 'submit'
+      - name: Build'i doğrula (verify/submit)
+        if: inputs.action == 'submit' || inputs.action == 'verify'
         env:
           BUILD_ID: ${{ inputs.build_id }}
         run: |
