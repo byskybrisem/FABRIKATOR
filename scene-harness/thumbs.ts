@@ -52,6 +52,13 @@ const LAYOUT: Record<string, { id: string; at: [number, number, number]; rotY?: 
     { id: "kit", at: [0.2, 0, -0.08], rotY: 0.1 },
     { id: "kit", at: [0.03, 0.18, -0.02], rotY: 0.5 },
   ],
+  // Sanayi sektörleri: ürün ve ham madde (kimlik "sektör:product" -> dosya "sektör-product").
+  ...Object.fromEntries(
+    ["textile", "plastics", "food", "metal", "building", "electronics", "automotive"].flatMap((s) => [
+      [s + "-product", [{ id: s + ":product", at: [0, 0, 0], rotY: 0.45 }]],
+      [s + "-material", [{ id: s + ":material", at: [0, 0, 0], rotY: 0.35 }]],
+    ]),
+  ),
 };
 
 export function render(name: string) {

@@ -1,5 +1,27 @@
 # Doğrulama kaydı
 
+## Aşama 04: premium 3B varlıklar ve yaşayan sanayi dünyası
+
+Yerel (Linux konteyner, Node 22.23, Blender 5.3 bpy, Chromium yazılım GL):
+- `npm run typecheck` temiz, `npm run lint` 0 hata/0 uyarı, `npm test` 94/94 (önceki 82 + 12 yeni `tests/world.test.mjs`: varlık kaydı ve bütçe, model yükleme ve geometri paylaşımı, eksik paket/varlık, makine animasyon geçişleri ve andon, gerçek tekstil üretimi (`plantBuy` → `plantStart` → bitiş → `plantSell`) ile sahne bağı, parsel durumları, kalite profilleri, işçi kalabalığı, 100+ ürün ailesi, ses manzarası, gün/gece + temizlik/yeniden açma, sektör paket işaretleri), `npm run test:balance` geçti.
+- `npm run test:scene` 10/10 (isteğe bağlı yerel görsel araç; platform kararıyla zorunlu CI'dan çıkarıldı) (8 önceki + gerçek sanayi üretimi/işçi/teslimat, bölge genel görünümü LOW/HIGH, gece, yedi sektör yakın çekimi). Temizlik: sahne geometrisi 0; doku LOW 0, PBR profillerinde three'nin paylaşılan DFG LUT dokusu 1 (PMREM ortam haritası bırakılıyor).
+- `npx expo export --platform ios` derlendi (üç paketle 7,5 MB Hermes; bütün paketlerle CI çıktısına bakın).
+- Blender: 11 paket, 48 varlık; hepsi `build-report.json`'da üçgen/düğüm/işaret/malzeme kaydıyla. Bütçeler testte (paket ≤ 30 bin üçgen).
+
+Ölçüm (yazılım GL, telefon değil): atölye görünümü LOW 57 çizim çağrısı / 36,9 bin üçgen, MEDIUM/HIGH 119 / 145 bin. Bütün sanayi bölgesi genel bakış (7 fabrika): LOW 196 / 125 bin, HIGH 424 / 374 bin (gölge geçişi dahil). Kare hızları yazılım GL'dedir (LOW 30, MEDIUM 6,7, HIGH 3,3); telefon GPU'sunda ölçülmedi, 30/60 fps hedefleri doğrulanmış sayılmaz.
+
+Ekran görüntüleri (gerçek WebGL çizimi, `docs/images/world/`): `before-after.jpg` (Aşama 02 → 04), `district-high.jpg`, `district-low.jpg`, `district-night.jpg`, `plant-running.jpg`, `plant-closeup.jpg` (işçiler), `logistics.jpg` (kamyon + forklift), `sector-*.jpg` (yedi sektör; gıda arızalı, metal aşınmış), `breakdown.jpg`, `focus-machine.jpg`, `completed.jpg`, `running-low.jpg`, `running-high.jpg`.
+
+Görsel inceleme bulguları ve düzeltmeler: çatı makasları sahneyi kapatıyordu (kaldırıldı); atölye teslimat kamyonu sol duvarın arkasında kalıyordu (ön yola alındı); ayrıntı normal haritası betonda fazla gürültülüydü (azaltıldı); gece yeterince karanlık değildi (ortam ışığı ve gökyüzü rengi düzeltildi); genel bakışta çizim çağrısı yüksekti (parsel statikleri birleştirildi, uzak görünümde LOD1).
+
+CI (PR #27):
+- `FABRIKATOR Mobile` (lint, tip, 96 test, denge, expo check, doctor, iOS/Android paketleme) yeşil. Tarayıcı/WebGL testi platform kararıyla zorunlu CI'dan çıkarıldı (yalnız mobil).
+- `iOS 3D Scene` 466b44d'de **tam geçti**: Release simülatör derlemesi, kurulum, Maestro oyuncu akışı (menü, şirket kurma, personel, tedarik, üretim başlatma, Fabrika 3B sahnesinde "Üretimde", grafik kalitesi değişimi, Görevler, Mağaza, Sanayi, Borsa) ve OCR denetimi. Görüntüler `docs/images/world/ios-*.jpg`.
+- iOS akışında bulunan ve giderilen gerçek sorunlar: (1) açılış menüsü açıkken arkadaki 3B sahne kurulup çiziliyordu (JS iş parçacığı meşgul, menü formu gecikti; `sceneGate`), (2) GPU'suz CI simülatöründe otomatik HIGH profil JS iş parçacığını ~20 sn kilitliyordu; simülatör artık otomatik LOW başlar (fiziksel cihaz profili değişmez) ve `FrameGovernor` art arda aşırı yavaş karelerde hemen kademe düşürür, (3) Maestro'nun sayfa sonundaki butonu ortalayamaması (%90 görünürlük).
+- CI görüntüsünde gece aydınlatmasının LOW profilde okunamayacak kadar koyu olduğu görüldü: gece okunaklılık tabanı yükseltildi, LOW'a gece dolgu ışığı eklendi, HIGH'ta ortam yansıması gece kısıldı (`night-low.jpg`, `night-high.jpg`).
+
+Doğrulanamayan: fiziksel iPhone/Android cihazda kare hızı, ısınma, pil ve bellek (cihaz erişimi yok); ses karışımının gerçek hoparlörde dengesi; Android emülatör akışı (CI'da yalnız Android paketleme).
+
 ## Entegrasyon: PR #11 (sanayi üretimi) + Aşama 03 arayüzü
 
 - `feat/production-tycoon` (PR #11) bu dala birleştirildi; Codex'in ekonomi, kayıt (v5, kurtarma, açık onaylı sıfırlama), sanayi, borsa, ödüllü görevler, ses ve EAS işleri korundu. PR #11 ekranları (Sanayi, Borsa, Hedefler, Gizlilik, Ayarlar) yeni tasarım sistemine taşındı; komutlar ve kurallar değişmedi.

@@ -8,6 +8,7 @@ import {
   type Game,
   type ProductId,
 } from "../workshop.ts";
+import { sectorIds, sectors, shiftTime, type Plant, type Sector } from "../industry.ts";
 
 /** "broken": bakım bekleyen hat. Atölye hattında aşınma kaydı yok; sanayi hatlarında `plants`. */
 export type MachineStatus = "idle" | "running" | "blocked" | "broken";
@@ -20,6 +21,25 @@ export type PlantView = {
   technology: number;
   running: boolean;
   broken: boolean;
+  /** Sıradaki parti sayısı (0: boşta). */
+  queue: number;
+  /** Depodaki mamul (adet). */
+  qty: number;
+  /** Süren partinin başlangıç/bitiş zamanı (ms); iş yoksa 0. */
+  startedAt: number;
+  readyAt: number;
+  /** Aşınma 8+: hatalı ürün riski (sanayi kuralı), arıza öncesi uyarı. */
+  worn: boolean;
+  /** Parti büyüklüğü (adet): bant ve raf görseli için. */
+  batch: number;
+};
+
+/** Sanayi bölgesindeki parsel: sahip olunan, açılmaya hazır (satın alınabilir) veya kilitli. */
+export type PlotView = {
+  id: Sector;
+  state: "owned" | "available" | "locked";
+  /** Açılış koşuluna ilerleme (0–1): toplam satış / gereken satış. */
+  unlock: number;
 };
 
 export type FactorySnapshot = {
@@ -44,12 +64,27 @@ export type FactorySnapshot = {
   plants: PlantView[];
   /** Arızalı hat sayısı. */
   faults: number;
+  /** Bütün sanayi parselleri (sektör sırası sabit). */
+  plots: PlotView[];
 };
 
 /** Sanayi hattı bu aşınmada bakım bekler (sanayi kuralı: aşınma + kuyruk ≤ 10). */
 export const WEAR_LIMIT = 10;
+/** Sanayi kuralı: aşınma 8 ve üstünde partide bir hatalı ürün çıkar (workshop.ts plantFinish). */
+export const WORN_AT = 8;
 
-type PlantLike = { wear?: unknown; technology?: unknown; queue?: unknown };
+/** Parsel durumları: kayıttaki `plants` ve toplam satış (`sold`) ile sanayi açılış kuralı. */
+export function plotsOf(g: Game): PlotView[] {
+  const owned = (g as Game & { plants?: Record<string, unknown> }).plants ?? {};
+  const sold = Number.isSafeInteger(g.sold) ? g.sold : 0;
+  return sectorIds.map((id) => ({
+    id,
+    state: owned && typeof owned === "object" && owned[id] ? "owned" : sold >= sectors[id].unlockSales ? "available" : "locked",
+    unlock: Math.min(1, sold / Math.max(1, sectors[id].unlockSales)),
+  }));
+}
+
+type PlantLike = { wear?: unknown; technology?: unknown; queue?: unknown; qty?: unknown; ready?: unknown };
 const int = (v: unknown) => (Number.isSafeInteger(v) ? (v as number) : 0);
 
 /** `plants` alanı yoksa boş liste; bozuk kayıt sahneyi düşürmez. */
@@ -59,13 +94,24 @@ export function plantsOf(g: Game): PlantView[] {
   return Object.entries(raw as Record<string, PlantLike>)
     .filter(([, p]) => p && typeof p === "object")
     .map(([id, p]) => {
-      const wear = int(p.wear);
+      const wear = int(p.wear),
+        queue = int(p.queue),
+        technology = Math.max(1, int(p.technology)),
+        ready = int(p.ready);
+      const known = Object.hasOwn(sectors, id);
+      const span = known && queue ? shiftTime(id as Sector, { ...(p as Plant), technology }) : 0;
       return {
         id,
         wear,
-        technology: Math.max(1, int(p.technology)),
-        running: int(p.queue) > 0,
+        technology,
+        running: queue > 0,
         broken: wear >= WEAR_LIMIT,
+        queue,
+        qty: int(p.qty),
+        startedAt: queue && ready ? ready - span : 0,
+        readyAt: queue ? ready : 0,
+        worn: wear >= WORN_AT && wear < WEAR_LIMIT,
+        batch: known ? sectors[id as Sector].batch : 1,
       };
     })
     .sort((a, b) => a.id.localeCompare(b.id));
@@ -102,6 +148,7 @@ export function snapshot(g: Game): FactorySnapshot {
     >,
     plants,
     faults: plants.filter((p) => p.broken).length,
+    plots: plotsOf(g),
   };
 }
 
@@ -109,6 +156,12 @@ export function snapshot(g: Game): FactorySnapshot {
 export function progress(s: FactorySnapshot, now: number) {
   if (!s.units || s.readyAt <= s.startedAt) return 0;
   return Math.min(1, Math.max(0, (now - s.startedAt) / (s.readyAt - s.startedAt)));
+}
+
+/** Sanayi partisinin ilerlemesi (0–1). */
+export function plantProgress(p: PlantView, now: number) {
+  if (!p.queue || p.readyAt <= p.startedAt) return 0;
+  return Math.min(1, Math.max(0, (now - p.startedAt) / (p.readyAt - p.startedAt)));
 }
 
 export const finishedGoods = (s: FactorySnapshot) =>

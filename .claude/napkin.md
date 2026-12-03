@@ -11,8 +11,8 @@
    Do instead: engine reads `snapshot(g)` / `GameEventBus` only; never call `advance`/`apply` from `src/engine` or `src/scene`. Run `npm test` (economy + events) after any scene change.
 2. **[2026-12-01] Node tests import `.ts` directly (type stripping)**
    Do instead: in files reachable from tests use `.ts` import suffixes, `import type`, no enums, no constructor parameter properties.
-3. **[2026-12-01] Verify the 3D scene in real WebGL, not just unit tests**
-   Do instead: `CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npm run test:scene`; screenshots land in `qa/scene/`. FPS there is SwiftShader (software), never report it as device FPS.
+3. **[2026-12-02] WebGL harness is an optional local visual tool, not CI**
+   Do instead: for screenshots run `CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npm run test:scene` (qa/scene/); real verification = `npm test` + iOS simulator/Maestro. SwiftShader FPS is never device FPS.
 4. **[2026-12-01] three r187 GPU leak checks**
    Do instead: dispose `shadow.map.depthTexture` explicitly; expect 1 leftover texture on PBR tiers (shared DFG LUT, module-level), 0 on LOW.
 5. **[2026-12-01] Lint baseline now 0 errors, 1 warning (workshop.ts unused disable, left for PR #11)**
@@ -22,12 +22,24 @@
 7. **[2026-12-01] No web version: web tests removed, Pages hosts only gizlilik/destek**
    Do instead: never add web-demo tests or web preview work; CI keeps typecheck, tests, expo export, 3D scene (engine) test, iOS simulator.
 
+## 3D Asset Pipeline
+1. **[2026-12-02] Blender is available as pip `bpy==5.3.0` (Python 3.13), headless**
+   Do instead: venv in scratchpad, `pip install bpy==5.3.0`; build with `python scripts/blender/build.py <pack> --previews`, then `node scripts/assets/pack.mjs` and `node scripts/assets/manifest.mjs`. GLBs are local (gitignored); commit FBM1 `src/engine/models/data/*.ts`.
+2. **[2026-12-02] Blender -> game axes: Blender +y = engine -z; camera sees -y/+x sides**
+   Do instead: back walls at Blender +y/-x; markers' local +X = facing; animated node behaviour comes from name suffix (scripts/blender/README.md).
+3. **[2026-12-02] three GLTFLoader strips dots from node names**
+   Do instead: read GLB JSON directly (pack.mjs `readGLB`) when node names carry meaning.
+4. **[2026-12-02] Scene must still sleep when idle**
+   Do instead: idle workers use clip "idle" (doesn't wake loop); only running/done/broken phases return true from update.
+
 ## Shell & Command Reliability
-1. **[2026-12-02] Maestro iOS: tap after scrollUntilVisible can land on the tab bar**
+1. **[2026-12-02] Python string surgery: `s.index(x)` finds the first match anywhere**
+   Do instead: `s.index(x, start)` after the anchor; assert `old in s` before replace (empty old_str inserts everywhere).
+2. **[2026-12-02] Maestro iOS: tap after scrollUntilVisible can land on the tab bar**
    Do instead: always `centerElement: true`; wait for target screen testID after each tap; avoid openLink (iOS confirm sheet) and hideKeyboard/inputText; take diagnostic screenshots before guessing.
-2. **[2026-12-01] Node playwright is global, not in repo**
+3. **[2026-12-01] Node playwright is global, not in repo**
    Do instead: import from `/opt/node-tools/node_modules/playwright/index.mjs`; Python tests use `pip install playwright==1.62.0` + `CHROME_PATH`.
-3. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
+4. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
    Do instead: `xcodebuild -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'`, then install on first available iPhone UDID.
 
 ## Domain Behavior Guardrails
@@ -43,9 +55,11 @@
    Do instead: read them optionally via `plantsOf(g)`; workshop line on main has no wear.
 
 ## User Directives
-1. **[2026-12-01] Times to the user in Turkey time (Europe/Istanbul, UTC+3)**
+1. **[2026-12-02] Mobile only (iOS + Android); no web game work**
+   Do instead: never build/extend web-only render or browser tests in required CI; keep `npm test` (engine/economy/3D logic), iOS simulator + Maestro, Android export, Pages (gizlilik/destek). No periodic CI polling: wait for PR events.
+2. **[2026-12-01] Times to the user in Turkey time (Europe/Istanbul, UTC+3)**
    Do instead: convert every clock time (CI ETA, check-ins) to TSİ before reporting; never show UTC.
-2. **[2026-12-01] Work autonomously per phase, no routine approvals; stop at phase end**
+3. **[2026-12-01] Work autonomously per phase, no routine approvals; stop at phase end**
    Do instead: finish, PR, verify CI, merge own work; never start next phase unasked; no force push.
-3. **[2026-12-01] Concurrent Codex work on `feat/production-tycoon` (PR #11)**
+4. **[2026-12-01] Concurrent Codex work on `feat/production-tycoon` (PR #11)**
    Do instead: don't merge or overwrite it; keep own changes additive and on own branch.

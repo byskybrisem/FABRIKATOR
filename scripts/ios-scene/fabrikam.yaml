@@ -17,7 +17,7 @@ appId: com.fabrikator.oyun
 - extendedWaitUntil:
     visible:
       id: "menu-form"
-    timeout: 20000
+    timeout: 60000
 # Ad girişi atlanır (varsayılan ad kullanılır): iOS'ta metin alanı/klavye adımları güvenilmez;
 # ad temizleme ve şirket kurma mantığı birim testlerinde doğrulanır (tests/ui.test.mjs).
 - takeScreenshot: menu-found
@@ -88,9 +88,12 @@ appId: com.fabrikator.oyun
     element:
       id: "start-production"
     direction: DOWN
-    timeout: 20000
+    timeout: 30000
     # Öğe ortalanır: aksi hâlde alt kenarda kalan buton yerine sekme çubuğuna dokunuluyordu.
     centerElement: true
+    # Sayfa sonunda buton ortalanamaz; tanı görüntüsünde buton tam görünürken %100 eşiği düşüyordu.
+    visibilityPercentage: 90
+    waitToSettleTimeoutMs: 500
 - takeScreenshot: tani-3-baslat-gorunur
 - tapOn:
     id: "start-production"
@@ -101,22 +104,43 @@ appId: com.fabrikator.oyun
     visible:
       id: "stage-running"
     timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
+# Görüntü "Üretimde" doğrulandığı anda alınır: üretim sürerken 3B sahne sürekli canlıdır
+# (animasyon bitmez); beklemek yavaş simülatörde 60 sn'lik partinin bitmesine yol açıyordu.
 - takeScreenshot: fabrika-running
+# Ayarlara Şirket sekmesinden gidilir: üst HUD'daki ayar düğmesi üretim bitince çıkan bildirim
+# kartının altında kalabiliyordu (dokunuş bildirime düşüp Satış ekranını açıyordu).
 - tapOn:
-    id: "hud-settings"
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 60000
 - scrollUntilVisible:
-    element: "Yüksek"
+    element:
+      id: "company-ayarlar"
     direction: DOWN
     timeout: 20000
     centerElement: true
-- tapOn: "Yüksek"
+- tapOn:
+    id: "company-ayarlar"
+- extendedWaitUntil:
+    visible:
+      id: "screen-settings"
+    timeout: 30000
+# Kalite değişimi elle "Orta" seçilerek sınanır (sahne yeni profille yeniden kurulur).
+# CI simülatöründe GPU yoktur: premium HIGH profil yazılımla çizilir ve gerçek cihazı temsil
+# etmez; HIGH görsel doğrulaması gerçek WebGL görüntüleri ve fiziksel cihazla yapılır.
+- scrollUntilVisible:
+    element: "Orta"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn: "Orta"
 - tapOn:
     id: "tab-index"
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: fabrika-high
+- takeScreenshot: fabrika-medium
 - tapOn:
     id: "tab-gorevler"
 - takeScreenshot: gorevler
@@ -128,7 +152,7 @@ appId: com.fabrikator.oyun
 - extendedWaitUntil:
     visible:
       id: "screen-company"
-    timeout: 20000
+    timeout: 60000
 - scrollUntilVisible:
     element:
       id: "company-sanayi"

@@ -77,6 +77,18 @@ export function FactoryView3D({ tier, height, onSelect, onDowngrade, focus, fall
     [events],
   );
 
+  // Gün/gece: uyuyan sahne dakikada bir uyandırılır (yalnız ön planda ve odaktayken).
+  useEffect(() => {
+    if (!focused) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      if (AppState.currentState === "active") mgr.current?.requestRender();
+      timer = setTimeout(tick, world.current?.lightRefreshIn ?? 60_000);
+    };
+    timer = setTimeout(tick, world.current?.lightRefreshIn ?? 60_000);
+    return () => clearTimeout(timer);
+  }, [focused]);
+
   // Arka plan ve sekme değişimi: çizim tamamen durur, dönüşte güvenle sürer.
   useEffect(() => {
     const sync = (state = AppState.currentState) => {

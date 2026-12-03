@@ -31,7 +31,8 @@ import {
   type SurfaceName,
 } from "./assets.ts";
 import { prefabGeometry } from "./prefabs.ts";
-import type { MachineStatus, PlantView } from "../game/factoryState.ts";
+import type { MachineStatus } from "../game/factoryState.ts";
+import type { Agent, Crowd } from "./world/crowd.ts";
 
 export type Vec3 = [number, number, number];
 
@@ -60,7 +61,6 @@ export const LAYOUT = {
     { id: "shelf", x: 6.1, z: 3.8 },
   ],
   breakArea: [-4.4, 4.6] as [number, number],
-  plants: { x0: -2.4, z: 2.4, step: 1.7 },
 };
 
 /** Raf katlarının yüksekliği (ürün bu katların üstüne dizilir). */
@@ -123,9 +123,7 @@ export function buildEnvironment(assets: AssetManager, shadows: boolean, details
   const group = new Group();
   const { half, wallH } = LAYOUT;
   // Dış zemin ve fabrika döşemesi (tekrarlı beton dokusu).
-  const yard = new Mesh(assets.box, assets.surface("rubber"));
-  yard.scale.set(60, 0.1, 60);
-  yard.position.set(0, -0.26, 0);
+  // Dış zemin sanayi bölgesinde (world/district.ts); burada yalnız atölye döşemesi.
   const floor = new Mesh(
     assets.box,
     assets.material("floor", () => {
@@ -137,7 +135,7 @@ export function buildEnvironment(assets: AssetManager, shadows: boolean, details
   floor.scale.set(half * 2, 0.4, half * 2);
   floor.position.set(0, -0.2, 0);
   floor.receiveShadow = shadows;
-  group.add(yard, floor);
+  group.add(floor);
 
   const matte = new Batch(assets),
     metal = new Batch(assets);
@@ -390,6 +388,10 @@ export class WorkerRenderer {
   private working = false;
   private ambient: boolean;
   private crew = 0;
+  private staff = 0;
+  /** Blender işçi modeli (instanced) hazırsa çizim kalabalıkta; bu sınıf yer ve seçim tutar. */
+  private crowd: Crowd | null = null;
+  private agents: Agent[] = [];
   /** Uzak görünümde gizlenen küçük ayrıntılar (LOD). */
   readonly details: Object3D[] = [];
   constructor(assets: AssetManager, max: number, shadows: boolean, details: boolean, ambient: boolean) {
@@ -429,10 +431,17 @@ export class WorkerRenderer {
   get proxies() {
     return this.rigs.map((r) => r.proxy);
   }
+  /** Kalabalık modeline geçer: kutu işçiler gizlenir, aynı yerlerde premium işçiler çizilir. */
+  useCrowd(crowd: Crowd) {
+    this.crowd = crowd;
+    for (const r of this.rigs) r.root.visible = false;
+    this.set(this.crew, this.staff, this.working);
+  }
   /** Hattaki ekip istasyonlarda (makineye dönük), boştakiler mola alanında. */
   set(crew: number, staff: number, working: boolean) {
     this.working = working;
     this.crew = crew;
+    this.staff = staff;
     const [bx, bz] = LAYOUT.breakArea;
     this.rigs.forEach((r, i) => {
       const onLine = i < crew;
@@ -451,6 +460,26 @@ export class WorkerRenderer {
       }
       r.root.position.set(x, 0, z);
       r.root.rotation.y = rot;
+      if (this.crowd) {
+        r.root.visible = false;
+        let a = this.agents[i];
+        if (visible && !a) {
+          // İlk yerleşim doğrudan yerinde (açılışta yürüyüş yok); sonraki değişiklikler yürür.
+          const made = this.crowd.add("operator", x, z, rot, "idle");
+          if (made) a = this.agents[i] = made;
+        }
+        if (a && !visible) {
+          this.crowd.remove(a);
+          delete this.agents[i];
+        } else if (a) {
+          const clip = onLine ? (working ? (i === crew - 1 && crew > 1 ? "panel" : "operate") : "idle") : "idle";
+          if (Math.hypot(a.x - x, a.z - z) > 0.05) this.crowd.walk(a, [{ x, z }], clip, rot);
+          else {
+            a.clip = clip;
+            a.yaw = rot;
+          }
+        }
+      }
       r.armL.rotation.x = r.armR.rotation.x = onLine ? -0.5 : 0;
       r.proxy.position.set(x, 0.85, z);
       r.proxy.userData.pick && Object.assign(r.proxy.userData.pick, { x, z });
@@ -458,6 +487,7 @@ export class WorkerRenderer {
     });
   }
   update(t: number) {
+    if (this.crowd) return this.working;
     if (!this.working && !this.ambient) return false;
     this.rigs.forEach((r, i) => {
       if (!r.root.visible) return;
@@ -589,71 +619,6 @@ export class ResourceRenderer {
   update() {
     if (!this.running) return false;
     this.layoutBelt(Math.min(CAPS.beltItems, Math.max(2, Math.ceil(this.units / 5))));
-    return true;
-  }
-}
-
-// ---------- Sanayi hatları (isteğe bağlı kayıt alanı) ----------
-
-export class PlantRenderer {
-  readonly group = new Group();
-  private units = new Map<string, { root: Group; beacon: Mesh; ring: Mesh; proxy: Mesh }>();
-  private blinking = false;
-  private assets: AssetManager;
-  private shadows: boolean;
-  constructor(assets: AssetManager, shadows: boolean) {
-    this.assets = assets;
-    this.shadows = shadows;
-  }
-  get proxies() {
-    return [...this.units.values()].map((u) => u.proxy);
-  }
-  /** Arızalı hat: kırmızı ikaz ve duman konumu döndürür. */
-  set(plants: PlantView[]): Vec3[] {
-    const { x0, z, step } = LAYOUT.plants;
-    const smoke: Vec3[] = [];
-    plants.slice(0, 8).forEach((p, i) => {
-      let u = this.units.get(p.id);
-      const x = x0 + (i % 5) * step,
-        zz = z + Math.floor(i / 5) * 2.2;
-      if (!u) {
-        const root = new Group();
-        const body = new Mesh(this.assets.box, this.assets.surface("paintGreen"));
-        body.scale.set(1.2, 1.1, 1.1);
-        body.position.y = 0.55;
-        body.castShadow = this.shadows;
-        const top = new Mesh(this.assets.box, this.assets.surface("steel"));
-        top.scale.set(1.25, 0.08, 1.15);
-        top.position.y = 1.14;
-        const beacon = new Mesh(this.assets.cylinder(10), this.assets.surface("lightOff"));
-        beacon.scale.set(0.14, 0.22, 0.14);
-        beacon.position.set(0.45, 1.3, 0.4);
-        const ring = new Mesh(this.assets.cylinder(24), this.assets.surface("lightRed"));
-        ring.scale.set(1.9, 0.02, 1.9);
-        ring.position.y = 0.012;
-        ring.visible = false;
-        root.add(body, top, beacon, ring);
-        u = { root, beacon, ring, proxy: proxy(this.assets, { kind: "plant", id: p.id, x, z: zz }, [1.3, 1.4, 1.3]) };
-        this.units.set(p.id, u);
-        this.group.add(root);
-      }
-      u.root.position.set(x, 0, zz);
-      u.proxy.position.set(x, 0.7, zz);
-      u.proxy.userData.pick = { kind: "plant", id: p.id, x, z: zz };
-      u.proxy.updateMatrixWorld();
-      u.beacon.material = this.assets.surface(p.broken ? "lightRed" : p.running ? "lightGreen" : "lightOff");
-      u.ring.visible = p.broken;
-      u.beacon.scale.set(p.broken ? 0.22 : 0.14, p.broken ? 0.34 : 0.22, p.broken ? 0.22 : 0.14);
-      if (p.broken) smoke.push([x, 1.3, zz]);
-    });
-    this.blinking = smoke.length > 0;
-    return smoke;
-  }
-  update(t: number) {
-    if (!this.blinking) return false;
-    for (const u of this.units.values())
-      if (u.beacon.material === this.assets.surface("lightRed"))
-        u.beacon.visible = Math.floor(t / 400) % 2 === 0;
     return true;
   }
 }

@@ -1,0 +1,1675 @@
+{
+ "blender": "5.3.0",
+ "packs": {
+  "automotive": {
+   "assets": {
+    "automotive.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.2,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       6.62
+      ]
+     ],
+     "markers": [
+      "automotive.hall.mk.dock",
+      "automotive.hall.mk.office",
+      "automotive.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 7924,
+      "lod1": 2400,
+      "parts": 0
+     }
+    },
+    "automotive.line": {
+     "bounds": [
+      [
+       -2.63,
+       -0.3,
+       0.0
+      ],
+      [
+       5.6,
+       4.5,
+       3.35
+      ]
+     ],
+     "markers": [
+      "automotive.line.mk.belt0",
+      "automotive.line.mk.belt1",
+      "automotive.line.mk.crew0",
+      "automotive.line.mk.crew1",
+      "automotive.line.mk.crew2",
+      "automotive.line.mk.crew3",
+      "automotive.line.mk.fx",
+      "automotive.line.mk.raw",
+      "automotive.line.mk.service",
+      "automotive.line.mk.smoke",
+      "automotive.line.mk.stock"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "automotive.line.andon.lamp_amber",
+      "automotive.line.andon.lamp_green",
+      "automotive.line.andon.lamp_red",
+      "automotive.line.chip.belt",
+      "automotive.line.cnc.door",
+      "automotive.line.cnc.spin",
+      "automotive.line.in.belt",
+      "automotive.line.out.belt",
+      "automotive.line.r.base",
+      "automotive.line.r.elbow",
+      "automotive.line.r.shoulder",
+      "automotive.line.r.wrist"
+     ],
+     "tris": {
+      "lod0": 3544,
+      "lod1": 1170,
+      "parts": 1660
+     }
+    },
+    "automotive.tech2": {
+     "bounds": [
+      [
+       -3.45,
+       -2.51,
+       0.02
+      ],
+      [
+       -0.8,
+       -1.25,
+       3.08
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "light",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "automotive.tech2.lathe.door",
+      "automotive.tech2.lathe.spinx",
+      "automotive.tech2.t2.lamp_amber",
+      "automotive.tech2.t2.lamp_green",
+      "automotive.tech2.t2.lamp_red"
+     ],
+     "tris": {
+      "lod0": 520,
+      "lod1": 0,
+      "parts": 336
+     }
+    },
+    "automotive.tech3": {
+     "bounds": [
+      [
+       2.65,
+       -2.4,
+       0.0
+      ],
+      [
+       5.6,
+       -1.0,
+       2.09
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "automotive.tech3.cmm.probe.slidey",
+      "automotive.tech3.cmm.slide"
+     ],
+     "tris": {
+      "lod0": 256,
+      "lod1": 244,
+      "parts": 276
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1458656,
+   "glb": "assets/3d/glb/automotive.glb",
+   "hash": "3d0c4b944fcdf9cd",
+   "license": "original",
+   "seconds": 6.3,
+   "source": "blender"
+  },
+  "building": {
+   "assets": {
+    "building.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       9.5
+      ]
+     ],
+     "markers": [
+      "building.hall.mk.dock",
+      "building.hall.mk.office",
+      "building.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 8246,
+      "lod1": 2662,
+      "parts": 0
+     }
+    },
+    "building.line": {
+     "bounds": [
+      [
+       -3.68,
+       2.3,
+       -0.06
+      ],
+      [
+       5.6,
+       5.21,
+       4.5
+      ]
+     ],
+     "markers": [
+      "building.line.mk.belt0",
+      "building.line.mk.belt1",
+      "building.line.mk.crew0",
+      "building.line.mk.crew1",
+      "building.line.mk.crew2",
+      "building.line.mk.crew3",
+      "building.line.mk.fx",
+      "building.line.mk.raw",
+      "building.line.mk.service",
+      "building.line.mk.smoke",
+      "building.line.mk.stock"
+     ],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [
+      "building.line.andon.lamp_amber",
+      "building.line.andon.lamp_green",
+      "building.line.andon.lamp_red",
+      "building.line.feed.belt",
+      "building.line.hop.shake",
+      "building.line.mix.spin",
+      "building.line.out.belt",
+      "building.line.tamp.ram"
+     ],
+     "tris": {
+      "lod0": 3630,
+      "lod1": 1230,
+      "parts": 764
+     }
+    },
+    "building.tech2": {
+     "bounds": [
+      [
+       1.5,
+       -1.56,
+       0.0
+      ],
+      [
+       4.8,
+       -0.3,
+       2.76
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [
+      "building.tech2.cube.slide"
+     ],
+     "tris": {
+      "lod0": 664,
+      "lod1": 0,
+      "parts": 148
+     }
+    },
+    "building.tech3": {
+     "bounds": [
+      [
+       -2.71,
+       -2.66,
+       0.0
+      ],
+      [
+       0.87,
+       -0.8,
+       2.7
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "building.tech3.boil.glow"
+     ],
+     "tris": {
+      "lod0": 588,
+      "lod1": 456,
+      "parts": 44
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1529500,
+   "glb": "assets/3d/glb/building.glb",
+   "hash": "5a62d1e1b1ce0eab",
+   "license": "original",
+   "seconds": 4.0,
+   "source": "blender"
+  },
+  "characters": {
+   "assets": {
+    "worker": {
+     "bounds": [
+      [
+       -0.28,
+       -0.2,
+       0.0
+      ],
+      [
+       0.28,
+       0.2,
+       1.81
+      ]
+     ],
+     "markers": [
+      "worker.mk.carry"
+     ],
+     "materials": [
+      "matte"
+     ],
+     "parts": [
+      "worker.bootL",
+      "worker.bootR",
+      "worker.forearmL",
+      "worker.forearmR",
+      "worker.handL",
+      "worker.handR",
+      "worker.head",
+      "worker.helmet",
+      "worker.pelvis",
+      "worker.shinL",
+      "worker.shinR",
+      "worker.thighL",
+      "worker.thighR",
+      "worker.torso",
+      "worker.upperarmL",
+      "worker.upperarmR",
+      "worker.vest"
+     ],
+     "tris": {
+      "lod0": 0,
+      "lod1": 0,
+      "parts": 3520
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 215360,
+   "glb": "assets/3d/glb/characters.glb",
+   "hash": "e0190156e185ded2",
+   "license": "original",
+   "seconds": 0.3,
+   "source": "blender"
+  },
+  "district": {
+   "assets": {
+    "bench": {
+     "bounds": [
+      [
+       -0.85,
+       -0.22,
+       0.0
+      ],
+      [
+       0.85,
+       0.26,
+       0.82
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "metal",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 308,
+      "lod1": 0,
+      "parts": 0
+     }
+    },
+    "bollard": {
+     "bounds": [
+      [
+       -0.1,
+       -0.1,
+       0.0
+      ],
+      [
+       0.1,
+       0.1,
+       1.0
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "paint"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 132,
+      "lod1": 0,
+      "parts": 0
+     }
+    },
+    "cones": {
+     "bounds": [
+      [
+       -0.18,
+       -0.28,
+       0.0
+      ],
+      [
+       1.38,
+       0.38,
+       0.72
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "paint"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 552,
+      "lod1": 0,
+      "parts": 0
+     }
+    },
+    "depot": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       5.1
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "matte",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 5276,
+      "lod1": 1356,
+      "parts": 0
+     }
+    },
+    "locked": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       2.45
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 1912,
+      "lod1": 678,
+      "parts": 0
+     }
+    },
+    "site": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       2.62
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "matte",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 2620,
+      "lod1": 1048,
+      "parts": 0
+     }
+    },
+    "streetlight": {
+     "bounds": [
+      [
+       -0.18,
+       -0.18,
+       0.0
+      ],
+      [
+       1.48,
+       0.18,
+       5.88
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "streetlight.glow"
+     ],
+     "tris": {
+      "lod0": 284,
+      "lod1": 240,
+      "parts": 12
+     }
+    },
+    "tree": {
+     "bounds": [
+      [
+       -1.29,
+       -1.18,
+       0.0
+      ],
+      [
+       1.29,
+       1.13,
+       4.1
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "matte",
+      "paint",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 732,
+      "lod1": 492,
+      "parts": 0
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1260724,
+   "glb": "assets/3d/glb/district.glb",
+   "hash": "9a3f6948f37f4e49",
+   "license": "original",
+   "seconds": 3.0,
+   "source": "blender"
+  },
+  "electronics": {
+   "assets": {
+    "electronics.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       7.15
+      ]
+     ],
+     "markers": [
+      "electronics.hall.mk.dock",
+      "electronics.hall.mk.office",
+      "electronics.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 7848,
+      "lod1": 2624,
+      "parts": 0
+     }
+    },
+    "electronics.line": {
+     "bounds": [
+      [
+       -3.0,
+       2.14,
+       0.0
+      ],
+      [
+       5.61,
+       4.18,
+       4.0
+      ]
+     ],
+     "markers": [
+      "electronics.line.mk.belt0",
+      "electronics.line.mk.belt1",
+      "electronics.line.mk.crew0",
+      "electronics.line.mk.crew1",
+      "electronics.line.mk.crew2",
+      "electronics.line.mk.crew3",
+      "electronics.line.mk.fx",
+      "electronics.line.mk.raw",
+      "electronics.line.mk.service",
+      "electronics.line.mk.smoke",
+      "electronics.line.mk.stock"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "electronics.line.andon.lamp_amber",
+      "electronics.line.andon.lamp_green",
+      "electronics.line.andon.lamp_red",
+      "electronics.line.oven.glow",
+      "electronics.line.pcb.belt",
+      "electronics.line.pnp.gantry.slide",
+      "electronics.line.pnp.head.slidey",
+      "electronics.line.print.slidey"
+     ],
+     "tris": {
+      "lod0": 3704,
+      "lod1": 1134,
+      "parts": 408
+     }
+    },
+    "electronics.tech2": {
+     "bounds": [
+      [
+       -2.26,
+       -1.2,
+       0.0
+      ],
+      [
+       0.7,
+       0.36,
+       2.11
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "electronics.tech2.xray.glow"
+     ],
+     "tris": {
+      "lod0": 492,
+      "lod1": 0,
+      "parts": 12
+     }
+    },
+    "electronics.tech3": {
+     "bounds": [
+      [
+       2.21,
+       -2.3,
+       0.0
+      ],
+      [
+       4.69,
+       -1.51,
+       2.17
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "electronics.tech3.t0.reel.lamp_green",
+      "electronics.tech3.t1.reel.lamp_green",
+      "electronics.tech3.t2.reel.lamp_green"
+     ],
+     "tris": {
+      "lod0": 432,
+      "lod1": 0,
+      "parts": 144
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1352476,
+   "glb": "assets/3d/glb/electronics.glb",
+   "hash": "b30e8a0abcc5caaf",
+   "license": "original",
+   "seconds": 3.9,
+   "source": "blender"
+  },
+  "food": {
+   "assets": {
+    "food.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       8.95
+      ]
+     ],
+     "markers": [
+      "food.hall.mk.dock",
+      "food.hall.mk.office",
+      "food.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 8828,
+      "lod1": 2804,
+      "parts": 0
+     }
+    },
+    "food.line": {
+     "bounds": [
+      [
+       -2.45,
+       1.37,
+       0.0
+      ],
+      [
+       5.88,
+       5.05,
+       4.6
+      ]
+     ],
+     "markers": [
+      "food.line.mk.belt0",
+      "food.line.mk.belt1",
+      "food.line.mk.crew0",
+      "food.line.mk.crew1",
+      "food.line.mk.crew2",
+      "food.line.mk.crew3",
+      "food.line.mk.fx",
+      "food.line.mk.raw",
+      "food.line.mk.service",
+      "food.line.mk.smoke",
+      "food.line.mk.stock"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [
+      "food.line.andon.lamp_amber",
+      "food.line.andon.lamp_green",
+      "food.line.andon.lamp_red",
+      "food.line.pal.base",
+      "food.line.pal.elbow",
+      "food.line.pal.shoulder",
+      "food.line.pal.wrist",
+      "food.line.sack.belt",
+      "food.line.seal.ram",
+      "food.line.spout.lift"
+     ],
+     "tris": {
+      "lod0": 3672,
+      "lod1": 1166,
+      "parts": 1872
+     }
+    },
+    "food.tech2": {
+     "bounds": [
+      [
+       -2.31,
+       -0.61,
+       0.0
+      ],
+      [
+       -0.29,
+       5.05,
+       4.4
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "food.tech2.sift.shake"
+     ],
+     "tris": {
+      "lod0": 568,
+      "lod1": 520,
+      "parts": 224
+     }
+    },
+    "food.tech3": {
+     "bounds": [
+      [
+       1.6,
+       -2.47,
+       0.0
+      ],
+      [
+       4.25,
+       -0.3,
+       2.6
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [
+      "food.tech3.film.lift",
+      "food.tech3.wrap.spin"
+     ],
+     "tris": {
+      "lod0": 388,
+      "lod1": 0,
+      "parts": 272
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1637408,
+   "glb": "assets/3d/glb/food.glb",
+   "hash": "b33dff467c3bc613",
+   "license": "original",
+   "seconds": 4.5,
+   "source": "blender"
+  },
+  "metal": {
+   "assets": {
+    "metal.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       10.25
+      ]
+     ],
+     "markers": [
+      "metal.hall.mk.dock",
+      "metal.hall.mk.office",
+      "metal.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 8586,
+      "lod1": 2704,
+      "parts": 0
+     }
+    },
+    "metal.line": {
+     "bounds": [
+      [
+       -1.1,
+       -0.85,
+       -0.03
+      ],
+      [
+       5.65,
+       4.96,
+       5.5
+      ]
+     ],
+     "markers": [
+      "metal.line.mk.belt0",
+      "metal.line.mk.belt1",
+      "metal.line.mk.crew0",
+      "metal.line.mk.crew1",
+      "metal.line.mk.crew2",
+      "metal.line.mk.crew3",
+      "metal.line.mk.fx",
+      "metal.line.mk.raw",
+      "metal.line.mk.service",
+      "metal.line.mk.smoke",
+      "metal.line.mk.stock"
+     ],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "metal.line.andon.lamp_amber",
+      "metal.line.andon.lamp_green",
+      "metal.line.andon.lamp_red",
+      "metal.line.coil.roll",
+      "metal.line.fly.spinx",
+      "metal.line.out.belt",
+      "metal.line.press.ram",
+      "metal.line.str.a.roller",
+      "metal.line.str.b.roller"
+     ],
+     "tris": {
+      "lod0": 4248,
+      "lod1": 1276,
+      "parts": 1048
+     }
+    },
+    "metal.tech2": {
+     "bounds": [
+      [
+       -3.45,
+       -1.6,
+       0.0
+      ],
+      [
+       -1.0,
+       -0.15,
+       3.57
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "metal.tech2.c.ram",
+      "metal.tech2.c.spinx"
+     ],
+     "tris": {
+      "lod0": 688,
+      "lod1": 624,
+      "parts": 200
+     }
+    },
+    "metal.tech3": {
+     "bounds": [
+      [
+       2.23,
+       -2.55,
+       0.0
+      ],
+      [
+       5.4,
+       -0.65,
+       1.1
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "metal.tech3.vib.shake"
+     ],
+     "tris": {
+      "lod0": 392,
+      "lod1": 280,
+      "parts": 474
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1534412,
+   "glb": "assets/3d/glb/metal.glb",
+   "hash": "c3a6b3b53b91bfc8",
+   "license": "original",
+   "seconds": 3.6,
+   "source": "blender"
+  },
+  "plastics": {
+   "assets": {
+    "plastics.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       7.28
+      ]
+     ],
+     "markers": [
+      "plastics.hall.mk.dock",
+      "plastics.hall.mk.office",
+      "plastics.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 9080,
+      "lod1": 2532,
+      "parts": 0
+     }
+    },
+    "plastics.line": {
+     "bounds": [
+      [
+       -3.36,
+       2.54,
+       0.03
+      ],
+      [
+       5.8,
+       4.9,
+       3.94
+      ]
+     ],
+     "markers": [
+      "plastics.line.mk.belt0",
+      "plastics.line.mk.belt1",
+      "plastics.line.mk.crew0",
+      "plastics.line.mk.crew1",
+      "plastics.line.mk.crew2",
+      "plastics.line.mk.crew3",
+      "plastics.line.mk.fx",
+      "plastics.line.mk.raw",
+      "plastics.line.mk.service",
+      "plastics.line.mk.smoke",
+      "plastics.line.mk.stock"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "plastics.line.andon.lamp_amber",
+      "plastics.line.andon.lamp_green",
+      "plastics.line.andon.lamp_red",
+      "plastics.line.inj.spinx",
+      "plastics.line.mould.clamp",
+      "plastics.line.out.belt",
+      "plastics.line.robot.slide"
+     ],
+     "tris": {
+      "lod0": 5118,
+      "lod1": 1646,
+      "parts": 1280
+     }
+    },
+    "plastics.tech2": {
+     "bounds": [
+      [
+       -1.92,
+       -0.4,
+       0.02
+      ],
+      [
+       1.32,
+       2.31,
+       2.64
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "plastics.tech2.gran.spinx"
+     ],
+     "tris": {
+      "lod0": 1384,
+      "lod1": 1104,
+      "parts": 168
+     }
+    },
+    "plastics.tech3": {
+     "bounds": [
+      [
+       1.5,
+       -1.83,
+       0.0
+      ],
+      [
+       4.53,
+       -0.28,
+       2.8
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "light",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "plastics.tech3.stack.lift"
+     ],
+     "tris": {
+      "lod0": 1328,
+      "lod1": 1184,
+      "parts": 380
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1925424,
+   "glb": "assets/3d/glb/plastics.glb",
+   "hash": "cfc639c074ef0b41",
+   "license": "original",
+   "seconds": 4.7,
+   "source": "blender"
+  },
+  "textile": {
+   "assets": {
+    "textile.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       6.4
+      ]
+     ],
+     "markers": [
+      "textile.hall.mk.dock",
+      "textile.hall.mk.office",
+      "textile.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 8158,
+      "lod1": 2286,
+      "parts": 0
+     }
+    },
+    "textile.line": {
+     "bounds": [
+      [
+       -5.2,
+       1.06,
+       0.0
+      ],
+      [
+       5.8,
+       4.44,
+       2.3
+      ]
+     ],
+     "markers": [
+      "textile.line.mk.belt0",
+      "textile.line.mk.belt1",
+      "textile.line.mk.crew0",
+      "textile.line.mk.crew1",
+      "textile.line.mk.crew2",
+      "textile.line.mk.crew3",
+      "textile.line.mk.fx",
+      "textile.line.mk.raw",
+      "textile.line.mk.service",
+      "textile.line.mk.smoke",
+      "textile.line.mk.stock"
+     ],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "textile.line.a.cloth",
+      "textile.line.a.shaft1",
+      "textile.line.a.shaft2",
+      "textile.line.a.sley",
+      "textile.line.a.warp",
+      "textile.line.andon.lamp_amber",
+      "textile.line.andon.lamp_green",
+      "textile.line.andon.lamp_red",
+      "textile.line.b.cloth",
+      "textile.line.b.shaft1",
+      "textile.line.b.shaft2",
+      "textile.line.b.sley",
+      "textile.line.b.warp"
+     ],
+     "tris": {
+      "lod0": 6316,
+      "lod1": 1666,
+      "parts": 1796
+     }
+    },
+    "textile.tech2": {
+     "bounds": [
+      [
+       -3.25,
+       -0.85,
+       0.0
+      ],
+      [
+       1.04,
+       1.04,
+       1.53
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "textile.tech2.c.cloth",
+      "textile.tech2.c.shaft1",
+      "textile.tech2.c.shaft2",
+      "textile.tech2.c.sley",
+      "textile.tech2.c.warp"
+     ],
+     "tris": {
+      "lod0": 2524,
+      "lod1": 658,
+      "parts": 820
+     }
+    },
+    "textile.tech3": {
+     "bounds": [
+      [
+       3.74,
+       3.35,
+       0.0
+      ],
+      [
+       6.66,
+       4.35,
+       1.79
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "textile.tech3.roll"
+     ],
+     "tris": {
+      "lod0": 428,
+      "lod1": 324,
+      "parts": 92
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1851536,
+   "glb": "assets/3d/glb/textile.glb",
+   "hash": "1efe00c8cfe827a1",
+   "license": "original",
+   "seconds": 4.6,
+   "source": "blender"
+  },
+  "vehicles": {
+   "assets": {
+    "forklift": {
+     "bounds": [
+      [
+       -1.33,
+       -0.59,
+       0.0
+      ],
+      [
+       2.01,
+       0.59,
+       2.33
+      ]
+     ],
+     "markers": [
+      "forklift.mk.load"
+     ],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "forklift.fl.wheel",
+      "forklift.forks",
+      "forklift.fr.wheel",
+      "forklift.mast",
+      "forklift.rl.wheel",
+      "forklift.rr.wheel"
+     ],
+     "tris": {
+      "lod0": 1360,
+      "lod1": 520,
+      "parts": 1212
+     }
+    },
+    "palletjack": {
+     "bounds": [
+      [
+       -0.84,
+       -0.37,
+       -0.0
+      ],
+      [
+       1.33,
+       0.37,
+       1.29
+      ]
+     ],
+     "markers": [
+      "palletjack.mk.load"
+     ],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "palletjack.cl.wheel",
+      "palletjack.cr.wheel",
+      "palletjack.drive.wheel",
+      "palletjack.fl.wheel",
+      "palletjack.forks",
+      "palletjack.fr.wheel"
+     ],
+     "tris": {
+      "lod0": 280,
+      "lod1": 0,
+      "parts": 816
+     }
+    },
+    "truck_box": {
+     "bounds": [
+      [
+       -4.35,
+       -1.62,
+       0.0
+      ],
+      [
+       4.38,
+       1.62,
+       3.8
+      ]
+     ],
+     "markers": [
+      "truck_box.mk.cargo"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "truck_box.bl.wheel",
+      "truck_box.br.wheel",
+      "truck_box.fl.wheel",
+      "truck_box.fr.wheel",
+      "truck_box.ml.wheel",
+      "truck_box.mr.wheel"
+     ],
+     "tris": {
+      "lod0": 1940,
+      "lod1": 532,
+      "parts": 936
+     }
+    },
+    "truck_flat": {
+     "bounds": [
+      [
+       -4.35,
+       -1.62,
+       0.0
+      ],
+      [
+       4.38,
+       1.62,
+       3.6
+      ]
+     ],
+     "markers": [
+      "truck_flat.mk.cargo"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [
+      "truck_flat.bl.wheel",
+      "truck_flat.br.wheel",
+      "truck_flat.fl.wheel",
+      "truck_flat.fr.wheel",
+      "truck_flat.ml.wheel",
+      "truck_flat.mr.wheel"
+     ],
+     "tris": {
+      "lod0": 1952,
+      "lod1": 552,
+      "parts": 936
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 892516,
+   "glb": "assets/3d/glb/vehicles.glb",
+   "hash": "fa3ae79db7f68d8d",
+   "license": "original",
+   "seconds": 2.4,
+   "source": "blender"
+  },
+  "workshop": {
+   "assets": {
+    "workshop.hall": {
+     "bounds": [
+      [
+       -7.41,
+       -7.15,
+       -0.1
+      ],
+      [
+       7.16,
+       7.35,
+       5.67
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 6964,
+      "lod1": 1952,
+      "parts": 0
+     }
+    },
+    "workshop.line": {
+     "bounds": [
+      [
+       -3.7,
+       3.82,
+       0.0
+      ],
+      [
+       6.4,
+       6.68,
+       2.64
+      ]
+     ],
+     "markers": [
+      "workshop.line.mk.belt0",
+      "workshop.line.mk.belt1",
+      "workshop.line.mk.crew0",
+      "workshop.line.mk.crew1",
+      "workshop.line.mk.crew2",
+      "workshop.line.mk.crew3",
+      "workshop.line.mk.fx",
+      "workshop.line.mk.raw",
+      "workshop.line.mk.service",
+      "workshop.line.mk.smoke",
+      "workshop.line.mk.stock"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [
+      "workshop.line.andon.lamp_amber",
+      "workshop.line.andon.lamp_green",
+      "workshop.line.andon.lamp_red",
+      "workshop.line.conv.belt",
+      "workshop.line.saw.spiny"
+     ],
+     "tris": {
+      "lod0": 2436,
+      "lod1": 816,
+      "parts": 320
+     }
+    },
+    "workshop.lvl2": {
+     "bounds": [
+      [
+       -4.6,
+       5.12,
+       0.0
+      ],
+      [
+       -3.63,
+       5.92,
+       2.06
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [
+      "workshop.lvl2.drill.bit.spin",
+      "workshop.lvl2.drill.ram"
+     ],
+     "tris": {
+      "lod0": 448,
+      "lod1": 392,
+      "parts": 352
+     }
+    },
+    "workshop.lvl3": {
+     "bounds": [
+      [
+       -6.81,
+       -3.36,
+       0.0
+      ],
+      [
+       -3.2,
+       6.7,
+       2.66
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "glass",
+      "light",
+      "metal",
+      "paint",
+      "wood"
+     ],
+     "parts": [
+      "workshop.lvl3.router.head.slidey",
+      "workshop.lvl3.router.slide",
+      "workshop.lvl3.router.spindle.spin"
+     ],
+     "tris": {
+      "lod0": 748,
+      "lod1": 632,
+      "parts": 264
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1235688,
+   "glb": "assets/3d/glb/workshop.glb",
+   "hash": "725946707ec9ab67",
+   "license": "original",
+   "seconds": 3.3,
+   "source": "blender"
+  }
+ }
+}

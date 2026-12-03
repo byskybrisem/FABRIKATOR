@@ -1,6 +1,7 @@
 // Grafik tercihi: ekonomi kaydından ayrı anahtar-değer deposunda tutulur
 // (oyun kaydı ve hareket defteri etkilenmez).
 import { PixelRatio, Platform, Dimensions } from "react-native";
+import * as Device from "expo-device";
 import Storage from "expo-sqlite/kv-store";
 import { pickTier, TIERS, type QualityTier } from "../engine/quality";
 
@@ -52,6 +53,8 @@ export function deviceTier(): QualityTier {
     osVersion: Number.isFinite(v) ? v : 0,
     pixelRatio: PixelRatio.get(),
     shortSide: Math.min(width, height),
+    // Simülatörde (CI dahil) donanım GPU'su garanti değil: otomatik profil LOW.
+    simulator: Device.isDevice === false,
   });
 }
 

@@ -1,5 +1,13 @@
 # CLAUDE.md
 
+## Platform kararı (kalıcı)
+
+- FABRİKATÖR yalnız iOS ve Android mobil oyunudur. Web oyun sürümüyle zaman harcama: web'e özel render, tarayıcı ve arayüz testi geliştirme veya zorunlu CI'a ekleme.
+- Ortak oyun motoru, ekonomi ve 3B mantık testlerini (`npm test`) koru; Android uyumluluğunu koru.
+- GitHub Pages yalnız gizlilik ve destek sayfaları içindir; bozma.
+- Öncelik iOS native performansı, gerçek cihaz uyumluluğu ve Maestro testleri. Testleri geçirmek için mobil kalite standardını düşürme.
+- CI'ı periyodik sorgulama; PR olaylarını bekle.
+
 ## Kod keşfi kuralları
 
 - Kod keşfi için Graphify'ı öncelikli kullan. Önce kod grafiğinde ilgili fonksiyonları, bağımlılıkları ve çağrı ilişkilerini bul (`graphify_find`, `graphify_callers`, `graphify_node`, `graphify_file_neighbors`, `graphify_impact`, `graphify_tests_for`, `query_graph`).
@@ -10,7 +18,7 @@
 
 ## Güncel kütüphane belgeleri (Context7)
 
-- Kütüphane, framework veya platform API'sine bağlı bir işte (Expo, Expo Router, React Native, expo-sqlite, IndexedDB/Service Worker web API'leri, TypeScript, Playwright, GitHub Actions) güncel davranıştan emin değilsen önce Context7 ile belgeyi kontrol et: `resolve-library-id` ile kütüphaneyi bul, ardından `query-docs` ile tek bir konuyu sor.
+- Kütüphane, framework veya platform API'sine bağlı bir işte (Expo, Expo Router, React Native, expo-sqlite, TypeScript, GitHub Actions) güncel davranıştan emin değilsen önce Context7 ile belgeyi kontrol et: `resolve-library-id` ile kütüphaneyi bul, ardından `query-docs` ile tek bir konuyu sor.
 - Özellikle sürüm yükseltme, yeni API kullanımı, yapılandırma (`app.json`, Expo SDK, Metro), SQLite işlem/sorgu davranışı ve derleme hatalarında kullan; projede kullanılan sürümü (`package.json`) sorguda belirt.
 - Gereksiz yere çağırma: kütüphaneye dayanmayan oyun mantığı, ekonomi hesapları, yeniden düzenleme veya genel programlama soruları için kullanma. Bir soru için en fazla üç Context7 çağrısı yap.
 - Sorgulara gizli bilgi, kişisel veri veya oyuncu kaydı koyma.

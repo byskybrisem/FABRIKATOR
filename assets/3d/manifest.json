@@ -1,31 +1,1102 @@
 {
-  "version": 1,
-  "kinds": ["machine", "factory", "vehicle", "character", "product", "material", "animation", "texture", "icon", "prop"],
-  "licenses": {
-    "original": "FABRIKATOR için bu depoda üretildi; tüm hakları proje sahibine aittir. Üçüncü taraf varlık içermez.",
-    "MIT": "Kod kütüphanesi lisansı (three.js)."
+ "version": 1,
+ "kinds": [
+  "machine",
+  "factory",
+  "vehicle",
+  "character",
+  "product",
+  "material",
+  "animation",
+  "texture",
+  "icon",
+  "prop",
+  "sound"
+ ],
+ "licenses": {
+  "original": "FABRIKATOR için bu depoda üretildi (Blender betikleri, prosedürel kod, sentez sesler); tüm hakları proje sahibine aittir. Üçüncü taraf varlık içermez.",
+  "MIT": "Kod kütüphanesi lisansı (three.js)."
+ },
+ "assets": [
+  {
+   "id": "chair",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "chair",
+   "license": "original"
   },
-  "assets": [
-    { "id": "chair", "kind": "product", "source": "procedural", "prefab": "chair", "license": "original" },
-    { "id": "table", "kind": "product", "source": "procedural", "prefab": "table", "license": "original" },
-    { "id": "shelf", "kind": "product", "source": "procedural", "prefab": "shelf", "license": "original" },
-    { "id": "board", "kind": "material", "source": "procedural", "prefab": "board", "license": "original" },
-    { "id": "kit", "kind": "material", "source": "procedural", "prefab": "kit", "license": "original" },
-    { "id": "pallet", "kind": "prop", "source": "procedural", "prefab": "pallet", "license": "original" },
-    { "id": "roller", "kind": "prop", "source": "procedural", "prefab": "roller", "license": "original" },
-    { "id": "panel-saw", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#MachineRenderer", "license": "original" },
-    { "id": "sector-line", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#PlantRenderer", "license": "original" },
-    { "id": "conveyor", "kind": "machine", "source": "procedural", "module": "src/engine/renderers.ts#ConveyorRenderer", "license": "original" },
-    { "id": "workshop", "kind": "factory", "source": "procedural", "module": "src/engine/renderers.ts#buildEnvironment", "license": "original" },
-    { "id": "worker", "kind": "character", "source": "procedural", "module": "src/engine/renderers.ts#WorkerRenderer", "license": "original" },
-    { "id": "machine-run", "kind": "animation", "source": "procedural", "module": "src/engine/renderers.ts#MachineRenderer.update", "license": "original" },
-    { "id": "worker-work", "kind": "animation", "source": "procedural", "module": "src/engine/renderers.ts#WorkerRenderer.update", "license": "original" },
-    { "id": "atlas", "kind": "texture", "source": "procedural", "module": "src/engine/assets.ts#atlasPixels", "license": "original" },
-    { "id": "floor", "kind": "texture", "source": "procedural", "module": "src/engine/assets.ts#floorTexture", "license": "original" },
-    { "id": "ui-icons", "kind": "icon", "source": "svg", "module": "src/icons.tsx", "license": "original" }
-  ],
-  "libraries": [
-    { "name": "three", "version": "0.187.0", "license": "MIT", "use": "WebGL sahne çizimi, GLTFLoader" },
-    { "name": "expo-gl", "version": "~58.0.4", "license": "MIT", "use": "iOS/Android OpenGL ES yüzeyi" }
-  ]
+  {
+   "id": "table",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "table",
+   "license": "original"
+  },
+  {
+   "id": "shelf",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "shelf",
+   "license": "original"
+  },
+  {
+   "id": "board",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "board",
+   "license": "original"
+  },
+  {
+   "id": "kit",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "kit",
+   "license": "original"
+  },
+  {
+   "id": "pallet",
+   "kind": "prop",
+   "source": "procedural",
+   "prefab": "pallet",
+   "license": "original"
+  },
+  {
+   "id": "roller",
+   "kind": "prop",
+   "source": "procedural",
+   "prefab": "roller",
+   "license": "original"
+  },
+  {
+   "id": "panel-saw",
+   "kind": "machine",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#MachineRenderer",
+   "license": "original"
+  },
+  {
+   "id": "sector-line",
+   "kind": "machine",
+   "source": "procedural",
+   "module": "src/engine/world/plant.ts#PlantSite",
+   "license": "original"
+  },
+  {
+   "id": "conveyor",
+   "kind": "machine",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#ConveyorRenderer",
+   "license": "original"
+  },
+  {
+   "id": "workshop",
+   "kind": "factory",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#buildEnvironment",
+   "license": "original"
+  },
+  {
+   "id": "worker-fallback",
+   "kind": "character",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#WorkerRenderer",
+   "license": "original"
+  },
+  {
+   "id": "machine-run",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#MachineRenderer.update",
+   "license": "original"
+  },
+  {
+   "id": "worker-work",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/renderers.ts#WorkerRenderer.update",
+   "license": "original"
+  },
+  {
+   "id": "atlas",
+   "kind": "texture",
+   "source": "procedural",
+   "module": "src/engine/assets.ts#atlasPixels",
+   "license": "original"
+  },
+  {
+   "id": "floor",
+   "kind": "texture",
+   "source": "procedural",
+   "module": "src/engine/assets.ts#floorTexture",
+   "license": "original"
+  },
+  {
+   "id": "ui-icons",
+   "kind": "icon",
+   "source": "svg",
+   "module": "src/icons.tsx",
+   "license": "original"
+  },
+  {
+   "id": "textile:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "textile:product",
+   "thumb": "assets/products/textile-product.png",
+   "license": "original"
+  },
+  {
+   "id": "textile:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "textile:material",
+   "thumb": "assets/products/textile-material.png",
+   "license": "original"
+  },
+  {
+   "id": "plastics:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "plastics:product",
+   "thumb": "assets/products/plastics-product.png",
+   "license": "original"
+  },
+  {
+   "id": "plastics:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "plastics:material",
+   "thumb": "assets/products/plastics-material.png",
+   "license": "original"
+  },
+  {
+   "id": "food:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "food:product",
+   "thumb": "assets/products/food-product.png",
+   "license": "original"
+  },
+  {
+   "id": "food:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "food:material",
+   "thumb": "assets/products/food-material.png",
+   "license": "original"
+  },
+  {
+   "id": "metal:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "metal:product",
+   "thumb": "assets/products/metal-product.png",
+   "license": "original"
+  },
+  {
+   "id": "metal:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "metal:material",
+   "thumb": "assets/products/metal-material.png",
+   "license": "original"
+  },
+  {
+   "id": "building:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "building:product",
+   "thumb": "assets/products/building-product.png",
+   "license": "original"
+  },
+  {
+   "id": "building:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "building:material",
+   "thumb": "assets/products/building-material.png",
+   "license": "original"
+  },
+  {
+   "id": "electronics:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "electronics:product",
+   "thumb": "assets/products/electronics-product.png",
+   "license": "original"
+  },
+  {
+   "id": "electronics:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "electronics:material",
+   "thumb": "assets/products/electronics-material.png",
+   "license": "original"
+  },
+  {
+   "id": "automotive:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "automotive:product",
+   "thumb": "assets/products/automotive-product.png",
+   "license": "original"
+  },
+  {
+   "id": "automotive:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "automotive:material",
+   "thumb": "assets/products/automotive-material.png",
+   "license": "original"
+  },
+  {
+   "id": "district-roads",
+   "kind": "prop",
+   "source": "procedural",
+   "module": "src/engine/world/district.ts#roadGeometry",
+   "license": "original"
+  },
+  {
+   "id": "worker-clips",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/world/crowd.ts#pose",
+   "license": "original"
+  },
+  {
+   "id": "machine-motion",
+   "kind": "animation",
+   "source": "procedural",
+   "module": "src/engine/models/motion.ts#MachineMotion",
+   "license": "original"
+  },
+  {
+   "id": "detail-maps",
+   "kind": "texture",
+   "source": "procedural",
+   "module": "src/engine/models/materials.ts#detailHeight",
+   "license": "original"
+  },
+  {
+   "id": "sound:industry",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/industry.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:press",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/press.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:alarm",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/alarm.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:forklift",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/forklift.wav",
+   "license": "original"
+  },
+  {
+   "id": "sound:complete",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/make-factory-sounds.py",
+   "file": "assets/audio/complete.wav",
+   "license": "original"
+  },
+  {
+   "id": "automotive.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "automotive",
+   "glb": "assets/3d/glb/automotive.glb",
+   "module": "src/engine/models/data/automotive.ts",
+   "script": "scripts/blender/assets/automotive.py",
+   "tris": 7924,
+   "lod1": 2400,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "automotive.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "automotive",
+   "glb": "assets/3d/glb/automotive.glb",
+   "module": "src/engine/models/data/automotive.ts",
+   "script": "scripts/blender/assets/automotive.py",
+   "tris": 5204,
+   "lod1": 1170,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "chip.belt",
+    "cnc.door",
+    "cnc.spin",
+    "in.belt",
+    "out.belt",
+    "r.base",
+    "r.elbow",
+    "r.shoulder",
+    "r.wrist"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "automotive.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "automotive",
+   "glb": "assets/3d/glb/automotive.glb",
+   "module": "src/engine/models/data/automotive.ts",
+   "script": "scripts/blender/assets/automotive.py",
+   "tris": 856,
+   "lod1": 0,
+   "animated": [
+    "lathe.door",
+    "lathe.spinx",
+    "t2.lamp_amber",
+    "t2.lamp_green",
+    "t2.lamp_red"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "automotive.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "automotive",
+   "glb": "assets/3d/glb/automotive.glb",
+   "module": "src/engine/models/data/automotive.ts",
+   "script": "scripts/blender/assets/automotive.py",
+   "tris": 532,
+   "lod1": 244,
+   "animated": [
+    "cmm.probe.slidey",
+    "cmm.slide"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "building.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "building",
+   "glb": "assets/3d/glb/building.glb",
+   "module": "src/engine/models/data/building.ts",
+   "script": "scripts/blender/assets/building.py",
+   "tris": 8246,
+   "lod1": 2662,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "building.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "building",
+   "glb": "assets/3d/glb/building.glb",
+   "module": "src/engine/models/data/building.ts",
+   "script": "scripts/blender/assets/building.py",
+   "tris": 4394,
+   "lod1": 1230,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "feed.belt",
+    "hop.shake",
+    "mix.spin",
+    "out.belt",
+    "tamp.ram"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "building.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "building",
+   "glb": "assets/3d/glb/building.glb",
+   "module": "src/engine/models/data/building.ts",
+   "script": "scripts/blender/assets/building.py",
+   "tris": 812,
+   "lod1": 0,
+   "animated": [
+    "cube.slide"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "building.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "building",
+   "glb": "assets/3d/glb/building.glb",
+   "module": "src/engine/models/data/building.ts",
+   "script": "scripts/blender/assets/building.py",
+   "tris": 632,
+   "lod1": 456,
+   "animated": [
+    "boil.glow"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "worker",
+   "kind": "character",
+   "source": "blender",
+   "pack": "characters",
+   "glb": "assets/3d/glb/characters.glb",
+   "module": "src/engine/models/data/characters.ts",
+   "script": "scripts/blender/assets/characters.py",
+   "tris": 3520,
+   "lod1": 0,
+   "animated": [
+    "bootL",
+    "bootR",
+    "forearmL",
+    "forearmR",
+    "handL",
+    "handR",
+    "head",
+    "helmet",
+    "pelvis",
+    "shinL",
+    "shinR",
+    "thighL",
+    "thighR",
+    "torso",
+    "upperarmL",
+    "upperarmR",
+    "vest"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "bench",
+   "kind": "prop",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 308,
+   "lod1": 0,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "bollard",
+   "kind": "prop",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 132,
+   "lod1": 0,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "cones",
+   "kind": "prop",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 552,
+   "lod1": 0,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "depot",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 5276,
+   "lod1": 1356,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "locked",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 1912,
+   "lod1": 678,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "site",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 2620,
+   "lod1": 1048,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "streetlight",
+   "kind": "prop",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 296,
+   "lod1": 240,
+   "animated": [
+    "glow"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "tree",
+   "kind": "prop",
+   "source": "blender",
+   "pack": "district",
+   "glb": "assets/3d/glb/district.glb",
+   "module": "src/engine/models/data/district.ts",
+   "script": "scripts/blender/assets/district.py",
+   "tris": 732,
+   "lod1": 492,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "electronics.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "electronics",
+   "glb": "assets/3d/glb/electronics.glb",
+   "module": "src/engine/models/data/electronics.ts",
+   "script": "scripts/blender/assets/electronics.py",
+   "tris": 7848,
+   "lod1": 2624,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "electronics.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "electronics",
+   "glb": "assets/3d/glb/electronics.glb",
+   "module": "src/engine/models/data/electronics.ts",
+   "script": "scripts/blender/assets/electronics.py",
+   "tris": 4112,
+   "lod1": 1134,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "oven.glow",
+    "pcb.belt",
+    "pnp.gantry.slide",
+    "pnp.head.slidey",
+    "print.slidey"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "electronics.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "electronics",
+   "glb": "assets/3d/glb/electronics.glb",
+   "module": "src/engine/models/data/electronics.ts",
+   "script": "scripts/blender/assets/electronics.py",
+   "tris": 504,
+   "lod1": 0,
+   "animated": [
+    "xray.glow"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "electronics.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "electronics",
+   "glb": "assets/3d/glb/electronics.glb",
+   "module": "src/engine/models/data/electronics.ts",
+   "script": "scripts/blender/assets/electronics.py",
+   "tris": 576,
+   "lod1": 0,
+   "animated": [
+    "t0.reel.lamp_green",
+    "t1.reel.lamp_green",
+    "t2.reel.lamp_green"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "food.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "food",
+   "glb": "assets/3d/glb/food.glb",
+   "module": "src/engine/models/data/food.ts",
+   "script": "scripts/blender/assets/food.py",
+   "tris": 8828,
+   "lod1": 2804,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "food.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "food",
+   "glb": "assets/3d/glb/food.glb",
+   "module": "src/engine/models/data/food.ts",
+   "script": "scripts/blender/assets/food.py",
+   "tris": 5544,
+   "lod1": 1166,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "pal.base",
+    "pal.elbow",
+    "pal.shoulder",
+    "pal.wrist",
+    "sack.belt",
+    "seal.ram",
+    "spout.lift"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "food.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "food",
+   "glb": "assets/3d/glb/food.glb",
+   "module": "src/engine/models/data/food.ts",
+   "script": "scripts/blender/assets/food.py",
+   "tris": 792,
+   "lod1": 520,
+   "animated": [
+    "sift.shake"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "food.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "food",
+   "glb": "assets/3d/glb/food.glb",
+   "module": "src/engine/models/data/food.ts",
+   "script": "scripts/blender/assets/food.py",
+   "tris": 660,
+   "lod1": 0,
+   "animated": [
+    "film.lift",
+    "wrap.spin"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "metal.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "metal",
+   "glb": "assets/3d/glb/metal.glb",
+   "module": "src/engine/models/data/metal.ts",
+   "script": "scripts/blender/assets/metal.py",
+   "tris": 8586,
+   "lod1": 2704,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "metal.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "metal",
+   "glb": "assets/3d/glb/metal.glb",
+   "module": "src/engine/models/data/metal.ts",
+   "script": "scripts/blender/assets/metal.py",
+   "tris": 5296,
+   "lod1": 1276,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "coil.roll",
+    "fly.spinx",
+    "out.belt",
+    "press.ram",
+    "str.a.roller",
+    "str.b.roller"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "metal.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "metal",
+   "glb": "assets/3d/glb/metal.glb",
+   "module": "src/engine/models/data/metal.ts",
+   "script": "scripts/blender/assets/metal.py",
+   "tris": 888,
+   "lod1": 624,
+   "animated": [
+    "c.ram",
+    "c.spinx"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "metal.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "metal",
+   "glb": "assets/3d/glb/metal.glb",
+   "module": "src/engine/models/data/metal.ts",
+   "script": "scripts/blender/assets/metal.py",
+   "tris": 866,
+   "lod1": 280,
+   "animated": [
+    "vib.shake"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "plastics.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 9080,
+   "lod1": 2532,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "plastics.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 6398,
+   "lod1": 1646,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "inj.spinx",
+    "mould.clamp",
+    "out.belt",
+    "robot.slide"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "plastics.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 1552,
+   "lod1": 1104,
+   "animated": [
+    "gran.spinx"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "plastics.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "plastics",
+   "glb": "assets/3d/glb/plastics.glb",
+   "module": "src/engine/models/data/plastics.ts",
+   "script": "scripts/blender/assets/plastics.py",
+   "tris": 1708,
+   "lod1": 1184,
+   "animated": [
+    "stack.lift"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "textile.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 8158,
+   "lod1": 2286,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "textile.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 8112,
+   "lod1": 1666,
+   "animated": [
+    "a.cloth",
+    "a.shaft1",
+    "a.shaft2",
+    "a.sley",
+    "a.warp",
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "b.cloth",
+    "b.shaft1",
+    "b.shaft2",
+    "b.sley",
+    "b.warp"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "textile.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 3344,
+   "lod1": 658,
+   "animated": [
+    "c.cloth",
+    "c.shaft1",
+    "c.shaft2",
+    "c.sley",
+    "c.warp"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "textile.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "textile",
+   "glb": "assets/3d/glb/textile.glb",
+   "module": "src/engine/models/data/textile.ts",
+   "script": "scripts/blender/assets/textile.py",
+   "tris": 520,
+   "lod1": 324,
+   "animated": [
+    "roll"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "forklift",
+   "kind": "vehicle",
+   "source": "blender",
+   "pack": "vehicles",
+   "glb": "assets/3d/glb/vehicles.glb",
+   "module": "src/engine/models/data/vehicles.ts",
+   "script": "scripts/blender/assets/vehicles.py",
+   "tris": 2572,
+   "lod1": 520,
+   "animated": [
+    "fl.wheel",
+    "forks",
+    "fr.wheel",
+    "mast",
+    "rl.wheel",
+    "rr.wheel"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "palletjack",
+   "kind": "vehicle",
+   "source": "blender",
+   "pack": "vehicles",
+   "glb": "assets/3d/glb/vehicles.glb",
+   "module": "src/engine/models/data/vehicles.ts",
+   "script": "scripts/blender/assets/vehicles.py",
+   "tris": 1096,
+   "lod1": 0,
+   "animated": [
+    "cl.wheel",
+    "cr.wheel",
+    "drive.wheel",
+    "fl.wheel",
+    "forks",
+    "fr.wheel"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "truck_box",
+   "kind": "vehicle",
+   "source": "blender",
+   "pack": "vehicles",
+   "glb": "assets/3d/glb/vehicles.glb",
+   "module": "src/engine/models/data/vehicles.ts",
+   "script": "scripts/blender/assets/vehicles.py",
+   "tris": 2876,
+   "lod1": 532,
+   "animated": [
+    "bl.wheel",
+    "br.wheel",
+    "fl.wheel",
+    "fr.wheel",
+    "ml.wheel",
+    "mr.wheel"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "truck_flat",
+   "kind": "vehicle",
+   "source": "blender",
+   "pack": "vehicles",
+   "glb": "assets/3d/glb/vehicles.glb",
+   "module": "src/engine/models/data/vehicles.ts",
+   "script": "scripts/blender/assets/vehicles.py",
+   "tris": 2888,
+   "lod1": 552,
+   "animated": [
+    "bl.wheel",
+    "br.wheel",
+    "fl.wheel",
+    "fr.wheel",
+    "ml.wheel",
+    "mr.wheel"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "workshop.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "workshop",
+   "glb": "assets/3d/glb/workshop.glb",
+   "module": "src/engine/models/data/workshop.ts",
+   "script": "scripts/blender/assets/workshop.py",
+   "tris": 6964,
+   "lod1": 1952,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "workshop.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "workshop",
+   "glb": "assets/3d/glb/workshop.glb",
+   "module": "src/engine/models/data/workshop.ts",
+   "script": "scripts/blender/assets/workshop.py",
+   "tris": 2756,
+   "lod1": 816,
+   "animated": [
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "conv.belt",
+    "saw.spiny"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "workshop.lvl2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "workshop",
+   "glb": "assets/3d/glb/workshop.glb",
+   "module": "src/engine/models/data/workshop.ts",
+   "script": "scripts/blender/assets/workshop.py",
+   "tris": 800,
+   "lod1": 392,
+   "animated": [
+    "drill.bit.spin",
+    "drill.ram"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "workshop.lvl3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "workshop",
+   "glb": "assets/3d/glb/workshop.glb",
+   "module": "src/engine/models/data/workshop.ts",
+   "script": "scripts/blender/assets/workshop.py",
+   "tris": 1012,
+   "lod1": 632,
+   "animated": [
+    "router.head.slidey",
+    "router.slide",
+    "router.spindle.spin"
+   ],
+   "license": "original"
+  }
+ ],
+ "libraries": [
+  {
+   "name": "three",
+   "version": "0.187.0",
+   "license": "MIT",
+   "use": "WebGL sahne çizimi"
+  },
+  {
+   "name": "expo-gl",
+   "version": "~58.0.4",
+   "license": "MIT",
+   "use": "iOS/Android OpenGL ES yüzeyi"
+  },
+  {
+   "name": "Blender (bpy)",
+   "version": "5.3.0",
+   "license": "GPL-3.0-or-later (araç)",
+   "use": "Model üretimi; çıktı modeller araç lisansından bağımsızdır ve projeye aittir"
+  }
+ ]
 }

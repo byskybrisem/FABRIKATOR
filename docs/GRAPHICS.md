@@ -1,99 +1,100 @@
-# Grafik motoru (Aşama 02)
+# Grafik motoru ve yaşayan sanayi dünyası (Aşama 04)
 
-Durum: **çalışan prototip**. Nihai görsel kalite değildir; sonraki aşamalar aynı mimari üzerinde modelleri, ışığı ve efektleri geliştirir.
+Durum: **premium yarı gerçekçi izometrik 3B**. Aşama 02 motoru (three.js 0.187.0 + expo-gl ~58.0.4) korunarak üstüne Blender tabanlı varlık hattı, sanayi bölgesi, sektör fabrikaları, eklemli işçiler, lojistik araçları, gün/gece ve ses manzarası eklendi.
 
-## Seçim ve gerekçe
+## Varlık hattı
 
-| Seçenek | Karar | Kanıt |
+```
+scripts/blender/*.py  --(bpy 5.3, build.py)-->  assets/3d/glb/*.glb  (yerel, yeniden üretilebilir)
+                                                assets/3d/previews/*.png, assets/3d/build-report.json
+assets/3d/glb/*.glb   --(scripts/assets/pack.mjs)-->  src/engine/models/data/*.ts  (FBM1, depoda)
+build-report.json     --(scripts/assets/manifest.mjs)-->  assets/3d/manifest.json (kaynak + lisans)
+```
+
+- **Blender kiti** (`scripts/blender/kit.py`): pahlı kutu, silindir, torna profili, prizma, boru; I profil, kolon, pano, motor, andon, raf, palet, konveyör, merdiven, korkuluk, çit, levha, sarmal kapı, pencere şeridi, sandviç duvar, silo, kanal. Bütün varlıklar deterministik betiklerdir (elle modelleme yok).
+- **finish()**: parçaları birleştirir, animasyon düğümlerinin pivotlarını kurar, keskin kenar yumuşatma, dünya ölçekli kutu UV, **BVH ışın izlemeyle köşe başına ortam kapanması (AO)**, köşe rengi = palet rengi x AO, malzemeyi sınıfa indirger, **LOD1** üretir (küçük ayrıntılar çıkarılır + sadeleştirme).
+- **Malzeme modeli**: yedi sınıf (metal, paint, matte, plastic, wood, glass, light). Renk köşe renginde olduğu için bütün varlıklar yedi materyali paylaşır. MEDIUM/HIGH profilde sınıf başına prosedürel normal + pürüzlülük ayrıntı dokusu (fırçalanmış metal, boya, beton tanesi, ahşap damarı), metal yansıması için tek PMREM ortam haritası (RoomEnvironment). LOW: Lambert, doku yok.
+- **FBM1 paket biçimi** (`src/engine/models/format.ts`): konum uint16 (primitif sınır kutusunda), oktahedral normal 2 bayt, renk 3 bayt (gama 2), indis 16/32 bit; UV çözücüde üretilir. GLB'ye göre ~3 kat küçük. Base64 TS modülü: Metro tek pakette taşır, **dinamik import ile tembel çözülür**; sahibi olunmayan sektörün modeli belleğe girmez.
+- **Artımlı derleme**: kit + paket kaynağının özeti değişmediyse paket atlanır; rapor her paketten sonra yazılır.
+
+## Dünya düzeni
+
+`src/engine/world/district.ts`: 20 m aralıklı parseller. Merkez (0,0) mobilya atölyesi; çevresinde açılış sırasına göre tekstil (20,0), plastik (0,20), gıda (20,20), metal (-20,0), inşaat malzemeleri (0,-20), elektronik (-20,20), otomotiv parçaları (20,-20); (-20,-20) lojistik sahası. Yollar x/z = ±10, ±30 (asfalt, kaldırım, bordür, şerit ve yaya geçidi tek birleşik geometri), kavşaklarda sokak lambaları, kenarda ağaçlar (InstancedMesh).
+
+Parsel durumu kayıttan (`plotsOf`): **sahip olunan** (sektör fabrikası), **açılmaya hazır** (toplam satış ≥ açılış eşiği: inşaat sahası modeli), **kilitli** (çitli boş parsel). Haritadan satın alma yoktur; satın alma yalnız mevcut Sanayi ekranındaki gerçek komuttur.
+
+## Sektör kimlikleri
+
+Her sektör paketi: `hall` (yapı + dış ekipman), `line` (ana hat, animasyonlu), `tech2`, `tech3` (teknoloji seviyesinde görünür). Ayrıntı: `assets/3d/manifest.json` ve `assets/3d/previews/*.png`.
+
+| Sektör | Yapı kimliği | Ana makine ve hareketler |
 |---|---|---|
-| three.js 0.187.0 | Kullanıldı | Node'da test edilebilir (sahne, raycast, prefab), tarayıcıda gerçek WebGL ile çizildi (`tests/scene_browser.py`), iOS/Android Metro paketi derlendi. |
-| expo-gl ~58.0.4 | Kullanıldı | `npx expo install` SDK 58 sürümünü seçti, `expo install --check` temiz. Expo Go'da da bulunur; proje zaten `expo-dev-client` kullanıyor. Yerel bağlantı iOS CI'da `Podfile.lock` ile denetlenir. |
-| @react-three/fiber | Kullanılmadı | Ek uzlaştırıcı (reconciler) katmanı ve `expo-asset`/`expo-file-system` eş bağımlılıkları getirir. Sahne zorunlu (imperative) sınıflarla daha az yeniden çizim ve daha net kaynak temizliği sağlar. |
-| expo-three 8.0.0 | Kullanılmadı | Tek işlevi (GL bağlamı yaması, doku yükleme) `FactoryView3D.patchContext` ve prosedürel `DataTexture` ile karşılandı. |
-| Reanimated | Kullanılmadı | 3B animasyon GL döngüsünde; arayüz animasyonları mevcut `Animated` ile yeterli. |
-| SVG ikonlar | Kullanıldı | `src/icons.tsx`; sistem emojileri kaldırıldı. |
-| GLB/glTF | Destekli, şimdilik kullanılmıyor | `src/engine/gltf.ts` (`parseGLB`), testte Blender biçimindeki GLB çözülür. Çalışan paketten ayrı tutuldu (≈94 KB tasarruf). |
+| Mobilya (atölye) | tuğla/ahşap atölye | panel ebatlama (bıçak), bant, seviye 2 matkap, seviye 3 CNC |
+| Tekstil | tuğla, testere dişi çatı, nemlendirme santrali | dokuma tezgâhları: çözgü levendi, gücü çerçeveleri, tefe, kumaş levendi |
+| Plastik | açık panel, granül siloları | enjeksiyon presi: vida, kalıp kapanması, robot alıcı |
+| Gıda | beyaz hijyenik panel, un siloları | paketleme hattı: dolum, dikiş, çuval bandı |
+| Metal | koyu oluklu çelik, baca | kesim presi: volan, koç vuruşu, bobin açıcı |
+| İnşaat malzemeleri | beton, çimento siloları | blok presi: titreşimli hazne, tokmak, karıştırıcı |
+| Elektronik | temiz oda, cam bölme | dizgi hattı: portal + kafa, reflow fırını ışıması |
+| Otomotiv parçaları | mavi-gri panel, robot hücresi | CNC hücresi: kapı, iş mili, 6 eksenli robot |
 
-Paket etkisi: iOS Hermes paketi 2,85 MB → 5,30 MB (three.js; Metro ağaç sallaması kapalı).
+## Oyun durumu -> görüntü
 
-## Katmanlar
-
-```
-Ekonomi (src/workshop.ts, src/store.ts, SQLite)     ← değişmedi
-   │ kayıtlı Game
-   ▼
-Oyun görünümü (src/game/)                          ← saf TS, grafik bilmez
-   factoryState.ts  snapshot(g): makine durumu, ilerleme, stok, sanayi hatları
-   events.ts        GameEventBus: kayıt farkından tekrarsız olaylar
-   selection.ts     seçilen nesnenin açıklaması (arayüz kartı)
-   │
-   ▼
-Motor (src/engine/)                                 ← three.js, platformdan bağımsız
-   sceneManager.ts  WebGLRenderer, isteğe bağlı çizim döngüsü, duraklat/sürdür, dispose
-   factoryScene.ts  sahne bileşimi, snapshot uygulama, seçim, LOD
-   camera.ts        izometrik ortografik kamera (kaydır, yakınlaştır, sınır, odak, açılış)
-   interaction.ts   dokunma → seçim/kaydırma/yakınlaştırma
-   renderers.ts     MachineRenderer, ConveyorRenderer, WorkerRenderer, ResourceRenderer, PlantRenderer, ortam
-   particles.ts     ParticleEffects (talaş, duman, kıvılcım; tek tampon)
-   lighting.ts      LightingSystem (tek gölgeli anahtar ışık)
-   animation.ts     AnimationController (tek saat, hareket yoksa uyku)
-   quality.ts       QualityManager: LOW/MEDIUM/HIGH, cihaz tahmini, FrameGovernor
-   assets.ts        AssetManager (önbellek + temizlik), doku atlası, parça birleştirme
-   prefabs.ts       parametrik ürün/malzeme modelleri
-   gltf.ts          GLB yükleme (isteğe bağlı)
-   │
-   ▼
-React Native köprüsü (src/scene/)
-   FactoryView3D.tsx   GLView + dokunma + AppState/odak + temizlik + yedek görünüm
-   FactoryStage.tsx    Fabrikam üst alanı: sahne, seçim kartı, grafik ayarı
-   graphicsSettings.ts tercih (expo-sqlite/kv-store; oyun kaydından ayrı)
-```
-
-Kurallar:
-- Motor ekonomiyi çağırmaz, değiştirmez. `snapshot` ve `deriveEvents` saf işlevdir; testte dondurulmuş nesnelerle doğrulanır.
-- Grafik kapalıyken (`Kapalı`) veya GL açılamazsa oturum, kayıt, üretim ve olaylar aynen sürer; 2B çizim gösterilir.
-- Olay hattı oturumda yaşar (`useAtolye().events`), sahneye bağlı değildir. Ses, haptik ve bildirim aynı hatta abone olabilir.
-
-## Olaylar
-
-`PRODUCTION_STARTED`, `PRODUCTION_PROGRESS` (%10 adım), `PRODUCTION_COMPLETED`, `MATERIAL_PURCHASED`, `PRODUCT_DELIVERED` (sipariş/toptancı), `MACHINE_UPGRADED`, `MACHINE_BREAKDOWN`, `MACHINE_REPAIRED`, `FACTORY_UNLOCKED`, `LEVEL_UP`, `RESEARCH_STARTED`, `RESEARCH_COMPLETED`.
-
-- Kimlik `rev:TÜR:anahtar`; aynı geçiş tekrar türetilse de bir kez yayımlanır. Eski veya aynı revizyon olay üretmez (kurtarma kopyası, yeniden açılış, yeniden çizim).
-- Olaylar bildirimdir; ödül/teslim yalnızca SQLite işleminde bir kez yazılır.
-- Kaynak alanları: atölye (`main`) için üretim, alım, satış, teslim, makine seviyesi, ürün kilidi, itibar seviyesi (`LEVEL_UP`, 10 itibar puanı). Arıza/bakım/araştırma isteğe bağlı `plants` (sanayi paketi, PR #11: `wear`, `technology`) ve `research.active` alanlarından okunur. Bu alanlar `main` kaydında henüz yok; olaylar testte gerçek biçimdeki kayıtla doğrulandı.
-
-## Sahne ve oyun durumu bağı
-
-| Kayıt | Sahne |
+| Kayıt | Görüntü |
 |---|---|
-| `job > 0` | Bıçak döner, bant dokusu kayar, ürünler bantta gerçek süreye göre ilerler (`progress = (now − start)/(ready − start)`), ekip çalışır, talaş çıkar, yeşil ikaz |
-| `finish` | Bant boşalır, raf `goods` sayısıyla dolar, kıvılcım; döngü uyur |
-| hatta çalışan yok / malzeme yok | Sarı ikaz, animasyon yok |
-| `plants[x].wear ≥ 10` | İlgili hatta kırmızı yanıp sönen ikaz, kırmızı zemin halkası, duman |
-| `level` | Makineye seviye modülleri (2: matkap ünitesi, 3: CNC kabini) |
-| `boards`, `kits`, `goods` | Paletlerde tahta, koli; raflarda ürün (görünür kopya sınırlı) |
+| `plants[s].queue > 0` | makine çalışır (animasyon sözlüğü), bant ürünü gerçek süreyle akar (`plantProgress`), sektör ekibi (`sectors[s].crew`) operatör/panel klibinde, hammadde paleti, süreç efekti, yeşil andon |
+| süre doldu, kayıt kapanmadı | "bitti": ürünler bant ucunda toplanır, sarı andon yanıp söner, operatör boşaltır; raf **dolmaz** |
+| `qty` artışı | raf dolar (2 adet = 1 görünür birim), kıvılcım, tamamlanma sesi |
+| `qty` düşüşü (satış) | sevkiyat kamyonu + forklift |
+| parti başlangıcı | girdi teslim kamyonu |
+| `wear ≥ 8` | çalışırken titreşim, sürekli sarı andon (boşta) |
+| `wear ≥ 10` | makine durur, kırmızı andon yanıp söner, duman, bakımcı makine başında inceler |
+| `MACHINE_REPAIRED` | 5 sn bakım klibi + kıvılcım (bakım oyunda anlıktır; süren bir "bakımda" durumu gösterilmez) |
+| `technology` 2/3 | `tech2`/`tech3` ekipmanı görünür, hareket hızı artar |
+| atölye `level` 2/3 | matkap ünitesi / CNC kabini |
+| `MATERIAL_PURCHASED` | atölyeye teslim kamyonu, forklift paletleri hammadde alanına taşır |
+| atölye deposu düşüşü | atölyeden sevkiyat |
 
-## Performans ve pil
+Animasyon sözlüğü (`src/engine/models/motion.ts`, `scripts/blender/README.md`): düğüm adının son eki hareketi belirler (warp, cloth, roll, spin, shaft1/2, sley, ram, clamp, slide, lift, shake, base/shoulder/elbow/wrist, door, belt, glow, lamp_*). Duran makine son pozunda kalır; hareket yalnız gerçek faza bağlıdır.
 
-- Çizim isteğe bağlı: hareket yoksa `requestAnimationFrame` döngüsü tamamen durur (`sleeping: true`). Durum değişikliği, dokunuş ve olay yeni kare ister.
-- Arka plan / sekme değişimi: `AppState` ve `useIsFocused` ile `stop()`; dönüşte saat sıçraması olmadan `resume()`.
-- Profil: LOW 30 fps, 1x çözünürlük, gölge yok, Lambert; MEDIUM 30 fps, 1,5x, 512 gölge; HIGH 60 fps, 2x, 1024 gölge, MSAA, ek ışık. Düşük çözünürlük GLView'ı küçük çizip ölçekleyerek uygulanır.
-- `FrameGovernor`: sürekli çizimde hedefin %80'i altında 3 sn kalırsa bir kademe düşürür (Otomatik modda).
-- Paylaşım: birim kutu/silindir tüm sahnede ortak; statik ortam iki birleştirilmiş çizim çağrısı; ürün ve malzemeler `InstancedMesh` (kopya sayısı sabit sınırlı); prosedürel 256² doku atlası.
-- LOD: yakınlık 0,9 altında küçük ayrıntılar gizlenir; LOW profilde ayrıntılar hiç kurulmaz.
-- Temizlik: `AssetManager.dispose()` + `SceneManager.dispose()`; tarayıcı testinde sahneye ait geometri ve doku sayısı 0'a iner. Kalan tek doku three r187'nin paylaşılan DFG LUT dokusudur (PBR profilleri), GL bağlamıyla silinir.
-- Görünmeyen nesneler: three frustum culling açık; seçim kutuları sahneye eklenmez (çizilmez).
+## İşçiler
+
+`scripts/blender/assets/characters.py`: eklemli işçi (17 parça: kalça, gövde, yelek, baş, kask, kol/ön kol/eldiven, uyluk/baldır/bot). İş kıyafeti, reflektif şeritler, kask, eldiven, çelik burunlu bot, lojistikte fosforlu yelek. Görev renkleri kopya rengiyle (operatör, bakım, lojistik, sorumlu, temiz oda).
+
+`src/engine/world/crowd.ts`: her parça türü tek **InstancedMesh** — bütün işçiler 17 çizim çağrısı, işçi sayısından bağımsız. Klipler: bekleme, yürüme, makine kullanma, pano, taşıma, bakım, depo kaldırma, inceleme (ileri kinematik, deri/kemik yok). Vardiya ekibi rampadan yürüyerek gelir, vardiya bitince ayrılır.
+
+## Lojistik
+
+`src/engine/world/logistics.ts`: kamyon (kapalı kasa / sal kasa; metal, inşaat, otomotiv sal kasa) yoldan gelir, rampada durur, parsel forklifti paletleri taşır (direk ve çatal kalkar), kamyon ayrılır. Yalnız gerçek olaylarla başlar; ekonomiye yazmaz, süreyi etkilemez. Eşzamanlı sefer sınırı profile göre (LOW 1, MEDIUM 2, HIGH 3).
+
+## Gün/gece, ışık, efektler
+
+- `daylight(hour)`: güneş açısı ve rengi, ortam ışığı, gökyüzü/sis rengi; gece hol ve sokak lambaları (ışıma materyali), HIGH'ta sıcak nokta ışıklar. Yerel saat dakikada bir uygulanır.
+- Tek gölgeli anahtar ışık; gölge kamerası görünen bölgeyi izler (sabit maliyet).
+- Parçacıklar (tek tampon): tekstil hav, plastik/otomotiv buhar, gıda un tozu, metal kıvılcım, inşaat tozu; arıza dumanı. LOW profilde sürekli efektler kapalı, arıza dumanı açık.
+
+## Ses
+
+`scripts/make-factory-sounds.py` (özgün sentez): sanayi uğultusu (döngü), pres darbesi, arıza ikazı (döngü), forklift, tamamlanma. `src/game/soundscape.ts` saf işlevle gerçek durumdan döngüleri ve tek seferlik sesleri türetir; `src/WorkshopAudio.tsx` yalnız Fabrika ekranı açık ve uygulama öndeyken, "Ortam sesi" ve "Efektler" tercihlerine uyarak çalar; arka planda durur.
+
+## Performans
+
+| Önlem | Uygulama |
+|---|---|
+| Instanced rendering | işçiler (parça başına), ürünler (bant/raf/hammadde), sokak lambası, ağaç |
+| LOD | LOW profilde LOD1 gövdeler; yakınlık 0,9 altında küçük ayrıntılar gizlenir |
+| Frustum culling | three varsayılanı; parsel ağları sınır küreleriyle |
+| Materyal paylaşımı | yedi sınıf materyali + ayrıntı dokuları sahne başına bir kez |
+| Geometri tekrar kullanımı | düğüm geometrisi örnekler arasında paylaşılır; statik gövdeler sınıf başına birleşir |
+| Lazy loading | sektör paketi yalnız sahip olunduğunda dinamik import ile çözülür |
+| Kaynak temizleme | `AssetManager` tek nokta; PMREM ortam haritası `SceneManager.dispose` ile bırakılır |
+| Uyku | boşta sahne kare çizmez; yerinde bekleyen işçi sahneyi uyandırmaz |
+| Arka plan | `AppState` / odak: çizim ve sesler durur; açılış menüsü açıkken sahne hiç kurulmaz (`sceneGate`) |
+| Profil seçimi | Otomatik: cihaz sınıfı + `FrameGovernor` (3 sn yavaşlık veya art arda 3 aşırı yavaş kare: bir kademe düşer). Simülatörde (CI sanal makinesi, GPU garanti değil) otomatik LOW; fiziksel cihazlar etkilenmez |
+
+Kare hızı: konteyner ve CI yazılım GL'dir (SwiftShader). Telefon GPU'sunda ölçüm yapılmadı; 30/60 fps hedefleri doğrulanmış sayılmaz. Ölçümler `QA_REPORT.md`.
 
 ## Yeni ürün, makine, sektör
 
-- Ürün: `src/catalog.ts` kimliğiyle `PREFABS` içine bir satır (`archetype` + `params` + `palette`). Tanımsız ürün otomatik renkli koli olur; 120 ürünlük test önbelleği doğrular. Yeni biçim gerekiyorsa `ARCHETYPES` içine parça listesi döndüren bir işlev.
-- Makine/hat: `renderers.ts` içinde çizici sınıfı (`set(durum)`, `update(t, dt): boolean`), `FactoryScene` içinde yerleşim (`LAYOUT`) ve seçim kutusu.
-- Varlık kaydı: `assets/3d/manifest.json` (tür, kaynak, lisans). Testler kaydı doğrular.
-- Blender: bu ortamda yok. Blender modeli GLB olarak `assets/3d/<tür>/` altına konur, kayda `source: "blender"` ile eklenir, `parseGLB` ile yüklenir. Lisanssız veya ücretli varlık kullanılmaz.
-
-## Doğrulama
-
-- `npm test`: olaylar (gerçek SQLite oturumu), snapshot, kamera, etkileşim, kalite, prefab, atlas, kayıt, sahne, GLB.
-- `npm run test:scene`: Chromium WebGL'de aynı motor; profiller, dokunma seçimi, sürükleme, iki parmak, uyku, duraklatma, üretim bitişi, arıza, temizlik; görüntüler `qa/scene/`.
-- `.github/workflows/ios-scene.yml`: iOS prebuild, CocoaPods (expo-gl), imzasız Release simülatör derlemesi, kurulum ve Maestro ile Fabrikam akışı; görüntüler artefakt olarak.
-- Kare hızı: konteyner ve CI yazılım GL'dir (SwiftShader). Telefon GPU'sunda ölçüm yapılmadı; 30/60 fps hedefleri doğrulanmış değildir.
+- Ürün: `src/engine/prefabs.ts` `PREFABS` satırı veya `FAMILIES` ailesi (`familyPrefab(aile, kimlik)`: aynı kimlik her cihazda aynı model). Küçük görsel: `scene-harness/thumbs.ts` + `node scripts/render-thumbs.mjs`.
+- Sektör/makine: `scripts/blender/assets/<sektör>.py` (`_hall.py` ortak yapı) -> `build.py` -> `pack.mjs` -> `manifest.mjs`. Animasyon için sözlükteki son ekler, yerleşim için işaretler (`mk.*`).

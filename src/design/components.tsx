@@ -728,6 +728,21 @@ export const PRODUCT_ART: Record<string, ImageSourcePropType> = {
   shelf: require("../../assets/products/shelf.png"),
   board: require("../../assets/products/board.png"),
   kit: require("../../assets/products/kit.png"),
+  // Sanayi sektörleri: aynı 3B prefablardan (src/engine/prefabs.ts) üretildi.
+  "textile:product": require("../../assets/products/textile-product.png"),
+  "textile:material": require("../../assets/products/textile-material.png"),
+  "plastics:product": require("../../assets/products/plastics-product.png"),
+  "plastics:material": require("../../assets/products/plastics-material.png"),
+  "food:product": require("../../assets/products/food-product.png"),
+  "food:material": require("../../assets/products/food-material.png"),
+  "metal:product": require("../../assets/products/metal-product.png"),
+  "metal:material": require("../../assets/products/metal-material.png"),
+  "building:product": require("../../assets/products/building-product.png"),
+  "building:material": require("../../assets/products/building-material.png"),
+  "electronics:product": require("../../assets/products/electronics-product.png"),
+  "electronics:material": require("../../assets/products/electronics-material.png"),
+  "automotive:product": require("../../assets/products/automotive-product.png"),
+  "automotive:material": require("../../assets/products/automotive-material.png"),
 };
 
 /** 3B modelden üretilmiş ürün/ham madde görseli; altlıklı, kilitliyse karartılmış. */

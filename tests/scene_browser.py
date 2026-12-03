@@ -17,6 +17,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "qa" / "scene"
+# CI koşucusunun yazılım GL'i bölge sahnesini 2x çözünürlükte çok yavaş çizer: CI'da 1x.
+SCALE = 1 if os.environ.get("CI") else 2
+SHOT_TIMEOUT = 180000
 ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 
 
@@ -50,14 +53,14 @@ class SceneTest(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
 
-    def open(self, state="running", tier="MEDIUM", intro="0", scale=1, size=(430, 460)):
+    def open(self, state="running", tier="MEDIUM", intro="0", scale=1, size=(430, 460), hour=11):
         page = self.browser.new_page(
             viewport={"width": size[0], "height": size[1]}, device_scale_factor=scale, has_touch=True
         )
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(f"{self.base}?tier={tier}&state={state}&intro={intro}")
-        page.wait_for_function("window.__scene && window.__scene.ready", timeout=20000)
+        page.goto(f"{self.base}?tier={tier}&state={state}&intro={intro}&hour={hour}", timeout=120000)
+        page.wait_for_function("window.__scene && window.__scene.ready", timeout=60000)
         self.addCleanup(page.close)
         self.addCleanup(lambda: self.assertEqual(errors, []))
         return page
@@ -67,7 +70,7 @@ class SceneTest(unittest.TestCase):
 
     def test_quality_profiles_render_and_measure(self):
         for tier in ("LOW", "MEDIUM", "HIGH"):
-            page = self.open(tier=tier, scale=2)
+            page = self.open(tier=tier, scale=SCALE)
             page.wait_for_timeout(800)
             a = self.stats(page)
             page.wait_for_timeout(3000)
@@ -76,7 +79,8 @@ class SceneTest(unittest.TestCase):
             self.assertEqual(b["status"], "running")
             self.assertGreater(b["frames"], a["frames"], "üretim sürerken kare çizilmeli")
             self.assertGreater(b["drawCalls"], 10)
-            page.screenshot(path=str(OUT / f"running-{tier.lower()}.png"))
+            page.screenshot(path=str(OUT / f"running-{tier.lower()}.png"), timeout=SHOT_TIMEOUT)
+            page.close()
             fps = (b["frames"] - a["frames"]) / 3
             self.report[tier] = {
                 "software_gl_fps": round(fps, 1),
@@ -117,7 +121,7 @@ class SceneTest(unittest.TestCase):
         self.assertEqual(s["selected"], "machine:workshop")
         self.assertAlmostEqual(s["target"]["x"], -2.2, places=3)
         self.assertGreater(s["zoom"], 1.9)
-        page.screenshot(path=str(OUT / "focus-machine.png"))
+        page.screenshot(path=str(OUT / "focus-machine.png"), timeout=SHOT_TIMEOUT)
 
     def test_drag_and_pinch_move_camera(self):
         page = self.open()
@@ -154,13 +158,13 @@ class SceneTest(unittest.TestCase):
         self.assertEqual(chairs, 30)
         page.wait_for_timeout(1500)
         self.assertTrue(self.stats(page)["sleeping"], "bitişten sonra animasyon durur")
-        page.screenshot(path=str(OUT / "completed.png"))
+        page.screenshot(path=str(OUT / "completed.png"), timeout=SHOT_TIMEOUT)
 
     def test_breakdown_state_and_blocked_state(self):
-        page = self.open(state="broken", tier="HIGH", scale=2)
+        page = self.open(state="broken", tier="HIGH", scale=SCALE)
         page.wait_for_timeout(1500)
         self.assertFalse(self.stats(page)["sleeping"], "arıza ikazı ve duman canlı")
-        page.screenshot(path=str(OUT / "breakdown.png"))
+        page.screenshot(path=str(OUT / "breakdown.png"), timeout=SHOT_TIMEOUT)
         blocked = self.open(state="blocked")
         blocked.wait_for_timeout(800)
         self.assertEqual(self.stats(blocked)["status"], "blocked")
@@ -179,13 +183,65 @@ class SceneTest(unittest.TestCase):
             self.assertFalse(page.evaluate("window.__scene.stats().active"))
 
     def test_portrait_intro_screenshot(self):
-        page = self.open(tier="HIGH", intro="1", scale=2, size=(402, 420))
+        page = self.open(tier="HIGH", intro="1", scale=SCALE, size=(402, 420))
         page.wait_for_timeout(500)
-        page.screenshot(path=str(OUT / "intro-start.png"))
+        page.screenshot(path=str(OUT / "intro-start.png"), timeout=SHOT_TIMEOUT)
         page.wait_for_timeout(2200)
         s = self.stats(page)
         self.assertAlmostEqual(s["zoom"], 1.0, places=3)
-        page.screenshot(path=str(OUT / "portrait-high.png"))
+        page.screenshot(path=str(OUT / "portrait-high.png"), timeout=SHOT_TIMEOUT)
+
+    def look(self, page, x, z, zoom, wait=1500):
+        page.evaluate(f"window.__scene.look({x}, {z}, {zoom})")
+        page.wait_for_timeout(wait)
+
+    def test_real_plant_production_workers_and_delivery(self):
+        # Gerçek komutlar: 10 satış, tekstil fabrikası satın alma, parti başlatma.
+        page = self.open(state="plant", tier="HIGH", scale=SCALE, size=(430, 520))
+        plots = {p["id"]: p for p in page.evaluate("window.__scene.plots()")}
+        self.assertEqual(plots["textile"]["plot"], "owned")
+        self.assertTrue(plots["textile"]["ready"], "sektör modeli tembel yüklendi")
+        self.assertEqual(plots["textile"]["phase"], "running")
+        self.assertEqual(plots["food"]["plot"], "locked")
+        self.assertGreater(page.evaluate("window.__scene.crowd()"), 2, "vardiya ekibi ve atölye işçileri")
+        self.look(page, 21.2, -1, 1.15)
+        page.screenshot(path=str(OUT / "plant-running.png"), timeout=SHOT_TIMEOUT)
+        self.look(page, 21.2, 0.5, 2.4)
+        page.screenshot(path=str(OUT / "plant-closeup.png"), timeout=SHOT_TIMEOUT)
+        # Gerçek ham madde alımı: kamyon gelir, forklift paletleri taşır.
+        page.evaluate("window.__scene.buy()")
+        page.wait_for_timeout(300)
+        self.assertGreaterEqual(page.evaluate("window.__scene.trips()"), 1, "teslimat seferi")
+        self.look(page, -4.0, 6.5, 1.1, wait=8500)
+        page.screenshot(path=str(OUT / "logistics.png"), timeout=SHOT_TIMEOUT)
+
+    def test_district_overview_profiles_and_night(self):
+        report = {}
+        for tier in ("LOW", "HIGH"):
+            page = self.open(state="district", tier=tier, scale=SCALE, size=(430, 760))
+            ready = [p for p in page.evaluate("window.__scene.plots()") if p["ready"]]
+            self.assertEqual(len(ready), 7, "yedi sektör modeli")
+            self.look(page, 2, 2, 0.42, wait=2500)
+            s = self.stats(page)
+            report[tier] = {"draw_calls": s["drawCalls"], "triangles": s["triangles"], "textures": s["textures"]}
+            page.screenshot(path=str(OUT / f"district-{tier.lower()}.png"), timeout=SHOT_TIMEOUT)
+            page.close()
+        self.assertLess(report["LOW"]["triangles"], report["HIGH"]["triangles"])
+        self.report["district"] = report
+        night = self.open(state="district", tier="HIGH", scale=SCALE, size=(430, 760), hour=22)
+        self.look(night, 10, 6, 0.75, wait=2500)
+        night.screenshot(path=str(OUT / "district-night.png"), timeout=SHOT_TIMEOUT)
+        night.close()
+        # Her sektörün yakın görüntüsü (gündüz).
+        page = self.open(state="district", tier="HIGH", scale=SCALE, size=(430, 520))
+        for sector in ("textile", "plastics", "food", "metal", "building", "electronics", "automotive"):
+            x, z = page.evaluate(f"(() => {{ const s = window.__scene.world.district.site('{sector}'); return [s.x, s.z]; }})()")
+            self.look(page, x + 1.2, z - 0.5, 1.15, wait=1800)
+            page.screenshot(path=str(OUT / f"sector-{sector}.png"), timeout=SHOT_TIMEOUT)
+        phases = {p["id"]: p["phase"] for p in page.evaluate("window.__scene.plots()")}
+        self.assertEqual(phases["food"], "broken")
+        self.assertEqual(phases["metal"], "worn")
+        self.assertEqual(phases["building"], "idle")
 
 
 if __name__ == "__main__":
