@@ -9,6 +9,7 @@ import { PrefsProvider, usePrefs } from "../src/prefs";
 import { FeedbackProvider } from "../src/feedback/FeedbackProvider";
 import { IapProvider } from "../src/monetization/IapProvider";
 import { AdsProvider } from "../src/monetization/AdsProvider";
+import { AnalyticsProvider } from "../src/monetization/AnalyticsProvider";
 import { GameTabBar } from "../src/design/TabBar";
 import { MainMenu } from "../src/design/MainMenu";
 import { sceneGate } from "../src/scene/sceneGate";
@@ -31,7 +32,7 @@ const FONTS = {
  * Alt ekranlar: özel sekme çubuğu yalnız beş ana bölümü çizer, bunlar üst sekmeyi aktif
  * gösterir. `href: null` kullanılmaz: expo-router 58'de rotayı tamamen erişilemez yapar.
  */
-const HIDDEN = ["fabrikam", "depo", "piyasa", "siparisler", "finans", "banka", "ayarlar", "urun", "sanayi", "borsa", "hedefler", "gizlilik"];
+const HIDDEN = ["fabrikam", "depo", "piyasa", "siparisler", "finans", "banka", "ayarlar", "urun", "sanayi", "borsa", "hedefler", "gizlilik", "gelir"];
 
 export default function Layout() {
   const [loaded, failed] = useFonts(FONTS);
@@ -43,13 +44,15 @@ export default function Layout() {
     <SafeAreaProvider>
       <PrefsProvider>
         <SessionProvider>
-          <FeedbackProvider>
-            <IapProvider>
-              <AdsProvider>
-                <GameShell />
-              </AdsProvider>
-            </IapProvider>
-          </FeedbackProvider>
+          <AnalyticsProvider>
+            <FeedbackProvider>
+              <IapProvider>
+                <AdsProvider>
+                  <GameShell />
+                </AdsProvider>
+              </IapProvider>
+            </FeedbackProvider>
+          </AnalyticsProvider>
         </SessionProvider>
       </PrefsProvider>
     </SafeAreaProvider>
