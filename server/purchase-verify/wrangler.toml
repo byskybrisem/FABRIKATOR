@@ -1,0 +1,12 @@
+# FABRİKATÖR satın alma doğrulama Worker'ı. DAĞITILMADI: kurulum için README.md'ye bakın.
+# Gizli değerler (servis hesabı anahtarı, Apple .p8) BURAYA YAZILMAZ; `wrangler secret put` ile verilir.
+name = "fabrikator-purchase-verify"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[vars]
+ANDROID_PACKAGE = "com.fabrikator.oyun"
+BUNDLE_ID = "com.fabrikator.oyun"
+# İsteğe bağlı (iOS ek doğrulama) kimlikleri gizli değildir ama hesabınıza aittir; wrangler secret ile verin:
+#   APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_PRIVATE_KEY

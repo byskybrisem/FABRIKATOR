@@ -21,7 +21,7 @@ import {
   type Rewards,
   type TaskId,
 } from "./rewards.ts";
-import { entitlementIds, iapProducts, isIapId, PREMIUM_SPEED_BPS } from "./catalog.ts";
+import { entitlementIds, iapProducts, isIapId, PREMIUM_SPEED_BPS, type Entitlement } from "./catalog.ts";
 
 const MIN = 60_000;
 const fail = (message: string): never => {
@@ -98,6 +98,25 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
       if (product.bonus && !owned.has("empire")) amount += product.bonus;
       g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
     }
+  } else if (kind === "restore") {
+    // Mağazadaki GEÇERLİ kalıcı satın almanın avantajlarını geri yazar. Para vermez (ek para yalnız ilk
+    // satın almada `iap:` ile verilir); yeni cihaz/yeniden kurulum ve iade sonrası eşitleme için.
+    if (!isIapId(sub)) return fail("Ürün bulunamadı.");
+    const product = iapProducts[sub];
+    if (product.kind !== "nonConsumable") return fail("Yalnız kalıcı avantajlar geri yüklenir.");
+    const owned = new Set(g.owned);
+    g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
+  } else if (kind === "revoke") {
+    // İade/iptal: yalnız `owned` değişir. Kasa, `grants` ve bakiye değişmezi DOKUNULMAZ (oyuncu kaydı
+    // bozulmaz). İmparatorluk iptalinde üretim ve lüks de gider (ek para kalır); üretim/lüks iptalinde de
+    // imparatorluk düşer (kaydın değişmezi: imparatorluk ikisini de içerir). "cash": tüketilebilir paket
+    // iadesi yalnız deftere not düşer, kasadan para geri çekilmez.
+    if (sub === "cash") return 0;
+    if (!entitlementIds.includes(sub as Entitlement)) return fail("Avantaj bulunamadı.");
+    const drop = new Set<Entitlement>([sub as Entitlement]);
+    if (sub === "empire") drop.add("production").add("luxury");
+    else drop.add("empire");
+    g.owned = g.owned.filter((e) => !drop.has(e));
   } else if (id === "login") {
     const login = nextLogin(r, today);
     if (login.claimedToday) fail("Bugünkü giriş ödülü alındı.");
