@@ -16,6 +16,9 @@ import { useFeedback } from "../src/feedback/FeedbackProvider";
 import { NOTICE_ICON } from "../src/feedback/noticeIcons";
 import { noticeBody } from "../src/game/notifications";
 import { available, catalog, products, seats } from "../src/workshop";
+import { DailyHint } from "../src/monetization/DailyPanel";
+import { ProductionNotifier } from "../src/monetization/ProductionNotifier";
+import { RewardAdRow } from "../src/monetization/RewardAdRow";
 
 const go = (path: string) => router.navigate(path as never);
 
@@ -55,6 +58,7 @@ export default function FactoryHome() {
   return (
     <Screen hud hero={<FactoryStage />} testID="screen-factory">
       <WorkshopAudio running={!!g.job} />
+      <ProductionNotifier />
       {critical.map((n) => (
         <Pressable key={n.id} accessibilityRole="button" onPress={() => go(n.route)} style={styles.alert}>
           <Icon name={NOTICE_ICON[n.icon]} size={20} color={color.bad} />
@@ -106,6 +110,7 @@ export default function FactoryHome() {
           <Stat icon="crate" label="Depoda" value={count(stock)} hint={count(sellable) + " satılabilir"} />
           <Stat icon="worker" label="Hat ekibi" value={g.workers + " / " + seats(g.level)} hint={g.staff - g.workers + " boşta"} />
         </StatGrid>
+        {g.job ? <RewardAdRow kind="speedup" compact /> : null}
         {!g.job && recPlan?.blockers.length ? (
           <View style={styles.blockers} accessibilityLabel="Üretimi engelleyenler">
             {recPlan.blockers.map((b) => (
@@ -136,6 +141,8 @@ export default function FactoryHome() {
         <Quick icon="orders" label="Siparişler" value={g.orders.length + " açık"} path={ROUTES.orders} badge={g.offers.length} />
         <Quick icon="worker" label="Personel" value={g.staff + " kişi"} path={ROUTES.staff} />
       </View>
+
+      <DailyHint />
 
       {goal ? (
         <Pressable accessibilityRole="button" onPress={() => go(ROUTES.tasks)} style={styles.goal}>

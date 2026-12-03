@@ -13,6 +13,9 @@ import { LockSheet } from "../src/screens/production";
 import { MilestonePanel } from "../src/screens/Milestones";
 import { sectorIds, sectors } from "../src/industry";
 import { products, type ProductId } from "../src/workshop";
+import { DailyPanel } from "../src/monetization/DailyPanel";
+import { PremiumOffer } from "../src/monetization/PremiumOffer";
+import { FirstSteps } from "../src/monetization/retention/FirstSteps";
 import { t } from "../src/i18n";
 
 export default function Tasks() {
@@ -39,6 +42,12 @@ export default function Tasks() {
           </View>
         </View>
       </Panel>
+
+      <FirstSteps />
+
+      <DailyPanel />
+
+      <PremiumOffer />
 
       {next ? (
         <Panel overline={t.progression.next} title={next.name} icon="lock" kind="accent" testID="next-unlock">

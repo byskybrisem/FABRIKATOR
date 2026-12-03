@@ -14,6 +14,7 @@ import { ROUTES } from "../src/game/advisor";
 import { cleanName, EMBLEM_COLORS, EMBLEMS, NAME_MAX } from "../src/prefsModel";
 import { graphicsStore, MODES, modeLabel, saveMode } from "../src/scene/graphicsSettings";
 import { privacyUrl, supportUrl } from "../src/links";
+import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
 
 const open = (url: string) => Linking.openURL(url).catch(() => Alert.alert("Bağlantı açılamadı", "Adres: " + url));
@@ -94,6 +95,7 @@ export default function Settings() {
         <ToggleRow icon="vibration" label={S.haptics} value={prefs.haptics} onChange={(v) => update({ haptics: v })} />
         <ToggleRow icon="motion" label={S.motion} hint={S.motionHint} value={prefs.motion} onChange={(v) => update({ motion: v })} />
         <ToggleRow icon="bell" label={S.notices} hint={S.noticesHint} value={prefs.notices} onChange={(v) => update({ notices: v })} />
+        <ProductionNotifyRow />
       </Panel>
 
       <Panel overline={S.graphics} icon="technology">
