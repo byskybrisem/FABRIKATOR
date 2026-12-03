@@ -82,7 +82,7 @@ export function DailyPanel() {
           successLabel={R.daily.loginDone}
           locked={login.claimedToday ? R.daily.loginClaimed : undefined}
           lockIcon="check"
-          onPress={() => claim("login", () => track("daily_login", { streak: login.streak }))}
+          onPress={() => claim("login", () => track("daily_login"))}
         />
 
         <View style={styles.block}>

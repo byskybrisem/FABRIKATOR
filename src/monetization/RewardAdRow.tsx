@@ -34,7 +34,7 @@ export function RewardAdRow({ kind, compact = false }: { kind: AdKind; compact?:
   useEffect(() => {
     if (opt.ok && !viewed.current) {
       viewed.current = true;
-      track("ad_offer_view", { kind });
+      track("ad_offer_view", { placement: kind });
     }
   }, [opt.ok, kind]);
 

@@ -27,7 +27,7 @@ export function PremiumOffer() {
     if (prefs.offerDay !== today || prefs.offerShown !== id) update({ offerDay: today, offerShown: id });
     if (tracked.current !== id) {
       tracked.current = id;
-      track("offer_view", { id });
+      track("offer_view", { offer: id });
     }
   }, [id, today, prefs.offerDay, prefs.offerShown, update]);
   if (!id) return null;
