@@ -65,30 +65,11 @@ def create_cert():
         "certificateType": "IOS_DISTRIBUTION", "csrContent": csr}}}, fatal=False)
 
 
-def ours(c):
-    a = c["attributes"]
-    text = f'{a.get("name", "")} {a.get("displayName", "")}'.lower()
-    return "fabrikator" in text or "created via api" in text
-
-
 res = create_cert()
 if res.get("_error") == 409:
-    revoke_all = os.environ.get("REVOKE_ALL") == "true"
-    certs = api("GET", "/v1/certificates?filter[certificateType]=IOS_DISTRIBUTION,DISTRIBUTION&limit=200")["data"]
-    for c in certs:
-        a = c["attributes"]
-        print(f'Sertifika: id={c["id"]} name={a.get("name")!r} displayName={a.get("displayName")!r} '
-              f'tür={a.get("certificateType")} bitiş={a.get("expirationDate")} bizim={ours(c)}')
-    victims = [c for c in certs if revoke_all or ours(c)]
-    if not victims:
-        print("::error::Apple sertifika sınırı doldu (HTTP 409) ve bu betiğin oluşturduğu eski bir sertifika bulunamadı. "
-              "Başka sertifikaları silmemek için durdum. Hepsini silmek istiyorsanız workflow'u revoke_all=true ile çalıştırın. "
-              f"Apple ayrıntısı: {res['_detail']}")
-        sys.exit(1)
-    for c in victims:
-        r = api("DELETE", f'/v1/certificates/{c["id"]}', fatal=False)
-        print(f'Sertifika iptal edildi: {c["id"]}' if not r or "_error" not in r else f'İptal edilemedi: {c["id"]} {r}')
-    res = create_cert()
+    print("::error::Apple rejected creation of a new iOS distribution certificate (HTTP 409). "
+          "No existing certificates were revoked. Reuse an existing signing identity or resolve the certificate limit before retrying.")
+    sys.exit(1)
 if "_error" in res:
     print(f"::error::Apple API POST /v1/certificates -> HTTP {res['_error']}: {res['_detail']}")
     sys.exit(1)
