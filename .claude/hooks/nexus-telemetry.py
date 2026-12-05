@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Vendored from byskybrisem/AI-BRAIN nexus/telemetry.py blob bb6008af01622862a0bd6c1a8c5f629713db4173.
+# Vendored from byskybrisem/AI-BRAIN nexus/telemetry.py blob fef1c298935dd9ea2b6b65ec8317648cf9a33ff1.
 # Standalone hook: no sibling checkout, credentials or external packages required.
 """NEXUS hook adaptörü (Claude Code ve Codex).
 
@@ -412,6 +412,20 @@ def claude_usage(project, data):
     root = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")).resolve() / "projects"
     try:
         path = Path(raw).resolve()
+        # Subagent hooks can reference the parent transcript. Never attribute the parent's
+        # model/usage to a child; use the explicit child path or the exact child ID.
+        aid = data.get("agent_id")
+        if aid:
+            if not isinstance(aid, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", aid):
+                return []
+            names = {"agent-" + aid + ".jsonl", aid + ".jsonl"}
+            if not data.get("agent_transcript_path") and not (path.parent.name == "subagents" and path.name in names):
+                candidates = [path.with_suffix("") / "subagents" / name for name in sorted(names)]
+                path = next((p.resolve() for p in candidates if p.is_file()), None)
+                if path is None:
+                    return []
+            if path.parent.name != "subagents" or path.name not in names:
+                return []
         if path.suffix != ".jsonl" or not path.is_relative_to(root) or not path.is_file():
             return []
         size = path.stat().st_size
