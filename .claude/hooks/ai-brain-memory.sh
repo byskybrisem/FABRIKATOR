@@ -6,6 +6,10 @@ set -u
 PROJECT="${1:-}"
 PROJ_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
 BRAIN="$(dirname "$PROJ_DIR")/AI-BRAIN"
+# Büyük/küçük harfli kopyaları sırayla ara; ilk MEMORY.md içereni kullan. Yoksa AI-BRAIN yoluna klonlanır.
+for c in "${AI_BRAIN_DIR:-}" "$(dirname "$PROJ_DIR")/AI-BRAIN" "$(dirname "$PROJ_DIR")/ai-brain" "$HOME/AI-BRAIN" "$HOME/ai-brain" /home/user/AI-BRAIN /home/user/ai-brain; do
+  if [ -n "$c" ] && [ -f "$c/MEMORY.md" ]; then BRAIN="$c"; break; fi
+done
 URL="${AI_BRAIN_URL:-https://github.com/byskybrisem/AI-BRAIN}"
 INPUT=""
 [ -t 0 ] || INPUT="$(cat 2>/dev/null || true)"

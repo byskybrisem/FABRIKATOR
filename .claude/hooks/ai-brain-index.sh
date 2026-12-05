@@ -2,6 +2,12 @@
 # Shared Claude Code/Codex adapter. Existing memory loading is handled separately.
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd -P) || exit 0
 brain=${AI_BRAIN_DIR:-$(dirname -- "$root")/AI-BRAIN}
+# Büyük harf yoksa küçük harfli kopyaya bak (sembolik bağlantı veya elle klon).
+if [ ! -d "$brain" ]; then
+    for c in "$(dirname -- "$root")/ai-brain" "$HOME/AI-BRAIN" "$HOME/ai-brain" /home/user/AI-BRAIN /home/user/ai-brain; do
+        if [ -d "$c" ]; then brain=$c; break; fi
+    done
+fi
 remote=$(git -C "$brain" remote get-url origin 2>/dev/null) || exit 0
 case "$remote" in
     https://github.com/byskybrisem/AI-BRAIN|https://github.com/byskybrisem/AI-BRAIN.git|git@github.com:byskybrisem/AI-BRAIN.git) ;;
