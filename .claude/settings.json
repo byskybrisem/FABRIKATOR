@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
@@ -74,7 +74,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
@@ -85,7 +85,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
@@ -97,7 +97,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
@@ -109,7 +109,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
@@ -121,7 +121,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
+            "command": "NEXUS_NETWORK_AUTH=1 NEXUS_CLAUDE_TRANSCRIPT=1 NEXUS_TASK_LABELS=1 python3 \"${CLAUDE_PROJECT_DIR:-$PWD}/.claude/hooks/nexus-telemetry.py\" FABRIKATOR claude",
             "timeout": 5
           }
         ]
