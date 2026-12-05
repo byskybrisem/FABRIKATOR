@@ -36,6 +36,20 @@ export const ROUTES = {
   store: "/magaza",
   settings: "/ayarlar",
   company: "/sirket",
+  corp: "/kurumsal",
+  facilities: "/tesisler",
+  land: "/arazi",
+  logistics: "/lojistik",
+  energy: "/enerji",
+  economy: "/ekonomi",
+  // Kurumsal ikinci grup ekranları (ayrı ajan yazar; rota sabitleri ortaktır).
+  invest: "/yatirim",
+  trade: "/ticaret",
+  rivals: "/rakipler",
+  holding: "/holding",
+  megas: "/megaprojeler",
+  reports: "/raporlar",
+  growth: "/gelisim",
 } as const;
 
 export type ProductStatus = "ready" | "busy" | "noCrew" | "noMaterial" | "noCash" | "locked";
