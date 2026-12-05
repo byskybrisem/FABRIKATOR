@@ -21,6 +21,7 @@
     "build:scene": "tsc -p scene-harness/tsconfig.json",
     "test:scene": "npm run build:scene && python3 tests/scene_browser.py",
     "test:balance": "node scripts/balance.mjs",
+    "test:empire-balance": "node scripts/empire-balance.mjs",
     "lint": "eslint app src web scripts tests",
     "doctor": "expo-doctor"
   },
