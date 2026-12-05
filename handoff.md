@@ -21,8 +21,9 @@ Tamamlanan:
 - [x] Simülasyon: 10.000 koşu raporu korundu (`qa/empire-simulation.{json,md}`); kullanıcı isteğiyle tam yeniden koşu iptal. Kritik inceleme: yalnız arsa değer artışı düzeltildi (`REGIONS.apprBps` 1–3), 80 koşuyla doğrulandı (hata 0, ihlal 0).
 - [x] Belgeler: EMPIRE.md §21 denge eki, PROJECT_STATE.md Aşama 06, QA_REPORT.md Aşama 06.
 - [x] Son kontroller: `npm test` 477/477, tsc temiz, eslint 0 hata, `expo export --platform ios` derlendi.
-Sonraki adım: PR → CI (PR olaylarıyla, yoklama yok) → kritik sorun yoksa main'e merge → TestFlight hazırlığı (EAS build/gönderim kullanıcıda; `eas.json` `testflight` profili hazır, build numarası uzaktan otomatik artar; pazarlama sürümü `app.json` 1.1.0, yükseltme kararı kullanıcıda).
-Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar cihazda doğrulanmadı; `grant` MONEY_MAX taşması erişilemez ama korumasız.
+- [x] PR #41 main'e birleşti (`58e7af1`): CI `verify` ve `iOS 3D Scene / simulator` (Release derleme + Maestro, yeni kurumsal adımlar dahil) yeşil.
+Sonraki adım: TestFlight (kullanıcıda): Actions → EAS iOS → `sign-and-build` / `testflight`. Önce pazarlama sürümü kararı: `app.json` 1.1.0; AI-BRAIN notuna göre 1.1.0 (14) Apple incelemesindeydi → yeni build için 1.2.0'a yükseltmek gerekebilir (kullanıcı kararı).
+Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar fiziksel cihazda doğrulanmadı; `grant` MONEY_MAX taşması erişilemez ama korumasız.
 
 ## Önceki görev özeti (üretim ağı, main'de)
 - Üretim ağı: `src/production/*`, 8 kol, 128 tarif, denge `qa/economy-simulation.json`, ayrıntı `docs/PRODUCTION.md`.
@@ -53,4 +54,4 @@ Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar cihazd
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Kurumsal imparatorluk görevi kod olarak tamam; PR/CI/merge ve TestFlight hazırlığı aşamasında.
+Kurumsal imparatorluk main'de (PR #41). Sıradaki: sürüm kararı ve TestFlight build (kullanıcı).
