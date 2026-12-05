@@ -1,0 +1,563 @@
+#!/usr/bin/env python3
+# Vendored from byskybrisem/AI-BRAIN nexus/telemetry.py blob c6ed39d7ff9a28c587f41ee6803c3eadb47278c2.
+# Standalone hook: no sibling checkout, credentials or external packages required.
+"""NEXUS hook adaptörü (Claude Code ve Codex).
+
+Yalnızca allowlist'teki üst veri gönderilir. Ham prompt, komut metni, araç çıktısı, transcript metni,
+kaynak içeriği ve kimlik bilgisi asla gönderilmez; yerel olarak ayrıştırılan test sayıları ve token
+sayaçları yalnızca tamsayı olarak çıkar. Hiçbir LLM çağrısı yapılmaz.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import urllib.error
+import uuid
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ENDPOINT = "https://ai-brain-nexus.deneme5dy.workers.dev/api/events"
+BLOCKED_PROJECTS = {"olvex"}  # kullanıcı kararı: kapsam dışı
+EVENTS = {
+    "SessionStart": "session_start", "SessionEnd": "session_end",
+    "UserPromptSubmit": "turn_start", "Stop": "turn_end", "Interrupt": "turn_end",
+    "SubagentStart": "agent_start", "SubagentStop": "agent_end",
+    "PreModelRequest": "model_start", "PostModelRequest": "model_end",
+    "PreToolUse": "tool_start", "PostToolUse": "tool_end", "PostToolUseFailure": "tool_end",
+}
+TOOLS = {"Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "apply_patch", "Glob", "Grep",
+         "Agent", "Task", "TodoWrite", "update_plan", "TaskCreate", "TaskUpdate"}
+AGENT_NAMES = {"general-purpose", "Explore", "Plan", "default", "worker", "explorer",
+               "claude-code-guide", "statusline-setup", "web-fetch"}
+MODEL = re.compile(r"(?:gpt-[a-z0-9.-]+|o[134](?:-[a-z0-9.-]+)?|claude-[a-z0-9.-]+|codex-[a-z0-9.-]+)")
+PROJECT = re.compile(r"[A-Za-z0-9._-]{1,60}")
+PRIVATE_PART = re.compile(r"(?:^|[._-])(?:env|secrets?|credentials?|password|tokens?|private[_-]?key)(?:[._-]|$)", re.I)
+PRIVATE_EXT = {".pem", ".key", ".p12", ".pfx", ".jks", ".crt", ".cer", ".keystore"}
+FILE_TOOLS = {"Read": "read", "Write": "write", "Edit": "write", "MultiEdit": "write", "NotebookEdit": "write"}
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds")
+
+
+def identifier(value):
+    if not isinstance(value, str) or not value:
+        return None
+    return hashlib.sha256(value.encode()).hexdigest()[:20]
+
+
+def name(value):
+    return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,100}", value) else None
+
+
+def model_name(value):
+    return value if name(value) and MODEL.fullmatch(value) else None
+
+
+def count(value):
+    return value if type(value) is int and 0 <= value <= 2**53 - 1 else None
+
+
+# ---------------------------------------------------------------- proje ve dosya kapsamı
+def valid_project(value):
+    return isinstance(value, str) and PROJECT.fullmatch(value) is not None and not value.startswith(".") \
+        and value.lower() not in BLOCKED_PROJECTS
+
+
+def detect_project(cwd):
+    """cwd'den yukarı çıkıp .git bulur; depo dizin adı proje adıdır. Yeni depolar elle listelenmez."""
+    try:
+        path = Path(cwd).resolve(strict=True)
+    except (OSError, ValueError, TypeError, RuntimeError):
+        return None, None
+    for candidate in (path, *path.parents):
+        if (candidate / ".git").exists():
+            return (candidate.name, candidate) if valid_project(candidate.name) else (None, None)
+    return None, None
+
+
+def is_private(rel):
+    parts = rel.split("/")
+    return any(not p or p.startswith(".") or PRIVATE_PART.search(p) for p in parts) or Path(rel).suffix.lower() in PRIVATE_EXT
+
+
+def allowed_file(project, cwd, candidate, root=None):
+    """NEXUS_SCOPE_FILE varsa yalnız orada listelenen dosyalar; yoksa depo içindeki gizli olmayan dosyalar."""
+    config = os.environ.get("NEXUS_SCOPE_FILE")
+    scope = None
+    try:
+        if config:
+            scope = json.loads(Path(config).read_text())[project]
+            root = Path(scope["root"]).resolve(strict=True)
+            if not isinstance(scope["files"], list):
+                return None
+        if root is None:
+            return None
+        cwd = Path(cwd).resolve(strict=True)
+        if not cwd.is_relative_to(root):
+            return None
+        rel = (cwd / candidate).resolve().relative_to(root).as_posix()
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+        return None
+    if is_private(rel) or not re.fullmatch(r"[\w./@()+ -]{1,200}", rel):
+        return None
+    if scope is not None and rel not in scope["files"]:
+        return None
+    return rel
+
+
+# ---------------------------------------------------------------- yerel durum (plan ve transcript ofseti)
+def state_path(session):
+    base = os.environ.get("NEXUS_STATE_DIR") or str(Path(tempfile.gettempdir()) / "nexus-state")
+    return Path(base) / (identifier(session) or "none")
+
+
+def load_state(session):
+    try:
+        return json.loads(state_path(session).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(session, state):
+    try:
+        path = state_path(session)
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        path.write_text(json.dumps(state))
+    except OSError:
+        pass
+
+
+# ---------------------------------------------------------------- test sonucu: yalnız gerçek çıktıdan
+RUNNER_PATTERNS = [
+    ("pytest", re.compile(r"(?:^|[\s;&|(])(?:python3?\s+-m\s+)?pytest(?:\s|$)")),
+    ("unittest", re.compile(r"python3?\s+-m\s+unittest(?:\s|$)")),
+    ("node:test", re.compile(r"node\s+(?:\S+\s+)*--test(?:\s|$)")),
+    ("vitest", re.compile(r"(?:^|[\s;&|(])(?:npx\s+)?vitest(?:\s|$)")),
+    ("jest", re.compile(r"(?:^|[\s;&|(])(?:npx\s+)?jest(?:\s|$)")),
+    ("cargo", re.compile(r"cargo\s+test(?:\s|$)")),
+    ("go", re.compile(r"go\s+test(?:\s|$)")),
+    ("npm", re.compile(r"npm\s+(?:run\s+)?test(?:\s|$)")),
+]
+
+
+def test_runner(command):
+    if not isinstance(command, str):
+        return None
+    for runner, pattern in RUNNER_PATTERNS:
+        if pattern.search(command):
+            return runner
+    return None
+
+
+def parse_test_counts(runner, output):
+    """Yalnızca çıktıda gerçekten yazan özet satırlarından sayı okunur; bulunmazsa boş döner."""
+    if not isinstance(output, str):
+        return {}
+    out = {}
+
+    def grab(pattern, key, text=output):
+        found = re.findall(pattern, text)
+        if found:
+            out[key] = sum(int(v) for v in found)
+
+    if runner == "node:test":
+        for key in ("pass", "fail", "skipped"):
+            m = re.search(rf"(?m)^# {key} (\d+)$", output)
+            if m:
+                out[{"pass": "passed", "fail": "failed"}.get(key, key)] = int(m.group(1))
+    elif runner == "pytest":
+        summary = [l for l in output.splitlines() if re.search(r"\bin \d+(?:\.\d+)?s\b", l) and re.search(r"\b(passed|failed|error)", l)]
+        if summary:
+            line = summary[-1]
+            for pat, key in ((r"(\d+) passed", "passed"), (r"(\d+) failed", "failed"), (r"(\d+) skipped", "skipped")):
+                grab(pat, key, line)
+    elif runner == "unittest":
+        m = re.search(r"(?m)^Ran (\d+) tests? in", output)
+        if m:
+            total = int(m.group(1))
+            failed = sum(int(v) for v in re.findall(r"(?:failures|errors)=(\d+)", output))
+            skipped = sum(int(v) for v in re.findall(r"skipped=(\d+)", output))
+            out.update({"failed": failed, "skipped": skipped, "passed": max(0, total - failed - skipped)})
+    elif runner in ("jest", "vitest", "npm"):
+        line = next((l for l in output.splitlines() if re.match(r"\s*Tests:?\s", l)), None)
+        if line:
+            for pat, key in ((r"(\d+) passed", "passed"), (r"(\d+) failed", "failed"), (r"(\d+) skipped", "skipped")):
+                grab(pat, key, line)
+    elif runner == "cargo":
+        grab(r"test result: \w+\. (\d+) passed", "passed")
+        grab(r"; (\d+) failed", "failed")
+        grab(r"; (\d+) ignored", "skipped")
+    return {k: v for k, v in out.items() if count(v) is not None}
+
+
+def bash_result(src, data):
+    """(komut, çıktı, çıkış kodu | None) — çıkış kodu bilinmiyorsa None; asla varsayılmaz."""
+    inp = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
+    command = inp.get("command") if isinstance(inp.get("command"), str) else None
+    hook = data.get("hook_event_name")
+    response = data.get("tool_response")
+    if hook == "PostToolUseFailure":
+        error = data.get("error") if isinstance(data.get("error"), str) else ""
+        m = re.match(r"Exit code (-?\d+)", error)
+        return command, error, int(m.group(1)) if m else None
+    if src == "claude":
+        if isinstance(response, dict):
+            out = "\n".join(str(response.get(k) or "") for k in ("stdout", "stderr"))
+            return command, out, (None if response.get("interrupted") else 0)
+        return command, None, None
+    if isinstance(response, str):
+        m = re.search(r"(?m)^Process exited with code (-?\d+)$", response)
+        return command, response, int(m.group(1)) if m else None
+    return command, None, None
+
+
+# ---------------------------------------------------------------- plan ilerlemesi (ölçülebilir adımlar)
+def plan_event(project, src, data, base):
+    tool = data.get("tool_name")
+    inp = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
+    plan = None
+    if tool in ("update_plan", "TodoWrite", "todo_write"):
+        plan = inp.get("plan", inp.get("todos"))
+        if not (isinstance(plan, list) and len(plan) <= 1000 and all(
+                isinstance(v, dict) and v.get("status") in ("pending", "in_progress", "inProgress", "completed") for v in plan)):
+            return None
+        done = sum(v["status"] == "completed" for v in plan)
+        total = len(plan)
+    elif tool in ("TaskCreate", "TaskUpdate") and base.get("session"):
+        state = load_state(data.get("session_id"))
+        tasks = state.setdefault("tasks", {})
+        text = json.dumps(data.get("tool_response")) if data.get("tool_response") is not None else ""
+        if tool == "TaskCreate":
+            m = re.search(r"#(\d+)", text) or re.search(r'"id"\s*:\s*"?(\d+)', text)
+            if not m:
+                return None
+            tasks[m.group(1)] = "pending"
+        else:
+            tid = str(inp.get("taskId", ""))
+            if tid not in tasks and not re.fullmatch(r"\d+", tid):
+                return None
+            if inp.get("status") == "deleted":
+                tasks.pop(tid, None)
+            elif inp.get("status") in ("pending", "in_progress", "completed"):
+                tasks[tid] = inp["status"]
+            else:
+                return None
+        save_state(data.get("session_id"), state)
+        done, total = sum(v == "completed" for v in tasks.values()), len(tasks)
+        if not total:
+            return None
+    else:
+        return None
+    return {**base, "event": "plan", "id": uuid.uuid4().hex, "done": done, "total": total}
+
+
+# ---------------------------------------------------------------- olay dönüşümü
+TOKEN_FIELDS = {
+    "input": ("input_tokens", "inputTokens"),
+    "output": ("output_tokens", "outputTokens"),
+    "cached": ("cached_input_tokens", "cachedInputTokens", "cache_read_input_tokens"),
+    "cache_write": ("cache_creation_input_tokens",),
+    "reasoning": ("reasoning_output_tokens", "reasoningOutputTokens"),
+}
+
+
+def usage(value):
+    if not isinstance(value, dict):
+        return {}
+    result = {}
+    for target, names in TOKEN_FIELDS.items():
+        for key in names:
+            n = count(value.get(key))
+            if n is not None:
+                result[target] = n
+                break
+    return result
+
+
+def file_events(project, root, src, data, base):
+    if not base.get("session"):
+        return []
+    tool = data.get("tool_name")
+    inp = data.get("tool_input")
+    if not isinstance(inp, dict) or data.get("tool_success") is False or data.get("success") is False:
+        return []
+    if src == "claude" and tool in FILE_TOOLS:
+        candidates, op = [inp.get("file_path") or inp.get("notebook_path")], FILE_TOOLS[tool]
+    elif src == "codex":
+        command, response = inp.get("command"), data.get("tool_response")
+        if not isinstance(command, str) or not isinstance(response, str):
+            return []
+        if tool == "Bash" and re.search(r"(?m)^Process exited with code 0$", response):
+            match = re.fullmatch(r"cat -- ([a-zA-Z0-9_./-]+)", command.strip())
+            candidates, op = ([match[1]] if match else []), "read"
+        elif tool == "apply_patch" and response.startswith("Success. Updated the following files:"):
+            candidates, op = re.findall(r"(?m)^[AM] ([^\r\n]+)$", response.partition("\n")[2]), "write"
+        else:
+            return []
+    else:
+        return []
+    cwd = inp.get("workdir") or data.get("cwd")
+    result = []
+    for candidate in candidates:
+        if isinstance(candidate, str):
+            rel = allowed_file(project, cwd, candidate, root)
+            if rel:
+                event = {k: base[k] for k in ("session", "agent", "turn", "model", "tool") if k in base}
+                result.append({**event, "id": uuid.uuid4().hex, "src": src, "project": project,
+                               "path": project + "/" + rel, "op": op, "at": base["at"]})
+    return result
+
+
+def normalize(project, src, data, root=None):
+    if not valid_project(project) or src not in {"claude", "codex"} or not isinstance(data, dict):
+        return []
+    hook = data.get("hook_event_name")
+    event = EVENTS.get(hook)
+    if not event:
+        return []
+    base = {"kind": "telemetry", "project": project, "src": src, "at": now()}
+    tool = data.get("tool_name") if data.get("tool_name") in TOOLS else None
+    for target, value in {
+        "session": identifier(data.get("session_id")), "turn": identifier(data.get("turn_id")),
+        "agent": identifier(data.get("agent_id")), "model": model_name(data.get("model")),
+        "agentName": data.get("agent_type") if data.get("agent_type") in AGENT_NAMES else None,
+        "tool": tool, "request": identifier(data.get("request_id")),
+    }.items():
+        if value is not None:
+            base[target] = value
+    main = {**base, "event": event, "id": uuid.uuid4().hex}
+    out = [main]
+    status = data.get("status")
+    if status in ("completed", "failed", "cancelled", "success", "unknown"):
+        main["status"] = status
+    failed = hook == "PostToolUseFailure" or data.get("tool_success") is False or data.get("success") is False
+    if failed:
+        main["status"] = "failed"
+    if count(data.get("duration_ms")) is not None:
+        main["duration_ms"] = data["duration_ms"]
+    if hook == "PostModelRequest":
+        measured = usage(data.get("token_usage"))
+        if measured:
+            rid = data.get("response_id")
+            key = identifier("resp:" + rid) if isinstance(rid, str) and rid else identifier("evt:" + main["id"])
+            out.append({**base, **measured, "event": "usage", "id": uuid.uuid4().hex, "usage_key": key, "usage_src": "hook"})
+    if hook in ("PostToolUse", "PostToolUseFailure"):
+        if not failed:
+            plan = plan_event(project, src, data, base)
+            if plan:
+                out.append(plan)
+        if tool == "Bash":
+            command, output, exit_code = bash_result(src, data)
+            runner = test_runner(command)
+            if runner and exit_code is not None:
+                counts = parse_test_counts(runner, output)
+                out.append({**base, "event": "test", "id": uuid.uuid4().hex, "runner": runner, "exit": exit_code, **counts})
+            elif failed:
+                out.append({**base, "event": "error", "id": uuid.uuid4().hex,
+                            "errclass": "interrupted" if data.get("is_interrupt") else "nonzero_exit"})
+        elif failed:
+            out.append({**base, "event": "error", "id": uuid.uuid4().hex,
+                        "errclass": "interrupted" if data.get("is_interrupt") else "tool_failed"})
+        if not failed:
+            out.extend(file_events(project, root, src, data, base))
+    return out
+
+
+# ---------------------------------------------------------------- Claude transcript token (yerel, artımlı)
+def claude_usage(project, data):
+    """transcript şeması kararlı bir API değil; bozulursa token 'unknown' kalır. İçerik okunmaz, yalnız sayaçlar."""
+    if os.environ.get("NEXUS_CLAUDE_TRANSCRIPT") != "1":
+        return []
+    raw = data.get("agent_transcript_path") or data.get("transcript_path")
+    if not isinstance(raw, str):
+        return []
+    root = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")).resolve() / "projects"
+    try:
+        path = Path(raw).resolve()
+        if path.suffix != ".jsonl" or not path.is_relative_to(root) or not path.is_file():
+            return []
+        size = path.stat().st_size
+        state = load_state(data.get("session_id"))
+        offsets = state.setdefault("offsets", {})
+        sent = state.setdefault("sent", {})
+        start = offsets.get(str(path), 0)
+        if start > size:
+            start = 0
+        start = max(start, size - 2_000_000)
+        with path.open("rb") as f:
+            f.seek(start)
+            chunk = f.read(2_000_000)
+        # Yarım kalmış son satır bir sonraki çalıştırmada okunur.
+        end = chunk.rfind(b"\n")
+        lines = chunk[: end + 1].splitlines() if end >= 0 else []
+        offsets[str(path)] = start + end + 1 if end >= 0 else start
+    except OSError:
+        return []
+    records = {}
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except (ValueError, UnicodeError):
+            continue
+        message = row.get("message") if isinstance(row, dict) and row.get("type") == "assistant" else None
+        if not isinstance(message, dict):
+            continue
+        rid = row.get("requestId") if isinstance(row.get("requestId"), str) and row.get("requestId") else None
+        mid = message.get("id") if isinstance(message.get("id"), str) and message.get("id") else None
+        measured, model = usage(message.get("usage")), model_name(message.get("model"))
+        if not (rid or mid) or not measured or not model:
+            continue
+        key = identifier("req:" + rid) if rid else identifier("msg:" + mid)
+        previous = records.get(key, {})
+        for k, v in measured.items():
+            previous[k] = max(v, previous.get(k, 0))
+        previous["model"] = model
+        records[key] = previous
+    result = []
+    session, agent = identifier(data.get("session_id")), identifier(data.get("agent_id"))
+    for key, measured in records.items():
+        if sent.get(key) == measured:
+            continue
+        sent[key] = measured
+        event = {"kind": "telemetry", "project": project, "src": "claude", "event": "usage", "usage_key": key,
+                 "usage_src": "transcript", "id": uuid.uuid4().hex, "at": now(), **measured}
+        if session:
+            event["session"] = session
+        if agent:
+            event["agent"] = agent
+        result.append(event)
+    if len(sent) > 5000:
+        state["sent"] = dict(list(sent.items())[-2000:])
+    save_state(data.get("session_id"), state)
+    return result[-40:]
+
+
+# ---------------------------------------------------------------- gönderim
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def delivery_status(events):
+    """Only non-sensitive counters/status. Never emit credentials, headers, payload or exception text."""
+    result = {"status": "no_events", "http": None, "accepted": 0, "duplicates": 0, "rejected": 0}
+    if not events:
+        return result
+    key = os.environ.get("NEXUS_INGEST_KEY", "")
+    headers = {"Content-Type": "application/json", "User-Agent": "NEXUS/4.2"}
+    if re.fullmatch(r"[0-9a-f]{48}", key):
+        headers["Authorization"] = "Bearer " + key
+    elif os.environ.get("NEXUS_NETWORK_AUTH") != "1":
+        result["status"] = "invalid_key_format" if key else "missing_auth_config"
+        return result
+    endpoint = os.environ.get("NEXUS_INGEST_URL", ENDPOINT)
+    url = urlsplit(endpoint)
+    if endpoint != ENDPOINT and not (
+        url.scheme == "http" and url.hostname == "127.0.0.1" and url.path == "/api/events"
+        and not (url.username or url.password or url.query or url.fragment)
+    ):
+        result["status"] = "invalid_endpoint"
+        return result
+    result["status"] = "ok"
+    for i in range(0, len(events), 50):
+        batch = events[i:i + 50]
+        req = urllib.request.Request(endpoint, data=json.dumps(batch).encode(), headers=headers, method="POST")
+        try:
+            with urllib.request.build_opener(NoRedirect).open(req, timeout=3) as res:
+                result["http"] = res.status
+                response = json.loads(res.read(65536))
+                fields = [response.get(k) for k in ("accepted", "duplicates", "rejected")] if isinstance(response, dict) else []
+                if len(fields) != 3 or any(type(v) is not int or v < 0 for v in fields) or sum(fields) != len(batch):
+                    result["status"] = "invalid_response"
+                    return result
+                for k, v in zip(("accepted", "duplicates", "rejected"), fields):
+                    result[k] += v
+                if fields[2]:
+                    result["status"] = "rejected"
+        except urllib.error.HTTPError as exc:
+            result["http"] = exc.code
+            result["status"] = {401: "unauthorized", 403: "forbidden", 429: "rate_limited"}.get(exc.code, "http_error")
+            return result
+        except (OSError, ValueError, TypeError):
+            result["status"] = "transport_or_response_error"
+            return result
+    return result
+
+
+def send(events):
+    return delivery_status(events)["status"] == "ok"
+
+
+def record_delivery(src, hook, result):
+    """Bounded local diagnostic, no payload/paths/keys. Never blocks the hook."""
+    safe_hook = hook if isinstance(hook, str) and hook in EVENTS else "unknown"
+    row = {"at": now(), "src": src, "hook": safe_hook, **result}
+    try:
+        base = Path(os.environ.get("NEXUS_STATE_DIR") or str(Path(tempfile.gettempdir()) / "nexus-state"))
+        base.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with tempfile.NamedTemporaryFile(mode="w", dir=base, prefix=".delivery-", delete=False) as handle:
+            tmp = Path(handle.name)
+            json.dump(row, handle)
+        tmp.replace(base / ("delivery-" + src + ".json"))
+    except OSError:
+        pass
+    if result["status"] not in ("ok", "no_events"):
+        print("[NEXUS] " + src + " " + safe_hook + ": " + result["status"] +
+              (" HTTP " + str(result["http"]) if result.get("http") is not None else ""), file=sys.stderr)
+
+
+def spawn_graph_sync():
+    """Oturum başı/sonu: bilgi ağı değiştiyse arka planda güncelle (hook'u bloklamaz; kimlik yoksa hiçbir şey yapmaz)."""
+    script = Path(__file__).resolve().parent / "graph_sync.py"
+    if os.environ.get("NEXUS_GRAPH_SYNC") == "0" or not script.is_file():
+        return
+    try:
+        subprocess.Popen([sys.executable, str(script), "--auto"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+    except OSError:
+        pass
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("project", nargs="?", default="auto")
+    p.add_argument("src", choices=["claude", "codex"])
+    args = p.parse_args()
+    try:
+        raw = sys.stdin.buffer.read(2_000_001)
+        if len(raw) <= 2_000_000:
+            data = json.loads(raw)
+            project, root = (args.project, None)
+            if isinstance(data, dict):
+                detected, droot = detect_project(data.get("cwd") or os.getcwd())
+                if args.project == "auto":
+                    project, root = detected, droot
+                elif detected and detected.casefold() == args.project.casefold():
+                    root = droot
+                else:
+                    project = None
+            if project and isinstance(data, dict):
+                events = normalize(project, args.src, data, root)
+                if args.src == "claude" and data.get("hook_event_name") in ("PostToolUse", "Stop", "SubagentStop", "SessionEnd"):
+                    events += claude_usage(project, data)
+                record_delivery(args.src, data.get("hook_event_name"), delivery_status(events))
+                if data.get("hook_event_name") in ("SessionStart", "Stop", "SessionEnd"):
+                    spawn_graph_sync()
+            else:
+                record_delivery(args.src, None, {"status": "project_not_detected", "http": None})
+        else:
+            record_delivery(args.src, None, {"status": "input_too_large", "http": None})
+    except (OSError, ValueError, TypeError):
+        record_delivery(args.src, None, {"status": "invalid_hook_input", "http": None})
+    print("{}")  # Stop ve SubagentStop hook'ları stdout'ta geçerli JSON bekler.
+
+
+if __name__ == "__main__":
+    main()
