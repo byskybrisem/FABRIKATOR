@@ -36,3 +36,11 @@
 - Alt ajan yalnız değişiklik özetini ve test sonuçlarını döner; commit/push yapmaz. Ana oturum `git diff` ile farkı topluca inceler, son kararı verir ve commit eder.
 - Tek satırlık işler için alt ajan açma; doğrudan yap.
 - Kayıt (save) şeması, satın alma ve yayın/build kararları her zaman ana oturumda kalır; alt ajana devredilmez.
+
+## Opus yönetici / Sonnet uygulayıcı çalışma düzeni (kalıcı)
+
+- Opus ana beyin, mimar ve yöneticidir: mimariyi, ekonomik modeli (sabitler, fiyat eğrileri, değişmezler) ve görev dağılımını belirler; rutin kodlama ve uzun log incelemesiyle token harcamaz.
+- Sonnet (`uygulayici`) mümkün olan bütün uygulama işlerini yapar: kod, arayüz, test, simülasyon, hata düzeltme. Sonuçları kısa ve kanıta dayalı raporlar (değişen dosyalar, komutlar, geçen/kalan sayıları).
+- Paralel ajanlara ayrık dosya kümeleri verilir; ortak dosyanın tek sahibi olur.
+- Opus bütünleşik farkı (`git diff`) inceler, sorunları listeler; düzeltmeleri Sonnet yapar; son doğrulama, commit, PR ve merge Opus'tadır.
+- Kritik ekonomi, kayıt şeması, güvenlik ve satın alma kararları yukarıdaki kurallara göre ana oturumda kalır.
