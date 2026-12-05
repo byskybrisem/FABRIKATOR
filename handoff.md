@@ -21,8 +21,8 @@ Tamamlanan:
 - [x] Görseller: 150 ağ ürün görseli (`assets/products/net`), katalog prefabları, parsel/atölye bandında çalışan hattın ürünü.
 - [x] Denge: 8 ağ stratejisi × 10.000 tohum, açık arama, 180 günlük ilerleme. İlerleme kuralı: kol deneyimi + hat deneyimi + artan hat bedeli.
 - [x] Danışman: boştaki hat ve satışa hazır nihai ağ ürünü adımları; Maestro akışı ağ ekranlarını gezer.
-Süren / kalan:
-- [ ] PR #36 açık → CI (FABRIKATOR Mobile + iOS 3D Scene Maestro) bekleniyor → yeşilse main'e birleştirme.
+Süren / kalan: yok (aşama tamamlandı).
+- [x] PR #36 main'e birleştirildi (35bd71d): FABRIKATOR Mobile ve iOS 3D Scene (Release simülatör + Maestro ağ ekranları) yeşil.
 
 ## Önemli kararlar
 - Çalışan sistemler yeniden yazılmadı: atölye hattı (chair/table/shelf) ve 7 sanayi fabrikasının kendi hattı aynen durur. Ağ bunların üstüne kuruldu; depolar adaptörle ortak (board/kit = atölye malzeme deposu, sanayi ürünleri = fabrika stoğu, diğerleri = ağ deposu).
@@ -50,4 +50,4 @@ Süren / kalan:
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Dal `claude/fabrikator-production-expansion-mntkde`. PR açıldıysa CI sonucunu PR olaylarından izle; yeşilse main'e birleştir. Sonra: geç oyun para yutağı ve otomasyon kuralları (`planJob`/`bestLine` üstüne).
+Gelişmiş üretim sistemi main'de. Sonraki adaylar: geç oyun para yutağı (180. gün atıl nakit ~210–250 mn TL), otomasyon kuralları (`planJob`/`bestLine` üstüne "stok X altına düşünce kuyruğa al"), fiziksel iPhone'da yeni ekranların akıcılık/bellek ölçümü.
