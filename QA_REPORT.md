@@ -89,3 +89,10 @@ Doğrulanamayan: fiziksel iPhone'da çizim, pil tüketimi ve ısınma; imzalı A
 - `npm test` 216/216, `tsc`, `eslint`, `expo-doctor` 20/20, `expo export` (iOS+Android) ve `expo prebuild` (iOS+Android; Info.plist/Manifest'te AdMob, ATT, SKAdNetwork) geçti. `npm run test:balance` ekonomi değişmezi (`varlık − borç = özkaynak`) `grants` ile korunuyor.
 - Mantık Node testleriyle doğrulandı: ödül defteri/idempotency, günlük/reklam sınırları, JWS zinciri (üretilmiş test zinciri + gerçek Apple Root G3 parmak izi), satın alma akış sırası, reklam kapısı, analitik KPI, bildirim zamanlama.
 - Cihazda/simülatörde DOĞRULANMADI: StoreKit/Play, AdMob, bildirimler, mağaza ve lüks görünümün görseli. Bkz. `docs/monetization/SANDBOX_TEST_PLAN.md`.
+
+## Firebase analitiği ve yönetim paneli (5 Aralık 2026)
+
+- Kod: lint ve TypeScript temiz, Node 292/292, mevcut denge simülasyonu başarılı. Expo install check başarılı. Expo Doctor, Cloud vekili kullanıldığında 20/20.
+- Paket: iOS ve Android Expo/Hermes JS export başarılı. Firebase ayarlı izole iOS prebuild; AppDelegate başlangıcı, IDFA’sız Analytics, plist referansı ve uygulama gizlilik manifesti doğrulandı. Android yerel bağımlılık çözümlemesinde Firebase modülleri bağlanmadı.
+- Panel: Node erişim ve rapor testleri ile Chromium 1440×900 ve 375×812 giriş/filtre/çıkış doğrulaması başarılı.
+- Açık doğrulamalar: gerçek rapor sağlayıcıları, yapılandırılmış iOS cihaz/simülatör, dSYM, imzalı arşivdeki manifestler. Kurulum [HANDOFF.md](HANDOFF.md) dosyasında.

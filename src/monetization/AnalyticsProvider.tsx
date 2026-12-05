@@ -2,16 +2,39 @@
 // SessionProvider İÇİNDE kurulmalıdır (useAtolye). Çocukları her zaman çizer; analitik
 // hatası oyunu etkilemez. Ayrı SQLite dosyası kullanır: oyun kaydı kilidiyle çakışmaz,
 // "Yeni oyuna başla" analitik sayaçlarını silmez.
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { openDatabaseAsync } from "expo-sqlite";
 import { useAtolye } from "../session";
-import { attachAnalytics, detachAnalytics, flushAnalytics, track } from "./analytics";
+import { attachAnalytics, detachAnalytics, flushAnalytics, observeAnalytics, track } from "./analytics";
+
+import { firebaseEvent, forwardMonetization, telemetryAvailable } from "./analytics/firebase";
+import { committedFacts, reachedMilestones } from "./analytics/gameplay";
+import { usePrefs } from "../prefs";
 
 export const ANALYTICS_DB = "fabrikator-analytics.db";
 
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
-  const { g, events } = useAtolye();
+  const { g, events, log } = useAtolye();
+  const { prefs } = usePrefs();
+  const previous = useRef({ g, founded: prefs.founded, sharing: prefs.shareTelemetry });
+
+  useEffect(() => observeAnalytics(forwardMonetization), []);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = { g, founded: prefs.founded, sharing: prefs.shareTelemetry };
+    if (!telemetryAvailable || !before.sharing || !prefs.shareTelemetry) return;
+    if (prefs.founded && !before.founded) firebaseEvent("company_founded");
+    if (g.rev <= before.g.rev) return;
+    const committed = log.filter((row) => row.revision > before.g.rev && row.revision <= g.rev).reverse();
+    if (committed.some((row) => row.kind === "opening")) return;
+    for (const row of committed) {
+      const { action, cash } = committedFacts(row);
+      if (action) firebaseEvent(action);
+      if (cash) firebaseEvent(cash.direction, cash.params);
+    }
+    for (const milestone of reachedMilestones(before.g, g)) firebaseEvent(milestone);
+  }, [g, log, prefs.founded, prefs.shareTelemetry]);
 
   // Veritabanı + açılış olayları (soğuk açılışta bir kez).
   useEffect(() => {

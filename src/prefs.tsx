@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AccessibilityInfo } from "react-native";
 import Storage from "expo-sqlite/kv-store";
+import { setTelemetryConsent } from "./monetization/analytics/firebase";
 import { parsePrefs, type Prefs } from "./prefsModel";
 
 const KEY = "ui.prefs.v1";
@@ -26,6 +27,7 @@ const PrefsContext = createContext<Ctx | null>(null);
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(load);
   const [systemReduce, setSystemReduce] = useState(false);
+  useEffect(() => setTelemetryConsent(prefs.shareTelemetry), [prefs.shareTelemetry]);
   useEffect(() => {
     let alive = true;
     AccessibilityInfo.isReduceMotionEnabled()

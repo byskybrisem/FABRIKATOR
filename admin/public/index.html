@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oyun analitiği · FABRİKATÖR</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="mark" aria-hidden="true">F</span> FABRİKATÖR</div>
+    <nav aria-label="Panel bölümleri">
+      <a href="#genel" aria-current="location">Genel bakış</a>
+      <a href="#oyuncular">Oyuncular</a>
+      <a href="#gelir">Gelir ve reklamlar</a>
+      <a href="#ekonomi">Oyun ekonomisi</a>
+      <a href="#hatalar">Hata raporları</a>
+      <a href="#kaynaklar">Veri kaynakları</a>
+    </nav>
+    <button class="quiet logout" id="logout" type="button">Oturumu kapat</button>
+  </aside>
+  <main id="genel">
+    <header class="heading">
+      <div>
+        <p class="eyebrow">Geliştirici konsolu</p>
+        <h1>Oyun analitiği</h1>
+      </div>
+      <span class="platform">iOS</span>
+    </header>
+    <form class="filters" id="filters">
+      <label>Başlangıç <input name="start" type="date" required></label>
+      <label>Bitiş <input name="end" type="date" required></label>
+      <label>Sürüm <input name="version" list="versions" placeholder="Tüm sürümler" maxlength="25" inputmode="decimal" pattern="[0-9]+(\.[0-9]+){0,4}"></label>
+      <datalist id="versions"></datalist>
+      <button class="primary" type="submit">Uygula</button>
+    </form>
+    <p id="request-status" class="status" role="status"></p>
+    <div id="reports">
+      <div class="stats" id="summary"></div>
+
+      <section id="oyuncular" aria-labelledby="players-heading">
+        <div class="section-heading"><h2 id="players-heading">Oyuncular</h2><span>Firebase Analytics</span></div>
+        <div class="pair main-pair">
+          <article class="panel">
+            <h3>Günlük oyuncu hareketi</h3>
+            <div class="chart-key"><span>Aktif oyuncular</span><span>Yeni oyuncular</span></div>
+            <div id="chart" class="chart"></div>
+            <div id="daily-table"></div>
+          </article>
+          <article class="panel"><h3>Oyuncu bağlılığı</h3><div id="retention"></div></article>
+        </div>
+        <article class="panel"><h3>İlk oyun adımları</h3><div id="onboarding"></div></article>
+      </section>
+
+      <section id="gelir" aria-labelledby="revenue-heading">
+        <div class="section-heading"><h2 id="revenue-heading">Gelir ve reklamlar</h2></div>
+        <div class="pair">
+          <article class="panel"><h3>Reklam performansı</h3><div id="ads"></div></article>
+          <article class="panel"><h3>Satın alma performansı</h3><div id="purchases"></div></article>
+        </div>
+        <article class="panel"><h3>App Store satış raporları</h3><div id="apple"></div></article>
+      </section>
+
+      <section id="ekonomi" aria-labelledby="economy-heading">
+        <div class="section-heading"><h2 id="economy-heading">Oyun ekonomisi</h2><span>Sanal TL</span></div>
+        <div class="pair">
+          <article class="panel"><h3>Fabrika ve üretim</h3><div id="actions"></div></article>
+          <article class="panel"><h3>Kasa hareketleri</h3><div id="cash"></div></article>
+        </div>
+      </section>
+
+      <section id="hatalar" aria-labelledby="crashes-heading">
+        <div class="section-heading"><h2 id="crashes-heading">Hata raporları</h2><span>Firebase Crashlytics</span></div>
+        <article class="panel"><div id="crashes"></div></article>
+      </section>
+      <section id="kaynaklar" aria-labelledby="sources-heading">
+        <div class="section-heading"><h2 id="sources-heading">Veri kaynakları</h2></div>
+        <div class="sources" id="sources"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

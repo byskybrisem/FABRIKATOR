@@ -12,3 +12,9 @@ qa/ios-scene/
 # Blender GLB çıktıları yeniden üretilebilir (scripts/blender/build.py); çalışma zamanı FBM1 paketlerini (src/engine/models/data) kullanır.
 assets/3d/glb/
 scripts/blender/**/__pycache__/
+
+# Firebase native configuration and private dashboard credentials
+GoogleService-Info*.plist
+/admin/.env*
+!/admin/.env.example
+/admin/secrets/

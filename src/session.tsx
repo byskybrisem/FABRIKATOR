@@ -17,6 +17,7 @@ import { progress, snapshot } from "./game/factoryState";
 import { color } from "./design/tokens";
 import { t } from "./i18n";
 import { safeReason } from "./safeReason";
+import { reportCriticalIssue } from "./monetization/analytics/firebase";
 import { buildInfoText } from "./buildInfo";
 
 /** İşlem sonucu: arayüz başarı/başarısızlık geri bildirimini buna göre gösterir. */
@@ -64,7 +65,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [error, setError] = useState(""),
     [reason, setReason] = useState("");
   /** Kayıt açılamadığında gerçek nedeni (aşama + ileti) saklar ve konsola yazar; hata gizlenmez. */
-  const fail = (stage: string, e: unknown) => {
+  const fail = (stage: "açılış" | "veritabanı" | "devam" | "işlem sonrası", e: unknown) => {
+    reportCriticalIssue(({
+      açılış: "save_open",
+      veritabanı: "save_database",
+      devam: "save_resume",
+      "işlem sonrası": "save_after_command",
+    } as const)[stage]);
     const why = safeReason(stage, e);
     console.error("[fabrikator] kayıt açılamadı —", why);
     setReason(why);

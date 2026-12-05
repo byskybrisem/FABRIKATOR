@@ -19,6 +19,7 @@ import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
 import { buildInfoText } from "../src/buildInfo";
 import { useAds } from "../src/monetization/contracts";
+import { telemetryAvailable } from "../src/monetization/analytics/firebase";
 import { adText } from "../src/monetization/ads/strings";
 
 /** Seviye değişince yeni ayarla örnek ses (karıştırıcı bir sonraki karede güncellenir). */
@@ -138,6 +139,11 @@ export default function Settings() {
         <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
         <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
         <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Oyun sayaçların yalnız bu cihazda tutulur; neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
+        {telemetryAvailable ? (
+          <ToggleRow icon="shield" label="Analitik ve hata raporlarını paylaş"
+            hint="Google Firebase; oyun etkileşimlerini, oturumları ve teknik hata bilgilerini işler. İsteğe bağlıdır."
+            value={prefs.shareTelemetry} onChange={(v) => update({ shareTelemetry: v })} />
+        ) : null}
         {ads.privacyOptionsRequired ? (
           <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
         ) : null}

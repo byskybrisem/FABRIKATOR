@@ -15,3 +15,7 @@
 Kalan (bu aşamanın dışında): gerçek ödeme ve geri yükleme, ikinci dil sözlükleri, fiziksel iPhone'da görsel/hız/pil ölçümü, imzalı App Store derlemesi (Apple hesabı ve imza girdileri gerekir).
 
 Doğrulama kanıtları: `QA_REPORT.md`.
+
+## Analitik ve geliştirici paneli (5 Aralık 2026)
+
+`feat/game-analytics-admin` dalında, mevcut StoreKit/AdMob ve yerel analitiğe isteğe bağlı iOS Firebase ölçümü eklendi. Tek panel GA4, Crashlytics, AdMob ve ASC raporlarını ayrı bağlantılardan okur. Kurulum ve doğrulama durumu [HANDOFF.md](HANDOFF.md) dosyasında. Gönderilmiş App Store yapısına veya devam eden derlemelere işlem yapılmadı.

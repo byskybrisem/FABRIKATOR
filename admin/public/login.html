@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş · FABRİKATÖR</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/login.js" defer></script>
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand"><span class="mark" aria-hidden="true">F</span> FABRİKATÖR</div>
+    <h1>Yönetim paneli</h1>
+    <form id="login-form" method="post" action="/api/login" autocomplete="on">
+      <label for="password">Yönetici şifresi</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+      <button class="primary" type="submit">Giriş yap</button>
+      <p id="login-result" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>

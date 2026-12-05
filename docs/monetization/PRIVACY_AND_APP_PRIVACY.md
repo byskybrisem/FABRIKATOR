@@ -2,6 +2,12 @@
 
 **Durum: taslak / kaynaklar kısmen doğrulanmış.** Tarih: 3 Aralık 2026. Bu belge hukuki danışmanlık değildir; yayıncı olarak beyanların doğruluğunu **siz** onaylarsınız (**Sizden onay gerekir**). Eski cevap "Veri toplanmıyor (Data Not Collected)" (`STORE_CHECKLIST.md` §1) Google AdMob eklendiği için **artık geçerli değildir**.
 
+## Firebase içeren sonraki iOS sürümü
+
+Yapılandırma dosyası verilen derlemede Google Firebase varsayılan kapalı başlar. Oyuncu Ayarlar’dan isteğe bağlı olarak Analytics ve Crashlytics’i birlikte açabilir. Analytics: uygulama örneği tanımlayıcısı, ürün etkileşimi, oturum, reklam/satın alma etkileşimi ve sanal ekonomi. Crashlytics: çökme ve diğer tanılamalar, SDK kurulum ve oturum bilgileri. Analitik kimliğine reklam kimliği ya da uygulama tarafından atanan kullanıcı kimliği eklenmez. Önceki izinli veriler için silme talebi destek üzerinden ele alınır.
+
+Yeni sürüm için App Privacy’de Identifiers, Product Interaction, Advertising Data, Purchase History, Crash Data ve Other Diagnostic Data başlıklarını arşiv ve servis yapılandırmasıyla karşılaştırın. Yaklaşık konum dahil SDK’nın otomatik ölçümlerini ve bağlılık durumunu [Firebase iOS veri açıklamaları](https://firebase.google.com/docs/ios/app-store-data-collection) ve [Apple App Privacy](https://developer.apple.com/app-store/app-privacy-details/) ile denetleyin. Aşağıdaki AdMob tablosu yeni Firebase kapsamını içermez. Analytics ile AdMob raporları panel sunucusunda ayrı ayrı okunur. Firebase–AdMob kimlik paylaşımı/bağlama açılmasına gerek yoktur.
+
 ## 1. Resmî tanımlar (Apple)
 
 [Apple App Privacy ayrıntıları](https://developer.apple.com/app-store/app-privacy-details/) sayfasından:
@@ -20,7 +26,7 @@
 | Satın alma kaydı (`reward_ledger`: işlem kimliği, ürün/ödül kimliği, tutar, tarih) | Yalnız cihazda; geliştiriciye gitmez | `src/store.ts` (dal `claude/fabrikator-monetization-x2vjqi`) |
 | Ödemeyi Apple (App Store) işler | Kart/ödeme bilgisini geliştirici görmez | Apple |
 | Günlük sayaçlar (giriş serisi, reklam sayısı, görev) | Yalnız cihazda (`rewards`) | `src/monetization/rewards.ts` |
-| Analitik (`track`) | Şu an **boş işlev** (`analytics.ts`); üçüncü taraf analitik SDK'sı yok | `src/monetization/analytics.ts`, `package.json` |
+| Analitik (`track`) | Yerel sayaçlar ve yapılandırılmış iOS derlemesinde isteğe bağlı Firebase ölçümü (`analytics.ts`) | `src/monetization/analytics.ts`, `package.json` |
 | Google Mobile Ads SDK (`react-native-google-mobile-ads`) + UMP | Cihaz→Google: reklam isteği, reklam kimliği (izinle), IP, etkileşim, tanılama | Google belgeleri, §3 |
 | `expo-notifications` | Yalnız yerel bildirim varsayımı; uzak (push) belirteci alınıyorsa ayrıca bildirilmeli → **doğrulanmadı** (kod bu görevde incelenmedi) | `package.json`, `app.json` |
 

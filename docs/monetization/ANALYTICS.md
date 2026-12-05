@@ -1,10 +1,10 @@
 # FABRİKATÖR gizlilik uyumlu analitik
 
-Durum: cihaz içi sayaç altyapısı hazır; ağ gönderimi yok, hiçbir servis açık değil.
+Cihaz içi sayaçlar aşağıdaki sözleşmeyle çalışır. Yapılandırılmış iOS derlemelerinde, Ayarlar’da açık onay verilirse ayrı Firebase ölçümü çalışır. GA4, Crashlytics, AdMob ve Apple raporları için [panel ve kurulum rehberi](../../admin/README.md) geçerlidir.
 
 ## 1. Tasarım kararı
 
-**Karar:** Analitik yalnızca cihaz içinde, toplu sayaç olarak tutulur. Hiçbir ağ çağrısı yapılmaz. Gerçek pazarlama ve gelir ölçümü Apple ve Google'ın resmi raporlarından okunur. Cihaz içi sayaç bu raporların göstermediği ya da gecikmeli gösterdiği oyun içi davranışı tamamlar.
+**Yerel sayaçlar:** Cihaz içinde toplu sayaç olarak tutulur. Firebase, canlı olayların sınırlı bir alt kümesini yalnız izinli oturumlarda ayrıca ölçer. Yerel sayaçlar Google’a aktarılmaz ve tarihsel geri doldurma yapılmaz.
 
 | Karar | Gerekçe |
 |---|---|
@@ -16,9 +16,9 @@ Durum: cihaz içi sayaç altyapısı hazır; ağ gönderimi yok, hiçbir servis 
 | Ücretli analitik servisi açılmadı | Onaysız ücretli servis açmama kuralı. Bu pakette SDK, anahtar ve ağ çağrısı yok. |
 | Ayrı dosya `fabrikator-analytics.db` | Oyun kaydının `BEGIN IMMEDIATE` kilidiyle çakışmaz; "Yeni oyuna başla" analitik sayaçlarını silmez; analitik hatası oyun kaydına dokunamaz. |
 
-### Sink sınırı (ileride)
+### Yerel sayaç aktarım sınırı
 
-`AnalyticsSink.send({ rows, schema: 1 })` yalnızca toplu satırları taşır. Bir sink eklenirse: açık rıza ekranı, ayarlarda kapatma, PRIVACY.md ve mağaza gizlilik beyanının güncellenmesi, ücretli servisse ayrı onay gerekir. Reklam SDK'sı (AdMob) kendi başına reklam kimliği ve izleme izni (ATT) gerektirebilir; bu ayrı bir gizlilik incelemesidir ve bu paketin kapsamında değildir.
+`AnalyticsSink.send({ rows, schema: 1 })` yalnızca toplu satırları taşır. Firebase yerel SQLite partilerini okumaz. Kendi ölçümü için Ayarlar’daki açık onayı kullanır. Reklam SDK'sı (AdMob) kendi başına reklam kimliği ve izleme izni (ATT) gerektirebilir; bu ayrı bir gizlilik incelemesidir ve bu paketin kapsamında değildir.
 
 ## 2. KPI kaynak tablosu
 

@@ -55,4 +55,37 @@ function readStamp() {
   }
 }
 
-export default ({ config }) => withBuildInfo(withAdMobIds(config));
+export function withFirebaseTelemetry(config, env = process.env) {
+  const file = env.FABRIKATOR_FIREBASE_IOS_PLIST?.trim();
+  if (!file) return config;
+  const iOS = config.ios ?? {};
+  const privacy = iOS.privacyManifests ?? {};
+  // First-party Firebase event payload. Third-party frameworks carry their own disclosures.
+  const analyticsTypes = ["ProductInteraction", "AdvertisingData", "PurchaseHistory", "OtherUsageData"]
+    .map((type) => ({
+      NSPrivacyCollectedDataType: "NSPrivacyCollectedDataType" + type,
+      NSPrivacyCollectedDataTypeLinked: true,
+      NSPrivacyCollectedDataTypeTracking: false,
+      NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAnalytics"],
+    }));
+  return {
+    ...config,
+    ios: {
+      ...iOS,
+      googleServicesFile: file,
+      privacyManifests: {
+        ...privacy,
+        NSPrivacyCollectedDataTypes: [...(privacy.NSPrivacyCollectedDataTypes ?? []), ...analyticsTypes],
+      },
+    },
+    extra: { ...config.extra, gameTelemetry: true },
+    plugins: [
+      ...(config.plugins ?? []),
+      ["expo-build-properties", { ios: { useFrameworks: "dynamic" } }],
+      "./plugins/with-firebase-ios.cjs",
+      ["@react-native-firebase/analytics", { ios: { withoutAdIdSupport: true } }],
+    ],
+  };
+}
+
+export default ({ config }) => withFirebaseTelemetry(withBuildInfo(withAdMobIds(config)));
