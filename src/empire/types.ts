@@ -318,3 +318,31 @@ export type CorpArg = {
   mega?: MegaId;
   prestige?: PrestigeId;
 };
+
+/** 3B sahne ve arayüz için salt okunur kurumsal görünüm (view.ts `empireView`). Eksik/bozuk kayıtta boş. */
+export type EmpireView = {
+  on: boolean;
+  tier: number;
+  facilities: {
+    branch: Branch;
+    hat: number;
+    makine: number;
+    robot: number;
+    kalite: number;
+    paket: number;
+    iklim: number;
+    depo: number;
+    lojistik: number;
+    closed: boolean;
+    /** Son dönem kullanım oranı 0..1. */
+    util: number;
+  }[];
+  parcels: { id: string; region: RegionId; use: ParcelUse | ""; lv: number; branch: Branch | "" }[];
+  fleet: Record<VehicleId, number>;
+  energy: { gunes: number; ruzgar: number; depolama: number; santral: number };
+  hq: number;
+  megas: { id: MegaId; ph: number }[];
+  prestige: PrestigeId[];
+  /** Süren yapımlar (sahnede iskele/vinç). */
+  builds: { kind: Build["kind"]; key: string }[];
+};
