@@ -22,6 +22,18 @@ export const MODULE_INFO: Record<ModuleId, { name: string; effect: string }> = {
 const MODULE_COST = [25, 50, 100];
 /** Hat seviyesi bedeli: makine fiyatının yüzdesi (seviye 2, 3). */
 const TIER_COST = [0, 0, 150, 300];
+/**
+ * İlerleme: bir kolda ilk ağ hattı, sanayi fabrikasına ek olarak bu kadar toplam üretim
+ * deneyimi (bütün hatlarda tamamlanan parti) ister. Kollar sırayla açılır; ücretsiz oyuncu
+ * bütün kollara yaklaşık 3–6 ayda ulaşır (qa/progression.json).
+ */
+export const BRANCH_EXP: Record<Branch, number> = {
+  furniture: 0, textile: 600, plastics: 2_000, food: 4_500, metal: 9_000, building: 18_000, electronics: 32_000, automotive: 55_000,
+};
+/** Hat seviyesi için o hatta tamamlanmış parti (makine öğrenme eğrisi): seviye 2, 3. */
+export const TIER_RUNS = [0, 0, 120, 400];
+/** Aynı koldaki her ek hat makine fiyatını bu yüzde kadar artırır (1. hat %100, 6. hat %400). */
+export const LINE_STEP = 60;
 export const MAX_MODULE = 3;
 export const MAX_TIER = 3;
 export const MAX_LINES_PER_BRANCH = 6;
@@ -165,6 +177,34 @@ export const jobEnergy = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lo
 export const jobLabor = (r: Recipe, lots: number) => r.labor * lots;
 /** Bakım bedeli: aşınma × makine enerjisi; bakım sistemi seviye başına %20 indirir. */
 export const serviceCost = (l: Line) => Math.round((l.wear * machines[l.machine].power * 2 * (5 - l.mods.care)) / 5);
+/** Üretim deneyimi: bütün hatlarda tamamlanan parti sayısı (azalmaz; hat satılamaz). */
+export const experience = (n: Net) => n.lines.reduce((s, l) => s + l.runs, 0);
+/** Bu koldaki sıradaki hattın bedeli. */
+export const linePrice = (n: Net, machine: string) =>
+  Math.round((machines[machine].price * (100 + LINE_STEP * branchLines(n, machines[machine].branch).length)) / 100);
+/** Kol ağ üretimine açık mı: fabrika (mobilya hariç) ve deneyim eşiği. */
+export const branchOpen = (g: Game, b: Branch) => branchOwned(g, b) && experience(netOf(g)) >= BRANCH_EXP[b];
+/** Kol kilidinin nedeni; açıksa "". */
+export function branchBlock(g: Game, b: Branch): string {
+  if (!branchOwned(g, b)) return branchNames[b] + " fabrikasını önce sanayi bölgesinden alın.";
+  const have = experience(netOf(g));
+  if (have < BRANCH_EXP[b]) return branchNames[b] + " hatları için " + BRANCH_EXP[b] + " parti üretim deneyimi gerekir (şu an " + have + ").";
+  return "";
+}
+/** Hat kurma engeli; yoksa "". Motor (`lineBuy`), arayüz ve denge botları aynı kuralı kullanır. */
+export function lineBuyBlock(g: Game, machine: string): string {
+  const m = machines[machine];
+  if (!m) return "Makine seçin.";
+  const n = netOf(g);
+  const b = branchBlock(g, m.branch);
+  if (b) return b;
+  if (branchLines(n, m.branch).length >= MAX_LINES_PER_BRANCH || n.lines.length >= MAX_LINES) return "Bu fabrikada yeni hat için yer yok.";
+  if (g.cash < linePrice(n, machine)) return "Makine yatırımı için kasa yetersiz.";
+  return "";
+}
+/** Hat seviyesi engeli (deneyim); yoksa "". Kasa ayrıca denetlenir. */
+export const tierBlock = (l: Line) =>
+  l.tier >= MAX_TIER ? "Hat en yüksek seviyede." : l.runs < TIER_RUNS[l.tier + 1] ? "Seviye " + (l.tier + 1) + " için bu hatta " + TIER_RUNS[l.tier + 1] + " parti deneyimi gerekir (şu an " + l.runs + ")." : "";
 export const tierCost = (l: Line) => (l.tier >= MAX_TIER ? 0 : Math.round((machines[l.machine].price * TIER_COST[l.tier + 1]) / 100));
 export const moduleCost = (l: Line, m: ModuleId) =>
   l.mods[m] >= MAX_MODULE ? 0 : Math.round((machines[l.machine].price * MODULE_COST[l.mods[m]]) / 100);
@@ -298,7 +338,8 @@ export function netMarket(g: Game, id: string, today: number) {
 // ── Tedarik ──────────────────────────────────────────────────────────────────
 
 /** Ara mamulün tedarik baz fiyatı: kendi üretim maliyetinin ve satış fiyatının belirgin üstünde. */
-export const partBase = (it: Item) => Math.max(Math.ceil((it.ref * 125) / 100), Math.ceil((it.price * 112) / 100));
+/** Ara mamul tedarik tabanı: kendi maliyetinin ve satış fiyatının üstünde (tedarik malı kalite 70: al-sat zarar). */
+export const partBase = (it: Item) => Math.max(Math.ceil((it.ref * 115) / 100), Math.ceil((it.price * 105) / 100));
 export function supplyQuote(id: string, supplier: SupplierId, qty: number) {
   const it = items[id],
     s = SUPPLIERS[supplier];
@@ -404,6 +445,8 @@ export function itemStatus(g: Game, id: string, now: number): { status: ItemStat
   const m = machines[r.machine];
   if (!branchOwned(g, m.branch))
     return { status: "locked", reason: branchNames[m.branch] + " fabrikası gerekli.", fix: { label: "Sanayi bölgesi", route: ROUTE.industry } };
+  const own0 = netOf(g).lines.some((l) => l.machine === r.machine);
+  if (!own0 && !branchOpen(g, m.branch)) return { status: "locked", reason: branchBlock(g, m.branch), fix: { label: "Hatları gör", route: ROUTE.lines } };
   const own = netOf(g).lines.filter((l) => l.machine === r.machine);
   if (!own.length) return { status: "noLine", reason: m.name + " hattı kurun.", fix: { label: "Hat kur", route: ROUTE.lines } };
   if (!own.some((l) => l.tier >= r.tier))
@@ -519,12 +562,11 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
       return;
     case "lineBuy": {
       const m = machines[a.machine ?? ""];
-      need(m, "Makine seçin.");
-      need(branchOwned(g, m.branch), branchNames[m.branch] + " fabrikasını önce sanayi bölgesinden alın.");
-      need(branchLines(n, m.branch).length < MAX_LINES_PER_BRANCH && n.lines.length < MAX_LINES, "Bu fabrikada yeni hat için yer yok.");
-      need(g.cash >= m.price, "Makine yatırımı için kasa yetersiz.");
-      g.cash -= m.price;
-      g.investment += m.price;
+      const block = lineBuyBlock(g, a.machine ?? "");
+      need(!block, block);
+      const price = linePrice(n, m.id);
+      g.cash -= price;
+      g.investment += price;
       n.seq++;
       n.lines.push({ id: "L" + n.seq, machine: m.id, tier: 1, mods: noMods(), wear: 0, frac: 0, runs: 0, item: "", jobs: [] });
       return;
@@ -532,6 +574,7 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
     case "lineUpgrade": {
       const l = findLine(g, a.line);
       need(!l.jobs.length, "Geliştirme için hattın kuyruğu boş olmalı.");
+      if (a.module === "tier") need(!tierBlock(l), tierBlock(l));
       const cost = a.module === "tier" ? tierCost(l) : a.module && Object.hasOwn(MODULE_INFO, a.module) ? moduleCost(l, a.module) : 0;
       need(cost > 0, "Bu geliştirme yapılamıyor.");
       need(g.cash >= cost, "Geliştirme için kasa yetersiz.");
@@ -748,6 +791,9 @@ export function branchSummary(g: Game) {
     branch: b,
     name: branchNames[b],
     owned: branchOwned(g, b),
+    open: branchOpen(g, b),
+    block: branchBlock(g, b),
+    exp: BRANCH_EXP[b],
     lines: branchLines(n, b).length,
     machines: machineIds.filter((m) => machines[m].branch === b),
   }));

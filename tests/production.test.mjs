@@ -46,6 +46,9 @@ import {
   serviceCost,
   shiftOffline,
   supplyQuote,
+  BRANCH_EXP,
+  linePrice,
+  TIER_RUNS,
 } from "../src/production/engine.ts";
 
 const T0 = 1_700_000_000_000;
@@ -107,12 +110,30 @@ function sim(born = T0) {
     if (s.g.sold < sectors[sector].unlockSales) s.g = { ...s.g, sold: sectors[sector].unlockSales };
     return s.run("plantBuy", { sector });
   };
+  /**
+   * Üretim deneyimi kısayolu: ilk hattın tamamlanmış parti sayacı (runs) gereken değere çıkarılır
+   * (ilerleme kuralı ayrı testte gerçek üretimle sınanır). Hat yoksa önce bir hızar hattı kurulur.
+   */
+  s.season = (exp) => {
+    if (!s.g.net.lines.length) s.buy("hizar");
+    const have = s.g.net.lines.reduce((n, l) => n + l.runs, 0);
+    if (have >= exp) return;
+    const [first, ...rest] = s.g.net.lines;
+    s.g = { ...s.g, net: { ...s.g.net, lines: [{ ...first, runs: first.runs + exp - have }, ...rest] } };
+  };
   s.buy = (machine) => {
-    s.fund(machines[machine].price);
+    const b = machines[machine].branch;
+    if (BRANCH_EXP[b] > 0) s.season(BRANCH_EXP[b]);
+    s.fund(linePrice(s.g.net, machine));
     s.run("lineBuy", { machine });
     return s.g.net.lines[s.g.net.lines.length - 1].id;
   };
   s.up = (line, module) => {
+    if (module === "tier") {
+      const l = s.g.net.lines.find((x) => x.id === line);
+      const need = TIER_RUNS[l.tier + 1] ?? 0;
+      if (l.runs < need) s.g = { ...s.g, net: { ...s.g.net, lines: s.g.net.lines.map((x) => (x.id === line ? { ...x, runs: need } : x)) } };
+    }
     s.fund(4 * machines[s.g.net.lines.find((l) => l.id === line).machine].price);
     return s.run("lineUpgrade", { line, module });
   };
@@ -1169,13 +1190,12 @@ test("kayıt: ağ durumu save → read sonrası birebir aynı (hatlar, kuyruk, t
     check(read(d), cmd);
   };
   step("lineBuy", { machine: "hizar" });
-  step("lineBuy", { machine: "hizar" });
+  step("lineUpgrade", { line: "L1", module: "quality" });
   step("supply", { item: "tomruk", supplier: "yerel", qty: 10 });
   step("supply", { item: "tutkal", supplier: "ithal", qty: 100 });
   step("lineQueue", { line: "L1", item: "ahsap-kaplama", qty: 2 }, 30_000);
   step("lineQueue", { line: "L1", item: "ahsap-kaplama", qty: 2 });
   step("lineCancel", { line: "L1" });
-  step("lineUpgrade", { line: "L2", module: "quality" });
   step("netSell", { item: "ahsap-kaplama", qty: 1 }, 5 * MIN);
   step("netTick", {}, 15 * MIN);
 });
@@ -1223,4 +1243,41 @@ test("kayıt: bozuk ağ kaydı gizlenmez (validate reddeder)", () => {
   bad((g) => (g.net.deliveries.push({ id: "X", item: "chair", qty: 1, cost: 1, at: 1, supplier: "yerel" })));
   assert.equal(itemIds.length > 100, true);
   assert.equal(rawIds.length, RAW.length);
+});
+
+test("ilerleme: kol deneyimi, hat seviyesi deneyimi ve artan hat bedeli", () => {
+  const s = sim();
+  // Kollar sırayla açılır; eşikler artan.
+  const order = ["furniture", "textile", "plastics", "food", "metal", "building", "electronics", "automotive"];
+  for (let i = 1; i < order.length; i++) assert.ok(BRANCH_EXP[order[i]] > BRANCH_EXP[order[i - 1]], order[i]);
+  // İmkânsız kilit yok: her makinede seviye-1 tarif var, hat deneyimi gerçek üretimle birikir.
+  for (const m of Object.keys(machines)) assert.ok(recipeIds.some((id) => items[id].recipe.machine === m && items[id].recipe.tier === 1), m);
+  // Deneyim gerçek üretimle (tamamlanan parti) artar.
+  const hizar = s.buy("hizar");
+  s.stock("tomruk", 40);
+  s.queue(hizar, "board", 2);
+  s.drain();
+  assert.equal(s.line(hizar).runs, 2);
+  // Fabrika alınmış olsa da deneyim eşiği altında tekstil hattı kurulamaz; kalem kilitli görünür.
+  s.unlock("textile");
+  s.fund(10_000_000);
+  s.fails("lineBuy", { machine: "iplik" }, /parti üretim deneyimi/);
+  const st = itemStatus(s.g, "pamuk-ipligi", s.t);
+  assert.equal(st.status, "locked");
+  assert.match(st.reason, /deneyim/);
+  s.season(BRANCH_EXP.textile);
+  assert.doesNotThrow(() => s.run("lineBuy", { machine: "iplik" }));
+  // Hat seviyesi o hattın deneyimini ister.
+  const fresh = s.g.net.lines.find((l) => l.machine === "iplik").id;
+  s.fund(machines.iplik.price * 4);
+  s.fails("lineUpgrade", { line: fresh, module: "tier" }, /parti deneyimi/);
+  // Aynı koldaki her ek hat daha pahalıdır; bedel yatırıma yazılır.
+  const p1 = linePrice(s.g.net, "hizar");
+  assert.equal(p1, Math.round((machines.hizar.price * 160) / 100));
+  const inv = s.g.investment;
+  s.fund(p1);
+  s.run("lineBuy", { machine: "hizar" });
+  assert.equal(s.g.investment - inv, p1);
+  assert.ok(linePrice(s.g.net, "hizar") > p1);
+  check(s.g);
 });

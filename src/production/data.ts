@@ -21,14 +21,14 @@ export const branchNames: Record<Branch, string> = {
  * İleri sektörler daha hızlı kazandırır ama makineleri ve zincirleri pahalıdır.
  */
 export const branchRate: Record<Branch, number> = {
-  furniture: 2200,
-  textile: 2500,
-  plastics: 2800,
-  food: 3100,
-  metal: 3500,
-  building: 3900,
-  electronics: 4600,
-  automotive: 5400,
+  furniture: 2900,
+  textile: 3200,
+  plastics: 3400,
+  food: 3600,
+  metal: 3900,
+  building: 4200,
+  electronics: 4800,
+  automotive: 5500,
 };
 
 /** [kimlik, ad, birim, kol, liste fiyatı TL, hacim, görsel ailesi, renk] */

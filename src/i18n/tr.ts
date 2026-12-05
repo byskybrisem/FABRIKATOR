@@ -330,6 +330,7 @@ export const tr = {
       usedByHint: (n: number) => n + " tarif",
     },
     lines: {
+      expLabel: "Üretim deneyimi",
       title: "Hatlar",
       overline: "Üretim ağı",
       lineCount: (n: number) => n + " hat",

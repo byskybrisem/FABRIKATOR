@@ -139,6 +139,928 @@
       }
     ]
   },
-  "elapsedSeconds": 10.2,
-  "maxRssKiB": 96832
+  "elapsedSeconds": 8.9,
+  "maxRssKiB": 384716,
+  "network": {
+    "seeds": 10000,
+    "seedRange": [
+      10001,
+      20000
+    ],
+    "strategyNames": [
+      "fast",
+      "slow",
+      "outsource",
+      "integrated",
+      "machine",
+      "expansion",
+      "orders",
+      "stock"
+    ],
+    "perStrategyPlayers": 1250,
+    "checkpointsDays": [
+      1,
+      2,
+      3
+    ],
+    "unit": "kuruş",
+    "capital": 15000000,
+    "schedule": {
+      "sessionsPerDay": 2,
+      "sessionMinutes": 20,
+      "decisionSeconds": [
+        15,
+        30
+      ],
+      "note": "checkpoints at real day ends; both overnight gaps exceed the 8 h offline cap"
+    },
+    "transitions": 8148863,
+    "rejectedCommands": {},
+    "invariants": "every decision: assets-debt===equity, validate(), cash>=0, no negative stock/qty (assert throws otherwise)",
+    "strategies": {
+      "fast": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 24624430,
+          "medianEquity": 24656513,
+          "minEquity": 23197298,
+          "maxEquity": 26043661,
+          "gainPerActiveMinute": 223814,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0355,
+          "averageUnitsSold": 392,
+          "averageCash": 16316667,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23474586,
+            "net": 2383856,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 36913054,
+          "medianEquity": 36948224,
+          "minEquity": 32915179,
+          "maxEquity": 39507358,
+          "gainPerActiveMinute": 254815,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.037,
+          "averageUnitsSold": 1026,
+          "averageCash": 10139004,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 47376869,
+            "net": 13069719,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 50320631,
+          "medianEquity": 50359514,
+          "minEquity": 45202852,
+          "maxEquity": 53881211,
+          "gainPerActiveMinute": 273839,
+          "activeMinutes": 129,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0376,
+          "averageUnitsSold": 1736,
+          "averageCash": 23547341,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 71535878,
+            "net": 26551265,
+            "plant": 0,
+            "order": 0
+          }
+        }
+      ],
+      "slow": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 24647726,
+          "medianEquity": 24688653,
+          "minEquity": 22975256,
+          "maxEquity": 25910471,
+          "gainPerActiveMinute": 224310,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0223,
+          "averageUnitsSold": 307,
+          "averageCash": 7295945,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23500410,
+            "net": 2606802,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 34972072,
+          "medianEquity": 34967560,
+          "minEquity": 32826131,
+          "maxEquity": 36830190,
+          "gainPerActiveMinute": 232357,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3.01,
+          "scrapRate": 0.0331,
+          "averageUnitsSold": 681,
+          "averageCash": 17580237,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 47676179,
+            "net": 9206338,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 46450149,
+          "medianEquity": 46477313,
+          "minEquity": 42387351,
+          "maxEquity": 49101301,
+          "gainPerActiveMinute": 243884,
+          "activeMinutes": 129,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0314,
+          "averageUnitsSold": 1055,
+          "averageCash": 11547090,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 71664083,
+            "net": 15810496,
+            "plant": 0,
+            "order": 0
+          }
+        }
+      ],
+      "outsource": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 24614742,
+          "medianEquity": 24658267,
+          "minEquity": 22811251,
+          "maxEquity": 25951756,
+          "gainPerActiveMinute": 223566,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0223,
+          "averageUnitsSold": 306,
+          "averageCash": 7157147,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23416185,
+            "net": 2606343,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 34947719,
+          "medianEquity": 34935108,
+          "minEquity": 32496014,
+          "maxEquity": 36964904,
+          "gainPerActiveMinute": 231846,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0331,
+          "averageUnitsSold": 680,
+          "averageCash": 17510360,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 47600647,
+            "net": 9222806,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 45061232,
+          "medianEquity": 45045875,
+          "minEquity": 41884155,
+          "maxEquity": 47627300,
+          "gainPerActiveMinute": 232949,
+          "activeMinutes": 129,
+          "averageArms": 1.06,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 4,
+          "scrapRate": 0.0329,
+          "averageUnitsSold": 1054,
+          "averageCash": 4998524,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 71721624,
+            "net": 15829102,
+            "plant": 0,
+            "order": 0
+          }
+        }
+      ],
+      "integrated": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 24767498,
+          "medianEquity": 24828490,
+          "minEquity": 23292449,
+          "maxEquity": 26231465,
+          "gainPerActiveMinute": 227153,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0341,
+          "averageUnitsSold": 371,
+          "averageCash": 16517386,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23480628,
+            "net": 1961700,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 36913984,
+          "medianEquity": 36936903,
+          "minEquity": 32637211,
+          "maxEquity": 39450346,
+          "gainPerActiveMinute": 254737,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0356,
+          "averageUnitsSold": 904,
+          "averageCash": 10685587,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 47508740,
+            "net": 10781500,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 49517543,
+          "medianEquity": 49539248,
+          "minEquity": 44966489,
+          "maxEquity": 52607103,
+          "gainPerActiveMinute": 267513,
+          "activeMinutes": 129,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0366,
+          "averageUnitsSold": 1449,
+          "averageCash": 23275090,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 71700375,
+            "net": 20677569,
+            "plant": 0,
+            "order": 0
+          }
+        }
+      ],
+      "machine": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 24767528,
+          "medianEquity": 24829453,
+          "minEquity": 23153720,
+          "maxEquity": 26136304,
+          "gainPerActiveMinute": 227189,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0341,
+          "averageUnitsSold": 371,
+          "averageCash": 16486635,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23477012,
+            "net": 1973564,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 36880212,
+          "medianEquity": 36907650,
+          "minEquity": 33878383,
+          "maxEquity": 39378500,
+          "gainPerActiveMinute": 254484,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0356,
+          "averageUnitsSold": 902,
+          "averageCash": 10629818,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 47429850,
+            "net": 10782130,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 49491628,
+          "medianEquity": 49495285,
+          "minEquity": 46543253,
+          "maxEquity": 52667041,
+          "gainPerActiveMinute": 267426,
+          "activeMinutes": 129,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0366,
+          "averageUnitsSold": 1448,
+          "averageCash": 23245912,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 71625054,
+            "net": 20684309,
+            "plant": 0,
+            "order": 0
+          }
+        }
+      ],
+      "expansion": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 26310169,
+          "medianEquity": 26380497,
+          "minEquity": 24641518,
+          "maxEquity": 27857704,
+          "gainPerActiveMinute": 263037,
+          "activeMinutes": 43,
+          "averageArms": 2.56,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0341,
+          "averageUnitsSold": 446,
+          "averageCash": 4332267,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23425909,
+            "net": 1967464,
+            "plant": 5554820,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 43246260,
+          "medianEquity": 43151741,
+          "minEquity": 37998822,
+          "maxEquity": 49470607,
+          "gainPerActiveMinute": 328603,
+          "activeMinutes": 85.9,
+          "averageArms": 3.47,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0354,
+          "averageUnitsSold": 1487,
+          "averageCash": 5750654,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 45446475,
+            "net": 7478452,
+            "plant": 33434944,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 68768960,
+          "medianEquity": 68735692,
+          "minEquity": 60026139,
+          "maxEquity": 78283530,
+          "gainPerActiveMinute": 416946,
+          "activeMinutes": 128.9,
+          "averageArms": 4.94,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.0359,
+          "averageUnitsSold": 3058,
+          "averageCash": 3640135,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 68075900,
+            "net": 13071461,
+            "plant": 88941120,
+            "order": 0
+          }
+        }
+      ],
+      "orders": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 25451747,
+          "medianEquity": 25431313,
+          "minEquity": 23264199,
+          "maxEquity": 27632104,
+          "gainPerActiveMinute": 243097,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 1.02,
+          "averageRecipesUnlocked": 3.04,
+          "scrapRate": 0.0348,
+          "averageUnitsSold": 433,
+          "averageCash": 17285285,
+          "averageOrdersDelivered": 6.11,
+          "averageRevenue": {
+            "chair": 23383840,
+            "net": 1489110,
+            "plant": 0,
+            "order": 2577568
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 38067611,
+          "medianEquity": 38067296,
+          "minEquity": 32902704,
+          "maxEquity": 41489390,
+          "gainPerActiveMinute": 268141,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0357,
+          "averageUnitsSold": 985,
+          "averageCash": 12386648,
+          "averageOrdersDelivered": 18.7,
+          "averageRevenue": {
+            "chair": 47173032,
+            "net": 8242205,
+            "plant": 0,
+            "order": 6698968
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 51098150,
+          "medianEquity": 51064162,
+          "minEquity": 46148036,
+          "maxEquity": 55758791,
+          "gainPerActiveMinute": 279791,
+          "activeMinutes": 129,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0365,
+          "averageUnitsSold": 1532,
+          "averageCash": 25426805,
+          "averageOrdersDelivered": 32.9,
+          "averageRevenue": {
+            "chair": 71167743,
+            "net": 15422068,
+            "plant": 0,
+            "order": 11519176
+          }
+        }
+      ],
+      "stock": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 24458020,
+          "medianEquity": 24494848,
+          "minEquity": 22819060,
+          "maxEquity": 25843071,
+          "gainPerActiveMinute": 219963,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 1,
+          "averageRecipesUnlocked": 3,
+          "scrapRate": 0.035,
+          "averageUnitsSold": 324,
+          "averageCash": 8410832,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23470843,
+            "net": 1055222,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 35383231,
+          "medianEquity": 35420839,
+          "minEquity": 32894289,
+          "maxEquity": 38292504,
+          "gainPerActiveMinute": 236966,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0375,
+          "averageUnitsSold": 924,
+          "averageCash": 3378145,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 46745062,
+            "net": 7361188,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 50193211,
+          "medianEquity": 50176893,
+          "minEquity": 46345166,
+          "maxEquity": 53626252,
+          "gainPerActiveMinute": 272765,
+          "activeMinutes": 129,
+          "averageArms": 1,
+          "averageLines": 2,
+          "averageRecipesUnlocked": 5,
+          "scrapRate": 0.0381,
+          "averageUnitsSold": 1662,
+          "averageCash": 17447307,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 70559644,
+            "net": 20766242,
+            "plant": 0,
+            "order": 0
+          }
+        }
+      ]
+    },
+    "control": {
+      "name": "workshop (chairs only, no network commands)",
+      "table": [
+        {
+          "day": 1,
+          "players": 1250,
+          "averageEquity": 23980481,
+          "medianEquity": 24052880,
+          "minEquity": 22190870,
+          "maxEquity": 25232630,
+          "gainPerActiveMinute": 208773,
+          "activeMinutes": 43,
+          "averageArms": 1,
+          "averageLines": 0,
+          "averageRecipesUnlocked": 0,
+          "scrapRate": 0,
+          "averageUnitsSold": 268,
+          "averageCash": 23069105,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 23507998,
+            "net": 0,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 2,
+          "players": 1250,
+          "averageEquity": 32932978,
+          "medianEquity": 32929495,
+          "minEquity": 30512420,
+          "maxEquity": 34625760,
+          "gainPerActiveMinute": 208532,
+          "activeMinutes": 86,
+          "averageArms": 1,
+          "averageLines": 0,
+          "averageRecipesUnlocked": 0,
+          "scrapRate": 0,
+          "averageUnitsSold": 544,
+          "averageCash": 32065738,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 47696722,
+            "net": 0,
+            "plant": 0,
+            "order": 0
+          }
+        },
+        {
+          "day": 3,
+          "players": 1250,
+          "averageEquity": 41864340,
+          "medianEquity": 41873563,
+          "minEquity": 38908420,
+          "maxEquity": 44125420,
+          "gainPerActiveMinute": 208269,
+          "activeMinutes": 129,
+          "averageArms": 1,
+          "averageLines": 0,
+          "averageRecipesUnlocked": 0,
+          "scrapRate": 0,
+          "averageUnitsSold": 821,
+          "averageCash": 40991052,
+          "averageOrdersDelivered": 0,
+          "averageRevenue": {
+            "chair": 71868481,
+            "net": 0,
+            "plant": 0,
+            "order": 0
+          }
+        }
+      ]
+    },
+    "dominance": [
+      {
+        "day": 1,
+        "best": "expansion",
+        "second": "orders",
+        "ratioEquity": 1.0337,
+        "ratioGain": 1.082,
+        "ranking": [
+          "expansion",
+          "orders",
+          "machine",
+          "integrated",
+          "slow",
+          "fast",
+          "outsource",
+          "stock"
+        ]
+      },
+      {
+        "day": 2,
+        "best": "expansion",
+        "second": "orders",
+        "ratioEquity": 1.136,
+        "ratioGain": 1.224,
+        "ranking": [
+          "expansion",
+          "orders",
+          "integrated",
+          "fast",
+          "machine",
+          "stock",
+          "slow",
+          "outsource"
+        ]
+      },
+      {
+        "day": 3,
+        "best": "expansion",
+        "second": "orders",
+        "ratioEquity": 1.3458,
+        "ratioGain": 1.49,
+        "ranking": [
+          "expansion",
+          "orders",
+          "fast",
+          "stock",
+          "integrated",
+          "machine",
+          "slow",
+          "outsource"
+        ]
+      }
+    ],
+    "exploits": [
+      {
+        "id": "a",
+        "title": "Her buyable+sellable urun icin al -> hemen sat dongusu",
+        "pass": true,
+        "evidence": {
+          "items": 128,
+          "combinationsTested": 1280,
+          "profitableCombinations": 0,
+          "bestReturnOnCost": [
+            {
+              "item": "ahsap-palet",
+              "bestReturn": -0.098
+            },
+            {
+              "item": "mdf",
+              "bestReturn": -0.098
+            },
+            {
+              "item": "kontrplak",
+              "bestReturn": -0.098
+            },
+            {
+              "item": "ahsap-panel",
+              "bestReturn": -0.098
+            },
+            {
+              "item": "lamine-parke",
+              "bestReturn": -0.098
+            }
+          ],
+          "worstReturnOnCost": [
+            {
+              "item": "tugla",
+              "bestReturn": -0.099
+            },
+            {
+              "item": "board",
+              "bestReturn": -0.256
+            },
+            {
+              "item": "kit",
+              "bestReturn": -0.262
+            }
+          ],
+          "profitableRows": []
+        }
+      },
+      {
+        "id": "b",
+        "title": "Ayni durum + 8 saat kapali vs + 30 gun kapali: uretilen miktar ayni mi",
+        "pass": true,
+        "evidence": {
+          "queuedJobsAtClose": 3,
+          "after8h": {
+            "made": 280,
+            "scrap": 10,
+            "stock": {
+              "ahsap-kaplama": 58,
+              "ahsap-palet": 12,
+              "tomruk": 6
+            },
+            "runs": [
+              44
+            ],
+            "jobsLeft": 0,
+            "deliveries": 0,
+            "wages": 675000,
+            "equityTL": 248473.48
+          },
+          "after30d": {
+            "made": 280,
+            "scrap": 10,
+            "stock": {
+              "ahsap-kaplama": 58,
+              "ahsap-palet": 12,
+              "tomruk": 6
+            },
+            "runs": [
+              44
+            ],
+            "jobsLeft": 0,
+            "deliveries": 0,
+            "wages": 675000,
+            "equityTL": 248473.48
+          },
+          "capProbe": {
+            "synthetic": true,
+            "note": "hand-edited 12 h job; commands cannot create one (longest real job < 10 min)",
+            "jobsBefore": 1,
+            "jobsLeftAfter8h": 1,
+            "jobsLeftAfter30d": 1,
+            "stillUnfinishedAfter30d": true
+          }
+        }
+      },
+      {
+        "id": "c",
+        "title": "lineQueue -> lineCancel tekrarlari para/stok yaratiyor mu",
+        "pass": true,
+        "evidence": {
+          "cycles": 400,
+          "cyclesWithAnyDrift": 0,
+          "cashDeltaKurus": 0,
+          "equityDeltaKurus": 0,
+          "stockUnchanged": true,
+          "cancelOfRunningJobRejected": "Başlamış iş iptal edilemez."
+        }
+      },
+      {
+        "id": "d",
+        "title": "Ayni gun talebi asan satis reddediliyor mu",
+        "pass": true,
+        "evidence": {
+          "demand": 20,
+          "overDemandRejected": "Satış için stok veya günlük talep yetersiz.",
+          "extraAfterDemandRejected": "Satış için stok veya günlük talep yetersiz.",
+          "backdatedRejected": "Satış için stok veya günlük talep yetersiz.",
+          "nextDayDemand": 28,
+          "nextDayAccepted": true,
+          "chairDemand": 10,
+          "chairOverDemandRejected": "Satış için stok veya günlük talep yetersiz.",
+          "chairExtraAfterDemandRejected": "Satış için stok veya günlük talep yetersiz."
+        }
+      },
+      {
+        "id": "e",
+        "title": "Siparis rezervi ile netSell cift satis",
+        "pass": true,
+        "evidence": {
+          "product": "ahsap-palet",
+          "orderQty": 4,
+          "stock": 9,
+          "reserved": 4,
+          "demand": 6,
+          "sellReservedRejected": "Satış için stok veya günlük talep yetersiz.",
+          "sellOverUnreservedRejected": "Satış için stok veya günlük talep yetersiz.",
+          "rejectionIsolatedFromDemand": true,
+          "soldUnreserved": 5,
+          "delivered": 4,
+          "stockLeft": 0,
+          "unitsAccounted": true,
+          "equityIdentity": true
+        }
+      },
+      {
+        "id": "f",
+        "title": "Negatif / ondalik / cok buyuk qty denemeleri reddediliyor mu",
+        "pass": true,
+        "evidence": {
+          "commands": [
+            "supply",
+            "netSell",
+            "lineQueue",
+            "sell",
+            "buy",
+            "deposit",
+            "withdraw",
+            "borrow",
+            "plantStart",
+            "plantSell"
+          ],
+          "badValues": [
+            "-1",
+            "0",
+            "0.5",
+            "1.5",
+            "NaN",
+            "Infinity",
+            "-Infinity",
+            "1000000000000000",
+            "9007199254740992",
+            "9007199254740994",
+            "5",
+            "null",
+            "",
+            "[object Object]"
+          ],
+          "attempts": 140,
+          "acceptedAttempts": 0,
+          "accepted": [],
+          "sourceStateMutated": false
+        }
+      }
+    ],
+    "workers": 4,
+    "elapsedSeconds": 17.6,
+    "exploitSeconds": 0.1
+  }
 }

@@ -10,6 +10,10 @@ import { color, radius, space } from "../src/design/tokens";
 import { day } from "../src/workshop";
 import { items, machines, recipesFor } from "../src/production/catalog";
 import {
+  experience,
+  lineBuyBlock,
+  linePrice,
+  tierBlock,
   activeJob,
   branchLines,
   branchSummary,
@@ -60,7 +64,13 @@ export default function Lines() {
                 {lines.map((l) => (
                   <LineCard key={l.id} line={l} now={now} onUpgrade={() => setSheet({ kind: "upgrade", line: l.id })} onRecipes={() => setSheet({ kind: "recipes", line: l.id })} />
                 ))}
-                {!lines.length ? <Empty icon="machine" title={t.net.lines.emptyTitle} text={t.net.lines.emptyText} /> : null}
+                {!lines.length && b.open ? <Empty icon="machine" title={t.net.lines.emptyTitle} text={t.net.lines.emptyText} /> : null}
+                {!b.open ? (
+                  <Panel kind="inset" testID={"exp-" + b.branch}>
+                    <Note icon="lock" tone="accent">{b.block}</Note>
+                    <Meter value={Math.min(1, experience(n) / Math.max(1, b.exp))} tone="accent" label={t.net.lines.expLabel} />
+                  </Panel>
+                ) : null}
                 <GameButton testID={"buy-line-" + b.branch} variant="secondary" size="md" icon="plus" label={t.net.lines.newLine} onPress={() => setSheet({ kind: "buy", branch: b.branch })} />
               </>
             )}
@@ -190,7 +200,7 @@ function UpgradeList({ line, now }: { line: Line; now: number }) {
                   icon="technology"
                   lockIcon="money"
                   successLabel={t.net.lines.upgraded}
-                  locked={line.jobs.length ? t.net.lines.upgradeBusy : g.cash < q.cost ? t.net.lines.cashShort(money(q.cost)) : undefined}
+                  locked={line.jobs.length ? t.net.lines.upgradeBusy : k === "tier" && tierBlock(line) ? tierBlock(line) : g.cash < q.cost ? t.net.lines.cashShort(money(q.cost)) : undefined}
                   onPress={() => execute("lineUpgrade", { line: line.id, module: k })}
                 />
               </>
@@ -213,17 +223,17 @@ function BuyList({ branch }: { branch: string }) {
     <>
       {list.map((m) => (
         <Panel key={m.id} kind="inset" title={m.name} right={<Pill text={t.net.lines.recipeCount(recipesFor(m.id).length)} tone="tech" />}>
-          <Row label={t.net.lines.price} value={money(m.price)} />
+          <Row label={t.net.lines.price} value={money(linePrice(n, m.id))} />
           <Row label={t.net.lines.crew} value={t.net.lines.crewValue(m.crew)} last />
           <GameButton
             testID={"buy-machine-" + m.id}
             size="md"
             label={t.net.lines.buyMachine}
-            sub={money(m.price)}
+            sub={money(linePrice(n, m.id))}
             icon="machine"
             lockIcon="money"
             successLabel={t.net.lines.built}
-            locked={full ? t.net.lines.full : g.cash < m.price ? t.net.lines.cashShort(money(m.price)) : undefined}
+            locked={full ? t.net.lines.full : g.cash < linePrice(n, m.id) ? t.net.lines.cashShort(money(linePrice(n, m.id))) : lineBuyBlock(g, m.id) || undefined}
             onPress={() => execute("lineBuy", { machine: m.id })}
           />
         </Panel>

@@ -75,11 +75,11 @@ export const strategies = {
     maxCopies: 1,
     steps: [L("hizar"), L("panel-presi"), L("ahsap-cnc")],
   }),
-  // New sector factories and their lines first.
+  // New sector factories and their lines first (a furniture line first: other branches need production experience).
   expansion: make({
     name: "expansion",
     plants: true,
-    steps: [P("textile"), L("iplik"), L("dokuma"), P("plastics"), L("ekstruder"), L("enjeksiyon"), P("food"), L("degirmen"), L("firin"), P("metal"), L("hadde"), L("metal-pres"), P("building"), L("seramik"), L("blok-presi"), P("electronics"), L("pcb"), L("smt"), P("automotive"), L("dokum")],
+    steps: [L("hizar"), P("textile"), L("iplik"), L("dokuma"), P("plastics"), L("ekstruder"), L("enjeksiyon"), P("food"), L("degirmen"), L("firin"), P("metal"), L("hadde"), L("metal-pres"), P("building"), L("seramik"), L("blok-presi"), P("electronics"), L("pcb"), L("smt"), P("automotive"), L("dokum")],
   }),
   // Takes customer orders: reserve, deliver, produce on demand.
   orders: make({

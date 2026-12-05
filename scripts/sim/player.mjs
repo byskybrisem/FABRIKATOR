@@ -1,16 +1,15 @@
 // A deterministic "regular player" bot that plays only through the real command API
 // (advance/due). It never edits the save: every money, stock and queue change comes from a command.
 import assert from "node:assert/strict";
-import { advance, assets, debt, due, equity, initial, validate, market, day, available, offerGain, MAX_ORDERS, CAPITAL } from "../../src/workshop.ts";
+import { advance, assets, debt, due, equity, initial, validate, market, day, available, offerGain, lotsOf, MAX_ORDERS, CAPITAL } from "../../src/workshop.ts";
 import { milestones, milestoneIds } from "../../src/milestones.ts";
 import { industryMarket, capacity, researchCost, shiftCost, sectors } from "../../src/industry.ts";
 import {
   haveOf, planJob, itemStatus, upgradeQuote, netMarket, supplyQuote, depotUsed, depotCapacity, projectedWear, serviceCost,
-  lineStats, tierCost, moduleCost, branchOwned, branchLines, netOf, MODULES, MAX_LINES, MAX_LINES_PER_BRANCH, QUEUE_MAX,
+  lineStats, tierCost, moduleCost, branchOwned, branchOpen, branchLines, linePrice, tierBlock, MODULES, MAX_LINES, MAX_LINES_PER_BRANCH, QUEUE_MAX,
   DEPOT_PRICE, DEPOT_CAPACITY, SUPPLIERS, MAX_DELIVERIES,
 } from "../../src/production/engine.ts";
-import { items, machines, recipes, recipeOf, byMachine, branchIds, machineBranch, makeCostModel, lcg, REAL_DAY, maxTierOf, machineIds } from "./model.mjs";
-import { lotsOf } from "../../src/workshop.ts";
+import { items, machines, recipes, recipeOf, byMachine, branchIds, makeCostModel, lcg, REAL_DAY, maxTierOf, machineIds } from "./model.mjs";
 import { LEGACY_PLANT_ITEMS } from "../../src/production/data.ts";
 
 export const SESSION_MS = 20 * 60000;
@@ -27,6 +26,7 @@ export function makeSessions(born, days, rand) {
   return out;
 }
 
+const REVENUE = { sell: "chair", netSell: "net", plantSell: "plant", deliver: "order" };
 const NEEDS_FLOOR = 1_000_000;
 const costModels = new Map();
 const modelFor = (cfg) => {
@@ -35,8 +35,8 @@ const modelFor = (cfg) => {
   return costModels.get(key);
 };
 /** Static, ranked candidate lists per machine for a strategy (computed once per process). */
-const candCache = new Map();
-function candidates(cfg, machine) {
+export const candCache = new Map();
+export function candidates(cfg, machine) {
   const key = cfg.name + "|" + machine;
   let list = candCache.get(key);
   if (list) return list;
@@ -64,6 +64,7 @@ export class Player {
     this.g = initial(this.born);
     this.t = this.born;
     this.cmds = 0;
+    this.revenue = { chair: 0, net: 0, plant: 0, order: 0 };
     this.fail = {};
     this.lastFail = "";
     this.activeMs = 0;
@@ -92,8 +93,11 @@ export class Player {
 
   // ── command plumbing ──────────────────────────────────────────────────────
   run(cmd, arg) {
+    const bucket = REVENUE[cmd];
+    const before = bucket ? this.g.income : 0;
     this.g = advance(this.g, cmd, this.t, arg);
     this.cmds++;
+    if (bucket) this.revenue[bucket] += this.g.income - before;
   }
   tryRun(cmd, arg) {
     try {
@@ -229,6 +233,7 @@ export class Player {
   canBuy(id) {
     const it = items[id];
     if (!it.buyable) return false;
+    if (it.kind === "raw") return true;
     if (this.cfg.mode === "make" && it.store !== "material") return false;
     return true;
   }
@@ -352,9 +357,8 @@ export class Player {
       else if (!l.jobs.length) {
         this.drain.delete(l.id);
         this.upgradeWait = null;
-        if (this.tryRun("lineUpgrade", { line: l.id, module: w.module })) {
-          if (w.fromStep) this.stepIndex++;
-        } else if (w.fromStep) this.stepIndex++;
+        // A failed upgrade (cash moved meanwhile) keeps the step so it is retried.
+        if (this.tryRun("lineUpgrade", { line: l.id, module: w.module }) && w.fromStep) this.stepIndex++;
       }
       return;
     }
@@ -377,12 +381,19 @@ export class Player {
         this.stepIndex++;
         return;
       }
-      if (!branchOwned(g, m.branch)) return;
+      if (!branchOpen(g, m.branch)) {
+        // Fabrika var ama deneyim yetmiyor: adım sona ertelenir, bot donmaz (deneyim üretimle gelir).
+        if (branchOwned(g, m.branch)) {
+          this.steps.push(s);
+          this.stepIndex++;
+        }
+        return;
+      }
       if (branchLines(n, m.branch).length >= MAX_LINES_PER_BRANCH || n.lines.length >= MAX_LINES) {
         this.stepIndex++;
         return;
       }
-      if (g.cash >= m.price + res && this.tryRun("lineBuy", { machine: s.m })) this.stepIndex++;
+      if (g.cash >= linePrice(n, s.m) + res && this.tryRun("lineBuy", { machine: s.m })) this.stepIndex++;
     } else if (s.k === "plant") {
       if (g.plants[s.s]) {
         this.stepIndex++;
@@ -395,11 +406,22 @@ export class Player {
       else if (g.cash >= DEPOT_PRICE[n.depot + 1] + res && this.tryRun("depotUpgrade")) this.stepIndex++;
     } else if (s.k === "tier" || s.k === "mod") {
       const pool = n.lines.filter((l) => l.machine === s.m);
-      if (!pool.length) return;
+      if (!pool.length) {
+        // Hat henüz kurulmadı (kol deneyimi bekliyor): adım sona ertelenir.
+        this.steps.push(s);
+        this.stepIndex++;
+        return;
+      }
       const mod = s.k === "tier" ? "tier" : s.mod;
       const pick = pool.slice().sort((a, b) => (s.k === "tier" ? a.tier - b.tier : a.mods[mod] - b.mods[mod]))[0];
       const level = s.k === "tier" ? pick.tier : pick.mods[mod];
       if (level >= (s.k === "tier" ? 3 : 3) || (s.to && level >= s.to)) {
+        this.stepIndex++;
+        return;
+      }
+      // Hat deneyimi yetmiyorsa adım sona ertelenir; sıradaki adımlar beklemez.
+      if (s.k === "tier" && tierBlock(pick)) {
+        this.steps.push(s);
         this.stepIndex++;
         return;
       }
@@ -423,16 +445,16 @@ export class Player {
     for (const l of n.lines) counts[l.machine] = (counts[l.machine] ?? 0) + 1;
     let best = null;
     for (const m of machineIds) {
-      if (!branchOwned(g, machines[m].branch) || !this.cfg.machineOK(m)) continue;
+      if (!branchOpen(g, machines[m].branch) || !this.cfg.machineOK(m)) continue;
       if ((counts[m] ?? 0) >= (this.cfg.maxCopies ?? 2) || branchLines(n, machines[m].branch).length >= MAX_LINES_PER_BRANCH) continue;
       const list = candidates(this.cfg, m);
       let pm = 0;
       for (const r of list) if (r.tier <= (this.owned.get(m) ?? 1) && this.feasible(r)) pm = Math.max(pm, modelFor(this.cfg).perMinute(r));
       if (!pm) continue;
-      const score = pm / machines[m].price / (1 + (counts[m] ?? 0));
+      const score = pm / linePrice(n, m) / (1 + (counts[m] ?? 0));
       if (!best || score > best.score) best = { m, score };
     }
-    if (best && n.lines.length < MAX_LINES && g.cash >= machines[best.m].price * 1.2 + res) this.tryRun("lineBuy", { machine: best.m });
+    if (best && n.lines.length < MAX_LINES && g.cash >= linePrice(n, best.m) * 1.2 + res) this.tryRun("lineBuy", { machine: best.m });
   }
   growUpgrade() {
     const g = this.g;
@@ -444,6 +466,7 @@ export class Player {
     let best = null;
     for (const l of n.lines) {
       for (const mod of [...MODULES, "tier"]) {
+        if (mod === "tier" && tierBlock(l)) continue;
         const cost = mod === "tier" ? tierCost(l) : moduleCost(l, mod);
         if (cost <= 0 || g.cash < cost + res) continue;
         const q = upgradeQuote(g, l.id, mod, d);
@@ -460,7 +483,6 @@ export class Player {
 
   // ── production ────────────────────────────────────────────────────────────
   produce() {
-    const g = this.g;
     for (let pass = 0; pass < 3; pass++) {
       const before = this.pullVersion;
       for (const l of this.g.net.lines) this.fill(l);
@@ -495,7 +517,14 @@ export class Player {
   }
   pick(l, maxLots) {
     const g = this.g;
-    const list = this.prio.length ? this.prio.filter((r) => r.machine === l.machine).concat(candidates(this.cfg, l.machine)) : candidates(this.cfg, l.machine);
+    let list = candidates(this.cfg, l.machine);
+    const first = [];
+    for (const r of this.prio) if (r.machine === l.machine) first.push(r);
+    for (const id in this.pull) {
+      const r = recipeOf[id];
+      if (r && r.machine === l.machine && !first.includes(r)) first.push(r);
+    }
+    if (first.length) list = first.concat(list);
     for (const r of list) {
       if (r.tier > l.tier || !this.feasible(r)) continue;
       const id = r.id;
@@ -589,6 +618,8 @@ export class Player {
       sold: g.sold,
       activeMs: this.activeMs,
       cmds: this.cmds,
+      delivered: g.delivered,
+      revenue: { ...this.revenue },
     };
   }
 }
