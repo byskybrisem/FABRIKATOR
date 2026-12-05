@@ -167,7 +167,7 @@ export function stepRivals(g: G, m: Macro, p: number): number {
     const rev = mulDiv(base, m.price[b], 10_000);
     const ratio =
       0.46 * (m.infl[b] / 10_000) + 0.16 * (m.wage / 10_000) + 0.08 * (m.energy / 10_000) + 0.06;
-    let eff = POLICY_EFF[spec.strategy];
+    let eff: number = POLICY_EFF[spec.strategy];
     if (sub) {
       let red = 600 * r.restr + 200 * c.hq;
       if ((c.mega.genelmerkez?.ph ?? 0) >= 5) red += 300;

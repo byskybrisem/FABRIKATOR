@@ -121,7 +121,7 @@ export const customers: { name: string; bias: number; size: number }[] = [
   { name: "Uludağ Dağ Evleri", bias: 0.05, size: 0 },
 ];
 
-export type LoanKind = "isletme" | "buyume" | "leasing";
+export type LoanKind = "isletme" | "buyume" | "leasing" | "kurtarma";
 export interface LoanProduct {
   name: string;
   /** Vade: oyun günü olarak taksit sayısı. */
@@ -154,5 +154,12 @@ export const loanProducts: Record<LoanKind, LoanProduct> = {
     rate: 800,
     min: 0,
     note: "Yalnız makine geliştirmesinde; bedel doğrudan makineye gider.",
+  },
+  kurtarma: {
+    name: "Teminatlı kurtarma kredisi",
+    days: 20,
+    rate: 2200,
+    min: 1000000,
+    note: "Kriz anında arsa ve tesis teminatıyla; yalnız kurumsal kriz ekranından kullanılır.",
   },
 };
