@@ -32,9 +32,15 @@
 ## Claude çalışma akışı
 
 - Ana oturum Claude Opus 5.5'tir. Her yeni görevde, aynı oturumdaki bağımsız takip görevleri dahil, önce yerleşik Plan Mode'a gir (`EnterPlanMode`). Salt okunur incelemeyle kapsamı, kabul ölçütlerini, model seçimini ve gerekli doğrulamayı belirle. Uygulama gerekiyorsa `ExitPlanMode` ile planı sun ve Claude Code plan onayı sonrası işe başla. Basit görevde planı kısa tut.
-- Kapsamı net uygulama adımlarını yerleşik `Agent` aracıyla `subagent_type: uygulayici` olarak devret. Dar, mekanik düzenlemeler ve basit çıktı incelemesi için çağrıda `model: haiku` seç. Çok dosyalı uygulama, hata ayıklama veya test tasarımı için `model: sonnet` seç. Birbiriyle ilişkili küçük adımları tek çağrıda topla. Ajanı yalnız gerekli dosya yolları, kısıtlar, kabul ölçütleri ve ilgili kontrollerle görevlendir.
+- Plan Mode'da kabul ölçütleri belli olunca, ayrı bir model çağrısı yapmadan görevi şu kurallarla yönlendir:
+  - **Haiku + low:** kapsamı ve kontrolü belli mekanik işler (metin/etiket, dar log incelemesi, basit dosya düzenlemesi).
+  - **Sonnet + low:** kabul ölçütleri ve etkilenen dosyalar açık, geri alınabilir uygulama ve test işleri.
+  - **Sonnet + medium:** çok dosyalı işler, belirsiz hata ayıklama veya test tasarımı. Sınırları belirsizse önce Opus kapsamı netleştirir.
+  - **Opus + high:** mimari, önemli ekonomi kararları, güvenlik, kayıt/göç, satın alma, imzalama ve yayın. Yönetim ve son karar ana oturumda kalır.
+- Uygulama için `Agent` aracında `subagent_type: uygulayici` ile seçilen `model` ve destekleniyorsa `effort` parametrelerini gönder. Efor araçta yoksa oturumun ayarını değiştirme; mevcut ajanla devam et ve eforun doğrulanmadığını belirt. Ajanları ya da harici sağlayıcıları sırf yönlendirme için çağırma. Birbiriyle ilişkili küçük adımları tek çağrıda topla; göreve yalnız gerekli dosya, kısıt, kabul ölçütü ve kontrolü ver.
 - Plan, mimari, kritik kararlar ve son onay Opus'ta kalır. Kayıt şeması/göçü, satın alma ve yayın/build kararlarını devretme. EVREN'i bu akışa dahil etme.
-- Opus, alt ajanın kısa raporunu ve değişiklik farkını kabul ölçütlerine göre inceler. Hata veya eksik varsa `SendMessage` ile aynı ajana somut bulguları ve beklenen düzeltmeyi gönder, ardından sonucu yeniden denetle. İş karmaşıklaşırsa kalan kapsamı Sonnet'e aktar. Opus, açık engeller çözülünce sonucu onaylar ve commit kararını verir.
+- Önce en dar ilgili doğrulamayı çalıştır. Başarılıysa daha pahalı model çağırma; Opus kısa rapor ve birleşik farkla son onayı verir. Gerçek test hatası veya açık kapsam engeli varsa kanıtı kaydet: Haiku'dan Sonnet medium'a, Sonnet low'dan Sonnet medium'a **en fazla bir** odaklı düzeltme geçir. Sonuç hâlâ geçmiyorsa veya risk kritikleşirse Opus devralır. Ortam/izin/yapılandırma hatasında model yükseltme; engeli bildir. Test yoksa sonucu doğrulandı sayma.
+- Pilot boyunca görev türü, seçilen model/efor, varsa yükseltme nedeni, doğrulama sonucu ve süreyi kaydet; kullanım görünüyorsa onu da ekle. İçerik, kişisel veri veya gizli bilgi kaydetme. Kalite değişmeden kullanım düşüyor mu görmek için benzer görevleri karşılaştır; dolar tahminini abonelik kotasıyla karıştırma.
 - Etkilenen davranış için gerekli en dar doğrulamayı yap ve zorunlu proje kontrollerini koru. Alt ajanın doğrulama kanıtını incele ve yalnız eksik veya şüpheli kontrolü tekrarla. Ortak hafızaya onaylanan sonucu, doğrulama durumunu ve varsa açık noktaları ana oturum kısa biçimde kaydeder.
 
 ## Opus yönetici / Sonnet uygulayıcı çalışma düzeni (kalıcı)
