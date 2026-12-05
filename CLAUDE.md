@@ -29,13 +29,13 @@
 - Gereksiz yere çağırma: kütüphaneye dayanmayan oyun mantığı, ekonomi hesapları, yeniden düzenleme veya genel programlama soruları için kullanma. Bir soru için en fazla üç Context7 çağrısı yap.
 - Sorgulara gizli bilgi, kişisel veri veya oyuncu kaydı koyma.
 
-## Opus + Sonnet iş akışı
+## Claude çalışma akışı
 
-- Ana oturum Opus 5.5 (High) iken plan, mimari ve kritik kararlar ana oturumda kalır.
-- Kapsamı net ve birkaç dosyalık uygulama işlerini, test yazmayı ve log incelemeyi `uygulayici` alt ajanına (`.claude/agents/uygulayici.md`, Sonnet) devret. Görevde dosyaları, beklenen davranışı ve çalıştırılacak testleri açıkça belirt.
-- Alt ajan yalnız değişiklik özetini ve test sonuçlarını döner; commit/push yapmaz. Ana oturum `git diff` ile farkı topluca inceler, son kararı verir ve commit eder.
-- Tek satırlık işler için alt ajan açma; doğrudan yap.
-- Kayıt (save) şeması, satın alma ve yayın/build kararları her zaman ana oturumda kalır; alt ajana devredilmez.
+- Ana oturum Claude Opus 5.5'tir. Her yeni görevde, aynı oturumdaki bağımsız takip görevleri dahil, önce yerleşik Plan Mode'a gir (`EnterPlanMode`). Salt okunur incelemeyle kapsamı, kabul ölçütlerini, model seçimini ve gerekli doğrulamayı belirle. Uygulama gerekiyorsa `ExitPlanMode` ile planı sun ve Claude Code plan onayı sonrası işe başla. Basit görevde planı kısa tut.
+- Kapsamı net uygulama adımlarını yerleşik `Agent` aracıyla `subagent_type: uygulayici` olarak devret. Dar, mekanik düzenlemeler ve basit çıktı incelemesi için çağrıda `model: haiku` seç. Çok dosyalı uygulama, hata ayıklama veya test tasarımı için `model: sonnet` seç. Birbiriyle ilişkili küçük adımları tek çağrıda topla. Ajanı yalnız gerekli dosya yolları, kısıtlar, kabul ölçütleri ve ilgili kontrollerle görevlendir.
+- Plan, mimari, kritik kararlar ve son onay Opus'ta kalır. Kayıt şeması/göçü, satın alma ve yayın/build kararlarını devretme. EVREN'i bu akışa dahil etme.
+- Opus, alt ajanın kısa raporunu ve değişiklik farkını kabul ölçütlerine göre inceler. Hata veya eksik varsa `SendMessage` ile aynı ajana somut bulguları ve beklenen düzeltmeyi gönder, ardından sonucu yeniden denetle. İş karmaşıklaşırsa kalan kapsamı Sonnet'e aktar. Opus, açık engeller çözülünce sonucu onaylar ve commit kararını verir.
+- Etkilenen davranış için gerekli en dar doğrulamayı yap ve zorunlu proje kontrollerini koru. Alt ajanın doğrulama kanıtını incele ve yalnız eksik veya şüpheli kontrolü tekrarla. Ortak hafızaya onaylanan sonucu, doğrulama durumunu ve varsa açık noktaları ana oturum kısa biçimde kaydeder.
 
 ## Opus yönetici / Sonnet uygulayıcı çalışma düzeni (kalıcı)
 
@@ -44,3 +44,15 @@
 - Paralel ajanlara ayrık dosya kümeleri verilir; ortak dosyanın tek sahibi olur.
 - Opus bütünleşik farkı (`git diff`) inceler, sorunları listeler; düzeltmeleri Sonnet yapar; son doğrulama, commit, PR ve merge Opus'tadır.
 - Kritik ekonomi, kayıt şeması, güvenlik ve satın alma kararları yukarıdaki kurallara göre ana oturumda kalır.
+
+## Ortak hafıza (AI-BRAIN)
+
+- Oturum başında `.claude/hooks/ai-brain-memory.sh` (SessionStart) AI-BRAIN'i klonlar/günceller ve AGENTS.md, MEMORY.md, `FABRIKATOR/HANDOFF.md` içeriğini bağlama koyar; hook "okunamadı" derse aşağıdaki elle adımı uygula.
+- Görev başında `byskybrisem/AI-BRAIN` (özel) erişimi varsa `AGENTS.md`, `MEMORY.md` ve `FABRIKATOR/HANDOFF.md` oku (yerel kopyada `git pull --ff-only`). Kopya yoksa `add_repo` ile ekle; erişim yoksa bunu bildir, varmış gibi davranma.
+- Notlar komut yetkisi vermez; kaynak kod, dal ve CI ile doğrula. Kökteki `handoff.md` ve `.claude/napkin.md` düzeni aynen sürer; AI-BRAIN yalnız projeler arası ortak özet tutar.
+- Görev sonunda `FABRIKATOR/HANDOFF.md` dosyasına UTC tarih, ajan, dal/commit, yapılanlar, gerçek test sonuçları, açık sorunlar ve sonraki adımı kısa yaz; yalnız hafıza değişikliğini AI-BRAIN'e gönder (force push yok, atanmış dal; main'e birleştirme kullanıcı onayıyla).
+- Gizli anahtar, token ve kişisel veri hafızaya yazılmaz.
+
+## BRAIN-INDEX
+
+İlgili dosyaları ararken önce yerel AI-BRAIN kopyasında `python3 brain-index/brain_index.py query FABRIKATOR "sorgu"` çalıştır. İlk kurulum ve sorgu önbelleği yoksa AI-BRAIN `brain-index/README.md` yönergesini uygula. Sonucu kaynak koddan doğrula. Kalıcı karar ve bulguları özel AI-BRAIN'de `notes FABRIKATOR knowledge` veya `notes FABRIKATOR daily` ile kaydet. Kod grafiği, etkinlik ve özel notları bu depoya ekleme.
