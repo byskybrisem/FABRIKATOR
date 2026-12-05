@@ -32,14 +32,17 @@ Token hiçbir adımda yazdırılmaz.
 2. Apple Developer → Membership details → **Team ID**; hesap türü (Individual / Company).
 3. GitHub → Settings → Secrets and variables → Actions → New repository secret (Safari masaüstü modu):
    `ASC_API_KEY_P8` (.p8 dosyasının tüm metni, BEGIN/END satırlarıyla), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`, `APPLE_TEAM_TYPE` (`INDIVIDUAL` veya `COMPANY_OR_ORGANIZATION`).
-4. Workflow bu secret'ları `EXPO_ASC_*` ortam değişkenlerine çevirir (değerler yazdırılmaz) ve `sign-and-build` imzalamayı etkileşimsiz yapar. İlk sertifika oluşturmada bunun yeterli olup olmadığı **doğrulanmalı**.
+4. Workflow bu secret'ları `EXPO_ASC_*` ortam değişkenlerine çevirir (değerler yazdırılmaz) ve `sign-and-build` imzalamayı etkileşimsiz yapar (profil onarımı için ASC anahtarı kullanılır).
 5. `submit` için App Store Connect'te uygulama kaydı (Bundle ID `com.fabrikator.oyun`) açılmalı ve `eas.json` → `submit.production.ios.ascAppId` doldurulmalı.
 
 ## Codespaces olmadan imzalama: `sign-and-build`
-Actions → **EAS iOS** → `action: sign-and-build`. `scripts/asc_signing.py` App Store Connect API ile Bundle ID'yi (yoksa) kaydeder, dağıtım sertifikası ve App Store provisioning profile'ı oluşturur, geçici `credentials.json` yazar ve `production-local-creds` profiliyle build alır. Dosyalar yalnızca CI çalıştırıcısında kalır, repoya girmez, parola yazdırılmaz.
-- API anahtarı rolü sertifika oluşturabilmeli (Admin; **doğrulanmalı**). Yetersizse Apple API HTTP 403 döner ve log'da görünür.
-- Her çalıştırma yeni bir dağıtım sertifikası üretir; Apple hesap başına sertifika sayısını sınırlar (**doğrulanmalı**). Başarılı olan ilk imzalamadan sonra gereksiz tekrar çalıştırma.
+Actions → **EAS iOS** → `action: sign-and-build`. İmza EAS uzak kimlik deposundan gelir; build **sertifika üretmez ve hiçbir sertifikayı iptal etmez**.
+1. `scripts/ios_signing.py ensure`: FABRIKATOR'ın EAS App Store build kimliğinde Apple'da geçerli bir dağıtım sertifikası bağlıysa hiçbir şey yapmaz. Bağlı değilse, özel anahtarı EAS'te saklı ve Apple'da geçerli **mevcut** bir sertifikayı seçer (başka projeye bağlı olmayan EAS kaydı önce), yalnız `com.fabrikator.oyun` için yeni bir App Store profili açar ve ikisini FABRIKATOR'a bağlar. Başka projelerin (PAYTIME) EAS kimlikleri ve Apple profilleri değişmez.
+2. `eas build --profile testflight|production --non-interactive`: EAS CLI (iş akışında 28.1.1'e sabit) non-interactive modda yalnız bağlı sertifikayı kullanır; bağlı sertifika yoksa hata verir, yenisini üretmez (`SetUpDistributionCertificate.runNonInteractiveAsync`). Profil geçersizse ASC API anahtarıyla yalnız FABRIKATOR profilini onarır.
+3. Kullanılabilir sertifika yoksa `ensure` durur ve iptal adayını (EAS'te anahtarı olmayan, başka uygulamaya bağlı olmayan en eski sertifika) raporlar. İptal yalnız hesap sahibinin onayıyla, elle yapılır.
+- `action: inspect`: Apple ve EAS'teki dağıtım sertifikalarını (ID, son kullanma, seri, EAS'te anahtar, bağlı bundle'lar) salt okunur listeler. p12, parola ve anahtar okunmaz/yazdırılmaz.
+- EAS CLI sürümünü yükseltirken bu davranışı yeni sürümün kaynağında yeniden doğrula.
 - Sonra `action: submit` ile TestFlight'a gönderilir.
 
-### Sertifika sınırı (HTTP 409)
-Apple hesap başına dağıtım sertifikası sayısını sınırlar. `sign-and-build` 409 alırsa betik önce **kendi oluşturduğu** (ad/displayName içinde "FABRIKATOR" veya "Created via API") sertifikaları iptal eder, sonra yenisini açar; başka sertifikalara dokunmaz. Apple, API ile açılan sertifikaya kendi adını verdiği için bizimkileri addan ayırt edemeyiz; bu yüzden `revoke_all` varsayılan **açık**tır: 409 gelince hesaptaki dağıtım sertifikaları iptal edilip yenisi açılır. Bu hesapta yalnızca bu boru hattı imzaladığı sürece güvenlidir. Mac'te kendi Xcode sertifikanı kullanmaya başlarsan `revoke_all`'ı kapat (kalıcı çözüm: sertifikayı bir kez `eas credentials` ile EAS'e kaydet). İptal edilen sertifika, TestFlight'a yüklenmiş build'leri etkilemez; yalnızca yeni imzalamayı etkiler.
+### Eski yöntem (kaldırıldı)
+`scripts/asc_signing.py` her build'de yeni sertifika üretip özel anahtarı atıyordu; Apple sertifika sınırı (HTTP 409) bu yüzden doldu. Kaldırıldı; `*-local-creds` profilleri yalnız elle `credentials.json` ile kullanım için duruyor.
