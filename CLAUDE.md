@@ -22,3 +22,11 @@
 - Özellikle sürüm yükseltme, yeni API kullanımı, yapılandırma (`app.json`, Expo SDK, Metro), SQLite işlem/sorgu davranışı ve derleme hatalarında kullan; projede kullanılan sürümü (`package.json`) sorguda belirt.
 - Gereksiz yere çağırma: kütüphaneye dayanmayan oyun mantığı, ekonomi hesapları, yeniden düzenleme veya genel programlama soruları için kullanma. Bir soru için en fazla üç Context7 çağrısı yap.
 - Sorgulara gizli bilgi, kişisel veri veya oyuncu kaydı koyma.
+
+## Opus + Sonnet iş akışı
+
+- Ana oturum Opus 5.5 (High) iken plan, mimari ve kritik kararlar ana oturumda kalır.
+- Kapsamı net ve birkaç dosyalık uygulama işlerini, test yazmayı ve log incelemeyi `uygulayici` alt ajanına (`.claude/agents/uygulayici.md`, Sonnet) devret. Görevde dosyaları, beklenen davranışı ve çalıştırılacak testleri açıkça belirt.
+- Alt ajan yalnız değişiklik özetini ve test sonuçlarını döner; commit/push yapmaz. Ana oturum `git diff` ile farkı topluca inceler, son kararı verir ve commit eder.
+- Tek satırlık işler için alt ajan açma; doğrudan yap.
+- Kayıt (save) şeması, satın alma ve yayın/build kararları her zaman ana oturumda kalır; alt ajana devredilmez.
