@@ -72,6 +72,8 @@ export const tr = {
     assign: { title: "Çalışanı hatta ata", text: "Boşta çalışan var; hatta atanınca üretim başlar.", action: "Personele git" },
     buy: { title: "Ham madde al", text: "Üretim için tahta ve bağlantı seti gerekir.", action: "Tedarike git" },
     start: { title: "Üretimi başlat", text: "Malzeme ve ekip hazır. Hattı çalıştır.", action: "Ürün seç" },
+    netSell: { title: "Ağ ürünü satışa hazır", text: "Ağ deposunda bitmiş ürün var. Sat, siparişe ayır ya da bir sonraki zincirde kullan.", action: "Ürüne git" },
+    netIdle: { title: "Boşta hat var", text: "Bir üretim hattının kuyruğu boş. İş ekle; makine boş durdukça kazanç kaçar.", action: "Hatlara git" },
     broke: { title: "Nakit sıkışıklığı", text: "Kasa yetersiz. Bankadan çek, kredi değerlendir veya malzemeni nakde çevir.", action: "Bankaya git" },
   },
   goals: {

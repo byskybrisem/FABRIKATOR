@@ -17,6 +17,8 @@ import {
   type ProductId,
 } from "../workshop.ts";
 import { duration as fmtDuration, money } from "../design/format.ts";
+import { items } from "../production/catalog.ts";
+import { netOf, ROUTE, WEAR_STOP } from "../production/engine.ts";
 import { t } from "../i18n/index.ts";
 
 /** Uygulama içi rotalar (Expo Router). Yönlendirmeler tek yerden. */
@@ -186,8 +188,14 @@ export type NextStep = {
 /** Oyuncunun bir sonraki mantıklı adımı (gerçek duruma göre, ödül eklemez). */
 export function nextStep(g: Game, now: number): NextStep {
   const step = (key: keyof typeof t.next, route: string): NextStep => ({ key, ...t.next[key], route });
-  if (g.job) return step("running", ROUTES.factory);
   if (g.orders.some((o) => o.reserved + available(g, o.product) >= o.qty)) return step("deliver", ROUTES.orders);
+  // Üretim ağı: boştaki hat (kuyruğu boş, arızalı değil) ve satılmayı bekleyen ağ ürünü.
+  const net = netOf(g);
+  // Yalnız nihai ürünler önerilir; ara mamul zincirde kullanılmak üzere bekletilebilir.
+  const sell = Object.entries(net.stock).find(([id, s]) => items[id]?.kind === "product" && items[id].sellable && s.qty - s.reserved > 0);
+  if (sell) return step("netSell", ROUTE.item(sell[0]));
+  if (net.lines.some((l) => l.jobs.length === 0 && l.wear < WEAR_STOP)) return step("netIdle", ROUTE.lines);
+  if (g.job) return step("running", ROUTES.factory);
   if (products.some((p) => available(g, p) > 0)) return step("sell", ROUTES.market);
   if (!g.staff) return step("hire", ROUTES.staff);
   if (!g.workers) return step(g.staff > g.workers ? "assign" : "hire", ROUTES.staff);

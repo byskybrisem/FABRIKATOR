@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initial } from "../src/workshop.ts";
-import { items, producibleIds, rawIds, recipeIds } from "../src/production/catalog.ts";
+import { chainOf, items, producibleIds, rawIds, recipeIds, usedBy } from "../src/production/catalog.ts";
 import {
   applyFilter,
   buildRows,
@@ -19,7 +19,6 @@ import {
   stockRows,
   supplyBlock,
 } from "../src/screens/network.ts";
-import { chainOf, usedBy } from "../src/production/catalog.ts";
 import { supplyQuote } from "../src/production/engine.ts";
 
 const T0 = 1_700_000_000_000;
@@ -126,4 +125,19 @@ test("stok listesi değere göre azalır ve boş stok girmez", () => {
   assert.deepEqual(s.map((r) => r.id), ["tutkal", "tomruk"]);
   assert.equal(s[1].quality, 70);
   assert.equal(s[1].reserved, 2);
+});
+
+test("danışman: boştaki ağ hattı ve satışa hazır nihai ağ ürünü bir sonraki adım olur", async () => {
+  const { nextStep } = await import("../src/game/advisor.ts");
+  const { advance } = await import("../src/workshop.ts");
+  const withLine = advance(g, "lineBuy", T0, { machine: "hizar" });
+  assert.equal(nextStep(withLine, T0).key, "netIdle");
+  assert.equal(nextStep(withLine, T0).route, "/hatlar");
+  // Ara mamul stoğu satış önerisi doğurmaz; nihai ürün doğurur.
+  const final = Object.keys(items).find((id) => items[id].store === "net" && items[id].kind === "product");
+  const part = Object.keys(items).find((id) => items[id].store === "net" && items[id].kind === "part");
+  const stock = (id) => ({ ...g, net: { ...g.net, stock: { [id]: { qty: 3, cost: 300, reserved: 0, qp: 210 } } } });
+  assert.notEqual(nextStep(stock(part), T0).key, "netSell");
+  assert.equal(nextStep(stock(final), T0).key, "netSell");
+  assert.equal(nextStep(stock(final), T0).route, "/kalem?id=" + final);
 });
