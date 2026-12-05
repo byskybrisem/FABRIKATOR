@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { askLoan } from "../src/consent";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
+import { ScreenBanner } from "../src/design/art";
 import { Chip, GameButton, Meter, Note, Panel, Pill, Row, Stat, StatGrid, Txt } from "../src/design/components";
 import { money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
@@ -21,6 +22,7 @@ export default function Bank() {
   const scoreTone = c.score >= 700 ? "good" : c.score >= MIN_SCORE ? "accent" : "bad";
   return (
     <Screen title="Banka" overline="Kurgusal oyun bankası" back={ROUTES.company} testID="screen-bank">
+      <ScreenBanner art="bank" overline="Banka bakiyesi" value={money(g.bank)} caption={debt(g) ? "Açık borç " + moneyShort(debt(g)) : "Borcun yok; kredi notun korunuyor"} tone={debt(g) ? color.bad : color.gold} />
       <Panel kind="hero" overline="Kredi notu" icon="shield" right={<Pill text={c.score >= MIN_SCORE ? "Kredi açık" : "Kredi kapalı"} tone={c.score >= MIN_SCORE ? "good" : "bad"} />}>
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
           <Txt variant="hero" color={scoreTone === "good" ? color.good : scoreTone === "accent" ? color.accent : color.bad} style={{ fontVariant: ["tabular-nums"] }}>

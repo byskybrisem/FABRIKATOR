@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
+import { ScreenBanner } from "../src/design/art";
 import { Chip, Empty, GameButton, Note, Panel, Pill, ProductArt, Txt } from "../src/design/components";
 import { count, money, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
@@ -74,6 +75,7 @@ export default function Stock() {
   const goods = products.filter((p) => g.goods[p].qty > 0);
   return (
     <Screen title="Tedarik ve depo" overline="Ham madde · stok" back={ROUTES.production} testID="screen-supply">
+      <ScreenBanner art="supply" overline="Depodaki ürün" value={count(products.reduce((n, p) => n + g.goods[p].qty, 0)) + " adet"} caption={g.materials.board.qty + " tahta · " + g.materials.kit.qty + " bağlantı seti hammaddede"} />
       <Panel overline="Ham madde deposu" title={"Stok değeri " + moneyShort(g.materials.board.cost + g.materials.kit.cost)} icon="warehouse">
         <View style={{ flexDirection: "row", gap: space.sm }}>
           <MaterialTile id="board" />

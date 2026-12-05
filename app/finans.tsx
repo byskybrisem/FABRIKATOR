@@ -2,6 +2,7 @@
 import { StyleSheet, View } from "react-native";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
+import { ScreenBanner } from "../src/design/art";
 import { Empty, Panel, Row, Txt } from "../src/design/components";
 import { Icon, type IconName } from "../src/design/icons";
 import { moneyDelta, moneyShort } from "../src/design/format";
@@ -86,6 +87,7 @@ export default function Finance() {
   ];
   return (
     <Screen title="Finans" overline="Kâr · varlık · hareket" back={ROUTES.company} testID="screen-finance">
+      <ScreenBanner art="office" overline="Toplam varlık" value={moneyShort(total)} caption="Kasa, banka, stok, makine, fabrika ve borsa" tone={color.good} />
       <Panel kind={net >= 0 ? "hero" : "danger"} overline="Net kâr (başlangıçtan beri)" icon="finance">
         <Txt variant="hero" color={net >= 0 ? color.good : color.bad} style={{ fontVariant: ["tabular-nums"] }} adjustsFontSizeToFit numberOfLines={1}>
           {moneyDelta(net)}

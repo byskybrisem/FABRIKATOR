@@ -77,7 +77,7 @@ export default function FactoryHome() {
       >
         {g.job ? (
           <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
-            <ProductArt id={job} size={76} />
+            <ProductArt id={job} size={76} pulse />
             <View style={{ flex: 1, gap: 6 }}>
               <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
                 <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{count(g.job)} adet</Txt>

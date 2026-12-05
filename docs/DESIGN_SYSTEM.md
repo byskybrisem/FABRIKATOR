@@ -68,3 +68,10 @@ Durumlar: normal, basılı (çökme + ölçek), devre dışı, işleniyor (göst
 3. Eylemleri `GameButton`; engel varsa `locked` ile nedenini yaz, çözüm ekranına `GameButton variant="secondary"` ile yönlendir.
 4. Metinleri `src/i18n/tr.ts` sözlüğüne ekle.
 5. Rotayı `app/_layout.tsx` `HIDDEN` listesine ve gerekiyorsa `TabBar.PARENT` eşlemesine ekle (`href: null` kullanma; expo-router 58'de rotayı erişilemez yapar).
+
+
+## Görsel yükseltme (Aşama 05)
+
+- `src/design/art.tsx`: `ScreenBanner` (banka, borsa, finans, depo üstü sahne kartı), `ArtStage` (mağaza paketleri, sanayi binası), `ArtIcon` (HUD kasa ikonu). Kaynak: Higgsfield görselleri (`assets/PROVENANCE.md`).
+- Panel, kart, üretim altlığı: alt kenarda 3 pt koyu "kalın" kenar; sekme çubuğunda etkin sekme parlak hap.
+- Geri bildirim: kasa değişince HUD'da `+₺ / −₺` uçuşu (`CashPop`), üretimdeki ürün görseli nefes alır (`ProductArt pulse`), ekran odaklanınca içerik süzülerek belirir. Hareketi azalt açıkken üçü de kapalıdır.
