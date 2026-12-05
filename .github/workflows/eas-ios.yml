@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "sign-and-build: Apple API ile sertifika/profil üret + imzalı build (varsayılan; EAS'te kayıtlı kimlik gerekmez) · submit: son build'i TestFlight'a gönder · init: projeyi Expo hesabına bağla"
+        description: "sign-and-build: EAS'te kayıtlı dağıtım sertifikasıyla imzalı build (varsayılan) · submit: build'i TestFlight'a gönder · inspect: Apple/EAS sertifikalarını salt okunur listele · init: projeyi Expo hesabına bağla"
         type: choice
-        options: [sign-and-build, submit, init]
+        options: [sign-and-build, submit, inspect, init]
         default: sign-and-build
       channel:
         description: "sign-and-build için: testflight = TEST reklamlı yapı (TestFlight denemeleri; varsayılan, güvenli) · appstore = gerçek reklam kimlikli nihai App Store yapısı. İnceleme için appstore yapısını seç."
@@ -54,7 +54,8 @@ jobs:
           cache: npm
       - uses: expo/expo-github-action@v8
         with:
-          eas-version: latest
+          # Kimlik davranışı bu sürümün kaynağından doğrulandı (scripts/ios_signing.py); sürüm değişirse yeniden doğrula.
+          eas-version: 28.1.1
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
       - name: Hesap
@@ -100,6 +101,13 @@ jobs:
             echo "EXPO_APPLE_TEAM_TYPE=${APPLE_TEAM_TYPE:-INDIVIDUAL}"
           } >> "$GITHUB_ENV"
           echo "Apple API anahtarı hazır (değerler yazdırılmadı)."
+
+      - name: İmza kimliklerini incele (salt okunur)
+        if: inputs.action == 'inspect'
+        run: |
+          if [ -z "$EXPO_ASC_API_KEY_PATH" ]; then echo "::error::ASC secret'ları eksik"; exit 1; fi
+          pip install --quiet "PyJWT[crypto]"
+          python3 scripts/ios_signing.py inspect
 
       - name: Doğrula (typecheck + test)
         if: inputs.action == 'sign-and-build'
