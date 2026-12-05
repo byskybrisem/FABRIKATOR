@@ -79,7 +79,8 @@ def eas(query, variables):
         fail("EXPO_TOKEN yok")
     req = urllib.request.Request(EAS_GRAPHQL, method="POST",
                                  data=json.dumps({"query": query, "variables": variables}).encode(),
-                                 headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                                 headers={"Authorization": "Bearer " + token, "Content-Type": "application/json",
+                                          "User-Agent": "fabrikator-ci"})  # varsayılan Python UA Cloudflare 1010 ile engellenir
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             body = json.loads(r.read())
