@@ -1,8 +1,8 @@
 // Ekran iskeleti: güvenli alan, üst bilgi (HUD), hata şeridi, kaydırma alanı.
-import React, { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useAtolye } from "../session";
 import { usePrefs } from "../prefs";
 import { useFeedback } from "../feedback/FeedbackProvider";
@@ -12,6 +12,7 @@ import { levelInfo } from "../game/progression";
 import { ROUTES } from "../game/advisor";
 import { AnimatedNumber, Emblem, Empty, GameButton, IconButton, Meter, Pill, Sheet, Txt } from "./components";
 import { Icon } from "./icons";
+import { ArtIcon, FINANCE } from "./art";
 import { moneyShort } from "./format";
 import { color, radius, space, tone as tones } from "./tokens";
 import { t } from "../i18n";
@@ -93,6 +94,55 @@ function NoticeRow({ n, onPress }: { n: Notice; onPress: () => void }) {
   );
 }
 
+/** Kasa değişince küçük "+₺X / −₺X" yazısı yükselip söner (tycoon geri bildirimi). Hareketi azalt açıkken çizilmez. */
+function CashPop({ cash }: { cash: number }) {
+  const { reduceMotion } = usePrefs();
+  const prev = useRef(cash);
+  const born = useRef(0);
+  useEffect(() => {
+    born.current = Date.now();
+  }, []);
+  const seq = useRef(0);
+  const [pops, setPops] = useState<{ id: number; d: number }[]>([]);
+  useEffect(() => {
+    const d = cash - prev.current;
+    prev.current = cash;
+    // Açılışta kayıt yüklenirken oluşan sıçrama gösterilmez.
+    if (reduceMotion || Math.abs(d) < 100 || Date.now() - born.current < 2500) return;
+    const id = ++seq.current;
+    setPops((a) => [...a.slice(-2), { id, d }]);
+  }, [cash, reduceMotion]);
+  if (!pops.length) return null;
+  return (
+    <View pointerEvents="none" style={styles.popHost}>
+      {pops.map((p) => (
+        <CashPopItem key={p.id} d={p.d} onDone={() => setPops((a) => a.filter((x) => x.id !== p.id))} />
+      ))}
+    </View>
+  );
+}
+function CashPopItem({ d, onDone }: { d: number; onDone: () => void }) {
+  const [t0] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(t0, { toValue: 1, duration: 1200, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(({ finished }) => finished && onDone());
+  }, [t0, onDone]);
+  return (
+    <Animated.View
+      style={[
+        styles.pop,
+        {
+          opacity: t0.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+          transform: [{ translateY: t0.interpolate({ inputRange: [0, 1], outputRange: [0, -22] }) }, { scale: t0.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.8, 1.1, 1] }) }],
+        },
+      ]}
+    >
+      <Txt variant="bodyStrong" color={d > 0 ? color.good : color.bad} style={{ fontVariant: ["tabular-nums"] }}>
+        {moneyShort(d, { sign: true })}
+      </Txt>
+    </Animated.View>
+  );
+}
+
 /** Ana oyun üst bilgisi: amblem, şirket, seviye, para, bildirim, ayarlar. */
 export function GameHud() {
   const { g } = useAtolye();
@@ -120,8 +170,9 @@ export function GameHud() {
         </View>
       </Pressable>
       <View style={styles.cash} accessible accessibilityLabel={"Kasa " + moneyShort(g.cash)}>
-        <Icon name="money" size={18} color={color.good} accent={color.text} />
+        <ArtIcon source={FINANCE.cash} size={30} style={{ marginLeft: -4 }} />
         <AnimatedNumber value={g.cash} format={moneyShort} variant="h3" color={color.text} />
+        <CashPop cash={g.cash} />
       </View>
       <NoticeBell />
       <IconButton testID="hud-settings" icon="settings" label={t.settings.title} onPress={() => router.navigate(ROUTES.settings as never)} />
@@ -153,6 +204,16 @@ export function Screen({
   testID?: string;
 }) {
   const { g, error, clearError } = useAtolye();
+  const { reduceMotion } = usePrefs();
+  // Sekme/ekran odaklanınca içerik kısa süre yukarı süzülerek belirir (geçiş hissi).
+  const [enter] = useState(() => new Animated.Value(1));
+  useFocusEffect(
+    useCallback(() => {
+      if (reduceMotion) return;
+      enter.setValue(0);
+      Animated.timing(enter, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }, [enter, reduceMotion]),
+  );
   return (
     <SafeAreaView style={styles.page} edges={["top", "left", "right"]} testID={testID}>
       {hud ? (
@@ -181,8 +242,9 @@ export function Screen({
           {right ?? (
             <>
               <View style={styles.cashSmall} accessible accessibilityLabel={"Kasa " + moneyShort(g.cash)}>
-                <Icon name="money" size={15} color={color.good} accent={color.text} />
+                <ArtIcon source={FINANCE.cash} size={26} style={{ marginLeft: -3 }} />
                 <AnimatedNumber value={g.cash} format={moneyShort} variant="bodyStrong" />
+                <CashPop cash={g.cash} />
               </View>
               <NoticeBell />
             </>
@@ -199,14 +261,18 @@ export function Screen({
         </Pressable>
       ) : null}
       {hero}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Animated.ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        style={{ opacity: enter.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}
+      >
         {title && hud ? (
           <Txt variant="h1" accessibilityRole="header">
             {title}
           </Txt>
         ) : null}
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }
@@ -215,7 +281,10 @@ export { GameButton };
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.bg },
+  popHost: { position: "absolute", left: 0, right: 0, top: 36, alignItems: "center", zIndex: 20 },
+  pop: { position: "absolute", paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.xs, backgroundColor: "rgba(7,11,18,0.85)" },
   hud: {
+    zIndex: 5,
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,

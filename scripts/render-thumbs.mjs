@@ -1,6 +1,7 @@
 // Ürün/ham madde küçük görsellerini oyundaki 3B prefablardan üretir.
 // Kullanım: npm run build:scene && node scripts/render-thumbs.mjs [filtre...]
-// Filtre (isteğe bağlı): ad veya "net" (ağ ürünleri) ya da "legacy" (ilk 19 görsel); verilmezse
+// Filtre (isteğe bağlı): ad veya "net" (ağ ürünleri) ya da "legacy" (ilk 19 prefab PNG; oyun artık
+// bunların yerine Higgsfield WebP görsellerini kullanır, bkz. assets/PROVENANCE.md); verilmezse
 // yalnız ağ ürünleri üretilir (mevcut 19 görsel yeniden üretilmez). Kimlik alt dizesi de olur.
 // Playwright (Chromium) gerekir; CHROME_PATH veya PLAYWRIGHT modülü ortamdan gelir.
 import { Buffer } from "node:buffer";

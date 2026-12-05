@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Animated,
   Easing,
-  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -820,26 +819,26 @@ export function VolumeRow({
 // ---------- Görseller ----------
 
 export const PRODUCT_ART: Record<string, ImageSourcePropType> = {
-  chair: require("../../assets/products/chair.png"),
-  table: require("../../assets/products/table.png"),
-  shelf: require("../../assets/products/shelf.png"),
-  board: require("../../assets/products/board.png"),
-  kit: require("../../assets/products/kit.png"),
+  chair: require("../../assets/products/chair.webp"),
+  table: require("../../assets/products/table.webp"),
+  shelf: require("../../assets/products/shelf.webp"),
+  board: require("../../assets/products/board.webp"),
+  kit: require("../../assets/products/kit.webp"),
   // Sanayi sektörleri: aynı 3B prefablardan (src/engine/prefabs.ts) üretildi.
-  "textile:product": require("../../assets/products/textile-product.png"),
-  "textile:material": require("../../assets/products/textile-material.png"),
-  "plastics:product": require("../../assets/products/plastics-product.png"),
-  "plastics:material": require("../../assets/products/plastics-material.png"),
-  "food:product": require("../../assets/products/food-product.png"),
-  "food:material": require("../../assets/products/food-material.png"),
-  "metal:product": require("../../assets/products/metal-product.png"),
-  "metal:material": require("../../assets/products/metal-material.png"),
-  "building:product": require("../../assets/products/building-product.png"),
-  "building:material": require("../../assets/products/building-material.png"),
-  "electronics:product": require("../../assets/products/electronics-product.png"),
-  "electronics:material": require("../../assets/products/electronics-material.png"),
-  "automotive:product": require("../../assets/products/automotive-product.png"),
-  "automotive:material": require("../../assets/products/automotive-material.png"),
+  "textile:product": require("../../assets/products/textile-product.webp"),
+  "textile:material": require("../../assets/products/textile-material.webp"),
+  "plastics:product": require("../../assets/products/plastics-product.webp"),
+  "plastics:material": require("../../assets/products/plastics-material.webp"),
+  "food:product": require("../../assets/products/food-product.webp"),
+  "food:material": require("../../assets/products/food-material.webp"),
+  "metal:product": require("../../assets/products/metal-product.webp"),
+  "metal:material": require("../../assets/products/metal-material.webp"),
+  "building:product": require("../../assets/products/building-product.webp"),
+  "building:material": require("../../assets/products/building-material.webp"),
+  "electronics:product": require("../../assets/products/electronics-product.webp"),
+  "electronics:material": require("../../assets/products/electronics-material.webp"),
+  "automotive:product": require("../../assets/products/automotive-product.webp"),
+  "automotive:material": require("../../assets/products/automotive-material.webp"),
   // Üretim ağı ürünleri ve ham maddeleri (otomatik kayıt: scripts/gen-product-art.mjs).
   ...NET_ART,
 };
@@ -855,14 +854,33 @@ for (const [alias, id] of Object.entries({
 }))
   PRODUCT_ART[alias] = PRODUCT_ART[id];
 
-/** 3B modelden üretilmiş ürün/ham madde görseli; altlıklı, kilitliyse karartılmış. */
-export function ProductArt({ id, size = 72, locked = false, plate = true }: { id: string; size?: number; locked?: boolean; plate?: boolean }) {
+/** Higgsfield ile üretilmiş ürün/ham madde görseli; altlıklı, kilitliyse karartılmış, `pulse` iken nefes alır (üretim sürüyor). */
+export function ProductArt({ id, size = 72, locked = false, plate = true, pulse = false }: { id: string; size?: number; locked?: boolean; plate?: boolean; pulse?: boolean }) {
   const src = PRODUCT_ART[id];
+  const { reduceMotion } = usePrefs();
+  const [beat] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!pulse || reduceMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(beat, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(beat, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse, reduceMotion, beat]);
+  const scale = beat.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] });
   return (
     <View style={[plate && ui.artPlate, { width: size, height: size }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {plate ? <Sheen id="art" from="rgba(90,169,255,0.10)" to="rgba(255,255,255,0)" /> : null}
+      {plate ? <Sheen id="art" from="rgba(242,162,58,0.16)" to="rgba(90,169,255,0.04)" /> : null}
       {src ? (
-        <Image source={src} style={{ width: size * 0.92, height: size * 0.92, opacity: locked ? 0.35 : 1 }} resizeMode="contain" />
+        <Animated.Image
+          source={src}
+          style={{ width: size * 0.92, height: size * 0.92, opacity: locked ? 0.35 : 1, transform: pulse ? [{ scale }] : [] }}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
       ) : (
         <Icon name="crate" size={size * 0.5} color={color.muted} />
       )}
@@ -1009,7 +1027,9 @@ export const ui = StyleSheet.create({
     backgroundColor: color.surface,
     borderRadius: radius.md,
     borderWidth: 1,
+    borderBottomWidth: 3,
     borderColor: color.line,
+    borderBottomColor: "#050910",
     gap: space.md,
     overflow: "hidden",
   },
@@ -1146,7 +1166,9 @@ export const ui = StyleSheet.create({
     borderRadius: radius.sm,
     backgroundColor: color.inset,
     borderWidth: 1,
+    borderBottomWidth: 3,
     borderColor: color.line,
+    borderBottomColor: "#050910",
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",

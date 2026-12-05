@@ -1,8 +1,9 @@
 // Şirket: yönetim merkezlerine tek dokunuşla erişim ve finansal özet.
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
+import { BANNERS, BUILDINGS, FINANCE } from "../src/design/art";
 import { Panel, Txt } from "../src/design/components";
 import { Icon, type IconName } from "../src/design/icons";
 import { moneyShort } from "../src/design/format";
@@ -13,7 +14,7 @@ import { assets, credit, debt, profit } from "../src/workshop";
 import { t } from "../src/i18n";
 import { sectorIds } from "../src/industry";
 
-type Hub = { key: string; icon: IconName; title: string; hint: string; path: string; badge?: string; tone?: "bad" | "accent" };
+type Hub = { key: string; icon: IconName; art?: ImageSourcePropType; title: string; hint: string; path: string; badge?: string; tone?: "bad" | "accent" };
 
 export default function Company() {
   const { g } = useAtolye();
@@ -22,14 +23,14 @@ export default function Company() {
   const orderAlert = critical.some((n) => n.route === ROUTES.orders);
   const bankAlert = critical.some((n) => n.route === ROUTES.bank);
   const hubs: Hub[] = [
-    { key: "siparisler", icon: "orders", title: "Siparişler", hint: (g.offers.length ? g.offers.length + " yeni teklif · " : "") + g.orders.length + " açık sipariş", path: ROUTES.orders, badge: orderAlert ? "!" : g.offers.length ? String(g.offers.length) : undefined, tone: orderAlert ? "bad" : "accent" },
-    { key: "piyasa", icon: "market", title: "Satış", hint: "Toptancı fiyatı ve talep", path: ROUTES.market },
-    { key: "depo", icon: "warehouse", title: "Tedarik ve depo", hint: g.materials.board.qty + " tahta · " + g.materials.kit.qty + " set", path: ROUTES.supply },
-    { key: "fabrikam", icon: "worker", title: "Personel ve makine", hint: g.staff + " çalışan · makine seviye " + g.level, path: ROUTES.staff },
-    { key: "sanayi", icon: "factory", title: "Sanayi bölgesi", hint: Object.keys(g.plants).length + " / " + sectorIds.length + " fabrika", path: "/sanayi" },
-    { key: "borsa", icon: "exchange", title: "Borsa", hint: "Sanal paylar ve portföy", path: "/borsa" },
-    { key: "finans", icon: "finance", title: "Finans", hint: "Kâr, zarar, hareketler", path: ROUTES.finance },
-    { key: "banka", icon: "bank", title: "Banka ve kredi", hint: "Not " + credit(g).score + " · borç " + moneyShort(debt(g)), path: ROUTES.bank, badge: bankAlert ? "!" : undefined, tone: "bad" },
+    { key: "siparisler", art: BANNERS.office, icon: "orders", title: "Siparişler", hint: (g.offers.length ? g.offers.length + " yeni teklif · " : "") + g.orders.length + " açık sipariş", path: ROUTES.orders, badge: orderAlert ? "!" : g.offers.length ? String(g.offers.length) : undefined, tone: orderAlert ? "bad" : "accent" },
+    { key: "piyasa", art: FINANCE.crate, icon: "market", title: "Satış", hint: "Toptancı fiyatı ve talep", path: ROUTES.market },
+    { key: "depo", art: BANNERS.supply, icon: "warehouse", title: "Tedarik ve depo", hint: g.materials.board.qty + " tahta · " + g.materials.kit.qty + " set", path: ROUTES.supply },
+    { key: "fabrikam", art: BUILDINGS.furniture, icon: "worker", title: "Personel ve makine", hint: g.staff + " çalışan · makine seviye " + g.level, path: ROUTES.staff },
+    { key: "sanayi", art: BUILDINGS.metal, icon: "factory", title: "Sanayi bölgesi", hint: Object.keys(g.plants).length + " / " + sectorIds.length + " fabrika", path: "/sanayi" },
+    { key: "borsa", art: BANNERS.exchange, icon: "exchange", title: "Borsa", hint: "Sanal paylar ve portföy", path: "/borsa" },
+    { key: "finans", art: FINANCE.gold, icon: "finance", title: "Finans", hint: "Kâr, zarar, hareketler", path: ROUTES.finance },
+    { key: "banka", art: FINANCE.vault, icon: "bank", title: "Banka ve kredi", hint: "Not " + credit(g).score + " · borç " + moneyShort(debt(g)), path: ROUTES.bank, badge: bankAlert ? "!" : undefined, tone: "bad" },
     { key: "ayarlar", icon: "settings", title: t.settings.title, hint: "Ses, titreşim, grafik, profil", path: ROUTES.settings },
   ];
   return (
@@ -52,7 +53,11 @@ export default function Company() {
             style={({ pressed }) => [styles.hub, pressed && { backgroundColor: color.surfaceHi, transform: [{ scale: 0.97 }] }]}
           >
             <View style={styles.hubIcon}>
-              <Icon name={h.icon} size={26} color={color.accent} accent={color.text} />
+              {h.art ? (
+                <Image source={h.art} style={styles.hubArt} resizeMode={String(h.key).match(/^(siparisler|depo|borsa)$/) ? "cover" : "contain"} accessibilityIgnoresInvertColors />
+              ) : (
+                <Icon name={h.icon} size={26} color={color.accent} accent={color.text} />
+              )}
             </View>
             <Txt variant="h3" numberOfLines={1}>{h.title}</Txt>
             <Txt variant="small" color={color.muted} numberOfLines={2}>{h.hint}</Txt>
@@ -85,15 +90,19 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: 4,
     padding: space.md,
-    minHeight: 132,
+    minHeight: 148,
     borderRadius: radius.md,
     backgroundColor: color.surface,
     borderWidth: 1,
+    borderBottomWidth: 3,
     borderColor: color.line,
+    borderBottomColor: "#050910",
   },
+  hubArt: { width: 58, height: 58 },
   hubIcon: {
-    width: 46,
-    height: 46,
+    width: 58,
+    height: 58,
+    overflow: "hidden",
     borderRadius: radius.sm,
     backgroundColor: color.inset,
     borderWidth: 1,

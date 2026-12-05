@@ -15,7 +15,7 @@ import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
 import { t } from "../i18n";
 
-const BG = require("../../assets/brand/menu-factory.jpg");
+const BG = require("../../assets/brand/hero-factory.jpg");
 
 export function Wordmark({ size = 52 }: { size?: number }) {
   return (
@@ -68,16 +68,16 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
       <Animated.Image
         source={BG}
         resizeMode="cover"
-        style={[styles.bg, { transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.12] }) }] }]}
+        style={[styles.bg, { transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.0, 1.06] }) }] }]}
         accessibilityIgnoresInvertColors
       />
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none" pointerEvents="none">
         <Defs>
           <LinearGradient id="menu-fade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={color.bgDeep} stopOpacity="0.85" />
-            <Stop offset="0.28" stopColor={color.bgDeep} stopOpacity="0.15" />
-            <Stop offset="0.55" stopColor={color.bg} stopOpacity="0.55" />
-            <Stop offset="0.72" stopColor={color.bg} stopOpacity="0.96" />
+            <Stop offset="0" stopColor={color.bgDeep} stopOpacity="0.8" />
+            <Stop offset="0.2" stopColor={color.bgDeep} stopOpacity="0.2" />
+            <Stop offset="0.62" stopColor={color.bg} stopOpacity="0" />
+            <Stop offset="0.76" stopColor={color.bg} stopOpacity="0.86" />
             <Stop offset="1" stopColor={color.bgDeep} stopOpacity="1" />
           </LinearGradient>
         </Defs>
@@ -89,7 +89,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
           keyboardShouldPersistTaps="handled"
         >
           <Wordmark />
-          <View style={{ flex: 1, minHeight: form ? space.lg : 220 }} />
+          <View style={{ flex: 1, minHeight: form ? space.lg : 250 }} />
           {!form ? (
             <View style={styles.panel}>
               {prefs.founded || hasProgress ? (
@@ -194,7 +194,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
 
 const styles = StyleSheet.create({
   root: { backgroundColor: color.bgDeep, zIndex: 100, elevation: 100 },
-  bg: { position: "absolute", left: 0, right: 0, top: 0, height: "72%", width: "100%" },
+  bg: { position: "absolute", left: 0, right: 0, top: "19%", height: "76%", width: "100%" },
   content: { flexGrow: 1, paddingHorizontal: space.xl, width: "100%", maxWidth: 520, alignSelf: "center" },
   mark: {
     width: 58,

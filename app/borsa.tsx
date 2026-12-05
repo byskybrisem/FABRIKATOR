@@ -3,9 +3,10 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
+import { ScreenBanner } from "../src/design/art";
 import { Chip, GameButton, Note, Panel, Pill, Row, Stat, StatGrid } from "../src/design/components";
 import { money, moneyShort } from "../src/design/format";
-import { space } from "../src/design/tokens";
+import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { day, equity } from "../src/workshop";
 import { bookValue, floatShares, issuers, saleValue, shareQuote, symbols } from "../src/exchange";
@@ -20,6 +21,7 @@ export default function Exchange() {
     cost = bookValue(g.portfolio);
   return (
     <Screen title="Borsa" overline="Sanal paylar" back={ROUTES.company} testID="screen-exchange">
+      <ScreenBanner art="exchange" overline="Portföy değeri" value={moneyShort(value)} caption={value - cost === 0 ? "Sanal paylar · gerçek para yok" : "Fark " + moneyShort(value - cost, { sign: true })} tone={value - cost < 0 ? color.bad : color.tech} />
       <Panel kind="hero" overline="Yatırımlarım" title={moneyShort(value)} icon="exchange">
         <StatGrid>
           <Stat label="Alış maliyeti" value={moneyShort(cost)} />
