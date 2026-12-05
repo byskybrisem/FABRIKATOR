@@ -15,8 +15,27 @@ const out = [];
 out.push(`build_id=${b.id} durum=${b.status} sürüm=${b.appVersion} buildNumber=${b.appBuildVersion} profil=${b.buildProfile}`);
 if (b.error) out.push(`hata: ${b.error.errorCode ?? "?"} — ${clean(String(b.error.message ?? ""))}`);
 
+// eas build:view --json günlük bağlantılarını içermez; EXPO_TOKEN varsa EAS GraphQL'den alınır (yazdırılmaz).
+let logFiles = b.logFiles ?? [];
+if (!logFiles.length && b.id && process.env.EXPO_TOKEN && b.status !== "FINISHED") {
+  try {
+    const r = await fetch("https://api.expo.dev/graphql", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.EXPO_TOKEN}`,
+        "Content-Type": "application/json",
+        "User-Agent": "fabrikator-ci",
+      },
+      body: JSON.stringify({ query: "query($id:ID!){builds{byId(buildId:$id){logFiles}}}", variables: { id: b.id } }),
+    });
+    const j = await r.json();
+    logFiles = j?.data?.builds?.byId?.logFiles ?? [];
+    if (!logFiles.length) out.push(`günlük bağlantısı alınamadı (HTTP ${r.status}${j?.errors ? ", " + clean(String(j.errors[0]?.message)) : ""})`);
+  } catch (e) { out.push(`günlük bağlantısı alınamadı: ${clean(String(e?.message ?? e))}`); }
+}
+
 const lines = [];
-for (const url of b.logFiles ?? []) {
+for (const url of logFiles) {
   try {
     const r = await fetch(url);
     if (!r.ok) continue;
