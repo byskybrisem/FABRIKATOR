@@ -183,7 +183,7 @@ const stat = (label: string, value: string, sub = "", tone: Tone | "" = "") =>
   "</div>";
 const badge = (text: string, tone: Tone) =>
   '<b class="badge ' + tone + '">' + text + "</b>";
-const names: Record<Command | "opening", string> = {
+const names: Partial<Record<Command | "opening", string>> = {
   grant: "Ödül / satın alma",
   plantBuy: "Fabrika yatırımı",
   plantFinish: "Sanayi üretimi tamamlandı",
@@ -270,7 +270,7 @@ function advice(g: Game, now: number): Note[] {
         text:
           customers[o.customer].name +
           " siparişi teslime hazır: " +
-          plural(o.qty, o.product) +
+          plural(o.qty, o.product as ProductId) +
           ".",
         to: "siparisler",
         cta: "Teslim et",
@@ -281,7 +281,7 @@ function advice(g: Game, now: number): Note[] {
         text:
           customers[o.customer].name +
           " siparişi için " +
-          plural(o.qty - o.reserved - available(g, o.product), o.product) +
+          plural(o.qty - o.reserved - available(g, o.product as ProductId), o.product as ProductId) +
           " eksik" +
           (o.dueDay === today
             ? "; son gün bugün."
@@ -1320,7 +1320,7 @@ function orders(g: Game, now: number) {
   const today = day(g, now),
     full = g.orders.length >= MAX_ORDERS;
   const active = g.orders.map((o) => {
-    const r = catalog[o.product],
+    const r = catalog[o.product as ProductId],
       have = available(g, o.product),
       missing = o.qty - o.reserved - have;
     const tax = Math.round((o.price * 5) / 100),
@@ -1336,7 +1336,7 @@ function orders(g: Game, now: number) {
       ) +
       "</header>" +
       "<dl>" +
-      line("Ürün", plural(o.qty, o.product) + " · " + r.name) +
+      line("Ürün", plural(o.qty, o.product as ProductId) + " · " + r.name) +
       line("Sözleşme bedeli", money(o.price)) +
       line(
         "Teslim süresi",
@@ -1392,7 +1392,7 @@ function orders(g: Game, now: number) {
     );
   });
   const offers = g.offers.map((o) => {
-    const r = catalog[o.product],
+    const r = catalog[o.product as ProductId],
       gain = offerGain(g, o),
       unit = o.price / o.qty,
       ws = market(g, now, o.product).price;
@@ -1408,7 +1408,7 @@ function orders(g: Game, now: number) {
       ) +
       "</header>" +
       "<dl>" +
-      line("Talep", plural(o.qty, o.product) + " · " + r.name) +
+      line("Talep", plural(o.qty, o.product as ProductId) + " · " + r.name) +
       line(
         "Teklif",
         money(o.price) + " · " + money(Math.round(unit)) + "/adet",
