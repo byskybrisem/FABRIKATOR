@@ -8,6 +8,12 @@
 - Öncelik iOS native performansı, gerçek cihaz uyumluluğu ve Maestro testleri. Testleri geçirmek için mobil kalite standardını düşürme.
 - CI'ı periyodik sorgulama; PR olaylarını bekle.
 
+## Devir dosyası (handoff.md)
+
+- Her yeni geliştirme oturumunun başında kökteki `handoff.md`'yi oku; aktif görev, dal ve devam noktası oradadır.
+- Önemli bir geliştirme adımı bitince ve bağlam sınırına yaklaşmadan önce `handoff.md`'yi güncelle; teslimatta son durumu (testler, PR, kalan işler) kaydet.
+- `handoff.md` kısa ve güncel kalır: döküm, kod kopyası, gizli anahtar veya kişisel veri yok. Teknik dersler `.claude/napkin.md`'ye yazılır.
+
 ## Kod keşfi kuralları
 
 - Kod keşfi için Graphify'ı öncelikli kullan. Önce kod grafiğinde ilgili fonksiyonları, bağımlılıkları ve çağrı ilişkilerini bul (`graphify_find`, `graphify_callers`, `graphify_node`, `graphify_file_neighbors`, `graphify_impact`, `graphify_tests_for`, `query_graph`).

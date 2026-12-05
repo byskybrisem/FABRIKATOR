@@ -22,6 +22,11 @@
 7. **[2026-12-01] No web version: web tests removed, Pages hosts only gizlilik/destek**
    Do instead: never add web-demo tests or web preview work; CI keeps typecheck, tests, expo export, 3D scene (engine) test, iOS simulator.
 
+8. **[2026-12-05] Save migration fixtures must come from the OLD code, not hand-written JSON**
+   Do instead: `git worktree add <scratchpad>/main-wt <old-sha>`, import `<wt>/src/store.ts` in a node script, play real commands, dump factory_save/log/checkpoint to `tests/fixtures/*.json` (see tests/fixtures/v110-saves.json).
+9. **[2026-12-05] Production network: one ledger, many stores**
+   Do instead: every new value holder must be added to `assets()` (workshop.ts) and validated in `validateNet`; route stock access through engine `take/put/goodsRef/shipGoods`, never mutate `g.net.stock` from UI or scene.
+
 ## 3D Asset Pipeline
 1. **[2026-12-02] Blender is available as pip `bpy==5.3.0` (Python 3.13), headless**
    Do instead: venv in scratchpad, `pip install bpy==5.3.0`; build with `python scripts/blender/build.py <pack> --previews`, then `node scripts/assets/pack.mjs` and `node scripts/assets/manifest.mjs`. GLBs are local (gitignored); commit FBM1 `src/engine/models/data/*.ts`.
@@ -53,6 +58,9 @@
    Do instead: forward only `UNPACK_FLIP_Y_WEBGL` in `gl.pixelStorei`; use DataTexture for procedural textures (no image loaders).
 5. **[2026-12-01] Breakdown/research fields only exist in PR #11 (`plants.wear`, `technology`)**
    Do instead: read them optionally via `plantsOf(g)`; workshop line on main has no wear.
+
+6. **[2026-12-05] Parallel Sonnet `uygulayici` agents need disjoint file sets**
+   Do instead: list allowed files per agent in the prompt (UI / tests / balance / visuals); shared files (tr.ts, components.tsx) owned by exactly one agent; review with `git diff` before commit.
 
 ## User Directives
 1. **[2026-12-02] Mobile only (iOS + Android); no web game work**

@@ -141,7 +141,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let timer: ReturnType<typeof setInterval> | undefined;
     const schedule = (on: boolean) => {
       if (timer) clearInterval(timer);
-      timer = on ? setInterval(tick, g.job ? 500 : 2000) : undefined;
+      // Atölye işi varken yarım saniye, ağ hatları çalışırken saniyede bir; boştayken pil için seyrek.
+      timer = on ? setInterval(tick, g.job ? 500 : g.net.lines.some((l) => l.jobs.length) ? 1000 : 2000) : undefined;
     };
     schedule(AppState.currentState === "active");
     const sub = AppState.addEventListener("change", (s) => {
