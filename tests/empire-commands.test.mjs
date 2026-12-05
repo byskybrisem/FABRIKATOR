@@ -2,6 +2,7 @@
 // Büyük sermaye ve üst kademeler test için doğrudan alanlarla kurulur (grants ve corp.tier ratchet).
 import test from "node:test";
 import assert from "node:assert/strict";
+import { sweepMax } from "../src/empire/commands.ts";
 import {
   CAPITAL,
   MAX_LOANS,
@@ -492,7 +493,9 @@ test("takeover: düşük teklif reddedilir ve deneme sayılır, karşı fiyat ka
   const s = rivalOf(g.corp, "harman");
   assert.equal(s.status, "bagli");
   assert.equal(s.own, SHARES);
-  assert.equal(s.paid, SHARES * res);
+  // Defter toplamı devralma bedelidir; şirket kasası iade edilebilir sermaye olarak ayrılır.
+  assert.equal(s.paid + s.inj, SHARES * res);
+  assert.equal(s.inj, Math.min(s.cash, SHARES * res));
   assert.equal(s.payout, 5_000);
   assert.equal(equity(g), e0);
   assert.equal(eq(g), equity(g));
@@ -515,23 +518,29 @@ test("devralma → bağlı şirket: subSweep önce sermayeyi iade eder; inject+s
   assert.equal(g.corp.hqbook, HQ_COST[1]);
   const p0 = profit(g);
   const e0 = equity(g);
+  const inj0 = rivalOf(g.corp, "harman").inj;
+  assert.ok(inj0 > 0, "devralınan kasa iade edilebilir sermaye");
   g = run(g, "subInject", { rival: "harman", amount: 50_000_000 });
-  assert.equal(rivalOf(g.corp, "harman").inj, 50_000_000);
+  assert.equal(rivalOf(g.corp, "harman").inj, inj0 + 50_000_000);
   assert.equal(profit(g), p0);
   const div0 = g.corp.pl.div;
   g = run(g, "subSweep", { rival: "harman", amount: 50_000_000 });
-  assert.equal(rivalOf(g.corp, "harman").inj, 0, "önce sermaye iadesi");
+  assert.equal(rivalOf(g.corp, "harman").inj, inj0, "önce sermaye iadesi");
   assert.equal(g.corp.pl.div, div0, "iade gelir değil");
   assert.equal(profit(g), p0);
   assert.equal(equity(g), e0);
-  // sermayeden fazlası temettü sayılır
+  // Devralınan kasa dahil bütün sermaye iade edilmeden temettü yazılmaz; fazlası temettüdür.
+  g = run(g, "subInject", { rival: "harman", amount: 30_000_000 });
+  const inj1 = rivalOf(g.corp, "harman").inj;
   const r = rivalOf(g.corp, "harman");
-  g = run(g, "subInject", { rival: "harman", amount: 10_000_000 });
-  g = run(g, "subSweep", { rival: "harman", amount: 25_000_000 });
-  assert.equal(rivalOf(g.corp, "harman").inj, 0);
-  assert.equal(g.corp.pl.div - div0, 15_000_000);
+  const room = sweepMax(r);
+  assert.ok(room >= 30_000_000);
+  g = run(g, "subSweep", { rival: "harman", amount: room });
+  const after = rivalOf(g.corp, "harman");
+  assert.equal(g.corp.pl.div - div0, Math.max(0, room - inj1));
+  assert.equal(after.inj, Math.max(0, inj1 - room));
   // sınır: 24 dönemlik sabit gider kasada kalır
-  fails(g, "subSweep", { rival: "harman", amount: rivalOf(g.corp, "harman").cash }, /aşıyor/);
+  fails(g, "subSweep", { rival: "harman", amount: rivalOf(g.corp, "harman").cash }, /aşıyor|fazla nakit yok/);
   assert.ok(r.cash >= 0);
   fails(g, "subInject", { rival: "harman", amount: 0 }, /Tutar/);
   fails(g, "subInject", { rival: "lale", amount: 100 }, /bağlı şirketiniz değil/);

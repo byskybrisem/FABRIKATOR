@@ -789,9 +789,13 @@ function takeover(g: G, r: Rival, price: number, now: number): CmdResult {
     r.paid += total;
     r.own = SHARES;
     r.status = "bagli";
+    // Devralınan şirketin kasası satın alma bedelinin içindedir: çekilirse sermaye iadesidir, temettü
+    // değildir. Defter toplamı (paid + inj) değişmez; yalnız iade edilebilir sermaye olarak ayrılır.
+    const held = Math.min(r.cash, r.paid);
+    r.paid -= held;
+    r.inj += held;
     r.policy = "koru";
     r.payout = 5_000;
-    r.inj = 0;
     r.ask = 0;
     r.askUntil = 0;
     return done(name + " devralındı.");
