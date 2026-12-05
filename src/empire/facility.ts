@@ -24,7 +24,7 @@ import { slotsCap, slotsUsed, type G } from "./state.ts";
 import type { Corp, Facility } from "./types.ts";
 
 export const branchOwnedCorp = branchOwned;
-export { slotsCap, slotsUsed };
+
 
 export const emptyFacility = (): Facility => {
   const lv = {} as Record<ExpansionId, number>;

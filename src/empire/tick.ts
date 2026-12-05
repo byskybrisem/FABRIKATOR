@@ -2,7 +2,6 @@
 // Sıra docs/EMPIRE.md bölüm 7'dedir. Her nakit hareketi bir defter/gider/gelir kalemine yazılır (muhasebe
 // değişmezi); kasa/banka eksiye düşmez. Mobilde ucuz: dönem başına makro bir kez, nesne kopyası yok.
 import { branchIds, type Branch } from "../production/data.ts";
-import { branchOwned } from "../production/engine.ts";
 import {
   CERTS,
   CORP_CATCHUP,
@@ -23,7 +22,7 @@ import { deliverContracts, exportDemand, exportNet, exportPrice, generateOffers,
 import { energyBalance, energyMaint } from "./energy.ts";
 import { aggOf, capOf, ensureFacilities, expCost, facOpex, stockCap, unitCosts, unitPrice, type Agg, type UnitCosts } from "./facility.ts";
 import { fleetCount, fleetFixed, internalVolume, logisticsCost } from "./logistics.ts";
-import { macro, type Macro } from "./macro.ts";
+import { macro } from "./macro.ts";
 import { clearMarket, type MarketResult } from "./market.ts";
 import { mulDiv } from "./money.ts";
 import { stepRivals } from "./rivals.ts";

@@ -36,11 +36,11 @@ export function parcelBlock(g: G, region: RegionId, how: "buy" | "lease" = "buy"
   return "";
 }
 /** Bir sonraki seviyenin bedeli: `lv` mevcut seviye (0..2). */
-export const useCost = (use: ParcelUse, lv: number) => USES[use].cost[Math.max(0, Math.min(2, lv))];
+export const parcelUseCost = (use: ParcelUse, lv: number) => USES[use].cost[Math.max(0, Math.min(2, lv))];
 /** Bir sonraki seviyenin yapım süresi (dönem). */
-export const useTime = (use: ParcelUse, lv: number) => Math.ceil(USES[use].build * (1 + Math.max(0, lv) / 2));
+export const parcelUseTime = (use: ParcelUse, lv: number) => Math.ceil(USES[use].build * (1 + Math.max(0, lv) / 2));
 /** Yapı komutu engeli (boş = serbest). Boş parselde kullanım seçilir, sonra seviye artar; kullanım değişmez. */
-export function useBlock(g: G, parcelId: string, use: ParcelUse, branch: Branch | "" = ""): string {
+export function parcelUseBlock(g: G, parcelId: string, use: ParcelUse, branch: Branch | "" = ""): string {
   const c = g.corp;
   const p = c.parcels.find((x) => x.id === parcelId);
   const spec = USES[use];
@@ -59,7 +59,7 @@ export function useBlock(g: G, parcelId: string, use: ParcelUse, branch: Branch 
     if (p.use === "fabrika" && branch && branch !== p.branch) return "Fabrika binasının bağlı olduğu kol değişmez.";
   }
   if (buildSlotsFree(g) <= 0) return "Aynı anda yapılabilecek yapım sınırına ulaştınız.";
-  if (g.cash + g.bank < useCost(use, p.lv)) return "Nakit yetersiz.";
+  if (g.cash + g.bank < parcelUseCost(use, p.lv)) return "Nakit yetersiz.";
   return "";
 }
 /** Parsel satışının getirisi: satın alınmışsa piyasa × (1 − komisyon) + yapı × %50; kiralıkta yapı × %30. */
