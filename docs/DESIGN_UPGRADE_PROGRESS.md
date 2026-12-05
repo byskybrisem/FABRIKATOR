@@ -6,3 +6,8 @@ Durum (güncel):
 - [ ] Kod entegrasyonu: `src/design/art.tsx` (ScreenBanner, ArtIcon), menü, HUD (kasa ikonu + kazanç uçuşu), panel, mağaza, şirket, sanayi, banka/borsa/finans/depo.
 - [ ] typecheck + npm test + lint; sürüm/build; commit; PR/birleştirme; EAS testflight; IPA doğrulama; submit.
 - Önce ekran görüntüleri: iOS 3D Scene run 47171182310 (artifact fabrikator-ios-scene).
+
+## Güncelleme
+- [x] Kod entegrasyonu tamam; typecheck/test/lint/expo export temiz; PR #33 açıldı (dal claude/fabrikator-design-testflight-dp4vpn), PR olayları bekleniyor.
+- Sıradaki: CI yeşil → PR'ı birleştir (merge commit) → EAS iOS `sign-and-build` (channel=testflight) dispatch → IPA doğrulama → `submit` (build_id) → sonucu doğrula.
+- Higgsfield: 13 kredi harcandı, 4,01 kaldı.
