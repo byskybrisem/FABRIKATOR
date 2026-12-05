@@ -27,6 +27,9 @@
 9. **[2026-12-05] Production network: one ledger, many stores**
    Do instead: every new value holder must be added to `assets()` (workshop.ts) and validated in `validateNet`; route stock access through engine `take/put/goodsRef/shipGoods`, never mutate `g.net.stock` from UI or scene.
 
+10. **[2026-12-05] Gated rules: one block function, bots defer instead of waiting**
+   Do instead: put each unlock rule in one engine function (`lineBuyBlock`, `tierBlock`) used by the command, the UI lock text and the sim bots; a bot step blocked by a slow gate (experience) goes to the end of its step list, never `return`s forever (two stalls found: line step before experience, tier step for an unbuilt line).
+
 ## 3D Asset Pipeline
 1. **[2026-12-02] Blender is available as pip `bpy==5.3.0` (Python 3.13), headless**
    Do instead: venv in scratchpad, `pip install bpy==5.3.0`; build with `python scripts/blender/build.py <pack> --previews`, then `node scripts/assets/pack.mjs` and `node scripts/assets/manifest.mjs`. GLBs are local (gitignored); commit FBM1 `src/engine/models/data/*.ts`.

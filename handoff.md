@@ -16,17 +16,20 @@ Tamamlanan:
 - [x] `workshop.ts` entegrasyonu: `g.net`, kayıt yükseltmesi (eski kayıt → boş ağ), doğrulama, varlık = özkaynak + borç eşitliği, ağ ürünlü müşteri siparişleri (reserve/deliver/expire).
 - [x] Olaylar (`src/game/events.ts`) ve üretim bildirimleri (`notifyModel.ts`) ağ hatlarını kapsar.
 - [x] Göç testleri: `tests/migration-net.test.mjs` + gerçek v1.1.0 fixture'ları `tests/fixtures/v110-saves.json` (eski kodla üretildi).
+- [x] Arayüz: Katalog (arama, kol, 8 kategori, 4 sıralama, sayfalama), Ürün (maliyet/süre/kâr, engel + çözüm, zincir, satış), Hatlar (kurma, geliştirme + geri dönüş, bakım, kuyruk), Ağ tedariki (3 tedarikçi, depo).
+- [x] Motor testleri (37), ekran mantığı testleri (10), görsel testleri (10).
+- [x] Görseller: 150 ağ ürün görseli (`assets/products/net`), katalog prefabları, parsel/atölye bandında çalışan hattın ürünü.
+- [x] Denge: 8 ağ stratejisi × 10.000 tohum, açık arama, 180 günlük ilerleme. İlerleme kuralı: kol deneyimi + hat deneyimi + artan hat bedeli.
+- [x] Danışman: boştaki hat ve satışa hazır nihai ağ ürünü adımları; Maestro akışı ağ ekranlarını gezer.
 Süren / kalan:
-- [ ] Arayüz: `app/katalog.tsx`, `app/kalem.tsx`, `app/hatlar.tsx`, `app/tedarik.tsx`, üretim/depo girişleri (Sonnet uygulayıcı).
-- [ ] Motor testleri `tests/production.test.mjs` (Sonnet).
-- [ ] Denge simülasyonu: `scripts/balance.mjs` ağ stratejileri + 10.000 tohum + `--progress` (Sonnet), sonra Opus ayarı.
-- [ ] Görseller: prefab aileleri, `assets/products/net/*.png`, `src/design/productArt.ts`, 3B hat bağlama (Sonnet).
-- [ ] Belgeler: PROJECT_STATE.md, QA_REPORT.md, docs/PRODUCTION.md; PR, CI, merge.
+- [ ] PR → CI (FABRIKATOR Mobile + iOS 3D Scene Maestro) → main'e birleştirme.
 
 ## Önemli kararlar
 - Çalışan sistemler yeniden yazılmadı: atölye hattı (chair/table/shelf) ve 7 sanayi fabrikasının kendi hattı aynen durur. Ağ bunların üstüne kuruldu; depolar adaptörle ortak (board/kit = atölye malzeme deposu, sanayi ürünleri = fabrika stoğu, diğerleri = ağ deposu).
 - Kimlikler kalıcıdır (`data.ts`); yayımlanmış kimlik değişmez.
-- Fiyatlar tariften türetilir: referans maliyet + kol kâr hızı × süre × seviye çarpanı × kimlik sapması (±%14). Ara mamul tedarik fiyatı ≥ max(maliyet×1.25, satış×1.12): dışarıdan almak her zaman kendi üretmekten pahalı, al-sat arbitrajı yok.
+- Fiyatlar tariften türetilir: referans maliyet + kol kâr hızı × süre × seviye çarpanı × kimlik sapması (±%14). Ara mamul tedarik fiyatı ≥ max(maliyet×1,15, satış×1,05): dışarıdan almak her zaman kendi üretmekten pahalı, al-sat arbitrajı yok (tedarik malı kalite 70).
+- İlerleme: kol açılışı = sanayi fabrikası + toplam ağ deneyimi (`BRANCH_EXP`); hat seviyesi = hat deneyimi (`TIER_RUNS`); ek hat %60 artan bedel. Kural fonksiyonları motor/arayüz/bot ortak.
+- Eski sanayi fabrikası ekonomisi değiştirilmedi (mevcut oyuncular): kısa vadede fabrika genişlemesi önde, uzun vadede entegre ağ önde.
 - Muhasebe: kuyruğa alınca malzeme+enerji+işçilik yarı mamule, bitince stok maliyetine (fire maliyeti sağlam ürüne), satışta SMM'ye. Hat/geliştirme/depo = yatırım; bakım = gider; tamamen fire olan iş = zarar yazımı.
 - Çevrimdışı: kapalı süre 8 saati aşınca ağ kuyruğu aşan kadar ertelenir (`shiftOffline`); bitmiş işler kaybolmaz.
 - Kayıt şeması: yeni tablo yok; `factory_save` JSON'una `net` alanı. Eski kayıt `upgradeGame` ile boş ağla açılır.
@@ -38,11 +41,13 @@ Süren / kalan:
 
 ## Doğrulama kanıtları
 - Başlangıç: 287/287 test, tsc temiz.
-- Ağ + göç sonrası: `npm test` 296/296 (arayüz ajanı tamamlanınca güncellenecek).
+- Teslim öncesi: `npm test` 353/353, tsc ve lint temiz, `test:balance` geçti (deterministik), `expo export --platform ios` derlendi.
 
 ## Bilinen sorunlar / teknik borç
 - Gerçek cihaz yok: iOS performansı, 128 görselin bellek etkisi ve Maestro akışı CI simülatöründe doğrulanacak; fiziksel cihaz doğrulanmadı.
 - `web/game.ts` (eski web demosu) yalnız tip uyumu için minimal düzeltildi; geliştirilmez.
+- Geç oyunda atıl nakit yüksek (180. gün ~210–250 mn TL); botlar modül geliştirmesi kullanmıyor. Yeni para yutağı (otomasyon, kol lisansı vb.) sonraki iş.
+- Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Dal `claude/fabrikator-production-expansion-mntkde`; son commit `git log -1`. Uygulayıcı çıktılarını `git diff` ile incele, `npm run typecheck && npm test && npm run test:balance && npm run lint` çalıştır, denge raporuna göre `src/production/data.ts` oranlarını ayarla, belgeleri güncelle, PR aç.
+Dal `claude/fabrikator-production-expansion-mntkde`. PR açıldıysa CI sonucunu PR olaylarından izle; yeşilse main'e birleştir. Sonra: geç oyun para yutağı ve otomasyon kuralları (`planJob`/`bestLine` üstüne).

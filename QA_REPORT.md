@@ -1,5 +1,18 @@
 # Doğrulama kaydı
 
+## Aşama 05: gelişmiş üretim sistemi (üretim ağı)
+
+Yerel (Linux konteyner, Node 22.23):
+- `npm run typecheck` temiz, `npx eslint app src scripts tests` 0 hata / 0 uyarı, `npm test` 353/353 (önceki 287 + yeni: `tests/production.test.mjs` 37 motor testi, `tests/network-ui.test.mjs` 10, `tests/visuals.test.mjs` 10, `tests/migration-net.test.mjs` 9).
+- Motor testleri: katalog bütünlüğü (≥100 ürün, kalıcı kimlik, döngüsüz), arbitraj yok, gerçek komutlarla zincirler (tomruk → tahta → MDF → masa; granül → plastik gövde; bakır/yonga → sensör → kontrol ünitesi), rezervasyon (iki kez satılamaz/kullanılamaz), muhasebe (20 tohum × 320 rastgele adım: her adımda varlık − borç = özkaynak, kasa/stok ≥ 0, reddedilen komut durumu değiştirmez), fire/kalite/aşınma, kapasite, tedarik ve ithal gecikmesi, günlük talep, siparişler, çevrimdışı 8 saat, kayıt (save → read birebir), ilerleme kuralları.
+- Kayıt göçü: v1.1.0 gerçek kayıtları (eski kodla, main dd84547, gerçek komutlarla üretildi: süren atölye işi, sanayi kuyruğu, rezerveli sipariş, kredi, mevduat, görev ödülleri) yeni sürümde alanları aynen korunarak, boş ağla ve özkaynak değişmeden açılır; 1 sn / 3 gün / 60 gün sonra ve ikinci açılışta tutarlı; eski biçimli kurtarma kopyasından kurtarma; bozuk ağ kaydında hata gizlenmez ve kayıt silinmez.
+- Denge (`npm run test:balance`, 10.000 ağ tohumu + 10.000 eski atölye tohumu, ~35 sn, deterministik): reddedilen komut 0, bütün değişmez denetimleri geçti. Açık arama a–f geçti (al→sat kârsız, en iyi −%9,8; kapalı kalma 8 saat = 30 gün; kuyruğa al/iptal sapma 0; talep aşımı, rezerveli satış ve 140 bozuk miktar reddedildi).
+- İlerleme (`node scripts/balance.mjs --progress`, 64 tohum × 180 gün): her kolda ağ hattı 91–129. gün (medyan 120). Ayrıntı `docs/PRODUCTION.md`.
+- `npx expo export --platform ios` derlendi (2.306 modül, Hermes 13 MB; 150 ağ ürün görseli toplam 2,6 MB, her biri < 25 KB).
+- Maestro iOS akışı genişletildi: Üretim → Hatlar (mobilya hızar hattı satın alınır, hat kartı `line-L1` görünür) → Katalog → ilk ürün detayı → Ağ tedariki. CI simülatöründe doğrulanacak.
+
+Doğrulanamayan: fiziksel iPhone/Android cihazda yeni ekranların akıcılığı ve 150 görselin bellek etkisi; gerçek oyuncuyla 3–6 aylık ilerleme (yalnız bot simülasyonu).
+
 ## Aşama 04: premium 3B varlıklar ve yaşayan sanayi dünyası
 
 Yerel (Linux konteyner, Node 22.23, Blender 5.3 bpy, Chromium yazılım GL):
