@@ -17,7 +17,7 @@ Neden: EAS CLI (28.x) non-interactive build'de yalnız projeye atanmış dağıt
 atanmış sertifika yoksa `MissingCredentialsNonInteractiveError` verir, hesaptaki sertifikayı kendisi bağlamaz
 ve yeni sertifika üretmez (eas-cli build/credentials/ios/actions/SetUpDistributionCertificate.js).
 """
-import json, os, sys, time, urllib.error, urllib.request
+import base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 
 ASC_BASE = "https://api.appstoreconnect.apple.com"
@@ -143,6 +143,78 @@ def eas_state():
     return certs, app
 
 
+# ---------- p12 biçimi (macOS uyumu) ----------
+# EAS build makinesi p12'yi macOS `security import` ile anahtarlığa alır. OpenSSL 3 varsayılanı (PBES2/AES + SHA-256 MAC)
+# macOS'ta "could not verify the PKCS#12 MAC" hatası verir. Uyumlu biçim: SHA-1 MAC, PBE-SHA1-3DES.
+# p12 ve parolası yalnız bellekte işlenir; diske ve günlüğe yazılmaz (parola ortam değişkeniyle openssl'e geçer).
+EAS_CERT_SECRET = """
+query($id: ID!) { appleDistributionCertificate { byId(id: $id) {
+  id serialNumber developerPortalIdentifier certificateP12 certificatePassword appleTeam { id }
+} } }"""
+
+CREATE_DIST_CERT = """
+mutation($i: AppleDistributionCertificateInput!, $a: ID!) { appleDistributionCertificate {
+  createAppleDistributionCertificate(appleDistributionCertificateInput: $i, accountId: $a) { id serialNumber }
+} }"""
+
+
+def _openssl(args, data, password, pass_fds=()):
+    env = dict(os.environ, P12PASS=password or "")
+    r = subprocess.run(["openssl", "pkcs12", "-legacy", *args], input=data, capture_output=True, env=env, pass_fds=pass_fds)
+    if r.returncode != 0:
+        fail("openssl pkcs12 başarısız (ayrıntı yazdırılmadı)")
+    return r
+
+
+def p12_info(der, password):
+    """(macOS uyumlu mu, kısa biçim açıklaması). Yalnız algoritma adları döner."""
+    err = _openssl(["-info", "-noout", "-passin", "env:P12PASS"], der, password).stderr.decode(errors="replace")
+    mac = re.search(r"MAC:\s*([A-Za-z0-9-]+)", err)
+    mac = mac.group(1).lower() if mac else "?"
+    modern = "PBES2" in err or "AES" in err.upper()
+    return (mac == "sha1" and not modern), f"MAC {mac}, {'PBES2/AES' if modern else 'PBE-SHA1'}"
+
+
+def p12_legacy(der, password):
+    pem = _openssl(["-nodes", "-passin", "env:P12PASS"], der, password).stdout
+    key = b"".join(m.group(0) for m in re.finditer(rb"-----BEGIN ([A-Z ]*PRIVATE KEY)-----.*?-----END \1-----\n?", pem, re.S))
+    certs = b"".join(m.group(0) for m in re.finditer(rb"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----\n?", pem, re.S))
+    del pem
+    if not key or not certs:
+        fail("p12 içinde anahtar veya sertifika yok")
+    # -export girdiyi iki kez okur; anahtar ayrı bir boru (pipe) üzerinden verilir, diske yazılmaz.
+    r, w = os.pipe()
+    try:
+        os.write(w, key)
+        os.close(w)
+        return _openssl(["-export", "-in", "/dev/stdin", "-inkey", f"/dev/fd/{r}", "-passout", "env:P12PASS", "-macalg", "sha1",
+                         "-keypbe", "PBE-SHA1-3DES", "-certpbe", "PBE-SHA1-3DES"], certs, password, pass_fds=(r,)).stdout
+    finally:
+        os.close(r)
+
+
+def macos_compatible_cert(cert_id, account_id):
+    """Kaydın p12'si macOS'ta açılabiliyorsa aynı kaydı; değilse aynı sertifika+anahtarın uyumlu kopyasını
+    yeni EAS kaydı olarak döner. Apple'da sertifika üretilmez; eski kayıt silinmez/değişmez."""
+    rec = eas(EAS_CERT_SECRET, {"id": cert_id})["appleDistributionCertificate"]["byId"]
+    der = base64.b64decode(rec["certificateP12"])
+    ok, desc = p12_info(der, rec["certificatePassword"])
+    if ok:
+        return cert_id, f"p12 biçimi macOS uyumlu ({desc})"
+    new = p12_legacy(der, rec["certificatePassword"])
+    ok2, desc2 = p12_info(new, rec["certificatePassword"])
+    if not ok2:
+        fail("p12 uyumlu biçime çevrilemedi")
+    created = eas(CREATE_DIST_CERT, {"i": {
+        "certP12": base64.b64encode(new).decode(), "certPassword": rec["certificatePassword"],
+        "developerPortalIdentifier": rec["developerPortalIdentifier"], "appleTeamId": (rec.get("appleTeam") or {}).get("id")},
+        "a": account_id})["appleDistributionCertificate"]["createAppleDistributionCertificate"]
+    if serial(created["serialNumber"]) != serial(rec["serialNumber"]):
+        fail("Uyumlu kopyanın seri numarası eşleşmiyor")
+    del der, new
+    return created["id"], f"p12 biçimi macOS uyumsuzdu ({desc}); aynı sertifika ve anahtar {desc2} biçimiyle yeni EAS kaydına alındı (Apple'da yeni sertifika yok)"
+
+
 # ---------- rapor ----------
 def summary(lines):
     text = "\n".join(lines) + "\n"
@@ -185,6 +257,10 @@ def inspect():
             lines.append(f'- {b["iosDistributionType"]}: sertifika {dc["serialNumber"] if dc else "yok"}'
                          f'{" (Apple’da geçerli)" if dc and serial(dc["serialNumber"]) in apple_serials else ""}, '
                          f'profil {pp["developerPortalIdentifier"] if pp else "yok"}')
+            if dc:  # salt okunur: p12 yalnız bellekte açılır, yalnız algoritma adı yazılır
+                rec = eas(EAS_CERT_SECRET, {"id": dc["id"]})["appleDistributionCertificate"]["byId"]
+                ok, desc = p12_info(base64.b64decode(rec["certificateP12"]), rec["certificatePassword"])
+                lines.append(f'  - p12 biçimi: {desc} → {"macOS uyumlu" if ok else "macOS uyumsuz (ensure uyumlu kopya kaydı açar)"}')
     summary(lines)
 
 
@@ -241,7 +317,13 @@ def ensure():
     ac, bc = app_store_creds(app)
     dc = (bc or {}).get("distributionCertificate")
     if bc and dc and serial(dc["serialNumber"]) in valid and bc.get("provisioningProfile"):
-        summary([f"İmza hazır: {EXPO_PROJECT} App Store kimliği sertifika {dc['serialNumber']} (Apple ID {valid[serial(dc['serialNumber'])]['id']}) ile bağlı. Yeni sertifika üretilmedi."])
+        acct = eas(EAS_ACCOUNT, {"n": EXPO_ACCOUNT, "b": BUNDLE_ID})["account"]["byName"]
+        cid, note = macos_compatible_cert(dc["id"], acct["id"])
+        if cid != dc["id"]:
+            eas(SET_CERT, {"id": bc["id"], "d": cid})  # yalnız FABRIKATOR build kimliği; profil aynı Apple sertifikasına bağlı kalır
+            verify_bound(cid)
+        summary([f"İmza hazır: {EXPO_PROJECT} App Store kimliği Apple sertifikası {valid[serial(dc['serialNumber'])]['id']} ile bağlı. {note}. "
+                 "Apple'da yeni sertifika üretilmedi, iptal yok."])
         return
     usable = [c for c in eas_certs if serial(c["serialNumber"]) in valid]
     if not usable:
@@ -273,18 +355,23 @@ def ensure():
                           "certificates": {"data": [{"type": "certificates", "id": apple_cert["id"]}]}}}})["data"]
     pid = eas(CREATE_PROFILE, {"i": {"appleProvisioningProfile": prof["attributes"]["profileContent"], "developerPortalIdentifier": prof["id"]},
                                "a": acct["id"], "aid": aid})["appleProvisioningProfile"]["createAppleProvisioningProfile"]["id"]
+    cid, note = macos_compatible_cert(cert["id"], acct["id"])
     if bc:
-        eas(SET_CERT, {"id": bc["id"], "d": cert["id"]})
+        eas(SET_CERT, {"id": bc["id"], "d": cid})
         eas(SET_PROFILE, {"id": bc["id"], "p": pid})
     else:
-        eas(CREATE_BUILD_CREDS, {"i": {"distributionCertificateId": cert["id"], "iosDistributionType": "APP_STORE", "provisioningProfileId": pid}, "c": ac["id"]})
+        eas(CREATE_BUILD_CREDS, {"i": {"distributionCertificateId": cid, "iosDistributionType": "APP_STORE", "provisioningProfileId": pid}, "c": ac["id"]})
+    verify_bound(cid)
+    summary([f"İmza bağlandı: {EXPO_PROJECT} App Store kimliği ← mevcut Apple sertifikası {apple_cert['id']} "
+             f"(son kullanma {cert['validityNotAfter'][:10]}); yeni FABRIKATOR profili {prof['id']}. {note}. Apple'da yeni sertifika üretilmedi, iptal yok."])
+
+
+def verify_bound(cid):
     _, app2 = eas_state()
     _, bc2 = app_store_creds(app2)
     dc2 = (bc2 or {}).get("distributionCertificate")
-    if not dc2 or serial(dc2["serialNumber"]) != serial(cert["serialNumber"]):
+    if not dc2 or dc2["id"] != cid or not bc2.get("provisioningProfile"):
         fail("Bağlama doğrulanamadı")
-    summary([f"İmza bağlandı: {EXPO_PROJECT} App Store kimliği ← mevcut sertifika {cert['serialNumber']} (Apple ID {apple_cert['id']}, "
-             f"son kullanma {cert['validityNotAfter'][:10]}); yeni FABRIKATOR profili {prof['id']}. Yeni sertifika üretilmedi, iptal yok."])
 
 
 if __name__ == "__main__":
