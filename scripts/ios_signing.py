@@ -159,12 +159,12 @@ def inspect():
     eas_certs, app = eas_state()
     on_eas = {serial(c["serialNumber"]): c for c in eas_certs}
     lines = ["### Apple dağıtım sertifikaları", "",
-             "| Apple ID | ad | son kullanma | seri | EAS'te anahtar | bağlı profiller (bundle: tür/durum) |", "|---|---|---|---|---|---|"]
+             "| Apple ID | tür | son kullanma | seri | EAS'te anahtar | bağlı profiller (bundle: tür/durum) |", "|---|---|---|---|---|---|"]
     for c in sorted(apple, key=lambda c: c["attributes"]["expirationDate"]):
         a = c["attributes"]
         e = on_eas.get(serial(a["serialNumber"]))
         apps = "; ".join(f"{b}: {', '.join(v)}" for b, v in links.get(c["id"], {}).items()) or "yok"
-        lines.append(f'| {c["id"]} | {a.get("displayName") or a.get("name")} | {a["expirationDate"][:10]} | {a["serialNumber"]} | '
+        lines.append(f'| {c["id"]} | {a.get("certificateType")} | {a["expirationDate"][:10]} | {a["serialNumber"]} | '
                      f'{"var" if e else "yok"} | {apps} |')
     lines += ["", f"Apple'da dağıtım sertifikası: {len(apple)}", "", "### EAS hesabındaki dağıtım sertifikaları", "",
               "| EAS ID | seri | son kullanma | Apple'da geçerli | bağlı projeler |", "|---|---|---|---|---|"]

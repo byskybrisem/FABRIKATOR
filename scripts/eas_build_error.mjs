@@ -4,8 +4,12 @@
 // ve hata veren aşamanın son satırları basılır. Kimlik bilgisi içeren satırlar maskelenir.
 import { readFileSync, appendFileSync } from "node:fs";
 
-const SECRET = /(password|passwd|token|secret|private key|BEGIN [A-Z ]*KEY|p12|keychain)/i;
-const clean = (s) => (SECRET.test(s) ? "[gizlendi]" : s).slice(0, 400);
+const SECRET = /(BEGIN [A-Z ]*PRIVATE KEY|(password|passwd|token|secret)\s*[=:]\s*\S)/i;
+// Sertifika ortak adındaki kişi adı ve takım kimliği yazdırılmaz.
+const clean = (s) =>
+  (SECRET.test(s) ? "[gizlendi]" : s)
+    .replace(/((?:Apple|iPhone|iOS) (?:Distribution|Development)):[^"\n]*/g, "$1: ***")
+    .slice(0, 400);
 
 const raw = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const b = Array.isArray(raw) ? raw[0] : raw;
