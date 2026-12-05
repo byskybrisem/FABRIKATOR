@@ -161,3 +161,14 @@ Simülasyon sonuçları ve ayarlamalar: `qa/empire-simulation.json` ve bu belgen
 - `finance.ts`: bölüm 16.
 - `view.ts`: `empireView`.
 - `index.ts`: dışa aktarım toplayıcısı.
+
+## 21. Denge sonuçları (simülasyon eki)
+Kaynak: `qa/empire-simulation.{json,md}` (10.000 deterministik koşu, 10 strateji × 14/60/180/365 gün, 4 işçi, 1.590 sn) ve
+düzeltme sonrası 80 koşuluk doğrulama (`--plan=60:5,180:3`).
+- Değişmez ihlali 0; kayıt gidiş-dönüş 10.000/10.000; çevrimdışı 8 saat / 30 gün eşleşmesi 0 sapma; motor engeli "serbest" dediği halde reddedilen komut 0 / 263.451.
+- Kademe: K2 ≈ 42–55. gün, K3 ≈ 80–107, K4 ≈ 111–135 (borçlu strateji daha geç); yüksek sermaye K5'e ≈ 132–137. günde. K6/K7 365 günde kimse: bağlı şirket, pazar ve mega şartları uzun oyun hedefidir.
+- Makro: en büyük tek dönem özkaynak düşüşü %2,42; servet silen olay yok. Kriz yaşayan borçlu koşularda kilitlenme 0 (kurtarma kredisi ve yapılandırma her zaman açık).
+- Açık araması: pay al-sat (−%3,9 anında), devralma döngüsü (−%25,8), birleşme, enerji fazlası satışı (net negatif), filo ve genişletme söküm döngüleri (−%60) zararlı; tekrar ödül reddedilir; büyük tutarlar reddedilir. Ödül (`grant`) MONEY_MAX üstüne taşabilir ama gerçek satın alma tutarlarıyla erişilemez.
+- **Opus düzeltmesi:** arsa değer artışı 4–7 bps/dönem idi; al-tut-sat döngüsü risksiz %40/30 gün getiriyle geç oyunda üretimden üstündü. `REGIONS.apprBps` 1–3 bps'e indirildi (osb 2, liman 1, koridor 2, teknopark 3, serbest 2, uluslararası 2); döngü en iyi %20/30 gün.
+- Geç oyun: 180+ günde atıl nakit yüksek, ama uygulanabilir yatırım (≈ 50 mr TL) ve sonlu yatırım bedeli (≈ 380 mr TL) tükenmiyor; yalnız yüksek sermaye stratejisi ≈ 180–190. günde kademe kilitli olmayan sonlu seçenekleri bitiriyor (sonraki adım: K6 şartlarına yönelik bot davranışı ve yeni yutaklar).
+

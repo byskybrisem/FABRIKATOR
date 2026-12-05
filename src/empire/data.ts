@@ -161,13 +161,15 @@ export type RegionSpec = {
   energyBps: number;
   note: string;
 };
+/** Değer artışı (apprBps, dönem başına): simülasyonda 4–7 bps/dönem arsa al-tut-sat döngüsünü üretimden getirili kıldı
+ * (40 %/30 gün, risksiz); 1–3 bps ile ≈ %7–22/30 gün, üretim yatırımının altında. */
 export const REGIONS: Record<RegionId, RegionSpec> = {
-  osb: region("Organize sanayi bölgesi", MN(6), 6, 2, 12, 0, 0, 0, 0, "Fabrika ve depo için dengeli seçenek."),
-  liman: region("Liman sanayi bölgesi", MN(18), 4, 3, 6, 400, 1_500, 0, 0, "İhracat nakliyesi ucuz."),
-  koridor: region("Lojistik koridoru", MN(12), 5, 3, 8, 1_200, 0, 0, 0, "Dağıtım merkezi ve depo için ideal."),
-  teknopark: region("Teknopark", MN(40), 7, 3, 4, 0, 0, 2_000, 0, "Ar-Ge süresi kısalır; ileri teknoloji tesisleri."),
-  serbest: region("Serbest bölge", MN(90), 5, 4, 6, 600, 2_500, 0, 1_000, "İhracat ve enerji avantajı."),
-  uluslararasi: region("Uluslararası sanayi bölgesi", MR(2), 6, 6, 6, 1_000, 4_000, 1_000, 1_000, "Mega projeler ve küresel dağıtım."),
+  osb: region("Organize sanayi bölgesi", MN(6), 2, 2, 12, 0, 0, 0, 0, "Fabrika ve depo için dengeli seçenek."),
+  liman: region("Liman sanayi bölgesi", MN(18), 1, 3, 6, 400, 1_500, 0, 0, "İhracat nakliyesi ucuz."),
+  koridor: region("Lojistik koridoru", MN(12), 2, 3, 8, 1_200, 0, 0, 0, "Dağıtım merkezi ve depo için ideal."),
+  teknopark: region("Teknopark", MN(40), 3, 3, 4, 0, 0, 2_000, 0, "Ar-Ge süresi kısalır; ileri teknoloji tesisleri."),
+  serbest: region("Serbest bölge", MN(90), 2, 4, 6, 600, 2_500, 0, 1_000, "İhracat ve enerji avantajı."),
+  uluslararasi: region("Uluslararası sanayi bölgesi", MR(2), 2, 6, 6, 1_000, 4_000, 1_000, 1_000, "Mega projeler ve küresel dağıtım."),
 };
 function region(name: string, price: number, apprBps: number, tier: number, max: number, freightBps: number, exportBps: number, researchBps: number, energyBps: number, note: string): RegionSpec {
   // Kira: parsel fiyatının dönemlik binde 1,2'si (≈ 830 dönemde satın alma bedeline eşit).

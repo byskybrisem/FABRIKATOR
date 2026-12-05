@@ -18,16 +18,11 @@ Tamamlanan:
 - [x] Arayüz 1: kurumsal, tesisler, arazi, lojistik, enerji, ekonomi (`src/screens/empireOps.ts`, `src/design/charts.tsx`, `src/i18n/corpOps.ts`).
 - [x] Göç testleri `tests/migration-corp.test.mjs` (v1.2 + v1.1.0 gerçek kayıtlar).
 - [x] Arayüz 2 (commit eee2fc5): yatirim, ticaret, rakipler, holding, megaprojeler, raporlar, gelisim + olay/ses/bildirim + danışman `corpStep` + Maestro akışı (`scripts/ios-scene/fabrikam.yaml`, çalıştırılmadı).
-Yarım kalan (limit nedeniyle durduruldu):
-- [ ] Sonnet simülasyon ajanı tamamlanmadan durdu. Dosyalar ara commit'lerde: `scripts/empire-balance.mjs`, `scripts/sim/empire*.mjs`, `tests/empire-balance.test.mjs` (son koşu 3/3 geçti), `qa/empire-simulation.{json,md}` (ara rapor, kesin değil).
-Sonraki adım (sırayla):
-1. `npm run test:empire-balance` ile simülasyonu tamamla/yeniden koştur; `qa/empire-simulation.md`'yi oku (10 strateji, açık arama).
-2. Opus denge kararı (`src/empire/data.ts` sabitleri) → Sonnet düzeltme → yeniden koşu.
-3. `npm test`, `npx tsc --noEmit`, `npx eslint app src tests`.
-4. Belgeler: PROJECT_STATE.md, QA_REPORT.md, docs/EMPIRE.md denge eki, napkin dersleri.
-5. PR (şablonu izle), CI'ı PR olaylarıyla bekle, kritik sorun yoksa main'e merge. Son rapor "ADVANCED ECONOMY & CORPORATE EMPIRE COMPLETE" ile biter.
-Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel (komut sonucu kayda yazılmıyor); ekranlar cihazda/simülatörde doğrulanmadı.
-Testler (son tam koşu, eee2fc5): `npm test` 474/474, tsc temiz, eslint 0 hata (3 eski uyarı).
+- [x] Simülasyon: 10.000 koşu raporu korundu (`qa/empire-simulation.{json,md}`); kullanıcı isteğiyle tam yeniden koşu iptal. Kritik inceleme: yalnız arsa değer artışı düzeltildi (`REGIONS.apprBps` 1–3), 80 koşuyla doğrulandı (hata 0, ihlal 0).
+- [x] Belgeler: EMPIRE.md §21 denge eki, PROJECT_STATE.md Aşama 06, QA_REPORT.md Aşama 06.
+- [x] Son kontroller: `npm test` 477/477, tsc temiz, eslint 0 hata, `expo export --platform ios` derlendi.
+Sonraki adım: PR → CI (PR olaylarıyla, yoklama yok) → kritik sorun yoksa main'e merge → TestFlight hazırlığı (EAS build/gönderim kullanıcıda; `eas.json` `testflight` profili hazır, build numarası uzaktan otomatik artar; pazarlama sürümü `app.json` 1.1.0, yükseltme kararı kullanıcıda).
+Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar cihazda doğrulanmadı; `grant` MONEY_MAX taşması erişilemez ama korumasız.
 
 ## Önceki görev özeti (üretim ağı, main'de)
 - Üretim ağı: `src/production/*`, 8 kol, 128 tarif, denge `qa/economy-simulation.json`, ayrıntı `docs/PRODUCTION.md`.
@@ -58,4 +53,4 @@ Testler (son tam koşu, eee2fc5): `npm test` 474/474, tsc temiz, eslint 0 hata (
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Kurumsal imparatorluk görevi ~%80: yukarıdaki "Sonraki adım" listesinin 1. maddesinden devam et.
+Kurumsal imparatorluk görevi kod olarak tamam; PR/CI/merge ve TestFlight hazırlığı aşamasında.

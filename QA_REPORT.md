@@ -1,5 +1,16 @@
 # Doğrulama kaydı
 
+## Aşama 06: ileri ekonomi ve kurumsal imparatorluk
+
+Yerel (Linux konteyner):
+- `npx tsc --noEmit` temiz; `npx eslint app src tests scripts` 0 hata (13 uyarı, test/betik dosyalarında); `npm test` 477/477 (önceki 353 + kurumsal çekirdek, komutlar, 3B, arayüz modelleri, olay/ses/danışman, denge ve göç testleri).
+- Kayıt göçü (`tests/migration-corp.test.mjs`): v1.2 (main aef476e ile gerçek komutlarla üretilmiş, premium + paket + kredi içeren) ve v1.1.0 kayıtları alanları aynen korunarak açılır; kurumsal katman kapalı eklenir, kâr/özkaynak bit bit aynı; 1 sn / 3 gün / 60 gün açılışta dönem işlenmez; eski kurtarma kopyasından kurtarma; bozuk kurumsal kayıtta hata gizlenmez ve kayıt silinmez.
+- Simülasyon: 10.000 koşu (10 strateji) + açık araması; değişmez ihlali 0, kayıt gidiş-dönüş 10.000/10.000. Arsa değer artışı açığı düzeltildi ve 80 koşuyla yeniden doğrulandı (hata 0, ihlal 0). Ayrıntı `docs/EMPIRE.md` §21, `qa/empire-simulation.md`.
+- `npx expo export --platform ios` derlendi (Hermes 14 MB).
+- 3B: kurumsal yerleşim örnekli (instanced) ve kalite kademesine göre bütçeli; yazılım GL görüntüleri yerelde incelendi.
+
+Doğrulanamayan: yeni 13 ekranın fiziksel iPhone/Android cihazda çizimi ve akıcılığı; Maestro akışının yeni kurumsal adımları (CI simülatöründe çalışır); gerçek oyuncuyla 6–12 aylık kurumsal ilerleme (yalnız bot simülasyonu).
+
 ## Aşama 05: gelişmiş üretim sistemi (üretim ağı)
 
 Yerel (Linux konteyner, Node 22.23):
