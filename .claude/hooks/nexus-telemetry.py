@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Vendored from byskybrisem/AI-BRAIN nexus/telemetry.py blob c6ed39d7ff9a28c587f41ee6803c3eadb47278c2.
+# Vendored from byskybrisem/AI-BRAIN nexus/telemetry.py blob bb6008af01622862a0bd6c1a8c5f629713db4173.
 # Standalone hook: no sibling checkout, credentials or external packages required.
 """NEXUS hook adaptörü (Claude Code ve Codex).
 
@@ -219,10 +219,30 @@ def bash_result(src, data):
 
 
 # ---------------------------------------------------------------- plan ilerlemesi (ölçülebilir adımlar)
+# Opt-in short labels only. Never forward full prompts, commands, file contents or transcript text.
+def task_label(value):
+    if os.environ.get("NEXUS_TASK_LABELS") != "1" or not isinstance(value, str):
+        return None
+    value = " ".join(value.split())
+    if not (1 <= len(value) <= 96) or not re.fullmatch(r"[\w .,+()/-]+", value, re.UNICODE):
+        return None
+    if re.search(r"(?i)(secret|password|credential|bearer|api[ _-]?key|ingest[ _-]?key|view[ _-]?key|token|parola|şifre|gizli|anahtar|sk-|ghp_|https?\b|[a-z0-9_-]{24,}|\d{8,})", value):
+        return None
+    return value
+
+
+def public_plan(plan):
+    if os.environ.get("NEXUS_TASK_LABELS") != "1":
+        return []
+    return [{"title": title, "status": ("in_progress" if item["status"] == "inProgress" else item["status"])}
+            for item in plan[:20] if (title := task_label(item.get("content") or item.get("step") or item.get("subject")))]
+
+
 def plan_event(project, src, data, base):
     tool = data.get("tool_name")
     inp = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
     plan = None
+    steps = []
     if tool in ("update_plan", "TodoWrite", "todo_write"):
         plan = inp.get("plan", inp.get("todos"))
         if not (isinstance(plan, list) and len(plan) <= 1000 and all(
@@ -230,32 +250,38 @@ def plan_event(project, src, data, base):
             return None
         done = sum(v["status"] == "completed" for v in plan)
         total = len(plan)
+        steps = public_plan(plan)
     elif tool in ("TaskCreate", "TaskUpdate") and base.get("session"):
         state = load_state(data.get("session_id"))
         tasks = state.setdefault("tasks", {})
+        titles = state.setdefault("task_titles", {})
         text = json.dumps(data.get("tool_response")) if data.get("tool_response") is not None else ""
         if tool == "TaskCreate":
             m = re.search(r"#(\d+)", text) or re.search(r'"id"\s*:\s*"?(\d+)', text)
             if not m:
                 return None
             tasks[m.group(1)] = "pending"
+            if (title := task_label(inp.get("subject"))):
+                titles[m.group(1)] = title
         else:
             tid = str(inp.get("taskId", ""))
             if tid not in tasks and not re.fullmatch(r"\d+", tid):
                 return None
             if inp.get("status") == "deleted":
                 tasks.pop(tid, None)
+                titles.pop(tid, None)
             elif inp.get("status") in ("pending", "in_progress", "completed"):
                 tasks[tid] = inp["status"]
             else:
                 return None
         save_state(data.get("session_id"), state)
+        steps = [{"title": title, "status": status} for tid, status in list(tasks.items())[:20] if (title := task_label(titles.get(tid)))]
         done, total = sum(v == "completed" for v in tasks.values()), len(tasks)
         if not total:
             return None
     else:
         return None
-    return {**base, "event": "plan", "id": uuid.uuid4().hex, "done": done, "total": total}
+    return {**base, "event": "plan", "id": uuid.uuid4().hex, "done": done, "total": total, **({"steps": steps} if steps else {})}
 
 
 # ---------------------------------------------------------------- olay dönüşümü
@@ -334,6 +360,11 @@ def normalize(project, src, data, root=None):
             base[target] = value
     main = {**base, "event": event, "id": uuid.uuid4().hex}
     out = [main]
+    # A user may explicitly publish a title with a NEXUS: line; the rest of the prompt stays local.
+    if hook == "UserPromptSubmit" and isinstance(data.get("prompt"), str):
+        first = data["prompt"].splitlines()[0] if data["prompt"].splitlines() else ""
+        if first.startswith("NEXUS:") and (title := task_label(first[6:].strip())):
+            main["title"] = title
     status = data.get("status")
     if status in ("completed", "failed", "cancelled", "success", "unknown"):
         main["status"] = status
