@@ -1,5 +1,6 @@
 // Oyun içi bildirim merkezi: yalnızca gerçekleşmiş oyun olaylarından (GameEventBus) ve
 // kayıtlı durumdan türetilen uyarılardan beslenir. Sahte olay veya ödül üretmez.
+import { items } from "../production/catalog.ts";
 import { catalog, customers, day, available, materials, products, WAGE, type Game, type ProductId } from "../workshop.ts";
 import type { GameEvent } from "./events.ts";
 import { duration, money, moneyDelta } from "../design/format.ts";
@@ -39,7 +40,12 @@ export type Notice = {
   read: boolean;
 };
 
-const name = (p: unknown) => (typeof p === "string" && p in catalog ? catalog[p as ProductId].short : "ürün");
+const name = (p: unknown) =>
+  typeof p === "string" && p in catalog
+    ? catalog[p as ProductId].short
+    : typeof p === "string" && Object.hasOwn(items, p)
+      ? items[p].name.toLocaleLowerCase("tr-TR")
+      : "ürün";
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
 /** Olay → bildirim. İlerleme olayı bildirim üretmez (ilerleme çubuğu gösterir). */

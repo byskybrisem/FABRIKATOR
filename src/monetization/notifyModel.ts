@@ -2,6 +2,7 @@
 // Kurallar: sessiz saat 22:00–08:00 (yerel) sabaha ertelenir, günde en fazla 3 bildirim,
 // metinler Türkçe ve baskıcı değildir. expo-notifications çağrıları `notify.ts` adaptöründe.
 import { catalog, type Game } from "../workshop.ts";
+import { machines } from "../production/catalog.ts";
 import { sectors } from "../industry.ts";
 
 const MIN = 60_000;
@@ -29,15 +30,21 @@ export function afterQuietHours(at: number, tz: number): number {
   return morning - tz * MIN;
 }
 
-export type ProductionJob = { id: string; readyAt: number; name: string; kind: "main" | "plant" };
+export type ProductionJob = { id: string; readyAt: number; name: string; kind: "main" | "plant" | "line" };
 
 /** Süren işler: atölye hattı ve sanayi fabrikaları. Bitiş zamanı gelecekte olmayan işler dışarıda kalır. */
-export function productionJobs(g: Pick<Game, "job" | "jobProduct" | "ready" | "plants">, now: number): ProductionJob[] {
+export function productionJobs(g: Pick<Game, "job" | "jobProduct" | "ready" | "plants"> & { net?: Game["net"] }, now: number): ProductionJob[] {
   const jobs: ProductionJob[] = [];
   if (g.job > 0 && g.ready > now) jobs.push({ id: "main", readyAt: g.ready, name: catalog[g.jobProduct || "chair"].name, kind: "main" });
   for (const [id, p] of Object.entries(g.plants)) {
     if (p && p.queue > 0 && p.ready > now && Object.hasOwn(sectors, id))
       jobs.push({ id: "plant:" + id, readyAt: p.ready, name: sectors[id as keyof typeof sectors].name, kind: "plant" });
+  }
+  // Üretim ağı: hattın kuyruğu bitince tek bildirim (her parti için değil).
+  for (const l of g.net?.lines ?? []) {
+    const last = l.jobs[l.jobs.length - 1];
+    if (last && last.ready > now && Object.hasOwn(machines, l.machine))
+      jobs.push({ id: "line:" + l.id, readyAt: last.ready, name: machines[l.machine].name, kind: "line" });
   }
   return jobs;
 }
@@ -73,7 +80,12 @@ export type Plan = {
 
 export const notificationText = (job: Pick<ProductionJob, "name" | "kind">) => ({
   title: "Üretim tamamlandı",
-  body: job.kind === "plant" ? job.name + " fabrikasında parti hazır." : job.name + " partisi hazır. Depoya girdi.",
+  body:
+    job.kind === "plant"
+      ? job.name + " fabrikasında parti hazır."
+      : job.kind === "line"
+        ? job.name + " hattının kuyruğu tamamlandı. Ürünler depoda."
+        : job.name + " partisi hazır. Depoya girdi.",
 });
 
 /**

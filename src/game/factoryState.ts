@@ -9,6 +9,7 @@ import {
   type ProductId,
 } from "../workshop.ts";
 import { sectorIds, sectors, shiftTime, type Plant, type Sector } from "../industry.ts";
+import { isItem, machines } from "../production/catalog.ts";
 
 /** "broken": bakım bekleyen hat. Atölye hattında aşınma kaydı yok; sanayi hatlarında `plants`. */
 export type MachineStatus = "idle" | "running" | "blocked" | "broken";
@@ -42,6 +43,24 @@ export type PlotView = {
   unlock: number;
 };
 
+/** Üretim ağındaki hat (salt okunur görünüm): sahne bant ürününü ve makine animasyonunu bundan alır. */
+export type LineView = {
+  id: string;
+  machine: string;
+  /** Kol: "furniture" veya sanayi sektörü. */
+  branch: string;
+  /** Kuyrukta iş var (ilk işin `startedAt`–`readyAt` aralığına `lineActive` ile now'dan bakılır). */
+  running: boolean;
+  /** Aktif (yoksa son) ürün kimliği; bilinmiyorsa "". */
+  item: string;
+  startedAt: number;
+  readyAt: number;
+  /** Aşınma (binde). */
+  wear: number;
+  /** Kuyruktaki iş sayısı. */
+  queue: number;
+};
+
 export type FactorySnapshot = {
   rev: number;
   /** Makine seviyesi (1–3). */
@@ -62,6 +81,8 @@ export type FactorySnapshot = {
   kits: number;
   goods: Record<ProductId, number>;
   plants: PlantView[];
+  /** Üretim ağı hatları; ağ kaydı yoksa veya bozuksa boş. */
+  lines: LineView[];
   /** Arızalı hat sayısı. */
   faults: number;
   /** Bütün sanayi parselleri (sektör sırası sabit). */
@@ -119,6 +140,45 @@ export function plantsOf(g: Game): PlantView[] {
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+/** `g.net` yoksa/bozuksa boş liste; bozuk hat atlanır, sahne düşmez. */
+export function linesOf(g: Game): LineView[] {
+  const net = (g as Game & { net?: unknown }).net;
+  const raw = net && typeof net === "object" ? (net as { lines?: unknown }).lines : undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: LineView[] = [];
+  for (const l of raw as unknown[]) {
+    if (!l || typeof l !== "object") continue;
+    const r = l as { id?: unknown; machine?: unknown; wear?: unknown; item?: unknown; jobs?: unknown };
+    if (typeof r.machine !== "string" || !Object.hasOwn(machines, r.machine)) continue;
+    const jobs = Array.isArray(r.jobs) ? (r.jobs as unknown[]).filter((j) => j && typeof j === "object") : [];
+    const first = (jobs[0] ?? null) as { item?: unknown; start?: unknown; ready?: unknown } | null;
+    const pick = isItem(first?.item) ? first.item : isItem(r.item) ? r.item : "";
+    out.push({
+      id: typeof r.id === "string" ? r.id : r.machine,
+      machine: r.machine,
+      branch: machines[r.machine].branch,
+      running: jobs.length > 0,
+      item: pick,
+      startedAt: first ? num(first.start) : 0,
+      readyAt: first ? num(first.ready) : 0,
+      wear: num(r.wear),
+      queue: jobs.length,
+    });
+  }
+  return out;
+}
+
+/** Hattın ilk işi `now` anında sürüyor mu (başladı, bitmedi). */
+export const lineActive = (l: LineView, now: number) => l.running && l.startedAt <= now && now < l.readyAt;
+
+/** Hattın süren işinin ilerlemesi (0–1). */
+export function lineProgress(l: LineView, now: number) {
+  if (!l.running || l.readyAt <= l.startedAt) return 0;
+  return Math.min(1, Math.max(0, (now - l.startedAt) / (l.readyAt - l.startedAt)));
+}
+
 /** `owned` listesinde "luxury" varsa Lüks Fabrika görünümü; alan yoksa veya bozuksa false. */
 export function luxuryOf(g: Game): boolean {
   const owned = (g as Game & { owned?: unknown }).owned;
@@ -155,6 +215,7 @@ export function snapshot(g: Game): FactorySnapshot {
       number
     >,
     plants,
+    lines: linesOf(g),
     faults: plants.filter((p) => p.broken).length,
     plots: plotsOf(g),
     luxury: luxuryOf(g),

@@ -27,6 +27,7 @@ import { LuxuryDecor } from "./world/luxury.ts";
 import { Crowd } from "./world/crowd.ts";
 import { District, PLOTS } from "./world/district.ts";
 import { Logistics, type TripSpec } from "./world/logistics.ts";
+import { NetBelt } from "./world/netbelt.ts";
 import type { PlantSite } from "./world/plant.ts";
 import { SECTOR_GOODS } from "./prefabs.ts";
 import { finishedGoods, progress, type FactorySnapshot } from "../game/factoryState.ts";
@@ -69,6 +70,7 @@ export class FactoryScene {
   private conveyor: ConveyorRenderer;
   private workers: WorkerRenderer;
   private resources: ResourceRenderer;
+  private netBelt: NetBelt;
   private particles: ParticleEffects;
   private pickables: Object3D[] = [];
   private raycaster = new Raycaster();
@@ -110,6 +112,7 @@ export class FactoryScene {
     this.conveyor = new ConveyorRenderer(this.assets, q.shadows, q.details);
     this.workers = new WorkerRenderer(this.assets, o.maxStaff, q.shadows, q.details, q.ambientMotion);
     this.resources = new ResourceRenderer(this.assets, o.products, q.shadows);
+    this.netBelt = new NetBelt(this.assets, q.shadows);
     this.particles = new ParticleEffects(
       this.scene,
       this.assets,
@@ -140,6 +143,7 @@ export class FactoryScene {
       this.conveyor.group,
       this.workers.group,
       this.resources.group,
+      this.netBelt.group,
       this.crowd.group,
       this.logistics.group,
     );
@@ -155,6 +159,7 @@ export class FactoryScene {
     this.animation.add({ update: (t, dt) => this.conveyor.update(t, dt) });
     this.animation.add({ update: (t) => this.workers.update(t) });
     this.animation.add({ update: () => this.tickProgress() });
+    this.animation.add({ update: () => this.netBelt.update(this.clock()) });
     this.animation.add({ update: (t, dt) => this.district.update(t, dt, this.clock()) });
     this.animation.add({ update: (t, dt) => this.crowd.update(t, dt) });
     this.animation.add({ update: (t, dt) => this.logistics.update(t, dt) });
@@ -244,6 +249,7 @@ export class FactoryScene {
     this.workers.set(s.crew, s.staff, running);
     this.resources.set(s.boards, s.kits, s.goods);
     this.resources.setJob(s.product, s.units, running);
+    this.netBelt.set(s.lines ?? [], running, this.clock());
     this.district.apply(s, this.clock());
     this.applyShop(s);
     const { x, z } = LAYOUT.machine;
@@ -347,6 +353,11 @@ export class FactoryScene {
 
   get snapshot() {
     return this.snap;
+  }
+
+  /** Atölye bandındaki ağ ürünü kopyaları (sınama okur). */
+  get netBeltMesh() {
+    return this.netBelt.mesh;
   }
 
   /** Gerçek saatle üretim ilerlemesi: kareler arasında yumuşak, kayıtla tutarlı. */

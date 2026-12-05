@@ -4,6 +4,8 @@
 // aynı kimlikle `assets/3d/manifest.json` üzerinden bu tanımların yerini alabilir.
 import { Euler, Matrix4, Quaternion, Vector3, type BufferGeometry } from "three";
 import { mergeParts, toAtlas, type AssetManager, type Part } from "./assets.ts";
+// Salt okunur katalog verisi (ürün ailesi ve rengi); ekonomi fonksiyonu çağrılmaz.
+import { items } from "../production/catalog.ts";
 
 export type Shape = "box" | "cyl";
 export type PartSpec = {
@@ -46,6 +48,8 @@ export const ARCHETYPES = {
       parts.push(box([leg, back, leg], [(x * (w - leg)) / 2, seat + back / 2, -(w - leg) / 2], c.dark));
     parts.push(box([w, 0.12, 0.03], [0, seat + back - 0.08, -(w - leg) / 2], c.main));
     parts.push(box([w, 0.06, 0.025], [0, seat + back * 0.45, -(w - leg) / 2], c.accent));
+    if (p.v === 1)
+      for (const x of [-1, 1]) parts.push(box([0.04, 0.04, w * 0.8], [(x * (w + 0.02)) / 2, seat + 0.2, 0], c.dark));
     return parts;
   },
   table(p: Params, c: Palette): PartSpec[] {
@@ -57,6 +61,7 @@ export const ARCHETYPES = {
     for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const)
       parts.push(box([leg, h - 0.05, leg], [(x * (w - leg * 2)) / 2, (h - 0.05) / 2, (z * (d - leg * 2)) / 2], c.dark));
     parts.push(box([w - 0.2, 0.06, 0.02], [0, h - 0.09, (d - leg * 2) / 2], c.accent));
+    if (p.v === 1) parts.push(box([w * 0.35, 0.1, d * 0.5], [0, h - 0.1, 0], c.dark));
     return parts;
   },
   shelf(p: Params, c: Palette): PartSpec[] {
@@ -72,31 +77,48 @@ export const ARCHETYPES = {
     ];
     for (let i = 0; i < levels; i++)
       parts.push(box([w - t * 2, t, d], [0, t / 2 + (i * (h - t)) / (levels - 1), 0], c.main));
+    if (p.v === 1) parts.push(box([w * 0.46, h * 0.5, 0.02], [-w * 0.24, h * 0.3, d / 2], c.accent));
     return parts;
   },
   /** Bilinmeyen/yeni ürün için ambalajlı koli; sektör rengiyle ayırt edilir. */
   crate(p: Params, c: Palette): PartSpec[] {
     const s = p.s ?? 0.5;
-    return [
+    const parts = [
       box([s, s * 0.8, s], [0, s * 0.4, 0], c.main),
       box([s + 0.01, 0.05, 0.08], [0, s * 0.8, 0], c.accent),
       box([0.08, s * 0.8 + 0.01, s + 0.01], [0, s * 0.4, 0], c.accent),
     ];
+    // Ambalaj etiketi (v=1) veya koyu bant (v=2): aynı renkli kolilerin ayırt edilmesi.
+    if (p.v === 1) parts.push(box([s * 0.4, s * 0.3, 0.012], [-s * 0.22, s * 0.42, s / 2 + 0.006], c.dark));
+    if (p.v === 2) parts.push(box([s + 0.012, 0.04, s + 0.012], [0, s * 0.25, 0], c.dark));
+    return parts;
   },
   plank(p: Params, c: Palette): PartSpec[] {
-    return [box([p.l ?? 1.2, p.t ?? 0.04, p.w ?? 0.16], [0, (p.t ?? 0.04) / 2, 0], c.main)];
+    const l = p.l ?? 1.2,
+      t = p.t ?? 0.04,
+      w = p.w ?? 0.16;
+    const parts = [box([l, t, w], [0, t / 2, 0], c.main)];
+    // Uç bandı (v=1) veya çift ton kenar (v=2).
+    if (p.v === 1) parts.push(box([0.05, t + 0.004, w + 0.004], [l / 2 - 0.025, t / 2, 0], c.accent));
+    if (p.v === 2) parts.push(box([l, t * 0.4, w * 0.25], [0, t * 0.8, w * 0.38], c.dark));
+    return parts;
   },
   kitBox(p: Params, c: Palette): PartSpec[] {
     const s = p.s ?? 0.3;
-    return [
+    const parts = [
       box([s, s * 0.6, s * 0.8], [0, s * 0.3, 0], c.main),
       box([s * 0.6, 0.01, s * 0.3], [0, s * 0.6 + 0.005, 0], c.accent),
     ];
+    if (p.v === 1) parts.push(box([s * 0.9, s * 0.1, s * 0.82], [0, s * 0.2, 0], c.dark));
+    return parts;
   },
-  pallet(_p: Params, c: Palette): PartSpec[] {
+  pallet(p: Params, c: Palette): PartSpec[] {
+    const l = p.l ?? 1.2,
+      d = p.d ?? 1.0,
+      k = l / 1.2;
     const parts: PartSpec[] = [];
-    for (const z of [-0.5, 0, 0.5]) parts.push(box([1.2, 0.1, 0.12], [0, 0.05, z * 0.88], c.dark));
-    for (let i = 0; i < 6; i++) parts.push(box([0.16, 0.025, 1.0], [-0.5 + i * 0.2, 0.112, 0], c.main));
+    for (const z of [-0.5, 0, 0.5]) parts.push(box([l, 0.1, 0.12], [0, 0.05, z * d * 0.88], c.dark));
+    for (let i = 0; i < 6; i++) parts.push(box([0.16 * k, 0.025, d], [(-0.5 + i * 0.2) * k, 0.112, 0], c.main));
     return parts;
   },
   /** Kumaş topu: karton masura üzerinde sarılı kumaş. */
@@ -106,7 +128,11 @@ export const ARCHETYPES = {
     return [
       cyl([r * 2, l, r * 2], [0, r, 0], c.main, [0, 0, Math.PI / 2]),
       cyl([r * 0.5, l + 0.04, r * 0.5], [0, r, 0], c.dark, [0, 0, Math.PI / 2]),
-      cyl([r * 2.02, 0.06, r * 2.02], [l * 0.3, r, 0], c.accent, [0, 0, Math.PI / 2]),
+      cyl([r * 2.02, 0.06, r * 2.02], [l * (p.band ?? 0.3), r, 0], c.accent, [0, 0, Math.PI / 2]),
+      ...(p.v === 1 ? [cyl([r * 2.02, 0.06, r * 2.02], [-l * (p.band ?? 0.3), r, 0], c.accent, [0, 0, Math.PI / 2])] : []),
+      ...(p.v === 2
+        ? [-1, 1].map((x) => cyl([r * 2.3, 0.03, r * 2.3], [(x * l) / 2, r, 0], c.dark, [0, 0, Math.PI / 2]))
+        : []),
     ];
   },
   /** Çuval (un, buğday, çimento, granül): şişkin gövde, dikişli ağız, baskı bandı. */
@@ -119,6 +145,7 @@ export const ARCHETYPES = {
       box([w * 0.9, h * 0.35, d * 0.92], [0, h + h * 0.12, 0], c.main),
       box([w * 0.92, 0.02, 0.05], [0, h * 0.75, d / 2 - 0.02], c.dark),
       box([w * 0.6, 0.005, d * 0.35], [0, h * 1.31, 0], c.accent),
+      ...(p.v === 1 ? [box([w * 1.01, h * 0.3, d * 0.2], [0, h * 0.45, 0], c.accent)] : []),
     ];
   },
   /** İstiflenebilir plastik kasa: et kalınlığı, tutamak boşluğu, kaburgalar. */
@@ -132,6 +159,7 @@ export const ARCHETYPES = {
     for (const x of [-1, 1]) parts.push(box([t, h, d], [(x * (w - t)) / 2, h / 2, 0], c.main));
     for (const z of [-1, 1]) parts.push(box([w * 0.3, h * 0.14, 0.03], [0, h * 0.78, z * (d / 2 + 0.003)], c.dark));
     for (const x of [-0.3, 0, 0.3]) parts.push(box([0.02, h * 0.8, 0.03], [x * w, h * 0.42, d / 2 + 0.004], c.accent));
+    if (p.v === 1) parts.push(box([w * 1.02, 0.02, d * 1.02], [0, h + 0.01, 0], c.dark));
     return parts;
   },
   /** Delikli metal plaka yığını. */
@@ -141,9 +169,11 @@ export const ARCHETYPES = {
       n = p.n ?? 6;
     const parts: PartSpec[] = [];
     for (let i = 0; i < n; i++) parts.push(box([w, 0.012, d], [0, 0.006 + i * 0.014, 0], i % 2 ? c.main : c.dark));
-    for (const x of [-1, 1])
-      for (const z of [-1, 1])
-        parts.push(cyl([0.04, 0.01, 0.04], [(x * w) / 3, n * 0.014 + 0.002, (z * d) / 3], c.accent));
+    if (p.v === 1) parts.push(box([w * 1.01, n * 0.014, 0.02], [0, (n * 0.014) / 2, d / 2], c.accent));
+    else
+      for (const x of [-1, 1])
+        for (const z of [-1, 1])
+          parts.push(cyl([0.04, 0.01, 0.04], [(x * w) / 3, n * 0.014 + 0.002, (z * d) / 3], c.accent));
     return parts;
   },
   /** Delikli beton briket. */
@@ -151,7 +181,9 @@ export const ARCHETYPES = {
     const w = p.w ?? 0.4,
       h = p.h ?? 0.2,
       d = p.d ?? 0.2;
+    const extra = p.v === 1 ? [box([w * 1.01, h * 0.08, d * 1.01], [0, h * 0.96, 0], c.accent)] : [];
     return [
+      ...extra,
       box([w, h * 0.25, d], [0, h * 0.125, 0], c.main),
       box([w, h * 0.75, d * 0.18], [0, h * 0.625, -d * 0.41], c.main),
       box([w, h * 0.75, d * 0.18], [0, h * 0.625, d * 0.41], c.main),
@@ -164,12 +196,24 @@ export const ARCHETYPES = {
   board(p: Params, c: Palette): PartSpec[] {
     const w = p.w ?? 0.3,
       d = p.d ?? 0.2;
+    // Bileşen dizilimi: k=0 tek büyük entegre + iki küçük, k=1 sıra entegre, k=2 çift büyük, k=3 ızgara.
+    const k = p.k ?? 0;
+    const chips: PartSpec[] =
+      k === 1
+        ? [-0.3, -0.1, 0.1].map((x) => box([w * 0.14, 0.01, d * 0.5], [w * x, 0.043, 0], "#1d1f22"))
+        : k === 2
+          ? [-1, 1].map((z) => box([w * 0.3, 0.012, d * 0.3], [-w * 0.15, 0.044, z * d * 0.25], "#1d1f22"))
+          : k === 3
+            ? [0, 1, 2, 3].map((i) => box([w * 0.16, 0.01, d * 0.16], [-w * 0.25 + (i % 2) * w * 0.25, 0.043, (i < 2 ? -1 : 1) * d * 0.22], "#1d1f22"))
+            : [
+                box([w * 0.25, 0.012, d * 0.25], [-w * 0.15, 0.044, 0], "#1d1f22"),
+                box([w * 0.12, 0.01, d * 0.12], [w * 0.2, 0.043, d * 0.2], "#1d1f22"),
+                box([w * 0.12, 0.01, d * 0.12], [w * 0.2, 0.043, -d * 0.2], "#1d1f22"),
+              ];
     return [
       box([w + 0.04, 0.03, d + 0.04], [0, 0.015, 0], c.dark),
       box([w, 0.008, d], [0, 0.034, 0], c.main),
-      box([w * 0.25, 0.012, d * 0.25], [-w * 0.15, 0.044, 0], "#1d1f22"),
-      box([w * 0.12, 0.01, d * 0.12], [w * 0.2, 0.043, d * 0.2], "#1d1f22"),
-      box([w * 0.12, 0.01, d * 0.12], [w * 0.2, 0.043, -d * 0.2], "#1d1f22"),
+      ...chips,
       box([w * 0.08, 0.02, d * 0.5], [w * 0.44, 0.048, 0], c.accent),
       cyl([0.02, 0.025, 0.02], [-w * 0.38, 0.05, d * 0.3], "#c9cdd0"),
     ];
@@ -184,15 +228,19 @@ export const ARCHETYPES = {
       cyl([r * 0.7, r * 1.45, r * 0.7], [0, r * 1.2, 0], c.dark, [Math.PI / 2, 0, 0]),
       cyl([r * 0.25, r * 0.15, r * 0.25], [-r * 1.6, r * 0.55, 0], c.dark),
       cyl([r * 0.25, r * 0.15, r * 0.25], [r * 1.6, r * 0.55, 0], c.dark),
+      // Soğutma kanatları (v=1) veya ön flanş (v=2).
+      ...(p.v === 1 ? [-1, 0, 1].map((i) => box([r * 0.12, r * 0.5, r * 1.3], [i * r * 0.5, r * 2.5, 0], c.dark)) : []),
+      ...(p.v === 2 ? [cyl([r * 2.8, r * 0.2, r * 2.8], [0, r * 1.2, r * 0.7], c.dark, [Math.PI / 2, 0, 0])] : []),
     ];
   },
   /** Sargı bobini / iplik konisi kolisi. */
   cones(p: Params, c: Palette): PartSpec[] {
     const parts: PartSpec[] = [box([0.62, 0.04, 0.42], [0, 0.02, 0], c.dark)];
-    for (let i = 0; i < 6; i++) {
+    const rc = p.r ?? 0.17;
+    for (let i = 0; i < (p.n ?? 6); i++) {
       const x = -0.2 + (i % 3) * 0.2,
         z = i < 3 ? -0.1 : 0.1;
-      parts.push(cyl([0.17, 0.2, 0.17], [x, 0.14, z], i % 2 ? c.main : c.accent));
+      parts.push(cyl([rc, 0.2, rc], [x, 0.14, z], i % 2 && p.v !== 1 ? c.main : c.accent));
       parts.push(cyl([0.04, 0.24, 0.04], [x, 0.16, z], c.dark));
     }
     return parts;
@@ -211,10 +259,12 @@ export const ARCHETYPES = {
   /** Alaşım kütüğü demeti. */
   billets(p: Params, c: Palette): PartSpec[] {
     const parts: PartSpec[] = [];
-    for (let i = 0; i < 7; i++) {
+    const th = p.r ?? 0.14,
+      len = p.l ?? 0.9;
+    for (let i = 0; i < (p.n ?? 7); i++) {
       const row = i < 4 ? 0 : 1,
         k = row ? i - 4 : i;
-      parts.push(cyl([0.14, 0.9, 0.14], [-0.22 + k * 0.15 + row * 0.075, 0.07 + row * 0.13, 0], c.main, [Math.PI / 2, 0, 0]));
+      parts.push(cyl([th, len, th], [-0.22 + k * 0.15 + row * 0.075, th / 2 + row * 0.13, 0], c.main, [Math.PI / 2, 0, 0]));
     }
     parts.push(box([0.7, 0.02, 0.05], [0, 0.18, 0.3], c.accent));
     parts.push(box([0.7, 0.02, 0.05], [0, 0.18, -0.3], c.accent));
@@ -229,11 +279,21 @@ export const ARCHETYPES = {
       cyl([r * 2.04, 0.03, r * 2.04], [0, h * 0.33, 0], c.dark),
       cyl([r * 2.04, 0.03, r * 2.04], [0, h * 0.66, 0], c.dark),
       cyl([r * 0.3, 0.02, r * 0.3], [r * 0.5, h + 0.01, 0], c.accent),
+      // Üst kapak halkası (v=1) veya etiket bandı (v=2).
+      ...(p.v === 1 ? [cyl([r * 2.1, 0.05, r * 2.1], [0, h, 0], c.accent)] : []),
+      ...(p.v === 2 ? [cyl([r * 2.02, h * 0.2, r * 2.02], [0, h * 0.5, 0], c.accent)] : []),
     ];
   },
   /** Endüstriyel makara (bant). */
   roller(p: Params, c: Palette): PartSpec[] {
-    return [cyl([0.09, p.l ?? 0.9, 0.09], [0, 0, 0], c.main, [Math.PI / 2, 0, 0])];
+    const d = p.d ?? 0.09,
+      l = p.l ?? 0.9;
+    return [
+      cyl([d, l, d], [0, 0, 0], c.main, [Math.PI / 2, 0, 0]),
+      // Uç kapakları (v=1) veya orta bant (v=2).
+      ...(p.v === 1 ? [-1, 1].map((z) => cyl([d * 1.15, 0.03, d * 1.15], [0, 0, (z * l) / 2], c.accent, [Math.PI / 2, 0, 0])) : []),
+      ...(p.v === 2 ? [cyl([d * 1.04, l * 0.12, d * 1.04], [0, 0, 0], c.accent, [Math.PI / 2, 0, 0])] : []),
+    ];
   },
 } satisfies Record<string, (p: Params, c: Palette) => PartSpec[]>;
 
@@ -313,11 +373,116 @@ export function familyPrefab(family: keyof typeof FAMILIES, id: string, palette?
   };
 }
 
-/** Tanımsız ürün kimliği için deterministik renkli koli (çökme yerine yer tutucu). */
+/** Arketipe özgü parametre aralıkları ([en az, en çok]); `v`/`k`: aksesuar ve dizilim varyantı (tamsayı). */
+export const NET_RANGES: Record<Archetype, Record<string, [number, number]>> = {
+  plank: { l: [0.8, 1.6], t: [0.02, 0.07], w: [0.1, 0.3], v: [0, 2] },
+  pallet: { l: [1.0, 1.3], d: [0.8, 1.1] },
+  plate: { w: [0.3, 0.9], d: [0.2, 0.6], n: [3, 10], v: [0, 1] },
+  table: { w: [0.6, 1.8], d: [0.4, 0.9], h: [0.45, 0.9], v: [0, 1] },
+  shelf: { w: [0.5, 1.2], h: [0.8, 2.0], d: [0.25, 0.45], levels: [2, 6], v: [0, 1] },
+  crate: { s: [0.3, 0.8], v: [0, 2] },
+  chair: { w: [0.4, 0.55], seat: [0.4, 0.5], back: [0.3, 0.6], v: [0, 1] },
+  block: { w: [0.3, 0.6], h: [0.1, 0.3], d: [0.1, 0.3], v: [0, 1] },
+  cones: { r: [0.13, 0.2], n: [4, 6], v: [0, 1] },
+  roll: { l: [0.8, 1.8], r: [0.1, 0.22], band: [0.1, 0.4], v: [0, 2] },
+  housing: { r: [0.06, 0.18], v: [0, 2] },
+  board: { w: [0.15, 0.45], d: [0.1, 0.35], k: [0, 3] },
+  coil: { r: [0.2, 0.5], w: [0.3, 0.8] },
+  billets: { r: [0.1, 0.18], l: [0.6, 1.1], n: [5, 7] },
+  drum: { r: [0.2, 0.32], h: [0.5, 0.95], v: [0, 2] },
+  roller: { l: [0.5, 1.2], d: [0.05, 0.14], v: [0, 2] },
+  tub: { w: [0.3, 0.8], h: [0.15, 0.45], d: [0.25, 0.6], v: [0, 1] },
+  sack: { w: [0.35, 0.6], h: [0.12, 0.26], d: [0.5, 0.9], v: [0, 1] },
+  kitBox: { s: [0.2, 0.45], v: [0, 1] },
+};
+const INT_PARAMS = new Set(["levels", "n", "v", "k"]);
+const WOOD_ARCHETYPES = new Set<string>(["plank", "pallet", "table", "shelf", "crate", "chair", "kitBox"]);
+
+const fnv = (id: string) => {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+};
+/** Aynı kimlikten bağımsız 0–1 değerler: her parametre kendi karışımını alır. */
+const unit = (h: number, k: number) => {
+  let x = Math.imul(h ^ Math.imul(k + 1, 0x9e3779b1), 0x85ebca6b) >>> 0;
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35) >>> 0;
+  x ^= x >>> 16;
+  return (x >>> 0) / 4294967295;
+};
+
+const hex2 = (n: number) => Math.round(Math.max(0, Math.min(255, n * 255))).toString(16).padStart(2, "0");
+function hslToHex(h: number, s: number, l: number) {
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return "#" + hex2(f(0)) + hex2(f(8)) + hex2(f(4));
+}
+function hexToHsl(hex: string): [number, number, number] {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  const n = m ? parseInt(m[1], 16) : 0xb48a5a;
+  const r = ((n >> 16) & 255) / 255,
+    g = ((n >> 8) & 255) / 255,
+    b = (n & 255) / 255;
+  const mx = Math.max(r, g, b),
+    mn = Math.min(r, g, b),
+    l = (mx + mn) / 2,
+    d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+/** Ana renkten palet: ana = katalog rengi, koyu = aynı tonun koyusu, vurgu = kimliğe göre kayan ton. */
+export function paletteFromColor(color: string, id: string): Palette {
+  const [h, s, l] = hexToHsl(color);
+  const hh = fnv(id + ":accent");
+  const accentHue = (h + 40 + (hh % 140)) % 360;
+  return {
+    main: /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : hslToHex(h, s, l),
+    dark: hslToHex(h, Math.min(1, s * 0.9), Math.max(0.08, l * 0.58)),
+    accent: hslToHex(accentHue, 0.55, l > 0.75 || l < 0.2 ? 0.5 : Math.min(0.62, Math.max(0.38, l))),
+  };
+}
+
+const NET_CACHE = new Map<string, Prefab | null>();
+/** Katalogdaki ağ ürünü/ham maddesi için ailesinden, rengi ve kimliğinden türetilen model. */
+function netPrefab(id: string): Prefab | null {
+  if (NET_CACHE.has(id)) return NET_CACHE.get(id)!;
+  const it = Object.hasOwn(items, id) ? items[id] : undefined;
+  let out: Prefab | null = null;
+  if (it && it.store === "net" && Object.hasOwn(ARCHETYPES, it.family)) {
+    const archetype = it.family as Archetype;
+    const h = fnv(id);
+    const params: Params = {};
+    let k = 0;
+    for (const [name, [a, b]] of Object.entries(NET_RANGES[archetype])) {
+      const u = unit(h, k++);
+      params[name] = INT_PARAMS.has(name) ? Math.min(b, a + Math.floor(u * (b - a + 1))) : +(a + (b - a) * u).toFixed(3);
+    }
+    const tile = it.branch === "building" && archetype === "block" ? "concrete" : WOOD_ARCHETYPES.has(archetype) ? "wood" : "steel";
+    out = { archetype, params, tile, palette: paletteFromColor(it.color, id) };
+  }
+  NET_CACHE.set(id, out);
+  return out;
+}
+
+/** Ayırt edici imza: arketip + parametreler + palet (testler ve katalog denetimi). */
+export const prefabSignature = (id: string) => {
+  const p = prefabFor(id);
+  return JSON.stringify([p.archetype, p.params ?? {}, p.palette]);
+};
+
+/** Ürün kimliği için model: elle tanımlı, katalog ailesinden türetilen veya tanımsız için renkli koli. */
 export function prefabFor(id: string, family?: keyof typeof FAMILIES): Prefab {
-  const p = PREFABS[id];
-  if (!p && family) return familyPrefab(family, id);
-  if (p) return p;
+  if (Object.hasOwn(PREFABS, id)) return PREFABS[id];
+  if (family) return familyPrefab(family, id);
+  const net = netPrefab(id);
+  if (net) return net;
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const hue = h % 360;

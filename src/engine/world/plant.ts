@@ -14,13 +14,14 @@ import {
 } from "three";
 import type { AssetManager } from "../assets.ts";
 import { prefabGeometry, SECTOR_GOODS } from "../prefabs.ts";
+import { items } from "../../production/catalog.ts";
 import { woodMaterial } from "../renderers.ts";
 import type { ParticleEffects, EmitterKind } from "../particles.ts";
 import { instantiate, loadPack, markerPose, mergeStatics, packLoaded, type ModelInstance } from "../models/library.ts";
 import { MachineMotion, type MachinePhase } from "../models/motion.ts";
 import type { MaterialQuality } from "../models/materials.ts";
 import type { Agent, Crowd } from "./crowd.ts";
-import { plantProgress, type PlantView, type PlotView } from "../../game/factoryState.ts";
+import { lineActive, lineProgress, plantProgress, type LineView, type PlantView, type PlotView } from "../../game/factoryState.ts";
 import { sectors, type Sector } from "../../industry.ts";
 
 /** Sektörün süreç efekti (yalnız çalışırken; düşük profilde kapalı). */
@@ -67,6 +68,8 @@ export class PlantSite {
   readonly proxy: Mesh;
   plot: PlotView["state"] = "locked";
   view: PlantView | null = null;
+  /** Bu koldaki üretim ağı hatları (salt okunur görünüm). */
+  lines: LineView[] = [];
   models: Record<string, ModelInstance> = {};
   motion: MachineMotion | null = null;
   markers = new Map<string, Pose>();
@@ -78,6 +81,7 @@ export class PlantSite {
   private raw: InstancedMesh | null = null;
   private crew: Agent[] = [];
   private repairUntil = 0;
+  private shown = { product: "", material: "" };
   private lastQty = -1;
   private lastQueue = -1;
   private clock = 0;
@@ -176,7 +180,38 @@ export class PlantSite {
     this.belt = make(goods.product, PLANT_CAPS.belt);
     this.rack = make(goods.product, PLANT_CAPS.rack);
     this.raw = make(goods.material, PLANT_CAPS.raw);
-    if (this.view) this.setPlant(this.view, this.clock);
+    this.shown = { product: goods.product, material: goods.material };
+    if (this.view) this.setPlant(this.view, this.clock, this.lines);
+  }
+
+  /** O koldaki ağ hattının gösterilecek ürünü: şimdi çalışan hat, yoksa son ürünü olan hat. */
+  private netLine(now: number): LineView | null {
+    const live = this.lines.find((l) => lineActive(l, now) && l.item);
+    return live ?? this.lines.find((l) => l.item) ?? null;
+  }
+
+  /** Bant ürünü ve girdi paleti: ağ hattının gerçek ürünü, yoksa eski sektör ürünü. Geometri önbellekten paylaşılır. */
+  private syncGoods(now: number) {
+    if (!this.belt || !this.rack || !this.raw) return;
+    const goods = SECTOR_GOODS(this.id);
+    const line = this.netLine(now);
+    const product = line?.item || goods.product;
+    const first = line ? items[line.item]?.recipe?.inputs[0]?.item : undefined;
+    const material = first && items[first] ? first : goods.material;
+    // Yalnız paylaşılan önbellek geometrisi atanır; eski geometri önbellekte kalır (dispose edilmez).
+    if (product !== this.shown.product) {
+      // Raf sektör stoğunu sayar; modeli eski ürün kalır. Bant çalışan hattın ürününü taşır.
+      this.belt.geometry = prefabGeometry(this.ctx.assets, product);
+      this.shown.product = product;
+    }
+    if (material !== this.shown.material) {
+      this.raw.geometry = prefabGeometry(this.ctx.assets, material);
+      this.shown.material = material;
+    }
+  }
+
+  private netActive(now: number) {
+    return this.lines.some((l) => lineActive(l, now));
   }
 
   /**
@@ -210,10 +245,11 @@ export class PlantSite {
   }
 
   /** Kayıttaki sanayi hattı. `now`: gerçek saat (ms). */
-  setPlant(v: PlantView | undefined, now: number) {
+  setPlant(v: PlantView | undefined, now: number, lines: LineView[] = []) {
     this.clock = now;
     const prev = this.view;
     this.view = v ?? null;
+    this.lines = lines;
     if (!v || !this.ready) return;
     for (const [k, inst] of Object.entries(this.models))
       if (k.startsWith("tech")) inst.root.visible = v.technology >= Number(k.slice(4));
@@ -244,7 +280,7 @@ export class PlantSite {
     if (!v) return "idle";
     if (v.broken) return "broken";
     if (v.queue > 0 && now >= v.readyAt) return "done";
-    if (v.queue > 0) return v.worn ? "worn" : "running";
+    if (v.queue > 0 || this.netActive(now)) return v.worn ? "worn" : "running";
     return v.worn ? "blocked" : "idle";
   }
 
@@ -252,6 +288,7 @@ export class PlantSite {
     const v = this.view;
     if (!v || !this.motion) return;
     this.phase = this.phaseAt(now);
+    this.syncGoods(now);
     this.motion.set({ phase: this.phase, speed: v.technology });
     const p = this.ctx.particles;
     const fx = this.marker("fx"),
@@ -347,7 +384,8 @@ export class PlantSite {
     const v = this.view,
       m = this.marker("raw");
     if (!v || !m || !this.raw) return;
-    const n = v.queue > 0 && !v.broken ? Math.min(PLANT_CAPS.raw, v.queue + 1) : 0;
+    const busy = v.queue > 0 || this.netActive(this.clock);
+    const n = busy && !v.broken ? Math.min(PLANT_CAPS.raw, Math.max(1, v.queue) + 1) : 0;
     for (let i = 0; i < n; i++) this.place(this.raw, i, m.x + (i - 0.5) * 0.8, m.y, m.z + (i % 2) * 0.3, 0);
     this.finish(this.raw, n);
   }
@@ -360,8 +398,9 @@ export class PlantSite {
     if (!v || !a || !b || !this.belt) return;
     let n = 0;
     if (this.phase === "running" || this.phase === "worn") {
-      const r = plantProgress(v, now);
-      const count = Math.min(PLANT_CAPS.belt, 3 + v.queue);
+      const live = v.queue > 0 ? null : this.lines.find((l) => lineActive(l, now));
+      const r = live ? lineProgress(live, now) : plantProgress(v, now);
+      const count = Math.min(PLANT_CAPS.belt, 3 + (live ? live.queue : v.queue));
       for (let i = 0; i < count; i++) {
         const t = (r * 4.37 + i / count) % 1;
         this.place(this.belt, n++, a.x + (b.x - a.x) * t, a.y, a.z + (b.z - a.z) * t, Math.atan2(b.x - a.x, b.z - a.z));

@@ -6,14 +6,14 @@ import { Empty, GameButton, Meter, Note, Panel, Pill, ProductArt, Section, Stat,
 import { money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { available, catalog, counterPrice, customers, day, market, offerGain, MAX_ORDERS, PENALTY_PERCENT, type ProductId } from "../src/workshop";
+import { available, counterPrice, customers, day, itemInfo, market, offerGain, MAX_ORDERS, PENALTY_PERCENT } from "../src/workshop";
 
 export default function Orders() {
   const { g, now, execute } = useAtolye();
   /** Aynı adedin bugünkü toptan satışındaki tahmini net kazancı (sipariş tahminiyle aynı maliyet temeli). */
-  const spot = (o: { product: ProductId; qty: number }) => {
+  const spot = (o: { product: string; qty: number }) => {
     const price = market(g, now, o.product).price * o.qty;
-    const shipping = catalog[o.product].shippingPerUnit * o.qty;
+    const shipping = itemInfo(o.product).shippingPerUnit * o.qty;
     return offerGain(g, { product: o.product, qty: o.qty, price, shipping });
   };
   const today = day(g, now);
@@ -29,7 +29,7 @@ export default function Orders() {
       <Section title="Açık siparişler" />
       {g.orders.length ? (
         g.orders.map((o) => {
-          const r = catalog[o.product];
+          const r = itemInfo(o.product);
           const ready = o.reserved + available(g, o.product);
           const last = o.dueDay === today;
           return (
@@ -68,7 +68,7 @@ export default function Orders() {
       {g.offers.length ? (
         g.offers.map((o) => {
           const gain = offerGain(g, o);
-          const r = catalog[o.product];
+          const r = itemInfo(o.product);
           return (
             <Panel key={o.id} overline={customers[o.customer].name} title={o.qty + " " + r.short} right={<Pill text={"İtibar +" + o.rep} tone="gold" icon="star" />} testID={"offer-" + o.id}>
               <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>

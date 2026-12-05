@@ -5,6 +5,27 @@ import type { Entitlement } from "./monetization/catalog.ts";
 import { issuers, symbols, shareQuote, bookValue, floatShares, validateHoldings, type Portfolio, type SymbolId } from "./exchange.ts";
 import { sectors, sectorIds, emptyPlant, capacity, industryMarket, shiftCost, shiftTime, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
 import {
+  cloneNet,
+  emptyNet,
+  goodsRef,
+  haveOf,
+  makeable,
+  NET_COMMANDS,
+  netCommand,
+  netDue,
+  netMarket,
+  netOf,
+  netValue,
+  orderable,
+  shiftOffline,
+  shipGoods,
+  validateNet,
+  type Net,
+  type NetArg,
+  type NetCommand,
+} from "./production/engine.ts";
+import { items } from "./production/catalog.ts";
+import {
   catalog,
   customers,
   loanProducts,
@@ -77,9 +98,10 @@ export type Command =
   | "withdraw"
   | "borrow"
   | "repay"
-  | "bank";
+  | "bank"
+  | NetCommand;
 /** İşlem bağımsız değişkeni: miktar (parti veya adet), ürün ve teklif/sipariş kimliği. */
-export type Arg = {
+export type Arg = NetArg & {
   symbol?: SymbolId;
   sector?: Sector;
   qty?: number;
@@ -112,7 +134,8 @@ export type Goods = Stock & { reserved: number };
 export type Offer = {
   id: string;
   customer: number;
-  product: ProductId;
+  /** Atölye mobilyası (ProductId) veya üretim ağı ürünü (production/catalog.ts kimliği). */
+  product: string;
   qty: number;
   /** Sözleşme bedeli (kuruş, vergi öncesi). */
   price: number;
@@ -127,6 +150,8 @@ export type Offer = {
 export type Order = Omit<Offer, "ceiling"> & { reserved: number };
 
 export type Game = {
+  /** Üretim ağı: hatlar, kuyruklar, ağ deposu, tedarik (src/production/engine.ts). */
+  net: Net;
   /** Satın alma, günlük ve reklam ödülleriyle eklenen toplam sanal para (kuruş). Kâr sayılmaz. */
   grants: number;
   /** Kalıcı satın alma avantajları (premium üretim, lüks fabrika, imparatorluk). */
@@ -204,6 +229,7 @@ const materialIds = Object.keys(materials) as MaterialId[];
 
 export function initial(now: number): Game {
   const g: Game = {
+    net: emptyNet(),
     grants: 0,
     owned: [],
     rewards: initialRewards(),
@@ -276,15 +302,19 @@ export const equity = (g: Game) => CAPITAL + profit(g) + g.grants;
 export const day = (g: Game, now: number) =>
   1 + Math.floor((Math.max(g.last, now) - g.born) / DAY);
 
-export function market(g: Game, now: number, product: ProductId = "chair") {
-  const d = day(g, now),
-    p = catalog[product];
+export function market(g: Game, now: number, product: string = "chair") {
+  const d = day(g, now);
+  if (!Object.hasOwn(catalog, product)) {
+    const m = netMarket(g, product, d);
+    return { day: d, price: m.price, demand: m.demand };
+  }
+  const p = catalog[product as ProductId];
   const prices = [100, 105, 96, 110, 99];
   const i = (d - 1) % prices.length;
   return {
     day: d,
     price: (p.basePrice * prices[i]) / 100,
-    demand: p.limits[i] - (g.marketDay === d ? g.taken[product] : 0),
+    demand: p.limits[i] - (g.marketDay === d ? g.taken[product as ProductId] : 0),
   };
 }
 export const workshopUpgradeFunds = (g: Game) => profit(g) - (g.level - 1) * g.level / 2 * 300000;
@@ -322,9 +352,29 @@ export const lotsOf = (g: Game, product: ProductId = "chair") =>
     Math.floor(g.materials.board.qty / catalog[product].boards),
     Math.floor(g.materials.kit.qty / catalog[product].kits),
   );
-/** Siparişe ayrılmamış, satılabilir mamul. */
-export const available = (g: Game, product: ProductId) =>
-  g.goods[product].qty - g.goods[product].reserved;
+/** Siparişe ayrılmamış, satılabilir mamul (atölye mobilyası veya ağ ürünü). */
+export const available = (g: Game, product: string) =>
+  Object.hasOwn(catalog, product)
+    ? g.goods[product as ProductId].qty - g.goods[product as ProductId].reserved
+    : haveOf(g, product);
+/** Sipariş ve satış ekranları için ortak ürün bilgisi (atölye kataloğu veya ağ kataloğu). */
+export function itemInfo(id: string) {
+  if (Object.hasOwn(catalog, id)) {
+    const r = catalog[id as ProductId];
+    return { name: r.name, short: r.short, acc: r.acc, batch: r.batch, basePrice: r.basePrice, shippingPerUnit: r.shippingPerUnit, unit: "adet" };
+  }
+  const it = items[id];
+  const lower = (it?.name ?? id).toLocaleLowerCase("tr-TR");
+  return {
+    name: it?.name ?? id,
+    short: lower,
+    acc: lower,
+    batch: it?.recipe?.out ?? 1,
+    basePrice: it?.price ?? 0,
+    shippingPerUnit: it?.freight ?? 0,
+    unit: it?.unit ?? "adet",
+  };
+}
 export const stockValue = (g: Game) =>
   materialIds.reduce((s, m) => s + g.materials[m].cost, 0) +
   products.reduce((s, p) => s + g.goods[p].cost, 0);
@@ -345,10 +395,12 @@ export function offerGain(
   g: Game,
   o: Pick<Offer, "product" | "qty" | "price" | "shipping">,
 ) {
-  const stock = g.goods[o.product];
-  const unit = stock.qty
+  const stock = Object.hasOwn(catalog, o.product) ? g.goods[o.product as ProductId] : netOf(g).stock[o.product];
+  const unit = stock?.qty
     ? stock.cost / stock.qty
-    : unitCost(catalog[o.product]);
+    : Object.hasOwn(catalog, o.product)
+      ? unitCost(catalog[o.product as ProductId])
+      : (items[o.product]?.ref ?? 0);
   const tax = Math.round((o.price * 5) / 100);
   return o.price - tax - o.shipping - Math.round(unit * o.qty);
 }
@@ -374,14 +426,16 @@ const roundTL = (k: number, step = 10000) =>
  */
 export function generateOffers(g: Game, d: number): Offer[] {
   const rand = rng((g.born % 2147483647) ^ Math.imul(d, 2654435761));
-  const open = products.filter((p) => unlocked(g, p));
+  // Üretim ağı ürünleri yalnız oyuncu onları üretebiliyorsa teklif edilir; ağ yoksa liste
+  // ve rastgele dizi eskisiyle aynıdır (eski kayıtlarda aynı gün aynı teklifler).
+  const open: string[] = [...products.filter((p) => unlocked(g, p)), ...makeable(g)];
   const count = 2 + (g.rep >= 40 ? 1 : 0) + (g.rep >= 75 ? 1 : 0);
   const out: Offer[] = [];
   for (let i = 0; i < count; i++) {
     const c = Math.floor(rand() * customers.length),
       who = customers[c];
     const product = open[Math.floor(rand() * open.length)],
-      p = catalog[product];
+      p = itemInfo(product);
     const lots = 1 + Math.floor(rand() * (1 + g.level + who.size));
     const qty = p.batch * lots;
     // Bazı teklifler zararlı, bazıları çok kârlı: 0,50 – 1,20 bandı + itibar ve müşteri eğilimi.
@@ -389,7 +443,7 @@ export function generateOffers(g: Game, d: number): Offer[] {
     const price = roundTL(qty * p.basePrice * factor);
     const shipping = roundTL(
       qty * p.shippingPerUnit * (0.8 + rand() * 0.8),
-      1000,
+      p.shippingPerUnit < 1000 ? 100 : 1000,
     );
     const days = 1 + Math.floor(rand() * 3);
     const rep = 1 + (lots >= 3 || rand() < 0.3 ? 1 : 0);
@@ -478,6 +532,8 @@ export function upgradeGame(raw: unknown): Game {
   if (g.owned === undefined) g.owned = [];
   if (g.rewards === undefined) g.rewards = initialRewards();
   if (g.pace === undefined) g.pace = {};
+  // Üretim ağı öncesi kayıt: ağ boş başlar; atölye, sanayi hatları ve stoklar olduğu gibi kalır.
+  if (g.net === undefined) g.net = emptyNet();
   return g as Game;
 }
 
@@ -542,6 +598,7 @@ export function validate(g: Game) {
     if (!s || !int(s.qty) || !int(s.cost) || !!s.qty !== !!s.cost) bad();
   }
   const reserved = record(products, () => 0);
+  const netReserved: Record<string, number> = {};
   if (
     !Array.isArray(g.orders) ||
     !Array.isArray(g.offers) ||
@@ -549,7 +606,7 @@ export function validate(g: Game) {
   )
     bad();
   for (const o of g.orders) {
-    if (!o || !catalog[o.product] || typeof o.id !== "string") bad();
+    if (!o || !orderable(o.product) || typeof o.id !== "string") bad();
     for (const k of [
       "qty",
       "price",
@@ -561,13 +618,14 @@ export function validate(g: Game) {
     ] as const)
       if (!int(o[k])) bad();
     if (o.reserved > o.qty || !customers[o.customer]) bad();
-    reserved[o.product] += o.reserved;
+    if (Object.hasOwn(catalog, o.product)) reserved[o.product as ProductId] += o.reserved;
+    else netReserved[o.product] = (netReserved[o.product] ?? 0) + o.reserved;
   }
   if (new Set(g.orders.map((o) => o.id)).size !== g.orders.length) bad();
   for (const o of g.offers)
     if (
       !o ||
-      !catalog[o.product] ||
+      !orderable(o.product) ||
       !int(o.qty) ||
       !int(o.price) ||
       !int(o.ceiling) ||
@@ -591,6 +649,7 @@ export function validate(g: Game) {
     )
       bad();
   }
+  validateNet(g, netReserved);
   const job = g.jobProduct ? catalog[g.jobProduct] : undefined;
   if (
     g.level < 1 ||
@@ -609,8 +668,7 @@ export function validate(g: Game) {
     !!g.job !== !!g.ready ||
     !!g.job !== !!g.wip ||
     g.bankDay > day(g, g.last) ||
-    g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment !==
-      CAPITAL + profit(g) + debt(g) + g.grants
+    assets(g) !== CAPITAL + profit(g) + debt(g) + g.grants
   )
     bad("Atölye kaydındaki bakiye veya stok doğrulanamadı.");
 }
@@ -648,7 +706,7 @@ function pay(g: Game, amount: number) {
 const bankActive = (g: Game) => g.loans.length > 0 || g.bank > 0 || Object.keys(g.portfolio).length > 0;
 /** Varlıklar: kasa, banka, stoklar, yarı mamul ve makine yatırımı. */
 export const assets = (g: Game) =>
-  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment;
+  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment + netValue(netOf(g));
 /**
  * Açıklanabilir kredi notu (0–1000): her kalem ve puanı ayrı döner.
  * Oyuna özgü, kurgusal bir puandır.
@@ -827,7 +885,9 @@ function expire(g: Game, today: number) {
     g.cash -= fine;
     g.penalties += fine;
     g.rep = Math.max(0, g.rep - 2 * o.rep);
-    g.goods[o.product].reserved -= o.reserved;
+    const held = goodsRef(g, o.product);
+    held.reserved -= o.reserved;
+    if (!Object.hasOwn(catalog, o.product) && !held.qty && !held.reserved) delete g.net.stock[o.product];
   }
   g.orders = keep;
 }
@@ -844,6 +904,7 @@ export function due(g: Game, now: number): Command | undefined {
   if (overdue(g, today)) return "expire";
   if (g.job && now >= g.ready) return "finish";
   if (Object.values(g.plants).some(p => p.ready && p.ready <= Math.max(now, g.last))) return "plantFinish";
+  if (netDue(g, now)) return "netTick";
   return undefined;
 }
 function need(ok: unknown, message: string): asserts ok {
@@ -894,9 +955,12 @@ export function advance(
     taken: { ...previous.taken },
     loans: previous.loans.map((l) => ({ ...l })),
     pace: { ...previous.pace },
+    net: cloneNet(previous.net),
     last: Math.max(now, previous.last),
     rev: previous.rev + 1,
   };
+  // Çevrimdışı sınırı: 8 saati aşan kapalı süre üretime sayılmaz (kuyruk o kadar ertelenir).
+  shiftOffline(g.net, previous.last, g.last);
   for (const m of materialIds) g.materials[m] = { ...g.materials[m] };
   for (const k of products) g.goods[k] = { ...g.goods[k] };
   rollRewards(g);
@@ -913,7 +977,16 @@ export function advance(
     g.offerDay = today;
     g.offers = generateOffers(g, today);
   }
+  if (g.net.saleDay !== today) {
+    g.net.saleDay = today;
+    g.net.sales = {};
+  }
   const q = market(g, g.last, product);
+  if ((NET_COMMANDS as string[]).includes(cmd)) {
+    netCommand(g, cmd as NetCommand, typeof arg === "number" ? { qty: arg } : arg, today);
+    validate(g);
+    return g;
+  }
   switch (cmd) {
     case "grant": {
       applyGrant(g, id, tz);
@@ -1272,7 +1345,7 @@ export function advance(
       g.orders = g.orders.map((x) =>
         x === o ? { ...x, reserved: x.reserved + add } : x,
       );
-      g.goods[o.product].reserved += add;
+      goodsRef(g, o.product).reserved += add;
       break;
     }
     case "deliver": {
@@ -1282,21 +1355,17 @@ export function advance(
         o.reserved + add === o.qty,
         "Teslim için " + (o.qty - o.reserved - add) + " adet daha gerekli.",
       );
-      const s = g.goods[o.product];
-      s.reserved += add;
       const tax = Math.round((o.price * 5) / 100);
-      const basis = Math.round((s.cost * o.qty) / s.qty);
       need(
         g.cash + o.price - tax - o.shipping >= 0,
         "Nakliye için bakiye yetersiz.",
       );
+      goodsRef(g, o.product).reserved += add;
+      const basis = shipGoods(g, o.product, o.qty);
       g.cash += o.price - tax - o.shipping;
       g.income += o.price;
       g.tax += tax;
       g.freight += o.shipping;
-      s.cost -= basis;
-      s.qty -= o.qty;
-      s.reserved -= o.qty;
       g.cogs += basis;
       g.sold += o.qty;
       g.rep = Math.min(100, g.rep + o.rep);

@@ -1,0 +1,3246 @@
+{
+  "seeds": 64,
+  "firstSeed": 30001,
+  "days": 180,
+  "unit": "kuruş",
+  "mix": "even seeds expansion, odd seeds integrated; both continue into a full build-out (every plant, every machine type, tiers)",
+  "schedule": {
+    "sessionsPerDay": 2,
+    "sessionMinutes": 20,
+    "decisionSeconds": [
+      45,
+      75
+    ]
+  },
+  "summary": {
+    "all": {
+      "players": 64,
+      "allBranchesOwnedDay": {
+        "reached": 64,
+        "of": 64,
+        "min": 5,
+        "median": 36,
+        "max": 39
+      },
+      "everyBranchHasLineDay": {
+        "reached": 64,
+        "of": 64,
+        "min": 91,
+        "median": 120,
+        "max": 129
+      },
+      "allRecipesUnlockedDay": {
+        "reached": 0,
+        "of": 64,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "equity": {
+        "30": {
+          "average": 1801233721,
+          "min": 1030548960,
+          "median": 2433541071,
+          "max": 2596023484
+        },
+        "60": {
+          "average": 5627792303,
+          "min": 5065461456,
+          "median": 5731093417,
+          "max": 6019214102
+        },
+        "90": {
+          "average": 10375154023,
+          "min": 9438831837,
+          "median": 10711486216,
+          "max": 11601713754
+        },
+        "180": {
+          "average": 28016005787,
+          "min": 24973509673,
+          "median": 29576976418,
+          "max": 31036507349
+        }
+      },
+      "averageFinalLines": 32
+    },
+    "expansion": {
+      "players": 32,
+      "allBranchesOwnedDay": {
+        "reached": 32,
+        "of": 32,
+        "min": 5,
+        "median": 5,
+        "max": 6
+      },
+      "everyBranchHasLineDay": {
+        "reached": 32,
+        "of": 32,
+        "min": 120,
+        "median": 126,
+        "max": 129
+      },
+      "allRecipesUnlockedDay": {
+        "reached": 0,
+        "of": 32,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "equity": {
+        "30": {
+          "average": 2513744097,
+          "min": 2433541071,
+          "median": 2511292008,
+          "max": 2596023484
+        },
+        "60": {
+          "average": 5871079931,
+          "min": 5731093417,
+          "median": 5848739168,
+          "max": 6019214102
+        },
+        "90": {
+          "average": 9606743581,
+          "min": 9438831837,
+          "median": 9601127233,
+          "max": 9809085464
+        },
+        "180": {
+          "average": 25678927170,
+          "min": 24973509673,
+          "median": 25612426091,
+          "max": 26507110656
+        }
+      },
+      "averageFinalLines": 32
+    },
+    "integrated": {
+      "players": 32,
+      "allBranchesOwnedDay": {
+        "reached": 32,
+        "of": 32,
+        "min": 36,
+        "median": 38,
+        "max": 39
+      },
+      "everyBranchHasLineDay": {
+        "reached": 32,
+        "of": 32,
+        "min": 91,
+        "median": 94,
+        "max": 98
+      },
+      "allRecipesUnlockedDay": {
+        "reached": 0,
+        "of": 32,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "equity": {
+        "30": {
+          "average": 1088723346,
+          "min": 1030548960,
+          "median": 1092307478,
+          "max": 1120090254
+        },
+        "60": {
+          "average": 5384504674,
+          "min": 5065461456,
+          "median": 5389968212,
+          "max": 5729685168
+        },
+        "90": {
+          "average": 11143564465,
+          "min": 10711486216,
+          "median": 11200402187,
+          "max": 11601713754
+        },
+        "180": {
+          "average": 30353084404,
+          "min": 29576976418,
+          "median": 30459995654,
+          "max": 31036507349
+        }
+      },
+      "averageFinalLines": 32
+    }
+  },
+  "perSeed": [
+    {
+      "seed": 30001,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 31,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1258,
+        "30": 4490,
+        "45": 10134,
+        "60": 17391,
+        "75": 25476,
+        "90": 34049,
+        "105": 42708,
+        "120": 51337,
+        "135": 62223,
+        "150": 75190,
+        "165": 88272,
+        "180": 101155
+      },
+      "equity": {
+        "30": 2469564690,
+        "60": 5808197328,
+        "90": 9531564842,
+        "180": 25423098130
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1105796,
+        "cash": 20560143876
+      },
+      "cmds": 177026,
+      "fail": {}
+    },
+    {
+      "seed": 30002,
+      "role": "integrated",
+      "first": {
+        "allArms": 37,
+        "everyBranchLine": 97,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 37,
+        "metal": 37,
+        "building": 50,
+        "electronics": 69,
+        "automotive": 97
+      },
+      "experience": {
+        "15": 2429,
+        "30": 7171,
+        "45": 14918,
+        "60": 26090,
+        "75": 37533,
+        "90": 49569,
+        "105": 62485,
+        "120": 75761,
+        "135": 89775,
+        "150": 103111,
+        "165": 116719,
+        "180": 130448
+      },
+      "equity": {
+        "30": 1093759804,
+        "60": 5236583081,
+        "90": 10762251697,
+        "180": 29945038880
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 117,
+        "sold": 1080672,
+        "cash": 24648827727
+      },
+      "cmds": 211214,
+      "fail": {}
+    },
+    {
+      "seed": 30003,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 44,
+        "building": 63,
+        "electronics": 88,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1291,
+        "30": 4561,
+        "45": 9897,
+        "60": 16947,
+        "75": 25161,
+        "90": 33572,
+        "105": 42463,
+        "120": 51300,
+        "135": 61910,
+        "150": 74898,
+        "165": 88332,
+        "180": 101770
+      },
+      "equity": {
+        "30": 2490306186,
+        "60": 5817426371,
+        "90": 9581677888,
+        "180": 25563940466
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1109683,
+        "cash": 20711492162
+      },
+      "cmds": 177661,
+      "fail": {}
+    },
+    {
+      "seed": 30004,
+      "role": "integrated",
+      "first": {
+        "allArms": 37,
+        "everyBranchLine": 91,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 36,
+        "food": 37,
+        "building": 49,
+        "electronics": 65,
+        "automotive": 91
+      },
+      "experience": {
+        "15": 2499,
+        "30": 7180,
+        "45": 16050,
+        "60": 28223,
+        "75": 41011,
+        "90": 54284,
+        "105": 67943,
+        "120": 81595,
+        "135": 95650,
+        "150": 110428,
+        "165": 124274,
+        "180": 138621
+      },
+      "equity": {
+        "30": 1097212897,
+        "60": 5565706727,
+        "90": 11444867342,
+        "180": 30791750628
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 118,
+        "sold": 1113117,
+        "cash": 25672581061
+      },
+      "cmds": 219458,
+      "fail": {}
+    },
+    {
+      "seed": 30005,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 126,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 62,
+        "electronics": 88,
+        "automotive": 126
+      },
+      "experience": {
+        "15": 1311,
+        "30": 4695,
+        "45": 10176,
+        "60": 17141,
+        "75": 25314,
+        "90": 33603,
+        "105": 42585,
+        "120": 51588,
+        "135": 62532,
+        "150": 75050,
+        "165": 88460,
+        "180": 101894
+      },
+      "equity": {
+        "30": 2524241874,
+        "60": 5809139085,
+        "90": 9522977690,
+        "180": 25612426091
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1111543,
+        "cash": 20751224136
+      },
+      "cmds": 178155,
+      "fail": {}
+    },
+    {
+      "seed": 30006,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 92,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 35,
+        "food": 36,
+        "building": 48,
+        "electronics": 65,
+        "automotive": 92
+      },
+      "experience": {
+        "15": 2476,
+        "30": 7393,
+        "45": 16455,
+        "60": 28541,
+        "75": 41130,
+        "90": 53698,
+        "105": 66893,
+        "120": 80318,
+        "135": 94285,
+        "150": 108360,
+        "165": 122398,
+        "180": 136599
+      },
+      "equity": {
+        "30": 1104717678,
+        "60": 5601145894,
+        "90": 11291903995,
+        "180": 30613000644
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1104327,
+        "cash": 25328170116
+      },
+      "cmds": 218388,
+      "fail": {}
+    },
+    {
+      "seed": 30007,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 121,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 42,
+        "building": 60,
+        "electronics": 84,
+        "automotive": 121
+      },
+      "experience": {
+        "15": 1290,
+        "30": 4702,
+        "45": 10851,
+        "60": 18595,
+        "75": 27213,
+        "90": 36151,
+        "105": 45438,
+        "120": 54967,
+        "135": 67097,
+        "150": 80244,
+        "165": 93247,
+        "180": 106022
+      },
+      "equity": {
+        "30": 2494831867,
+        "60": 5917712228,
+        "90": 9722796959,
+        "180": 26269599473
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 111,
+        "sold": 1159949,
+        "cash": 21347705575
+      },
+      "cmds": 183267,
+      "fail": {}
+    },
+    {
+      "seed": 30008,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 92,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 37,
+        "metal": 37,
+        "building": 49,
+        "electronics": 66,
+        "automotive": 92
+      },
+      "experience": {
+        "15": 2415,
+        "30": 6986,
+        "45": 15429,
+        "60": 27387,
+        "75": 40690,
+        "90": 53841,
+        "105": 67340,
+        "120": 80946,
+        "135": 94768,
+        "150": 109154,
+        "165": 123630,
+        "180": 137921
+      },
+      "equity": {
+        "30": 1092307478,
+        "60": 5389968212,
+        "90": 11284044306,
+        "180": 30614420077
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1104281,
+        "cash": 25366699614
+      },
+      "cmds": 218576,
+      "fail": {}
+    },
+    {
+      "seed": 30009,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 31,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1310,
+        "30": 4509,
+        "45": 9981,
+        "60": 17210,
+        "75": 25572,
+        "90": 34327,
+        "105": 42309,
+        "120": 51050,
+        "135": 61900,
+        "150": 75176,
+        "165": 88686,
+        "180": 101887
+      },
+      "equity": {
+        "30": 2472364489,
+        "60": 5826658316,
+        "90": 9601127233,
+        "180": 25474859436
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1107498,
+        "cash": 20613998801
+      },
+      "cmds": 177673,
+      "fail": {}
+    },
+    {
+      "seed": 30010,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 97,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 38,
+        "metal": 38,
+        "building": 51,
+        "electronics": 69,
+        "automotive": 97
+      },
+      "experience": {
+        "15": 2371,
+        "30": 6946,
+        "45": 14218,
+        "60": 25253,
+        "75": 37356,
+        "90": 49808,
+        "105": 62358,
+        "120": 75607,
+        "135": 89573,
+        "150": 103162,
+        "165": 116907,
+        "180": 130527
+      },
+      "equity": {
+        "30": 1074963488,
+        "60": 5065461456,
+        "90": 10765969225,
+        "180": 29852875062
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 116,
+        "sold": 1078834,
+        "cash": 24785801152
+      },
+      "cmds": 210503,
+      "fail": {}
+    },
+    {
+      "seed": 30011,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 128,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 32,
+        "metal": 44,
+        "building": 62,
+        "electronics": 88,
+        "automotive": 128
+      },
+      "experience": {
+        "15": 1310,
+        "30": 4267,
+        "45": 9675,
+        "60": 17124,
+        "75": 25094,
+        "90": 33473,
+        "105": 42103,
+        "120": 51213,
+        "135": 61229,
+        "150": 73614,
+        "165": 86973,
+        "180": 100158
+      },
+      "equity": {
+        "30": 2492692545,
+        "60": 5824530498,
+        "90": 9487683828,
+        "180": 25252994246
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1099188,
+        "cash": 20388089529
+      },
+      "cmds": 176011,
+      "fail": {}
+    },
+    {
+      "seed": 30012,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 91,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 35,
+        "food": 36,
+        "building": 48,
+        "electronics": 64,
+        "automotive": 91
+      },
+      "experience": {
+        "15": 2541,
+        "30": 7401,
+        "45": 16461,
+        "60": 29105,
+        "75": 41737,
+        "90": 54814,
+        "105": 68573,
+        "120": 81974,
+        "135": 95849,
+        "150": 109701,
+        "165": 123936,
+        "180": 137991
+      },
+      "equity": {
+        "30": 1117204768,
+        "60": 5729685168,
+        "90": 11601713754,
+        "180": 30847495490
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1102194,
+        "cash": 25536610626
+      },
+      "cmds": 219545,
+      "fail": {}
+    },
+    {
+      "seed": 30013,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 29,
+        "metal": 43,
+        "building": 61,
+        "electronics": 87,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1372,
+        "30": 4899,
+        "45": 10268,
+        "60": 17684,
+        "75": 25830,
+        "90": 34210,
+        "105": 42569,
+        "120": 51451,
+        "135": 61948,
+        "150": 74532,
+        "165": 87628,
+        "180": 101351
+      },
+      "equity": {
+        "30": 2596023484,
+        "60": 5960880566,
+        "90": 9686632529,
+        "180": 25613310537
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 109,
+        "sold": 1113226,
+        "cash": 20906612062
+      },
+      "cmds": 177873,
+      "fail": {}
+    },
+    {
+      "seed": 30014,
+      "role": "integrated",
+      "first": {
+        "allArms": 39,
+        "everyBranchLine": 94,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 15,
+        "food": 38,
+        "metal": 38,
+        "building": 50,
+        "electronics": 67,
+        "automotive": 94
+      },
+      "experience": {
+        "15": 2329,
+        "30": 6743,
+        "45": 14727,
+        "60": 26864,
+        "75": 39409,
+        "90": 52350,
+        "105": 65704,
+        "120": 79417,
+        "135": 93315,
+        "150": 107873,
+        "165": 121431,
+        "180": 135242
+      },
+      "equity": {
+        "30": 1044695419,
+        "60": 5230935322,
+        "90": 11032206958,
+        "180": 30098157735
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 116,
+        "sold": 1090651,
+        "cash": 25008441940
+      },
+      "cmds": 214716,
+      "fail": {}
+    },
+    {
+      "seed": 30015,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 19,
+        "food": 29,
+        "metal": 42,
+        "building": 61,
+        "electronics": 86,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1435,
+        "30": 4939,
+        "45": 10733,
+        "60": 17892,
+        "75": 26280,
+        "90": 34611,
+        "105": 42816,
+        "120": 51360,
+        "135": 61992,
+        "150": 74312,
+        "165": 87300,
+        "180": 100837
+      },
+      "equity": {
+        "30": 2538030820,
+        "60": 5883798696,
+        "90": 9639213389,
+        "180": 25406498131
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1108604,
+        "cash": 20538890672
+      },
+      "cmds": 176840,
+      "fail": {}
+    },
+    {
+      "seed": 30016,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 93,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 37,
+        "metal": 37,
+        "building": 49,
+        "electronics": 66,
+        "automotive": 93
+      },
+      "experience": {
+        "15": 2443,
+        "30": 7250,
+        "45": 15399,
+        "60": 27493,
+        "75": 40143,
+        "90": 53224,
+        "105": 66875,
+        "120": 80784,
+        "135": 94940,
+        "150": 108700,
+        "165": 122772,
+        "180": 136929
+      },
+      "equity": {
+        "30": 1111952934,
+        "60": 5401047246,
+        "90": 11226089526,
+        "180": 30418257147
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 114,
+        "sold": 1104392,
+        "cash": 25433767723
+      },
+      "cmds": 217257,
+      "fail": {}
+    },
+    {
+      "seed": 30017,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 31,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1280,
+        "30": 4422,
+        "45": 10114,
+        "60": 17481,
+        "75": 25522,
+        "90": 34002,
+        "105": 43146,
+        "120": 52126,
+        "135": 63326,
+        "150": 75885,
+        "165": 89087,
+        "180": 102442
+      },
+      "equity": {
+        "30": 2468125113,
+        "60": 5828939210,
+        "90": 9541898663,
+        "180": 25746049835
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1118831,
+        "cash": 20880912517
+      },
+      "cmds": 179252,
+      "fail": {}
+    },
+    {
+      "seed": 30018,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 93,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 15,
+        "metal": 37,
+        "food": 38,
+        "building": 50,
+        "electronics": 66,
+        "automotive": 93
+      },
+      "experience": {
+        "15": 2319,
+        "30": 6796,
+        "45": 15202,
+        "60": 27487,
+        "75": 40057,
+        "90": 53395,
+        "105": 66906,
+        "120": 81126,
+        "135": 94843,
+        "150": 108557,
+        "165": 122816,
+        "180": 137244
+      },
+      "equity": {
+        "30": 1067547165,
+        "60": 5408886255,
+        "90": 11242126381,
+        "180": 30559458242
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1098219,
+        "cash": 25240647989
+      },
+      "cmds": 217498,
+      "fail": {}
+    },
+    {
+      "seed": 30019,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 61,
+        "electronics": 86,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1343,
+        "30": 4616,
+        "45": 10309,
+        "60": 17717,
+        "75": 25981,
+        "90": 34291,
+        "105": 42864,
+        "120": 50927,
+        "135": 61442,
+        "150": 73663,
+        "165": 86683,
+        "180": 99712
+      },
+      "equity": {
+        "30": 2503655477,
+        "60": 5834786157,
+        "90": 9574566550,
+        "180": 25159016512
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1100133,
+        "cash": 20292217818
+      },
+      "cmds": 175023,
+      "fail": {}
+    },
+    {
+      "seed": 30020,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 96,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 35,
+        "food": 36,
+        "building": 49,
+        "electronics": 68,
+        "automotive": 96
+      },
+      "experience": {
+        "15": 2444,
+        "30": 7402,
+        "45": 15672,
+        "60": 26647,
+        "75": 38563,
+        "90": 50905,
+        "105": 63841,
+        "120": 76680,
+        "135": 90352,
+        "150": 103986,
+        "165": 117525,
+        "180": 131092
+      },
+      "equity": {
+        "30": 1108846336,
+        "60": 5382698024,
+        "90": 11084359811,
+        "180": 30246269944
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 116,
+        "sold": 1087921,
+        "cash": 25142393688
+      },
+      "cmds": 212485,
+      "fail": {}
+    },
+    {
+      "seed": 30021,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 42,
+        "building": 61,
+        "electronics": 86,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1306,
+        "30": 4877,
+        "45": 10537,
+        "60": 17845,
+        "75": 26123,
+        "90": 34305,
+        "105": 43364,
+        "120": 52208,
+        "135": 63133,
+        "150": 76121,
+        "165": 89378,
+        "180": 102255
+      },
+      "equity": {
+        "30": 2523248251,
+        "60": 5887492265,
+        "90": 9581260825,
+        "180": 25525403372
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1109854,
+        "cash": 20665756238
+      },
+      "cmds": 178113,
+      "fail": {}
+    },
+    {
+      "seed": 30022,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 92,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 36,
+        "metal": 36,
+        "building": 48,
+        "electronics": 65,
+        "automotive": 92
+      },
+      "experience": {
+        "15": 2455,
+        "30": 7337,
+        "45": 16081,
+        "60": 28231,
+        "75": 40942,
+        "90": 53859,
+        "105": 67195,
+        "120": 80505,
+        "135": 94412,
+        "150": 108376,
+        "165": 122248,
+        "180": 136097
+      },
+      "equity": {
+        "30": 1112350959,
+        "60": 5553291066,
+        "90": 11350471440,
+        "180": 30475135834
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 113,
+        "sold": 1093671,
+        "cash": 25789498485
+      },
+      "cmds": 216440,
+      "fail": {}
+    },
+    {
+      "seed": 30023,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1290,
+        "30": 4675,
+        "45": 10401,
+        "60": 17568,
+        "75": 25555,
+        "90": 33906,
+        "105": 42681,
+        "120": 51289,
+        "135": 61634,
+        "150": 74454,
+        "165": 87711,
+        "180": 100692
+      },
+      "equity": {
+        "30": 2490658477,
+        "60": 5813564988,
+        "90": 9475741023,
+        "180": 25250674987
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1100918,
+        "cash": 20386418630
+      },
+      "cmds": 175878,
+      "fail": {}
+    },
+    {
+      "seed": 30024,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 97,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 37,
+        "metal": 37,
+        "building": 51,
+        "electronics": 68,
+        "automotive": 97
+      },
+      "experience": {
+        "15": 2512,
+        "30": 7176,
+        "45": 14740,
+        "60": 26137,
+        "75": 38053,
+        "90": 50373,
+        "105": 62535,
+        "120": 75366,
+        "135": 88702,
+        "150": 102257,
+        "165": 116082,
+        "180": 129562
+      },
+      "equity": {
+        "30": 1101836956,
+        "60": 5214809086,
+        "90": 10900234101,
+        "180": 29765668863
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 116,
+        "sold": 1079523,
+        "cash": 24657406601
+      },
+      "cmds": 210084,
+      "fail": {}
+    },
+    {
+      "seed": 30025,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 61,
+        "electronics": 86,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1326,
+        "30": 4588,
+        "45": 10355,
+        "60": 17783,
+        "75": 26213,
+        "90": 34514,
+        "105": 43067,
+        "120": 51546,
+        "135": 62189,
+        "150": 75286,
+        "165": 88236,
+        "180": 101760
+      },
+      "equity": {
+        "30": 2499257214,
+        "60": 5884545072,
+        "90": 9615300431,
+        "180": 25546740320
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1111400,
+        "cash": 20686018968
+      },
+      "cmds": 177742,
+      "fail": {}
+    },
+    {
+      "seed": 30026,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 93,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 37,
+        "food": 38,
+        "building": 50,
+        "electronics": 66,
+        "automotive": 93
+      },
+      "experience": {
+        "15": 2432,
+        "30": 7075,
+        "45": 15077,
+        "60": 27459,
+        "75": 40172,
+        "90": 52895,
+        "105": 66596,
+        "120": 80005,
+        "135": 94688,
+        "150": 108843,
+        "165": 122790,
+        "180": 137139
+      },
+      "equity": {
+        "30": 1097608216,
+        "60": 5394459827,
+        "90": 11140520569,
+        "180": 30520979166
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 118,
+        "sold": 1107475,
+        "cash": 25409860430
+      },
+      "cmds": 217923,
+      "fail": {}
+    },
+    {
+      "seed": 30027,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 12,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1289,
+        "30": 4656,
+        "45": 10246,
+        "60": 17488,
+        "75": 25774,
+        "90": 34521,
+        "105": 43696,
+        "120": 52190,
+        "135": 63341,
+        "150": 76268,
+        "165": 89812,
+        "180": 103608
+      },
+      "equity": {
+        "30": 2486288925,
+        "60": 5817479445,
+        "90": 9606898903,
+        "180": 25880551799
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 111,
+        "sold": 1129572,
+        "cash": 20960516613
+      },
+      "cmds": 179832,
+      "fail": {}
+    },
+    {
+      "seed": 30028,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 91,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 35,
+        "food": 36,
+        "building": 48,
+        "electronics": 65,
+        "automotive": 91
+      },
+      "experience": {
+        "15": 2342,
+        "30": 7352,
+        "45": 16204,
+        "60": 28453,
+        "75": 41224,
+        "90": 54303,
+        "105": 67771,
+        "120": 81807,
+        "135": 95868,
+        "150": 110021,
+        "165": 124184,
+        "180": 138372
+      },
+      "equity": {
+        "30": 1084169705,
+        "60": 5589286245,
+        "90": 11443814506,
+        "180": 30831646952
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 118,
+        "sold": 1109389,
+        "cash": 25716807050
+      },
+      "cmds": 219429,
+      "fail": {}
+    },
+    {
+      "seed": 30029,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 120,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 29,
+        "metal": 41,
+        "building": 59,
+        "electronics": 83,
+        "automotive": 120
+      },
+      "experience": {
+        "15": 1383,
+        "30": 5065,
+        "45": 11290,
+        "60": 19064,
+        "75": 27600,
+        "90": 36563,
+        "105": 45773,
+        "120": 55399,
+        "135": 67618,
+        "150": 80640,
+        "165": 93845,
+        "180": 106795
+      },
+      "equity": {
+        "30": 2556228572,
+        "60": 6002405794,
+        "90": 9807445006,
+        "180": 26392049221
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1155327,
+        "cash": 21540707139
+      },
+      "cmds": 184262,
+      "fail": {}
+    },
+    {
+      "seed": 30030,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 94,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 37,
+        "food": 38,
+        "building": 50,
+        "electronics": 67,
+        "automotive": 94
+      },
+      "experience": {
+        "15": 2374,
+        "30": 6974,
+        "45": 15051,
+        "60": 27224,
+        "75": 39441,
+        "90": 52271,
+        "105": 65539,
+        "120": 78914,
+        "135": 92574,
+        "150": 106467,
+        "165": 120255,
+        "180": 134237
+      },
+      "equity": {
+        "30": 1077655614,
+        "60": 5338458632,
+        "90": 11022938891,
+        "180": 29822784674
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 117,
+        "sold": 1098575,
+        "cash": 24769400614
+      },
+      "cmds": 214335,
+      "fail": {}
+    },
+    {
+      "seed": 30031,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 129,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 44,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 129
+      },
+      "experience": {
+        "15": 1314,
+        "30": 4591,
+        "45": 9962,
+        "60": 17241,
+        "75": 25578,
+        "90": 33678,
+        "105": 41892,
+        "120": 50408,
+        "135": 60256,
+        "150": 72702,
+        "165": 85629,
+        "180": 98897
+      },
+      "equity": {
+        "30": 2498238039,
+        "60": 5820523840,
+        "90": 9504826731,
+        "180": 24973509673
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1092604,
+        "cash": 20122687730
+      },
+      "cmds": 174036,
+      "fail": {}
+    },
+    {
+      "seed": 30032,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 94,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 35,
+        "food": 36,
+        "building": 48,
+        "electronics": 66,
+        "automotive": 94
+      },
+      "experience": {
+        "15": 2472,
+        "30": 7401,
+        "45": 16119,
+        "60": 27695,
+        "75": 39759,
+        "90": 51958,
+        "105": 65244,
+        "120": 78626,
+        "135": 92493,
+        "150": 105893,
+        "165": 119582,
+        "180": 133176
+      },
+      "equity": {
+        "30": 1118187106,
+        "60": 5479587999,
+        "90": 11250566348,
+        "180": 30566790217
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 115,
+        "sold": 1112449,
+        "cash": 25675330581
+      },
+      "cmds": 214338,
+      "fail": {}
+    },
+    {
+      "seed": 30033,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1328,
+        "30": 4527,
+        "45": 10343,
+        "60": 17519,
+        "75": 25940,
+        "90": 34414,
+        "105": 43013,
+        "120": 52141,
+        "135": 63379,
+        "150": 75886,
+        "165": 89037,
+        "180": 102459
+      },
+      "equity": {
+        "30": 2488559322,
+        "60": 5841388326,
+        "90": 9598498761,
+        "180": 25634569827
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1114915,
+        "cash": 20780487912
+      },
+      "cmds": 178647,
+      "fail": {}
+    },
+    {
+      "seed": 30034,
+      "role": "integrated",
+      "first": {
+        "allArms": 37,
+        "everyBranchLine": 93,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 36,
+        "food": 37,
+        "building": 49,
+        "electronics": 66,
+        "automotive": 93
+      },
+      "experience": {
+        "15": 2443,
+        "30": 7136,
+        "45": 15763,
+        "60": 27820,
+        "75": 40329,
+        "90": 53491,
+        "105": 67390,
+        "120": 81359,
+        "135": 95545,
+        "150": 109498,
+        "165": 123779,
+        "180": 138306
+      },
+      "equity": {
+        "30": 1098114701,
+        "60": 5448264138,
+        "90": 11280938477,
+        "180": 30678431696
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1110750,
+        "cash": 25363007677
+      },
+      "cmds": 218339,
+      "fail": {}
+    },
+    {
+      "seed": 30035,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 126,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 61,
+        "electronics": 87,
+        "automotive": 126
+      },
+      "experience": {
+        "15": 1339,
+        "30": 4755,
+        "45": 10429,
+        "60": 17803,
+        "75": 26068,
+        "90": 34460,
+        "105": 43098,
+        "120": 51879,
+        "135": 62638,
+        "150": 75354,
+        "165": 88652,
+        "180": 102105
+      },
+      "equity": {
+        "30": 2516563975,
+        "60": 5870289682,
+        "90": 9598459037,
+        "180": 25573795880
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 109,
+        "sold": 1115634,
+        "cash": 20782102557
+      },
+      "cmds": 178070,
+      "fail": {}
+    },
+    {
+      "seed": 30036,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 94,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 37,
+        "metal": 37,
+        "building": 50,
+        "electronics": 67,
+        "automotive": 94
+      },
+      "experience": {
+        "15": 2447,
+        "30": 6955,
+        "45": 15046,
+        "60": 27197,
+        "75": 39761,
+        "90": 52610,
+        "105": 65924,
+        "120": 80365,
+        "135": 94628,
+        "150": 108965,
+        "165": 123344,
+        "180": 137626
+      },
+      "equity": {
+        "30": 1076308151,
+        "60": 5338491006,
+        "90": 11078796522,
+        "180": 30463670309
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 118,
+        "sold": 1104510,
+        "cash": 25354948722
+      },
+      "cmds": 218334,
+      "fail": {}
+    },
+    {
+      "seed": 30037,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 31,
+        "metal": 43,
+        "building": 61,
+        "electronics": 87,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1310,
+        "30": 4479,
+        "45": 10311,
+        "60": 17705,
+        "75": 25837,
+        "90": 34450,
+        "105": 43406,
+        "120": 52315,
+        "135": 63221,
+        "150": 75934,
+        "165": 89184,
+        "180": 102262
+      },
+      "equity": {
+        "30": 2481144981,
+        "60": 5848739168,
+        "90": 9571473279,
+        "180": 25560972723
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1114515,
+        "cash": 20695516470
+      },
+      "cmds": 178085,
+      "fail": {}
+    },
+    {
+      "seed": 30038,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 94,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 38,
+        "metal": 38,
+        "building": 50,
+        "electronics": 67,
+        "automotive": 94
+      },
+      "experience": {
+        "15": 2406,
+        "30": 6730,
+        "45": 14797,
+        "60": 26742,
+        "75": 39560,
+        "90": 52186,
+        "105": 65547,
+        "120": 79786,
+        "135": 93695,
+        "150": 107596,
+        "165": 121478,
+        "180": 135408
+      },
+      "equity": {
+        "30": 1030548960,
+        "60": 5194375067,
+        "90": 10943460654,
+        "180": 30146237052
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1099757,
+        "cash": 24904942782
+      },
+      "cmds": 215551,
+      "fail": {}
+    },
+    {
+      "seed": 30039,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 126,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 126
+      },
+      "experience": {
+        "15": 1351,
+        "30": 4842,
+        "45": 10375,
+        "60": 17525,
+        "75": 25802,
+        "90": 34119,
+        "105": 43154,
+        "120": 51908,
+        "135": 63283,
+        "150": 75941,
+        "165": 88812,
+        "180": 102314
+      },
+      "equity": {
+        "30": 2590164069,
+        "60": 5912259511,
+        "90": 9636362112,
+        "180": 25689418162
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1114820,
+        "cash": 20842368655
+      },
+      "cmds": 178373,
+      "fail": {}
+    },
+    {
+      "seed": 30040,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 94,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 37,
+        "food": 38,
+        "building": 50,
+        "electronics": 67,
+        "automotive": 94
+      },
+      "experience": {
+        "15": 2354,
+        "30": 6909,
+        "45": 15059,
+        "60": 27159,
+        "75": 39462,
+        "90": 52274,
+        "105": 65516,
+        "120": 79091,
+        "135": 92850,
+        "150": 106967,
+        "165": 121016,
+        "180": 135239
+      },
+      "equity": {
+        "30": 1061661602,
+        "60": 5298992662,
+        "90": 10938406932,
+        "180": 30042174202
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 118,
+        "sold": 1090887,
+        "cash": 24968405932
+      },
+      "cmds": 214565,
+      "fail": {}
+    },
+    {
+      "seed": 30041,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 120,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 29,
+        "metal": 41,
+        "building": 59,
+        "electronics": 83,
+        "automotive": 120
+      },
+      "experience": {
+        "15": 1431,
+        "30": 5165,
+        "45": 11389,
+        "60": 19034,
+        "75": 27641,
+        "90": 36531,
+        "105": 45909,
+        "120": 55514,
+        "135": 68237,
+        "150": 81335,
+        "165": 94470,
+        "180": 107620
+      },
+      "equity": {
+        "30": 2555320360,
+        "60": 5979342050,
+        "90": 9779891103,
+        "180": 26507110656
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1158562,
+        "cash": 21660477129
+      },
+      "cmds": 184951,
+      "fail": {}
+    },
+    {
+      "seed": 30042,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 91,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 37,
+        "metal": 37,
+        "building": 49,
+        "electronics": 65,
+        "automotive": 91
+      },
+      "experience": {
+        "15": 2524,
+        "30": 6984,
+        "45": 15428,
+        "60": 27944,
+        "75": 41438,
+        "90": 54921,
+        "105": 68702,
+        "120": 83003,
+        "135": 97314,
+        "150": 111751,
+        "165": 126362,
+        "180": 140607
+      },
+      "equity": {
+        "30": 1076889111,
+        "60": 5401959952,
+        "90": 11328266616,
+        "180": 31036507349
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1129043,
+        "cash": 25730624215
+      },
+      "cmds": 220397,
+      "fail": {}
+    },
+    {
+      "seed": 30043,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 30,
+        "metal": 43,
+        "building": 62,
+        "electronics": 88,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1391,
+        "30": 4735,
+        "45": 9993,
+        "60": 17335,
+        "75": 25295,
+        "90": 33665,
+        "105": 42521,
+        "120": 51436,
+        "135": 62087,
+        "150": 75074,
+        "165": 88304,
+        "180": 101885
+      },
+      "equity": {
+        "30": 2511715211,
+        "60": 5820978768,
+        "90": 9519813318,
+        "180": 25547804288
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 111,
+        "sold": 1115008,
+        "cash": 20637573053
+      },
+      "cmds": 178041,
+      "fail": {}
+    },
+    {
+      "seed": 30044,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 97,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 37,
+        "metal": 37,
+        "building": 50,
+        "electronics": 68,
+        "automotive": 97
+      },
+      "experience": {
+        "15": 2365,
+        "30": 6980,
+        "45": 15008,
+        "60": 26402,
+        "75": 38088,
+        "90": 50164,
+        "105": 63127,
+        "120": 75973,
+        "135": 89519,
+        "150": 103366,
+        "165": 117233,
+        "180": 130719
+      },
+      "equity": {
+        "30": 1077385420,
+        "60": 5264205326,
+        "90": 10920171086,
+        "180": 30057587165
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 117,
+        "sold": 1090399,
+        "cash": 24756494983
+      },
+      "cmds": 211733,
+      "fail": {}
+    },
+    {
+      "seed": 30045,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 31,
+        "metal": 44,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1310,
+        "30": 4419,
+        "45": 9971,
+        "60": 17480,
+        "75": 25776,
+        "90": 34313,
+        "105": 43221,
+        "120": 52029,
+        "135": 62959,
+        "150": 75992,
+        "165": 88981,
+        "180": 102401
+      },
+      "equity": {
+        "30": 2482480982,
+        "60": 5838795411,
+        "90": 9605297316,
+        "180": 25702119756
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1114203,
+        "cash": 20833095366
+      },
+      "cmds": 178540,
+      "fail": {}
+    },
+    {
+      "seed": 30046,
+      "role": "integrated",
+      "first": {
+        "allArms": 37,
+        "everyBranchLine": 91,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 36,
+        "food": 37,
+        "building": 48,
+        "electronics": 65,
+        "automotive": 91
+      },
+      "experience": {
+        "15": 2522,
+        "30": 7194,
+        "45": 15951,
+        "60": 28609,
+        "75": 41415,
+        "90": 54456,
+        "105": 68139,
+        "120": 82063,
+        "135": 96127,
+        "150": 110523,
+        "165": 124574,
+        "180": 138674
+      },
+      "equity": {
+        "30": 1095119507,
+        "60": 5623954687,
+        "90": 11419330497,
+        "180": 30730599069
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1102753,
+        "cash": 25434862367
+      },
+      "cmds": 219398,
+      "fail": {}
+    },
+    {
+      "seed": 30047,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 121,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 29,
+        "metal": 42,
+        "building": 60,
+        "electronics": 84,
+        "automotive": 121
+      },
+      "experience": {
+        "15": 1367,
+        "30": 5016,
+        "45": 10985,
+        "60": 18591,
+        "75": 27089,
+        "90": 35962,
+        "105": 45329,
+        "120": 54611,
+        "135": 66750,
+        "150": 79658,
+        "165": 93062,
+        "180": 106569
+      },
+      "equity": {
+        "30": 2554296262,
+        "60": 5930452304,
+        "90": 9677703900,
+        "180": 26286474391
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1151753,
+        "cash": 21425307182
+      },
+      "cmds": 183433,
+      "fail": {}
+    },
+    {
+      "seed": 30048,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 95,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 35,
+        "food": 36,
+        "building": 49,
+        "electronics": 66,
+        "automotive": 95
+      },
+      "experience": {
+        "15": 2477,
+        "30": 7449,
+        "45": 15867,
+        "60": 27500,
+        "75": 39474,
+        "90": 51710,
+        "105": 64089,
+        "120": 77063,
+        "135": 90388,
+        "150": 103687,
+        "165": 116970,
+        "180": 130333
+      },
+      "equity": {
+        "30": 1120090254,
+        "60": 5526312636,
+        "90": 11259506069,
+        "180": 30195123608
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 116,
+        "sold": 1089500,
+        "cash": 25143903408
+      },
+      "cmds": 211987,
+      "fail": {}
+    },
+    {
+      "seed": 30049,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 121,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 42,
+        "building": 60,
+        "electronics": 84,
+        "automotive": 121
+      },
+      "experience": {
+        "15": 1307,
+        "30": 4879,
+        "45": 10982,
+        "60": 18608,
+        "75": 27141,
+        "90": 36073,
+        "105": 45226,
+        "120": 54600,
+        "135": 66817,
+        "150": 79878,
+        "165": 92858,
+        "180": 105998
+      },
+      "equity": {
+        "30": 2556180506,
+        "60": 5977734343,
+        "90": 9763122843,
+        "180": 26368856087
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1153267,
+        "cash": 21502758698
+      },
+      "cmds": 183294,
+      "fail": {}
+    },
+    {
+      "seed": 30050,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 93,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 37,
+        "food": 38,
+        "building": 50,
+        "electronics": 67,
+        "automotive": 93
+      },
+      "experience": {
+        "15": 2419,
+        "30": 6957,
+        "45": 14966,
+        "60": 27017,
+        "75": 39879,
+        "90": 53134,
+        "105": 66685,
+        "120": 80669,
+        "135": 94755,
+        "150": 109347,
+        "165": 123376,
+        "180": 137780
+      },
+      "equity": {
+        "30": 1078543474,
+        "60": 5288114505,
+        "90": 11082860173,
+        "180": 30445705849
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 116,
+        "sold": 1105075,
+        "cash": 25355205687
+      },
+      "cmds": 217679,
+      "fail": {}
+    },
+    {
+      "seed": 30051,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 121,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 29,
+        "metal": 41,
+        "building": 59,
+        "electronics": 84,
+        "automotive": 121
+      },
+      "experience": {
+        "15": 1352,
+        "30": 5069,
+        "45": 11228,
+        "60": 18928,
+        "75": 27425,
+        "90": 36339,
+        "105": 45718,
+        "120": 55028,
+        "135": 67395,
+        "150": 80024,
+        "165": 93253,
+        "180": 105896
+      },
+      "equity": {
+        "30": 2532326356,
+        "60": 5964924880,
+        "90": 9744402903,
+        "180": 26255757975
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1150197,
+        "cash": 21408280316
+      },
+      "cmds": 183616,
+      "fail": {}
+    },
+    {
+      "seed": 30052,
+      "role": "integrated",
+      "first": {
+        "allArms": 37,
+        "everyBranchLine": 97,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 36,
+        "metal": 36,
+        "building": 49,
+        "electronics": 68,
+        "automotive": 97
+      },
+      "experience": {
+        "15": 2420,
+        "30": 7307,
+        "45": 15433,
+        "60": 26472,
+        "75": 37967,
+        "90": 49789,
+        "105": 62176,
+        "120": 74693,
+        "135": 87892,
+        "150": 101149,
+        "165": 114383,
+        "180": 128114
+      },
+      "equity": {
+        "30": 1087845170,
+        "60": 5275020964,
+        "90": 10852002998,
+        "180": 29576976418
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 115,
+        "sold": 1081234,
+        "cash": 24614651926
+      },
+      "cmds": 208749,
+      "fail": {}
+    },
+    {
+      "seed": 30053,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 12,
+        "plastics": 20,
+        "food": 31,
+        "metal": 43,
+        "building": 62,
+        "electronics": 87,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1253,
+        "30": 4492,
+        "45": 10094,
+        "60": 17424,
+        "75": 25595,
+        "90": 33694,
+        "105": 42566,
+        "120": 51506,
+        "135": 61992,
+        "150": 74232,
+        "165": 87327,
+        "180": 100127
+      },
+      "equity": {
+        "30": 2465609816,
+        "60": 5816427374,
+        "90": 9438831837,
+        "180": 25172960231
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1099658,
+        "cash": 20313563149
+      },
+      "cmds": 175544,
+      "fail": {}
+    },
+    {
+      "seed": 30054,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 94,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 38,
+        "metal": 38,
+        "building": 50,
+        "electronics": 67,
+        "automotive": 94
+      },
+      "experience": {
+        "15": 2361,
+        "30": 6822,
+        "45": 14816,
+        "60": 27080,
+        "75": 39949,
+        "90": 52332,
+        "105": 65803,
+        "120": 79221,
+        "135": 93180,
+        "150": 106968,
+        "165": 121376,
+        "180": 135298
+      },
+      "equity": {
+        "30": 1060775513,
+        "60": 5239302093,
+        "90": 10970106274,
+        "180": 30068997470
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1094447,
+        "cash": 24755182141
+      },
+      "cmds": 215362,
+      "fail": {}
+    },
+    {
+      "seed": 30055,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 30,
+        "metal": 42,
+        "building": 61,
+        "electronics": 86,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1372,
+        "30": 4773,
+        "45": 10689,
+        "60": 17999,
+        "75": 26389,
+        "90": 34902,
+        "105": 43846,
+        "120": 52482,
+        "135": 63773,
+        "150": 76499,
+        "165": 89741,
+        "180": 102950
+      },
+      "equity": {
+        "30": 2540587946,
+        "60": 5893327920,
+        "90": 9647571026,
+        "180": 25791011294
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1120879,
+        "cash": 20930351163
+      },
+      "cmds": 179463,
+      "fail": {}
+    },
+    {
+      "seed": 30056,
+      "role": "integrated",
+      "first": {
+        "allArms": 37,
+        "everyBranchLine": 91,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 36,
+        "food": 37,
+        "building": 48,
+        "electronics": 65,
+        "automotive": 91
+      },
+      "experience": {
+        "15": 2474,
+        "30": 7154,
+        "45": 15965,
+        "60": 28743,
+        "75": 41749,
+        "90": 54899,
+        "105": 68734,
+        "120": 82228,
+        "135": 96182,
+        "150": 109994,
+        "165": 123919,
+        "180": 138166
+      },
+      "equity": {
+        "30": 1086430904,
+        "60": 5573693923,
+        "90": 11390963681,
+        "180": 30459995654
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 118,
+        "sold": 1095270,
+        "cash": 25365133914
+      },
+      "cmds": 218104,
+      "fail": {}
+    },
+    {
+      "seed": 30057,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 31,
+        "metal": 45,
+        "building": 63,
+        "electronics": 88,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1265,
+        "30": 4302,
+        "45": 9422,
+        "60": 16685,
+        "75": 24842,
+        "90": 33277,
+        "105": 41940,
+        "120": 50873,
+        "135": 61543,
+        "150": 73791,
+        "165": 86588,
+        "180": 99667
+      },
+      "equity": {
+        "30": 2433541071,
+        "60": 5731093417,
+        "90": 9489314169,
+        "180": 25154633628
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1095215,
+        "cash": 20289116752
+      },
+      "cmds": 174945,
+      "fail": {}
+    },
+    {
+      "seed": 30058,
+      "role": "integrated",
+      "first": {
+        "allArms": 39,
+        "everyBranchLine": 98,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "food": 38,
+        "metal": 38,
+        "building": 51,
+        "electronics": 69,
+        "automotive": 98
+      },
+      "experience": {
+        "15": 2478,
+        "30": 6828,
+        "45": 14186,
+        "60": 25662,
+        "75": 37500,
+        "90": 49412,
+        "105": 62113,
+        "120": 75150,
+        "135": 88835,
+        "150": 102696,
+        "165": 116118,
+        "180": 129835
+      },
+      "equity": {
+        "30": 1071096838,
+        "60": 5087581564,
+        "90": 10711486216,
+        "180": 29930216006
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 113,
+        "sold": 1073002,
+        "cash": 25193227648
+      },
+      "cmds": 209920,
+      "fail": {}
+    },
+    {
+      "seed": 30059,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 125,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 19,
+        "food": 30,
+        "metal": 42,
+        "building": 61,
+        "electronics": 86,
+        "automotive": 125
+      },
+      "experience": {
+        "15": 1406,
+        "30": 4841,
+        "45": 10537,
+        "60": 17703,
+        "75": 25982,
+        "90": 34263,
+        "105": 43162,
+        "120": 52154,
+        "135": 63449,
+        "150": 76218,
+        "165": 88990,
+        "180": 102166
+      },
+      "equity": {
+        "30": 2559262106,
+        "60": 5907278842,
+        "90": 9601430380,
+        "180": 25764947755
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 107,
+        "sold": 1113832,
+        "cash": 21270653926
+      },
+      "cmds": 178528,
+      "fail": {}
+    },
+    {
+      "seed": 30060,
+      "role": "integrated",
+      "first": {
+        "allArms": 38,
+        "everyBranchLine": 92,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 10,
+        "plastics": 14,
+        "metal": 37,
+        "food": 38,
+        "building": 49,
+        "electronics": 66,
+        "automotive": 92
+      },
+      "experience": {
+        "15": 2453,
+        "30": 6956,
+        "45": 14996,
+        "60": 27193,
+        "75": 40245,
+        "90": 53397,
+        "105": 67055,
+        "120": 81189,
+        "135": 95180,
+        "150": 109566,
+        "165": 124025,
+        "180": 138728
+      },
+      "equity": {
+        "30": 1086333550,
+        "60": 5285032526,
+        "90": 11200402187,
+        "180": 30866030808
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 116,
+        "sold": 1096508,
+        "cash": 25981984316
+      },
+      "cmds": 218897,
+      "fail": {}
+    },
+    {
+      "seed": 30061,
+      "role": "expansion",
+      "first": {
+        "allArms": 5,
+        "everyBranchLine": 120,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 29,
+        "metal": 41,
+        "building": 59,
+        "electronics": 83,
+        "automotive": 120
+      },
+      "experience": {
+        "15": 1356,
+        "30": 4977,
+        "45": 11260,
+        "60": 18971,
+        "75": 27568,
+        "90": 36573,
+        "105": 45945,
+        "120": 55373,
+        "135": 67710,
+        "150": 80641,
+        "165": 93786,
+        "180": 107078
+      },
+      "equity": {
+        "30": 2557010106,
+        "60": 6019214102,
+        "90": 9809085464,
+        "180": 26310810350
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1153526,
+        "cash": 21449653020
+      },
+      "cmds": 183943,
+      "fail": {}
+    },
+    {
+      "seed": 30062,
+      "role": "integrated",
+      "first": {
+        "allArms": 36,
+        "everyBranchLine": 92,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 9,
+        "plastics": 14,
+        "metal": 35,
+        "food": 36,
+        "building": 48,
+        "electronics": 65,
+        "automotive": 92
+      },
+      "experience": {
+        "15": 2537,
+        "30": 7441,
+        "45": 16195,
+        "60": 28519,
+        "75": 41477,
+        "90": 54333,
+        "105": 67873,
+        "120": 81567,
+        "135": 95545,
+        "150": 109512,
+        "165": 123361,
+        "180": 137597
+      },
+      "equity": {
+        "30": 1116836488,
+        "60": 5592929328,
+        "90": 11411854658,
+        "180": 30604184779
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 119,
+        "sold": 1101837,
+        "cash": 25293963840
+      },
+      "cmds": 218243,
+      "fail": {}
+    },
+    {
+      "seed": 30063,
+      "role": "expansion",
+      "first": {
+        "allArms": 6,
+        "everyBranchLine": 127,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 11,
+        "plastics": 20,
+        "food": 30,
+        "metal": 44,
+        "building": 63,
+        "electronics": 89,
+        "automotive": 127
+      },
+      "experience": {
+        "15": 1327,
+        "30": 4546,
+        "45": 9900,
+        "60": 16989,
+        "75": 24958,
+        "90": 33131,
+        "105": 41856,
+        "120": 50818,
+        "135": 61578,
+        "150": 74458,
+        "165": 87607,
+        "180": 100413
+      },
+      "equity": {
+        "30": 2511292008,
+        "60": 5784231834,
+        "90": 9452924644,
+        "180": 25313704223
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 110,
+        "sold": 1107324,
+        "cash": 20459993062
+      },
+      "cmds": 176275,
+      "fail": {}
+    },
+    {
+      "seed": 30064,
+      "role": "integrated",
+      "first": {
+        "allArms": 37,
+        "everyBranchLine": 96,
+        "allRecipes": null
+      },
+      "branchDay": {
+        "furniture": 1,
+        "textile": 9,
+        "plastics": 14,
+        "metal": 36,
+        "food": 37,
+        "building": 50,
+        "electronics": 68,
+        "automotive": 96
+      },
+      "experience": {
+        "15": 2514,
+        "30": 7243,
+        "45": 15120,
+        "60": 26329,
+        "75": 38079,
+        "90": 50324,
+        "105": 62941,
+        "120": 76183,
+        "135": 89559,
+        "150": 103267,
+        "165": 116714,
+        "180": 130484
+      },
+      "equity": {
+        "30": 1110150904,
+        "60": 5283908960,
+        "90": 10961430985,
+        "180": 30026533934
+      },
+      "final": {
+        "lines": 32,
+        "arms": 8,
+        "unlocked": 117,
+        "sold": 1083963,
+        "cash": 24727521493
+      },
+      "cmds": 211219,
+      "fail": {}
+    }
+  ],
+  "workers": 4,
+  "elapsedSeconds": 166.8
+}

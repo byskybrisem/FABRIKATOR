@@ -18,3 +18,7 @@ Uygulama ikonu ve açılış görseli main dalında kabul edilen mağaza varlık
 - Sayfalar `scripts/assets/process_art.py` ile ızgaradan bölünüp WebP/JPEG olarak küçültüldü (toplam ≈ 1,7 MB). Üretim kayıtları: Higgsfield iş kimlikleri `f29a88fe`, `0add14fd`, `16c242ba`, `6fcd47ca`, `fec68601`, `5492f045`, arka plan temizleme `ff55cdfe`.
 - Eski prosedürel `assets/products/*.png` küçük resimleri (scripts/render-thumbs.mjs) ve `assets/brand/menu-factory.jpg` bu görsellerle değiştirildi; `render-thumbs.mjs` artık ürün görsellerini üretmez.
 - Görsellerde metin, logo veya gerçek marka yoktur.
+
+## Üretim ağı ürün görselleri
+
+`assets/products/net/<kimlik>.png` (150 ağ ürünü ve ham maddesi): oyunun kendi prosedürel prefablarından (`src/engine/prefabs.ts`, katalog ailesi ve renginden türetilir) `scene-harness/thumbs.ts` + `scripts/render-thumbs.mjs net` ile çizildi (render-thumbs yalnız bu ağ görsellerini üretir; yukarıdaki Higgsfield görsellerine dokunmaz); kayıt `scripts/gen-product-art.mjs` ile `src/design/productArt.ts` olarak üretilir. Harici görsel, doku, stok malzeme veya marka kullanılmadı.

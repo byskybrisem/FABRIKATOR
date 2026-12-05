@@ -190,7 +190,11 @@ export class District {
     for (const site of this.sites) {
       const plot = s.plots.find((p) => p.id === site.id);
       site.setPlot(plot?.state ?? "locked", (n) => this.plotModel(n));
-      site.setPlant(s.plants.find((p) => p.id === site.id), now);
+      site.setPlant(
+        s.plants.find((p) => p.id === site.id),
+        now,
+        (s.lines ?? []).filter((l) => l.branch === site.id),
+      );
     }
   }
 

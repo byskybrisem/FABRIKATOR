@@ -1,5 +1,9 @@
 # FABRİKATÖR çalışma durumu
 
+Aktif devam noktası ve görev listesi: `handoff.md` (her oturumun başında okunur).
+
+**Aşama 05 (gelişmiş üretim sistemi, bu dal):** ortak üretim ağı `src/production/*` — 8 kol, 32 makine tipi, 24 ham madde, 128 ağ tarifi (eski 10 ürünle 138 üretilebilir/satılabilir ürün), kollar arası gerçek zincirler (tomruk → tahta → panel → mobilya; pamuk → iplik → kumaş → giyim; buğday → un → gıda; granül → plastik parça; çelik → metal parça → otomotiv; bileşen → devre kartı → kontrol ünitesi → motor kontrol modülü), hatlar/kuyruk/rezervasyon/fire/kalite/aşınma/geliştirme, tedarikçiler ve depo kapasitesi, 8 saat çevrimdışı sınırı, kol/hat deneyimiyle ilerleme (bütün kollar ~3–4,3 ay). Ekranlar: Katalog, Ürün (kalem), Hatlar, Ağ tedariki; 150 ürün görseli ve 3B hat bağlama. Mimari ve denge: `docs/PRODUCTION.md`, `qa/economy-simulation.json`, `qa/progression.json`. Kayıt: `factory_save` JSON'una `net` alanı; eski kayıtlar boş ağla açılır (v1.1.0 fixture testleri).
+
 **Aşama 04 (premium 3B dünya):** Blender (bpy 5.3) varlık hattı, 11 model paketi (7 sektör fabrikası + teknoloji modülleri, mobilya atölyesi, eklemli işçi, forklift/transpalet/kamyonlar, bölge dekorları ve parsel durumları), sanayi bölgesi haritası (parseller kayıttan: kilitli / açılmaya hazır / sahip olunan), gerçek üretime bağlı makine animasyonları, instanced işçiler, olay tabanlı lojistik, gün/gece, sektör efektleri, sentez ses manzarası. Mimari: `docs/GRAPHICS.md`; varlık kaydı ve lisans: `assets/3d/manifest.json`, `assets/3d/README.md`; kanıt: `QA_REPORT.md`.
 
 **Aşama 03 + PR #11 entegrasyonu tamamlandı.** PR #25 main'e birleştirildi (041454a); PR #11 (`feat/production-tycoon`, Codex) onunla birlikte main'de. Web CI ve iOS simülatör akışı yeşil. Devam noktası: `git log` ve `QA_REPORT.md`.
@@ -9,9 +13,9 @@
 - Oyun sistemleri (PR #11): yedi sanayi sektörü (satın alma, vardiya, bakım/aşınma, teknoloji, satış), sanal borsa ve temettü, ödüllü görevler (`reward`), kayıt v5, doğrulanmış yedekten kurtarma, açık onaylı sıfırlama, atölye ortam sesi, EAS profilleri, denge simülasyonu (`npm run test:balance`).
 - Arayüz mantığı: üretim danışmanı (`src/game/advisor.ts`), ilerleme (`src/game/progression.ts`), bildirim merkezi (`src/game/notifications.ts`), tercihler (`src/prefsModel.ts`); hepsi Node testli.
 - Geri bildirim: `GameButton` durumları, tek işlem kilidi, olay → toast + bildirim merkezi + ses + titreşim; kritik uyarılar kayıttan türetilir; "hareketi azalt" uygulanır.
-- Main dalında mağaza yalnız vitrin (ödeme yok). `claude/fabrikator-monetization-x2vjqi` dalı IAP kataloğu, ödül defteri ve reklam/ATT bağımlılıklarını getiriyor; bu dal birleşince mağaza vitrin değil gerçek satın alma ve ödüllü reklam sunar. Yayın belgeleri, gizlilik metinleri ve sizden gereken işler: `docs/monetization/` (3 Aralık 2026). Oyunun web sürümü yok; Pages yalnız gizlilik/destek sayfalarını yayımlar.
+- Gelir sistemi main'de (PR #28, #30): StoreKit/Play satın alma (expo-iap), kalıcı ödül defteri (`reward_ledger`), ödüllü reklam (AdMob, ATT), günlük ödül ve analitik. Yayın belgeleri ve sizden gereken işler: `docs/monetization/`. Oyunun web sürümü yok; Pages yalnız gizlilik/destek sayfalarını yayımlar.
 - CI: `FABRIKATOR Web` (lint, denge, tip, testler, expo check, doctor, iOS/Android paketleme, 3B sahne testi) ve tek iOS iş akışı `iOS 3D Scene` (Release simülatör derlemesi, Maestro oyuncu akışı, OCR ekran denetimi).
 
-Kalan (bu aşamanın dışında): gerçek ödeme ve geri yükleme, ikinci dil sözlükleri, fiziksel iPhone'da görsel/hız/pil ölçümü, imzalı App Store derlemesi (Apple hesabı ve imza girdileri gerekir).
+Kalan (bu aşamanın dışında): fiziksel cihazda satın alma/geri yükleme doğrulaması, ikinci dil sözlükleri, fiziksel iPhone'da görsel/hız/pil ölçümü, imzalı App Store derlemesi (Apple hesabı ve imza girdileri gerekir).
 
 Doğrulama kanıtları: `QA_REPORT.md`.

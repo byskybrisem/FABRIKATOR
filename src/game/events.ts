@@ -17,6 +17,7 @@ import {
   type ProductId,
 } from "../workshop.ts";
 import { plantsOf, WEAR_LIMIT } from "./factoryState.ts";
+import { netOf, WEAR_STOP, type Line } from "../production/engine.ts";
 
 export const EVENT_TYPES = [
   "PRODUCTION_STARTED",
@@ -125,6 +126,31 @@ export function deriveEvents(
       push("RESEARCH_COMPLETED", p.id, { machine: p.id, technology: p.technology });
       push("MACHINE_UPGRADED", p.id, { machine: p.id, level: p.technology });
     }
+  }
+  // Üretim ağı: hat kurulumu, kuyruğa alınan/biten işler, gelen tedarik, geliştirme ve bakım.
+  const n0 = netOf(prev),
+    n1 = netOf(next);
+  if (n0 !== n1) {
+    const old = new Map<string, Line>(n0.lines.map((l) => [l.id, l]));
+    for (const l of n1.lines) {
+      const o = old.get(l.id);
+      if (!o) {
+        push("FACTORY_UNLOCKED", l.id, { line: l.id, machine: l.machine });
+        continue;
+      }
+      const added = l.jobs.length - o.jobs.length + (l.runs > o.runs ? o.jobs.filter((j) => !l.jobs.some((k) => k.start === j.start && k.item === j.item)).length : 0);
+      if (added > 0) {
+        const j = l.jobs[l.jobs.length - 1];
+        push("PRODUCTION_STARTED", l.id, { product: j.item, units: j.lots, readyAt: j.ready, line: l.id });
+      }
+      if (l.runs > o.runs) push("PRODUCTION_COMPLETED", l.id, { product: l.item, units: l.runs - o.runs, line: l.id });
+      if (l.tier > o.tier || Object.keys(l.mods).some((m) => l.mods[m as keyof Line["mods"]] > o.mods[m as keyof Line["mods"]]))
+        push("MACHINE_UPGRADED", l.id, { machine: l.machine, level: l.tier });
+      if (o.wear < WEAR_STOP && l.wear >= WEAR_STOP) push("MACHINE_BREAKDOWN", l.id, { machine: l.machine, wear: l.wear });
+      if (o.wear > 0 && l.wear === 0 && !l.jobs.length) push("MACHINE_REPAIRED", l.id, { machine: l.machine });
+    }
+    const arrived = n0.deliveries.filter((d) => !n1.deliveries.some((x) => x.id === d.id));
+    for (const d of arrived) push("MATERIAL_PURCHASED", d.id, { material: d.item, qty: d.qty });
   }
   const r0 = researchOf(prev),
     r1 = researchOf(next);
