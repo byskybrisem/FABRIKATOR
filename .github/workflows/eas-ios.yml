@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "sign-and-build: EAS'te saklı mevcut dağıtım sertifikasıyla imzalı build (varsayılan; sertifika üretmez) · submit: build'i TestFlight'a gönder · inspect: Apple/EAS sertifikalarını salt okunur listele · init: projeyi Expo hesabına bağla"
+        description: "sign-and-build: EAS'te saklı mevcut dağıtım sertifikasıyla imzalı build (varsayılan; sertifika üretmez) · submit: build'i TestFlight'a gönder · inspect: Apple/EAS sertifikalarını salt okunur listele (build_id verilirse o build'in hata nedenini de yazar) · init: projeyi Expo hesabına bağla"
         type: choice
         options: [sign-and-build, submit, inspect, init]
         default: sign-and-build
@@ -109,6 +109,17 @@ jobs:
           pip install --quiet "PyJWT[crypto]"
           python3 scripts/ios_signing.py inspect
 
+      - name: Build tanısı (inspect + build_id; salt okunur)
+        if: inputs.action == 'inspect' && inputs.build_id != ''
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          if ! printf '%s' "$BUILD_ID" | grep -Eq '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'; then
+            echo "::error::build_id geçersiz"; exit 1
+          fi
+          eas build:view "$BUILD_ID" --json > "$RUNNER_TEMP/one.json"
+          node scripts/eas_build_error.mjs "$RUNNER_TEMP/one.json"
+
       - name: Doğrula (typecheck + test)
         if: inputs.action == 'sign-and-build'
         run: npm run typecheck && npm test
@@ -132,7 +143,13 @@ jobs:
           echo "Profil: $profile · önbellek temizliği: ${CLEAR_CACHE:-false} · kaynak commit: $GITHUB_SHA"
           # Commit SHA'sı uygulamaya girer: EAS arşivi izlenmeyen dosyaları da alır, .git işçiye gitmez.
           printf '{"commit":"%s"}\n' "$GITHUB_SHA" > build-info.stamp.json
-          eas build --platform ios --profile "$profile" --non-interactive --wait --json $flags > "$RUNNER_TEMP/build.json"
+          rc=0
+          eas build --platform ios --profile "$profile" --non-interactive --wait --json $flags > "$RUNNER_TEMP/build.json" || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            # Başarısızlık nedenini (hata kodu, günlükteki hata satırları) yazdır; aynı build'i yeniden denemeden kök neden görülür.
+            if [ -s "$RUNNER_TEMP/build.json" ]; then node scripts/eas_build_error.mjs "$RUNNER_TEMP/build.json" || true; fi
+            exit "$rc"
+          fi
           # Dikkat: node -e bloğu kabukta tek tırnak içindedir; içinde kesme işareti (') kullanma.
           node -e '
             const b = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/build.json", "utf8"))[0];
