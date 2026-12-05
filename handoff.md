@@ -22,7 +22,7 @@ Tamamlanan:
 - [x] Belgeler: EMPIRE.md §21 denge eki, PROJECT_STATE.md Aşama 06, QA_REPORT.md Aşama 06.
 - [x] Son kontroller: `npm test` 477/477, tsc temiz, eslint 0 hata, `expo export --platform ios` derlendi.
 - [x] PR #41 main'e birleşti (`58e7af1`): CI `verify` ve `iOS 3D Scene / simulator` (Release derleme + Maestro, yeni kurumsal adımlar dahil) yeşil.
-Sonraki adım: TestFlight (kullanıcıda): Actions → EAS iOS → `sign-and-build` / `testflight`. Önce pazarlama sürümü kararı: `app.json` 1.1.0; AI-BRAIN notuna göre 1.1.0 (14) Apple incelemesindeydi → yeni build için 1.2.0'a yükseltmek gerekebilir (kullanıcı kararı).
+Sonraki adım: TestFlight (kullanıcıda): Actions → EAS iOS → `sign-and-build` / `testflight`. Pazarlama sürümü 1.2.0'a yükseltildi (kullanıcı kararı); build numarası EAS'te uzaktan otomatik artar.
 Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar fiziksel cihazda doğrulanmadı; `grant` MONEY_MAX taşması erişilemez ama korumasız.
 
 ## Önceki görev özeti (üretim ağı, main'de)
@@ -54,4 +54,4 @@ Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar fiziks
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Kurumsal imparatorluk main'de (PR #41). Sıradaki: sürüm kararı ve TestFlight build (kullanıcı).
+Kurumsal imparatorluk main'de (PR #41). Sürüm 1.2.0; sıradaki: TestFlight build (EAS iOS iş akışı).
