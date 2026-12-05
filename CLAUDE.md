@@ -29,13 +29,13 @@
 - Gereksiz yere çağırma: kütüphaneye dayanmayan oyun mantığı, ekonomi hesapları, yeniden düzenleme veya genel programlama soruları için kullanma. Bir soru için en fazla üç Context7 çağrısı yap.
 - Sorgulara gizli bilgi, kişisel veri veya oyuncu kaydı koyma.
 
-## Opus + Sonnet iş akışı
+## Claude çalışma akışı
 
-- Ana oturum Opus 5.5 (High) iken plan, mimari ve kritik kararlar ana oturumda kalır.
-- Kapsamı net ve birkaç dosyalık uygulama işlerini, test yazmayı ve log incelemeyi `uygulayici` alt ajanına (`.claude/agents/uygulayici.md`, Sonnet) devret. Görevde dosyaları, beklenen davranışı ve çalıştırılacak testleri açıkça belirt.
-- Alt ajan yalnız değişiklik özetini ve test sonuçlarını döner; commit/push yapmaz. Ana oturum `git diff` ile farkı topluca inceler, son kararı verir ve commit eder.
-- Tek satırlık işler için alt ajan açma; doğrudan yap.
-- Kayıt (save) şeması, satın alma ve yayın/build kararları her zaman ana oturumda kalır; alt ajana devredilmez.
+- Ana oturum Claude Opus 5.5'tir. Her yeni görevde, aynı oturumdaki bağımsız takip görevleri dahil, önce yerleşik Plan Mode'a gir (`EnterPlanMode`). Salt okunur incelemeyle kapsamı, kabul ölçütlerini, model seçimini ve gerekli doğrulamayı belirle. Uygulama gerekiyorsa `ExitPlanMode` ile planı sun ve Claude Code plan onayı sonrası işe başla. Basit görevde planı kısa tut.
+- Kapsamı net uygulama adımlarını yerleşik `Agent` aracıyla `subagent_type: uygulayici` olarak devret. Dar, mekanik düzenlemeler ve basit çıktı incelemesi için çağrıda `model: haiku` seç. Çok dosyalı uygulama, hata ayıklama veya test tasarımı için `model: sonnet` seç. Birbiriyle ilişkili küçük adımları tek çağrıda topla. Ajanı yalnız gerekli dosya yolları, kısıtlar, kabul ölçütleri ve ilgili kontrollerle görevlendir.
+- Plan, mimari, kritik kararlar ve son onay Opus'ta kalır. Kayıt şeması/göçü, satın alma ve yayın/build kararlarını devretme. EVREN'i bu akışa dahil etme.
+- Opus, alt ajanın kısa raporunu ve değişiklik farkını kabul ölçütlerine göre inceler. Hata veya eksik varsa `SendMessage` ile aynı ajana somut bulguları ve beklenen düzeltmeyi gönder, ardından sonucu yeniden denetle. İş karmaşıklaşırsa kalan kapsamı Sonnet'e aktar. Opus, açık engeller çözülünce sonucu onaylar ve commit kararını verir.
+- Etkilenen davranış için gerekli en dar doğrulamayı yap ve zorunlu proje kontrollerini koru. Alt ajanın doğrulama kanıtını incele ve yalnız eksik veya şüpheli kontrolü tekrarla. Ortak hafızaya onaylanan sonucu, doğrulama durumunu ve varsa açık noktaları ana oturum kısa biçimde kaydeder.
 
 ## Ortak hafıza (AI-BRAIN)
 
