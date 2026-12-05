@@ -12,10 +12,16 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 Tamamlanan:
 - [x] Mimari (Opus): `src/empire/{types,data,money}.ts`, `docs/EMPIRE.md`. Kayıtta tek yeni alan `g.corp` (types.ts = kayıt sözleşmesi). Zaman birimi dönem = 1 saat, çevrimdışı 8 dönem. Yatırım = defter değeri, gider = kâr kalemi; `assets/profit`'e `corpAssets/corpProfit` eklenecek.
 - [x] v1.2 göç fixture'ları main koduyla üretildi: `tests/fixtures/v120-saves.json` (üreteç `scripts/sim/gen-v120-fixtures.mjs <main-worktree> <çıktı>`).
+- [x] Çekirdek motor (Sonnet E1) + workshop.ts entegrasyonu (Opus): `g.corp`, `due → corpTick`, `assets/profit`, kurtarma kredisi türü (`catalog.ts kurtarma`), kredi hesabı `mulDiv`, kurumsal yapıda makro faiz. Döngüsel içe aktarma yok: `state.ts setLedger` (workshop.ts sonunda bağlanır).
+- [x] Komutlar + finans (Sonnet E2): `src/empire/{commands,finance}.ts`, 37 komut, engel işlevleri, `investmentOptions`, `crisisStatus`. Opus düzeltmesi: devralınan kasa `inj`'e (sweep önce sermaye iadesi).
+- [x] 3B: `src/engine/world/empire.ts`, `snapshot.empire = empireView(g)`. Görsel: `qa/scene/empire-high-*.png` (gitignore'lu, yerel).
+- [x] Arayüz 1: kurumsal, tesisler, arazi, lojistik, enerji, ekonomi (`src/screens/empireOps.ts`, `src/design/charts.tsx`, `src/i18n/corpOps.ts`).
+- [x] Göç testleri `tests/migration-corp.test.mjs` (v1.2 + v1.1.0 gerçek kayıtlar).
 Süren:
-- [ ] Sonnet E1: çekirdek motor (`src/empire/` state, macro, facility, energy, logistics, market, rivals, contracts, land, tier, tick, view) + `tests/empire-core.test.mjs`.
-- [ ] Sonnet 3B: `src/engine/world/empire.ts` + `tests/empire-world.test.mjs` (snapshot.empire okur).
-Kalan (sıra): Opus workshop.ts entegrasyonu (advance/due/assets/profit/validate/upgradeGame, kurtarma kredisi türü, büyük tutarda mulDiv) → Sonnet E2 komutlar + finans → arayüz ekranları (2 ajan) + olay/ses → 10.000 koşu simülasyonu → göç testleri → inceleme → belgeler → PR/CI/merge.
+- [ ] Sonnet: arayüz 2 (yatirim, ticaret, rakipler, holding, megaprojeler, raporlar, gelisim) + olay/ses + danışman + Maestro.
+- [ ] Sonnet: 10.000 koşu simülasyonu (`scripts/empire-balance.mjs`, `qa/empire-simulation.json`) → Opus denge kararı → Sonnet düzeltme.
+Kalan: inceleme, belgeler (PROJECT_STATE, QA_REPORT, EMPIRE.md denge eki), PR/CI/merge.
+Testler (son): `npm test` 450/450, tsc temiz.
 
 ## Önceki görev özeti (üretim ağı, main'de)
 - Üretim ağı: `src/production/*`, 8 kol, 128 tarif, denge `qa/economy-simulation.json`, ayrıntı `docs/PRODUCTION.md`.
