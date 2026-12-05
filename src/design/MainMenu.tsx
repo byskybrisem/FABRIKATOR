@@ -74,8 +74,9 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none" pointerEvents="none">
         <Defs>
           <LinearGradient id="menu-fade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={color.bgDeep} stopOpacity="0.8" />
-            <Stop offset="0.2" stopColor={color.bgDeep} stopOpacity="0.2" />
+            <Stop offset="0" stopColor={color.bgDeep} stopOpacity="1" />
+            <Stop offset="0.2" stopColor={color.bgDeep} stopOpacity="1" />
+            <Stop offset="0.4" stopColor={color.bgDeep} stopOpacity="0" />
             <Stop offset="0.62" stopColor={color.bg} stopOpacity="0" />
             <Stop offset="0.76" stopColor={color.bg} stopOpacity="0.86" />
             <Stop offset="1" stopColor={color.bgDeep} stopOpacity="1" />
