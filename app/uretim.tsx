@@ -12,7 +12,7 @@ import { color, radius, space } from "../src/design/tokens";
 import { plan, recommend, ROUTES } from "../src/game/advisor";
 import { progress, snapshot } from "../src/game/factoryState";
 import { catalog, products, type ProductId } from "../src/workshop";
-import { recipeIds } from "../src/production/catalog";
+import { producibleIds } from "../src/production/catalog";
 import { activeJob, netOf } from "../src/production/engine";
 import { t } from "../src/i18n";
 import { LockSheet, Need, STATUS_TONE } from "../src/screens/production";
@@ -32,7 +32,7 @@ export default function Production() {
           <Stat label={t.net.hub.activeLines} value={running + "/" + lines.length} />
           <Stat label={t.net.hub.queue} value={String(queued)} />
         </StatGrid>
-        <GameButton testID="open-catalog" size="md" label={t.net.hub.catalog(recipeIds.length)} icon="production" onPress={() => router.navigate("/katalog" as never)} />
+        <GameButton testID="open-catalog" size="md" label={t.net.hub.catalog(producibleIds.length)} icon="production" onPress={() => router.navigate("/katalog" as never)} />
         <View style={{ flexDirection: "row", gap: space.sm }}>
           <GameButton testID="open-lines" variant="secondary" size="sm" label={t.net.hub.lines} icon="machine" style={{ flex: 1 }} onPress={() => router.navigate("/hatlar" as never)} />
           <GameButton testID="open-network-supply" variant="secondary" size="sm" label={t.net.hub.supply} icon="truck" style={{ flex: 1 }} onPress={() => router.navigate("/tedarik" as never)} />

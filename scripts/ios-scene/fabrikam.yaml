@@ -77,6 +77,13 @@ appId: com.fabrikator.oyun
     timeout: 20000
 # Tanı: sekme geçişinden sonra cihazda gerçekten hangi ekranın göründüğü.
 - takeScreenshot: tani-1-uretim-sekmesi
+# Üretim ağı paneli ekranın üstünde; atölye ürün kartı aşağıda kalabilir.
+- scrollUntilVisible:
+    element:
+      id: "product-chair"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "product-chair"
 - extendedWaitUntil:
@@ -210,3 +217,66 @@ appId: com.fabrikator.oyun
       id: "screen-exchange"
     timeout: 20000
 - takeScreenshot: borsa
+# Üretim ağı (Aşama 05): hat kur, katalog, ürün detayı ve ağ tedariki gerçek kayıtla açılır.
+- tapOn:
+    id: "tab-uretim"
+- extendedWaitUntil:
+    visible:
+      id: "network-panel"
+    timeout: 20000
+- tapOn:
+    id: "open-lines"
+- extendedWaitUntil:
+    visible:
+      id: "screen-lines"
+    timeout: 20000
+- tapOn:
+    id: "buy-line-furniture"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-buy"
+    timeout: 20000
+- tapOn:
+    id: "buy-machine-hizar"
+- takeScreenshot: ag-hat-kuruldu
+- tapOn:
+    id: "sheet-buy-close"
+- extendedWaitUntil:
+    visible:
+      id: "line-L1"
+    timeout: 20000
+- takeScreenshot: ag-hatlar
+- tapOn:
+    id: "tab-uretim"
+- extendedWaitUntil:
+    visible:
+      id: "network-panel"
+    timeout: 20000
+- tapOn:
+    id: "open-catalog"
+- extendedWaitUntil:
+    visible:
+      id: "screen-catalog"
+    timeout: 20000
+- takeScreenshot: ag-katalog
+- tapOn:
+    id: "catalog-item-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "screen-item"
+    timeout: 20000
+- takeScreenshot: ag-urun
+- tapOn:
+    id: "tab-uretim"
+- extendedWaitUntil:
+    visible:
+      id: "network-panel"
+    timeout: 20000
+- tapOn:
+    id: "open-network-supply"
+- extendedWaitUntil:
+    visible:
+      id: "screen-network-supply"
+    timeout: 20000
+- takeScreenshot: ag-tedarik
