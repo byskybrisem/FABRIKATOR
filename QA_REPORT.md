@@ -9,7 +9,7 @@ Yerel (Linux konteyner, Node 22.23):
 - Denge (`npm run test:balance`, 10.000 ağ tohumu + 10.000 eski atölye tohumu, ~35 sn, deterministik): reddedilen komut 0, bütün değişmez denetimleri geçti. Açık arama a–f geçti (al→sat kârsız, en iyi −%9,8; kapalı kalma 8 saat = 30 gün; kuyruğa al/iptal sapma 0; talep aşımı, rezerveli satış ve 140 bozuk miktar reddedildi).
 - İlerleme (`node scripts/balance.mjs --progress`, 64 tohum × 180 gün): her kolda ağ hattı 91–129. gün (medyan 120). Ayrıntı `docs/PRODUCTION.md`.
 - `npx expo export --platform ios` derlendi (2.306 modül, Hermes 13 MB; 150 ağ ürün görseli toplam 2,6 MB, her biri < 25 KB).
-- Maestro iOS akışı genişletildi: Üretim → Hatlar (mobilya hızar hattı satın alınır, hat kartı `line-L1` görünür) → Katalog → ilk ürün detayı → Ağ tedariki. CI simülatöründe doğrulanacak.
+- CI (PR #36, 78be080): `FABRIKATOR Mobile` yeşil; `iOS 3D Scene` **tam geçti** (Release simülatör derlemesi + Maestro). Genişletilen akış: Üretim → Hatlar (mobilya hızar hattı gerçek komutla satın alınır, hat kartı `line-L1` görünür) → Katalog → ilk ürün detayı → Ağ tedariki. Görüntüler: `docs/images/production/ios-ag-*.jpg`. Görüntüde bulunan sorun (varsayılan kâr sırasının tepesinde kilitli ürünler) giderildi: erişilebilir ürünler önce.
 
 Doğrulanamayan: fiziksel iPhone/Android cihazda yeni ekranların akıcılığı ve 150 görselin bellek etkisi; gerçek oyuncuyla 3–6 aylık ilerleme (yalnız bot simülasyonu).
 
