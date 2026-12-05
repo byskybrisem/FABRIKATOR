@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "sign-and-build: EAS'te kayıtlı dağıtım sertifikasıyla imzalı build (varsayılan) · submit: build'i TestFlight'a gönder · inspect: Apple/EAS sertifikalarını salt okunur listele · init: projeyi Expo hesabına bağla"
+        description: "sign-and-build: EAS'te saklı mevcut dağıtım sertifikasıyla imzalı build (varsayılan; sertifika üretmez) · submit: build'i TestFlight'a gönder · inspect: Apple/EAS sertifikalarını salt okunur listele · init: projeyi Expo hesabına bağla"
         type: choice
         options: [sign-and-build, submit, inspect, init]
         default: sign-and-build
@@ -113,20 +113,21 @@ jobs:
         if: inputs.action == 'sign-and-build'
         run: npm run typecheck && npm test
 
-      - name: Apple API ile sertifika ve profil üret
+      - name: İmza kimliği (mevcut sertifikayı bağla; yeni sertifika üretmez, iptal etmez)
         if: inputs.action == 'sign-and-build'
         run: |
           if [ -z "$EXPO_ASC_API_KEY_PATH" ]; then echo "::error::ASC secret'ları eksik"; exit 1; fi
           pip install --quiet "PyJWT[crypto]"
-          python3 scripts/asc_signing.py
+          python3 scripts/ios_signing.py ensure
 
-      - name: iOS production build (API ile imzalı)
+      - name: iOS production build (EAS kimliğiyle imzalı)
         if: inputs.action == 'sign-and-build'
         env:
           CHANNEL: ${{ inputs.channel }}
           CLEAR_CACHE: ${{ inputs.clear_cache }}
         run: |
-          profile=testflight-local-creds; [ "$CHANNEL" = "appstore" ] && profile=production-local-creds
+          # Uzak (EAS) kimlik: non-interactive EAS yalnız bağlı sertifikayı kullanır, yenisini üretmez (eas-cli 28.1.1).
+          profile=testflight; [ "$CHANNEL" = "appstore" ] && profile=production
           flags=""; [ "$CLEAR_CACHE" = "true" ] && flags="--clear-cache"
           echo "Profil: $profile · önbellek temizliği: ${CLEAR_CACHE:-false} · kaynak commit: $GITHUB_SHA"
           # Commit SHA'sı uygulamaya girer: EAS arşivi izlenmeyen dosyaları da alır, .git işçiye gitmez.

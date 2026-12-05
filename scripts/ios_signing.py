@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""iOS dağıtım imzası: Apple ve EAS kimliklerini inceler (salt okunur).
+"""iOS dağıtım imzası: Apple ve EAS kimliklerini inceler ve FABRIKATOR'a mevcut bir sertifikayı bağlar.
 
-  python3 scripts/ios_signing.py inspect
+  python3 scripts/ios_signing.py inspect   salt okunur rapor
+  python3 scripts/ios_signing.py ensure    build öncesi: FABRIKATOR App Store kimliği hazır değilse
+                                            EAS'te özel anahtarı saklı, Apple'da geçerli bir sertifikayı bağlar
 
-Apple (App Store Connect API) ve EAS (GraphQL, EXPO_TOKEN) üzerinden yalnız meta veri okur:
+ensure ASLA sertifika üretmez ve ASLA iptal etmez. Kullanılabilir sertifika yoksa durur ve iptal adayını raporlar.
+Başka projelerin (ör. PAYTIME) EAS build kimliklerine ve Apple profillerine dokunmaz; yalnız FABRIKATOR bundle'ı için
+yeni bir App Store profili oluşturur. Mutasyonlar eas-cli 28.1.1'in kendi kullandıklarıyla aynıdır.
+
+Inspect: Apple (App Store Connect API) ve EAS (GraphQL, EXPO_TOKEN) üzerinden yalnız meta veri okur:
 sertifika kimliği, adı, seri numarası, son kullanma tarihi, bağlı bundle'lar. Sertifika içeriği,
 p12, parola ve anahtar istenmez ve yazdırılmaz. Hiçbir sertifika/profil oluşturmaz, değiştirmez, iptal etmez.
 
@@ -97,6 +103,7 @@ query($accountName: String!, $after: String) {
     appleDistributionCertificatesPaginated(first: 50, after: $after) {
       edges { node {
         id serialNumber developerPortalIdentifier validityNotAfter
+        appleTeam { id }
         iosAppBuildCredentialsList {
           iosDistributionType
           iosAppCredentials { app { fullName } appleAppIdentifier { bundleIdentifier } }
@@ -181,9 +188,110 @@ def inspect():
     summary(lines)
 
 
+# ---------- ensure (bağlama) ----------
+EAS_ACCOUNT = """query($n: String!, $b: String!) { account { byName(accountName: $n) { id appleAppIdentifiers(bundleIdentifier: $b) { id } } } }"""
+CREATE_APP_ID = """mutation($i: AppleAppIdentifierInput!, $a: ID!) { appleAppIdentifier { createAppleAppIdentifier(appleAppIdentifierInput: $i, accountId: $a) { id } } }"""
+CREATE_APP_CREDS = """mutation($i: IosAppCredentialsInput!, $app: ID!, $aid: ID!) { iosAppCredentials { createIosAppCredentials(iosAppCredentialsInput: $i, appId: $app, appleAppIdentifierId: $aid) { id } } }"""
+CREATE_PROFILE = """mutation($i: AppleProvisioningProfileInput!, $a: ID!, $aid: ID!) { appleProvisioningProfile { createAppleProvisioningProfile(appleProvisioningProfileInput: $i, accountId: $a, appleAppIdentifierId: $aid) { id } } }"""
+CREATE_BUILD_CREDS = """mutation($i: IosAppBuildCredentialsInput!, $c: ID!) { iosAppBuildCredentials { createIosAppBuildCredentials(iosAppBuildCredentialsInput: $i, iosAppCredentialsId: $c) { id } } }"""
+SET_CERT = """mutation($id: ID!, $d: ID!) { iosAppBuildCredentials { setDistributionCertificate(id: $id, distributionCertificateId: $d) { id } } }"""
+SET_PROFILE = """mutation($id: ID!, $p: ID!) { iosAppBuildCredentials { setProvisioningProfile(id: $id, provisioningProfileId: $p) { id } } }"""
+
+
+def asc_post(path, body):
+    req = urllib.request.Request(ASC_BASE + path, method="POST", data=json.dumps(body).encode(),
+                                 headers={"Authorization": "Bearer " + asc_token(), "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        fail(f"Apple API POST {path} -> HTTP {e.code}: {' '.join(e.read().decode().split())[:300]}")
+
+
+def app_store_creds(app):
+    for ac in (app or {}).get("iosAppCredentials", []):
+        if ac["appleAppIdentifier"]["bundleIdentifier"] == BUNDLE_ID:
+            for b in ac["iosAppBuildCredentialsList"]:
+                if b["iosDistributionType"] == "APP_STORE":
+                    return ac, b
+            return ac, None
+    return None, None
+
+
+def revoke_hint(apple, links, on_eas):
+    """İptal adayı: EAS'te anahtarı olmayan, başka bundle'a bağlı olmayan en eski sertifika (iptal ETMEZ)."""
+    cands = [c for c in sorted(apple, key=lambda c: c["attributes"]["expirationDate"])
+             if serial(c["attributes"]["serialNumber"]) not in on_eas
+             and set(links.get(c["id"], {})) <= {BUNDLE_ID}]
+    if not cands:
+        return "Güvenli iptal adayı bulunamadı (hepsi başka uygulamalara bağlı ya da EAS'te anahtarlı)."
+    c = cands[0]
+    return (f"İptal önerisi (kullanıcı onayıyla, elle): Apple ID {c['id']}, son kullanma {c['attributes']['expirationDate'][:10]}, "
+            f"bağlı: {', '.join(links.get(c['id'], {})) or 'hiçbir profil'}; özel anahtarı hiçbir yerde yok.")
+
+
+def ensure():
+    now = datetime.now(timezone.utc)
+    apple, links = apple_state()
+    valid = {serial(c["attributes"]["serialNumber"]): c for c in apple
+             if datetime.fromisoformat(c["attributes"]["expirationDate"].replace("Z", "+00:00")) > now}
+    eas_certs, app = eas_state()
+    if not app:
+        fail(f"EAS projesi bulunamadı: {EXPO_PROJECT}")
+    ac, bc = app_store_creds(app)
+    dc = (bc or {}).get("distributionCertificate")
+    if bc and dc and serial(dc["serialNumber"]) in valid and bc.get("provisioningProfile"):
+        summary([f"İmza hazır: {EXPO_PROJECT} App Store kimliği sertifika {dc['serialNumber']} (Apple ID {valid[serial(dc['serialNumber'])]['id']}) ile bağlı. Yeni sertifika üretilmedi."])
+        return
+    usable = [c for c in eas_certs if serial(c["serialNumber"]) in valid]
+    if not usable:
+        on_eas = {serial(c["serialNumber"]) for c in eas_certs}
+        summary(["### İmza durdu: kullanılabilir sertifika yok",
+                 "EAS'te özel anahtarı saklı ve Apple'da geçerli dağıtım sertifikası yok; yeni sertifika üretilmez, hiçbir şey iptal edilmez.",
+                 revoke_hint(apple, links, on_eas)])
+        sys.exit(1)
+    # Başka projeye bağlı olmayan kayıt önce (PAYTIME kaydına referans eklenmez), sonra en geç biten.
+    usable.sort(key=lambda c: c["validityNotAfter"], reverse=True)
+    usable.sort(key=lambda c: bool(c["iosAppBuildCredentialsList"]))
+    cert = usable[0]
+    apple_cert = valid[serial(cert["serialNumber"])]
+    team = (cert.get("appleTeam") or {}).get("id")
+    acct = eas(EAS_ACCOUNT, {"n": EXPO_ACCOUNT, "b": BUNDLE_ID})["account"]["byName"]
+    aid = (acct["appleAppIdentifiers"] or [{}])[0].get("id")
+    if not aid:
+        aid = eas(CREATE_APP_ID, {"i": {"bundleIdentifier": BUNDLE_ID, "appleTeamId": team}, "a": acct["id"]})["appleAppIdentifier"]["createAppleAppIdentifier"]["id"]
+    if not ac:
+        ac = {"id": eas(CREATE_APP_CREDS, {"i": {"appleTeamId": team}, "app": app["id"], "aid": aid})["iosAppCredentials"]["createIosAppCredentials"]["id"]}
+    # Apple: yalnız FABRIKATOR bundle'ı için, seçilen sertifikayla yeni App Store profili.
+    bundles, _ = asc_get(f"/v1/bundleIds?filter[identifier]={BUNDLE_ID}&limit=200")
+    bundle = next((b for b in bundles if b["attributes"]["identifier"] == BUNDLE_ID), None)
+    if not bundle:
+        fail(f"Apple'da bundle yok: {BUNDLE_ID}")
+    prof = asc_post("/v1/profiles", {"data": {"type": "profiles",
+        "attributes": {"name": f"FABRIKATOR AppStore EAS {int(time.time())}", "profileType": "IOS_APP_STORE"},
+        "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}},
+                          "certificates": {"data": [{"type": "certificates", "id": apple_cert["id"]}]}}}})["data"]
+    pid = eas(CREATE_PROFILE, {"i": {"appleProvisioningProfile": prof["attributes"]["profileContent"], "developerPortalIdentifier": prof["id"]},
+                               "a": acct["id"], "aid": aid})["appleProvisioningProfile"]["createAppleProvisioningProfile"]["id"]
+    if bc:
+        eas(SET_CERT, {"id": bc["id"], "d": cert["id"]})
+        eas(SET_PROFILE, {"id": bc["id"], "p": pid})
+    else:
+        eas(CREATE_BUILD_CREDS, {"i": {"distributionCertificateId": cert["id"], "iosDistributionType": "APP_STORE", "provisioningProfileId": pid}, "c": ac["id"]})
+    _, app2 = eas_state()
+    _, bc2 = app_store_creds(app2)
+    dc2 = (bc2 or {}).get("distributionCertificate")
+    if not dc2 or serial(dc2["serialNumber"]) != serial(cert["serialNumber"]):
+        fail("Bağlama doğrulanamadı")
+    summary([f"İmza bağlandı: {EXPO_PROJECT} App Store kimliği ← mevcut sertifika {cert['serialNumber']} (Apple ID {apple_cert['id']}, "
+             f"son kullanma {cert['validityNotAfter'][:10]}); yeni FABRIKATOR profili {prof['id']}. Yeni sertifika üretilmedi, iptal yok."])
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "inspect":
         inspect()
+    elif cmd == "ensure":
+        ensure()
     else:
-        fail("kullanım: ios_signing.py inspect")
+        fail("kullanım: ios_signing.py inspect|ensure")
