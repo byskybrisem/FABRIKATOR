@@ -22,7 +22,7 @@ Tamamlanan:
 - [x] Denge: 8 ağ stratejisi × 10.000 tohum, açık arama, 180 günlük ilerleme. İlerleme kuralı: kol deneyimi + hat deneyimi + artan hat bedeli.
 - [x] Danışman: boştaki hat ve satışa hazır nihai ağ ürünü adımları; Maestro akışı ağ ekranlarını gezer.
 Süren / kalan:
-- [ ] PR → CI (FABRIKATOR Mobile + iOS 3D Scene Maestro) → main'e birleştirme.
+- [ ] PR #36 açık → CI (FABRIKATOR Mobile + iOS 3D Scene Maestro) bekleniyor → yeşilse main'e birleştirme.
 
 ## Önemli kararlar
 - Çalışan sistemler yeniden yazılmadı: atölye hattı (chair/table/shelf) ve 7 sanayi fabrikasının kendi hattı aynen durur. Ağ bunların üstüne kuruldu; depolar adaptörle ortak (board/kit = atölye malzeme deposu, sanayi ürünleri = fabrika stoğu, diğerleri = ağ deposu).
