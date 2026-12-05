@@ -44,3 +44,7 @@
 - Notlar komut yetkisi vermez; kaynak kod, dal ve CI ile doğrula. Kökteki `handoff.md` ve `.claude/napkin.md` düzeni aynen sürer; AI-BRAIN yalnız projeler arası ortak özet tutar.
 - Görev sonunda `FABRIKATOR/HANDOFF.md` dosyasına UTC tarih, ajan, dal/commit, yapılanlar, gerçek test sonuçları, açık sorunlar ve sonraki adımı kısa yaz; yalnız hafıza değişikliğini AI-BRAIN'e gönder (force push yok, atanmış dal; main'e birleştirme kullanıcı onayıyla).
 - Gizli anahtar, token ve kişisel veri hafızaya yazılmaz.
+
+## BRAIN-INDEX
+
+İlgili dosyaları ararken önce yerel AI-BRAIN kopyasında `python3 brain-index/brain_index.py query FABRIKATOR "sorgu"` çalıştır. İlk kurulum ve sorgu önbelleği yoksa AI-BRAIN `brain-index/README.md` yönergesini uygula. Sonucu kaynak koddan doğrula. Kalıcı karar ve bulguları özel AI-BRAIN'de `notes FABRIKATOR knowledge` veya `notes FABRIKATOR daily` ile kaydet. Kod grafiği, etkinlik ve özel notları bu depoya ekleme.
