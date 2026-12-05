@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     borderColor: color.lineHi,
     borderBottomColor: "#050910",
   },
-  bannerImg: { position: "absolute", right: -14, top: -40, width: 210, height: 210 },
+  bannerImg: { position: "absolute", right: -8, top: -12, width: 152, height: 152 },
   bannerEdge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3 },
-  bannerText: { flex: 1, maxWidth: "62%", justifyContent: "center", gap: 2, paddingHorizontal: space.lg },
+  bannerText: { flex: 1, maxWidth: "58%", justifyContent: "center", gap: 2, paddingHorizontal: space.lg },
 });

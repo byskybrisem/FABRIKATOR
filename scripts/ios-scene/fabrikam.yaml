@@ -127,7 +127,10 @@ appId: com.fabrikator.oyun
       id: "company-ayarlar"
     direction: DOWN
     timeout: 20000
-    centerElement: true
+    # Ayarlar listenin son öğesidir: sayfa sonunda ortalanamaz (görsel kartlarla sayfa uzadı; öğe tam görünür
+    # ve sekme çubuğunun üstünde kalır). Ortalama istenirse arama süresi dolup adım düşüyordu.
+    visibilityPercentage: 90
+    waitToSettleTimeoutMs: 500
 - tapOn:
     id: "company-ayarlar"
 - extendedWaitUntil:
