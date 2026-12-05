@@ -22,7 +22,12 @@ Tamamlanan:
 - [x] Belgeler: EMPIRE.md §21 denge eki, PROJECT_STATE.md Aşama 06, QA_REPORT.md Aşama 06.
 - [x] Son kontroller: `npm test` 477/477, tsc temiz, eslint 0 hata, `expo export --platform ios` derlendi.
 - [x] PR #41 main'e birleşti (`58e7af1`): CI `verify` ve `iOS 3D Scene / simulator` (Release derleme + Maestro, yeni kurumsal adımlar dahil) yeşil.
-Sonraki adım: TestFlight (kullanıcıda): Actions → EAS iOS → `sign-and-build` / `testflight`. Pazarlama sürümü 1.2.0'a yükseltildi (kullanıcı kararı); build numarası EAS'te uzaktan otomatik artar.
+Sürüm 1.2.0 (PR #43). TestFlight imzalama kalıcı düzeltildi (ayrıntı `TESTFLIGHT.md` "Codespaces olmadan imzalama"):
+- PR #48: `asc_signing.py` (her build'de yeni sertifika → Apple 409) kaldırıldı; `scripts/ios_signing.py ensure` EAS'te anahtarı saklı mevcut sertifikayı (Apple G59Z46AK2C) yalnız FABRIKATOR'a bağlar, FABRIKATOR profili 4J2YSALULU. eas-cli 28.1.1'e sabit (non-interactive yalnız bağlı sertifikayı kullanır). Sertifika iptali yok, PAYTIME değişmedi.
+- PR #49: EAS build `PREPARE_CREDENTIALS` "could not verify the PKCS#12 MAC" ile düştü (p12 OpenSSL 3 biçimi). `ensure` p12'yi bellekte SHA-1 MAC + 3DES'e çevirip yeni EAS kaydı açar. Başarısız build tanısı: `inspect` + `build_id`.
+- Depo herkese açık → Actions günlükleri açık: kişi adı/kimlik yazdırılmaz; ad içeren tanı run'ları silindi.
+- **TestFlight 1.2.0 (17) gönderildi (2026-12-05):** sign-and-build 47568490629 (main `8855c47`, EAS build `1c2733b4-72ac-4a36-b3d7-9ab5a3a71faf`, verify_ipa geçti) → submit 47571989940 başarılı ("successfully uploaded to App Store Connect"). Bu yapı TEST reklamlı (`testflight` profili).
+Sonraki adım: App Store Connect işlemeyi bitirince TestFlight'ta iç test grubuna ata, cihazda dene (export compliance sorusu: `ITSAppUsesNonExemptEncryption` app.json'da yok). İncelemeye gidecek nihai yapı: `sign-and-build` / `appstore` → submit.
 Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar fiziksel cihazda doğrulanmadı; `grant` MONEY_MAX taşması erişilemez ama korumasız.
 
 ## Önceki görev özeti (üretim ağı, main'de)
