@@ -18,6 +18,10 @@ import {
 } from "../workshop.ts";
 import { plantsOf, WEAR_LIMIT } from "./factoryState.ts";
 import { netOf, WEAR_STOP, type Line } from "../production/engine.ts";
+import { RIVALS, TIERS, MEGAS, CLIENTS } from "../empire/data.ts";
+import { macro } from "../empire/macro.ts";
+import { corpSeed } from "../empire/state.ts";
+import { crisisStatus } from "../empire/finance.ts";
 
 export const EVENT_TYPES = [
   "PRODUCTION_STARTED",
@@ -32,6 +36,18 @@ export const EVENT_TYPES = [
   "LEVEL_UP",
   "RESEARCH_STARTED",
   "RESEARCH_COMPLETED",
+  // Kurumsal katman (kayıt farkından türetilir; `g.corp` yoksa veya kapalıysa üretilmez).
+  "TIER_UP",
+  "BUILD_COMPLETED",
+  "COMPANY_ACQUIRED",
+  "CONTRACT_COMPLETED",
+  "CONTRACT_SHORT",
+  "TENDER_WON",
+  "TENDER_LOST",
+  "MEGA_PHASE_COMPLETED",
+  "MEGA_COMPLETED",
+  "ECONOMY_EVENT_STARTED",
+  "CRISIS_WARNING",
 ] as const;
 export type GameEventType = (typeof EVENT_TYPES)[number];
 
@@ -156,7 +172,59 @@ export function deriveEvents(
     r1 = researchOf(next);
   if (r1 && r1 !== r0) push("RESEARCH_STARTED", r1, { topic: r1 });
   if (r0 && r1 !== r0) push("RESEARCH_COMPLETED", r0, { topic: r0 });
+  corpEvents(prev, next, push);
   return out;
+}
+
+/**
+ * Kurumsal olaylar: iki kayıt arasındaki `corp` farkı. Ekonomi motoruna dokunmaz. İhale kaybı, teklifin aynı dönemde
+ * (dönem işlemeden) yok olmasından anlaşılır; ihale teklifleri "reddet" ile silinmez, süresi dolunca kalkar.
+ */
+function corpEvents(
+  prev: Game,
+  next: Game,
+  push: (type: GameEventType, key: string, data?: GameEvent["data"]) => void,
+) {
+  const a = prev.corp;
+  const b = next.corp;
+  if (!a || !b || !(a.on || b.on)) return;
+  if (b.tier > a.tier) push("TIER_UP", String(b.tier), { tier: b.tier, name: TIERS[b.tier - 1]?.name ?? "" });
+  const live = new Set(b.builds.map((x) => x.id));
+  for (const x of a.builds) if (!live.has(x.id) && x.kind !== "mega") push("BUILD_COMPLETED", x.id, { kind: x.kind, target: x.key });
+  for (const id of Object.keys(b.mega) as (keyof typeof MEGAS)[]) {
+    const ph0 = a.mega[id]?.ph ?? 0;
+    const ph1 = b.mega[id]?.ph ?? 0;
+    if (ph1 <= ph0) continue;
+    if (ph1 >= 5) push("MEGA_COMPLETED", id, { mega: id, name: MEGAS[id].name });
+    else push("MEGA_PHASE_COMPLETED", id + ":" + ph1, { mega: id, name: MEGAS[id].name, phase: ph1 });
+  }
+  for (const r of b.rivals) {
+    const old = a.rivals.find((x) => x.id === r.id);
+    if (old && old.status !== "bagli" && r.status === "bagli") push("COMPANY_ACQUIRED", r.id, { rival: r.id, name: RIVALS[r.id].name });
+  }
+  const open = new Set(b.contracts.map((x) => x.id));
+  const penalised = b.pl.pen > a.pl.pen;
+  for (const x of a.contracts) {
+    if (open.has(x.id)) continue;
+    push(x.short > 0 || penalised ? "CONTRACT_SHORT" : "CONTRACT_COMPLETED", x.id, { contract: x.id, kind: x.kind, client: CLIENTS[x.client]?.name ?? "" });
+  }
+  const had = new Set(a.contracts.map((x) => x.id));
+  const wonNow = b.contracts.filter((x) => x.kind === "ihale" && !had.has(x.id));
+  for (const x of wonNow) push("TENDER_WON", x.id, { contract: x.id, client: CLIENTS[x.client]?.name ?? "" });
+  if (!wonNow.length && a.pd === b.pd && a.offPd === b.offPd) {
+    const offers = new Set(b.offers.map((x) => x.id));
+    for (const x of a.offers) if (x.kind === "ihale" && !offers.has(x.id)) push("TENDER_LOST", x.id, { offer: x.id, client: CLIENTS[x.client]?.name ?? "" });
+  }
+  if (a.on && b.on) {
+    if (b.pd !== a.pd) {
+      const before = new Set(macro(corpSeed(prev), Math.max(1, a.pd)).events.map((e) => e.kind + ":" + e.start));
+      for (const e of macro(corpSeed(next), Math.max(1, b.pd)).events)
+        if (!before.has(e.kind + ":" + e.start)) push("ECONOMY_EVENT_STARTED", e.kind + ":" + e.start, { kind: e.kind, label: e.label, branch: e.branch });
+    }
+    const was = crisisStatus(prev);
+    const now = crisisStatus(next);
+    if (now.level === 2 && was.level < 2) push("CRISIS_WARNING", "crisis", { cover: now.coverPeriods ?? -1 });
+  }
 }
 
 /** Aşınma eşiği dışa açık: arayüz "bakım yaklaşıyor" uyarısı gösterebilir. */

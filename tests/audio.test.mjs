@@ -533,7 +533,11 @@ test("her ses olayının bir sesi var; her ses en az bir olayda veya arayüzde k
   for (const id of SOUND_IDS) assert.ok(used.has(id), id + " kullanılmıyor");
 });
 
-test("henüz olmayan mekanikler (ihale) yalnız tanımlı: oyun kodu bu olayları üretmez", () => {
+test("ihale artık gerçek: planlı (üreticisiz) ses olayı kalmadı", () => {
+  assert.deepEqual([...PLANNED_EVENTS], []);
+});
+
+test("planlı ses olayları listelenenler yalnız director.ts'de geçer", () => {
   const walk = (dir) =>
     readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((f) =>
       f.isDirectory() ? walk(dir + f.name + "/") : /\.(ts|tsx)$/.test(f.name) ? [dir + f.name] : [],
@@ -559,6 +563,17 @@ test("oyun olayları → sesler: her olay türü kontrol edildi, ilerleme sessiz
     LEVEL_UP: ["LEVEL_UP"],
     RESEARCH_STARTED: ["RESEARCH_STARTED"],
     RESEARCH_COMPLETED: ["RESEARCH_COMPLETED"],
+    TIER_UP: ["LEVEL_UP"],
+    BUILD_COMPLETED: ["FACTORY_EXPANDED"],
+    COMPANY_ACQUIRED: ["MISSION_COMPLETED"],
+    CONTRACT_COMPLETED: ["DELIVERY_SUCCESS"],
+    CONTRACT_SHORT: ["DELIVERY_LATE"],
+    TENDER_WON: ["TENDER_WON"],
+    TENDER_LOST: ["TENDER_LOST"],
+    MEGA_PHASE_COMPLETED: ["FACTORY_EXPANDED"],
+    MEGA_COMPLETED: ["LEVEL_UP"],
+    ECONOMY_EVENT_STARTED: ["NOTIFICATION"],
+    CRISIS_WARNING: ["CRITICAL_ALERT"],
   };
   assert.deepEqual(Object.keys(expected).sort(), [...EVENT_TYPES].sort());
   for (const type of EVENT_TYPES) assert.deepEqual(eventSounds(mk(type)), expected[type], type);
@@ -573,6 +588,11 @@ test("komut ve ödül sesleri: başarısız işlem, teklif, teslimat, görev, g�
   assert.equal(commandSound("deliver", true), "ORDER_SHIPPED");
   assert.equal(commandSound("reward", true), "MISSION_COMPLETED");
   assert.equal(commandSound("plantStart", true), "MACHINE_STARTED");
+  assert.equal(commandSound("tenderBid", true), "TENDER_SUBMITTED");
+  assert.equal(commandSound("offerAccept", true), "OFFER_ACCEPTED");
+  assert.equal(commandSound("offerCounter", true), "OFFER_COUNTERED");
+  assert.equal(commandSound("offerDecline", true), "OFFER_DECLINED");
+  assert.equal(commandSound("tenderBid", false), "ACTION_FAILED");
   assert.equal(commandSound("buy", true), null, "malzeme alımı olay hattından gelir (çift ses yok)");
   for (const cmd of ["buy", "start", "accept", "sell", "upgrade"]) assert.equal(commandSound(cmd, false), "ACTION_FAILED");
   assert.equal(grantSound("daily"), "DAILY_REWARD");

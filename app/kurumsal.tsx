@@ -13,6 +13,7 @@ import { color, radius, space, type Tone } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { foundState, tierLadder, valueItems, type ReqRow, type TierRow, type TierState } from "../src/screens/empireOps";
 import { corpOps as o } from "../src/i18n/corpOps";
+import { corpGroup as cgp } from "../src/i18n/corpGroup";
 
 const STATE_TEXT: Record<TierState, string> = { done: o.corp.stateDone, current: o.corp.stateCurrent, next: o.corp.stateNext, future: o.corp.stateFuture };
 const STATE_TONE: Record<TierState, Tone> = { done: "good", current: "accent", next: "tech", future: "neutral" };
@@ -23,6 +24,19 @@ const LINKS: { key: string; icon: IconName; title: string; hint: string; path: s
   { key: "logistics", icon: "truck", title: o.corp.linkLogistics, hint: o.hub.logisticsHint, path: ROUTES.logistics },
   { key: "energy", icon: "energy", title: o.corp.linkEnergy, hint: o.hub.energyHint, path: ROUTES.energy },
   { key: "economy", icon: "finance", title: o.corp.linkEconomy, hint: o.hub.economyHint, path: ROUTES.economy },
+];
+
+/** Kurumsal ikinci grup: kurumsal yapı kapalıyken de açılır (ekranlar kapalı yapıda boş durum ve geçiş çağrısı gösterir). */
+const GROUP_LINKS: { key: string; icon: IconName; title: string; hint: string; path: string }[] = [
+  // Ekonomi kurumsal yapı açıkken yukarıdaki ilk grupta yer alır; kapalıyken buradan erişilir.
+  { key: "economy", icon: "finance", title: o.corp.linkEconomy, hint: o.hub.economyHint, path: ROUTES.economy },
+  { key: "invest", icon: "money", title: cgp.links.invest.title, hint: cgp.links.invest.hint, path: ROUTES.invest },
+  { key: "trade", icon: "orders", title: cgp.links.trade.title, hint: cgp.links.trade.hint, path: ROUTES.trade },
+  { key: "rivals", icon: "sector", title: cgp.links.rivals.title, hint: cgp.links.rivals.hint, path: ROUTES.rivals },
+  { key: "holding", icon: "office", title: cgp.links.holding.title, hint: cgp.links.holding.hint, path: ROUTES.holding },
+  { key: "megas", icon: "crown", title: cgp.links.megas.title, hint: cgp.links.megas.hint, path: ROUTES.megas },
+  { key: "reports", icon: "finance", title: cgp.links.reports.title, hint: cgp.links.reports.hint, path: ROUTES.reports },
+  { key: "growth", icon: "research", title: cgp.links.growth.title, hint: cgp.links.growth.hint, path: ROUTES.growth },
 ];
 
 export default function Corporate() {
@@ -88,6 +102,20 @@ export default function Corporate() {
           </View>
         </>
       )}
+
+      <Section title={cgp.links.title} />
+      <View style={styles.links}>
+        {GROUP_LINKS.filter((l) => !(found.on && l.key === "economy")).map((l) => (
+          <Pressable key={l.key} testID={"corp-link-" + l.key} accessibilityRole="button" accessibilityLabel={l.title + ", " + l.hint} onPress={() => router.navigate(l.path as never)} style={({ pressed }) => [styles.link, pressed && { backgroundColor: color.surfaceHi }]}>
+            <Icon name={l.icon} size={22} color={color.accent} accent={color.text} />
+            <View style={{ flex: 1 }}>
+              <Txt variant="bodyStrong">{l.title}</Txt>
+              <Txt variant="small" color={color.muted} numberOfLines={1}>{l.hint}</Txt>
+            </View>
+            <Icon name="chevronRight" size={18} color={color.faint} />
+          </Pressable>
+        ))}
+      </View>
 
       <Section title={o.corp.ladderTitle} hint={o.corp.ladderHint} />
       {ladder.rows.map((r) => (

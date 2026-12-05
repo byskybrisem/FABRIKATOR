@@ -20,6 +20,11 @@ import { duration as fmtDuration, money } from "../design/format.ts";
 import { items } from "../production/catalog.ts";
 import { netOf, ROUTE, WEAR_STOP } from "../production/engine.ts";
 import { t } from "../i18n/index.ts";
+import { corpGroup as cg } from "../i18n/corpGroup.ts";
+import { crisisStatus, investmentOptions } from "../empire/finance.ts";
+import { offerBlock } from "../empire/contracts.ts";
+import { meets } from "../empire/tier.ts";
+import type { G } from "../empire/state.ts";
 
 /** Uygulama içi rotalar (Expo Router). Yönlendirmeler tek yerden. */
 export const ROUTES = {
@@ -192,16 +197,37 @@ export function recommend(g: Game, now: number): { id: ProductId; reason: string
 }
 
 export type NextStep = {
-  key: keyof typeof t.next;
+  key: keyof typeof t.next | keyof typeof cg.next;
   title: string;
   text: string;
   action: string;
   route: string;
 };
 
+/** Atıl nakit eşiği (50 mn TL, kuruş): altında yatırım merkezi önerilmez. */
+export const IDLE_CASH = 5_000_000_000;
+
+/**
+ * Kurumsal adımlar (kurumsal yapı kapalıysa yalnız geçiş önerisi). Kriz her şeyden önce gelir;
+ * diğerleri üretimin acil adımlarından sonra, kısa süreli işlerin önüne geçmeden sorulur.
+ */
+export function corpStep(g: Game, urgent: boolean): NextStep | null {
+  const step = (key: keyof typeof cg.next, route: string): NextStep => ({ key, ...cg.next[key], route });
+  const c = g.corp;
+  if (!c) return null;
+  if (!c.on) return !urgent && meets(g as G, 2) ? step("corpFound", ROUTES.corp) : null;
+  if (urgent) return crisisStatus(g).level === 2 ? step("corpCrisis", ROUTES.reports) : null;
+  if (c.contracts.length === 0 && c.offers.some((o) => !offerBlock(g as G, o))) return step("corpTrade", ROUTES.trade);
+  const liquid = g.cash + g.bank;
+  if (liquid >= IDLE_CASH && investmentOptions(g).some((o) => !o.block && o.cost > 0 && o.cost <= liquid / 2)) return step("corpInvest", ROUTES.invest);
+  return null;
+}
+
 /** Oyuncunun bir sonraki mantıklı adımı (gerçek duruma göre, ödül eklemez). */
 export function nextStep(g: Game, now: number): NextStep {
   const step = (key: keyof typeof t.next, route: string): NextStep => ({ key, ...t.next[key], route });
+  const crisis = corpStep(g, true);
+  if (crisis) return crisis;
   if (g.orders.some((o) => o.reserved + available(g, o.product) >= o.qty)) return step("deliver", ROUTES.orders);
   // Üretim ağı: boştaki hat (kuyruğu boş, arızalı değil) ve satılmayı bekleyen ağ ürünü.
   const net = netOf(g);
@@ -209,6 +235,8 @@ export function nextStep(g: Game, now: number): NextStep {
   const sell = Object.entries(net.stock).find(([id, s]) => items[id]?.kind === "product" && items[id].sellable && s.qty - s.reserved > 0);
   if (sell) return step("netSell", ROUTE.item(sell[0]));
   if (net.lines.some((l) => l.jobs.length === 0 && l.wear < WEAR_STOP)) return step("netIdle", ROUTE.lines);
+  const corp = corpStep(g, false);
+  if (corp) return corp;
   if (g.job) return step("running", ROUTES.factory);
   if (products.some((p) => available(g, p) > 0)) return step("sell", ROUTES.market);
   if (!g.staff) return step("hire", ROUTES.staff);

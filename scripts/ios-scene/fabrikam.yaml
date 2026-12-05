@@ -283,3 +283,140 @@ appId: com.fabrikator.oyun
       id: "screen-network-supply"
     timeout: 20000
 - takeScreenshot: ag-tedarik
+# Kurumsal ekranlar (ikinci grup): Şirket → Kurumsal profil → Yatırım merkezi → Ekonomi → Rakipler → Raporlar.
+# Yeni oyunda kurumsal yapı kapalıdır; ekranlar boş durumu (kurumsal yapıya geçiş çağrısı) gösterir.
+# Her dokunuştan sonra hedef ekranın testID'si beklenir; öğeler ortalanır (sekme çubuğuna dokunma riski).
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-kurumsal"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-kurumsal"
+- extendedWaitUntil:
+    visible:
+      id: "screen-corp"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "corp-link-invest"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "corp-link-invest"
+- extendedWaitUntil:
+    visible:
+      id: "screen-invest"
+    timeout: 20000
+# Kurumsal yapı kapalı yeni oyunda ekran boş durum ve geçiş çağrısı gösterir.
+- takeScreenshot: kurumsal-yatirim
+- assertVisible:
+    id: "btn-gate-found"
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-kurumsal"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-kurumsal"
+- extendedWaitUntil:
+    visible:
+      id: "screen-corp"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "corp-link-economy"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "corp-link-economy"
+- extendedWaitUntil:
+    visible:
+      id: "screen-economy"
+    timeout: 20000
+# Kurumsal yapı kapalı yeni oyunda ekran boş durum ve geçiş çağrısı gösterir.
+- takeScreenshot: kurumsal-ekonomi
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-kurumsal"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-kurumsal"
+- extendedWaitUntil:
+    visible:
+      id: "screen-corp"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "corp-link-rivals"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "corp-link-rivals"
+- extendedWaitUntil:
+    visible:
+      id: "screen-rivals"
+    timeout: 20000
+# Kurumsal yapı kapalı yeni oyunda ekran boş durum ve geçiş çağrısı gösterir.
+- takeScreenshot: kurumsal-rakipler
+- assertVisible:
+    id: "btn-gate-found"
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-kurumsal"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-kurumsal"
+- extendedWaitUntil:
+    visible:
+      id: "screen-corp"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "corp-link-reports"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "corp-link-reports"
+- extendedWaitUntil:
+    visible:
+      id: "screen-reports"
+    timeout: 20000
+# Kurumsal yapı kapalı yeni oyunda ekran boş durum ve geçiş çağrısı gösterir.
+- takeScreenshot: kurumsal-raporlar
+- assertVisible:
+    id: "btn-gate-found"

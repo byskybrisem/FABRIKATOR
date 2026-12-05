@@ -8,8 +8,8 @@ import { loopsFor, oneShots } from "../game/soundscape.ts";
 import { SHOTS, type LoopId, type MusicId, type SoundId } from "./catalog.ts";
 
 /**
- * Ses olayları. Oyunda henüz bulunmayan mekanikler (ihale) yalnız tanımlıdır: oyun kodu bu
- * olayları üretmez; mekanik eklendiğinde `emit("TENDER_WON")` çağrısı yeterlidir.
+ * Ses olayları. İhale (TENDER_*) kurumsal katmanla gerçek oldu: kayıt farkından (events.ts) ve
+ * `tenderBid` komutundan çalar. Henüz üreticisi olmayan olaylar `PLANNED_EVENTS`'te listelenir.
  */
 export const AUDIO_EVENTS = [
   "MONEY_EARNED",
@@ -52,8 +52,8 @@ export const AUDIO_EVENTS = [
 ] as const;
 export type AudioEvent = (typeof AUDIO_EVENTS)[number];
 
-/** Henüz oyunda olmayan mekanikler: ses tanımlı, üretici yok. */
-export const PLANNED_EVENTS: readonly AudioEvent[] = ["TENDER_SUBMITTED", "TENDER_WON", "TENDER_LOST"];
+/** Henüz oyunda olmayan mekanikler: ses tanımlı, üretici yok. Şu an böyle bir olay kalmadı. */
+export const PLANNED_EVENTS: readonly AudioEvent[] = [];
 
 export const EVENT_SOUND: Record<AudioEvent, SoundId> = {
   MONEY_EARNED: "coin_small",
@@ -128,6 +128,27 @@ export function eventSounds(e: GameEvent): AudioEvent[] {
       return ["RESEARCH_STARTED"];
     case "RESEARCH_COMPLETED":
       return ["RESEARCH_COMPLETED"];
+    // Kurumsal katman: mevcut ses kataloğundan.
+    case "TIER_UP":
+    case "MEGA_COMPLETED":
+      return ["LEVEL_UP"];
+    case "BUILD_COMPLETED":
+    case "MEGA_PHASE_COMPLETED":
+      return ["FACTORY_EXPANDED"];
+    case "COMPANY_ACQUIRED":
+      return ["MISSION_COMPLETED"];
+    case "CONTRACT_COMPLETED":
+      return ["DELIVERY_SUCCESS"];
+    case "CONTRACT_SHORT":
+      return ["DELIVERY_LATE"];
+    case "TENDER_WON":
+      return ["TENDER_WON"];
+    case "TENDER_LOST":
+      return ["TENDER_LOST"];
+    case "ECONOMY_EVENT_STARTED":
+      return ["NOTIFICATION"];
+    case "CRISIS_WARNING":
+      return ["CRITICAL_ALERT"];
     default:
       return [];
   }
@@ -158,6 +179,14 @@ export function commandSound(cmd: Command, ok: boolean): AudioEvent | null {
       return "MACHINE_REPAIRED";
     case "plantResearch":
       return "RESEARCH_STARTED";
+    case "tenderBid":
+      return "TENDER_SUBMITTED";
+    case "offerAccept":
+      return "OFFER_ACCEPTED";
+    case "offerCounter":
+      return "OFFER_COUNTERED";
+    case "offerDecline":
+      return "OFFER_DECLINED";
     case "borrow":
     case "withdraw":
     case "shareSell":
