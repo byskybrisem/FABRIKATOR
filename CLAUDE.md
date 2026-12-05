@@ -45,6 +45,15 @@
 
 ## Opus yönetici / Sonnet uygulayıcı çalışma düzeni (kalıcı)
 
+### Delegasyon öncelikli çalışma (varsayılan)
+
+Opus bir yönetici ve son denetleyicidir; Opus seçili olması uygulama işinin Opus'ta yapılacağı anlamına gelmez. Kod değişikliği, araştırma, uzun log/diff taraması, test yazma/çalıştırma, dokümantasyon ve mekanik Git hazırlığı gerektiren her kapsamlı görevde önce uygun alt ajanı çağır. Alt ajan seçimi yukarıdaki FABRIKATOR risk sınıflandırmasına göre yapılır; basit salt okunur işler Haiku, uygulama Sonnet. Tek satırlık cevap veya tek zorunlu kontrol için yeni ajan açma. Planı kısa tut; Opus'un rutin işi kendi yapması varsayılan değil istisnadır.
+
+- Opus yalnız hedefi, kabul ölçütünü, kritik kararları ve son incelemeyi üstlenir. Kritik karar sonrasında güvenle sınırlandırılabilen uygulamayı yine Sonnet'e ver; kritik yetki, zorunlu kullanıcı onayı, imzalama, yayın ve merge yetkisi devredilmez. Yetkili mekanik hazırlık ile karar verme birbirinden ayrılır.
+- Uygulayıcıya kısa görev paketi ver: kapsam, gerekli dosyalar, kısıtlar, test ve beklenen çıktı. Birbiriyle ilgili adımları tek ajan çağrısında birleştir; sonuç olarak yalnız değişiklik özeti, test kanıtı, açık risk ve gerekli diff bilgisi iste. Opus başarılı kontrolleri sebepsiz tekrar etmez.
+- Uygun alt ajan çağrılabiliyorsa rutin uygulamaya doğrudan Opus ile başlama. Çağrı kullanılamıyor, başarısız oluyor veya model doğrulanamıyorsa kısa gerekçe bildir; sessizce Opus'a geçip işi sürdürme. Kritik işler ve zorunlu kontroller bu tasarruf kuralından etkilenmez.
+- Görev sonunda mümkünse gerçek seçilen model, doğrulanan model, efor, kullanım ve süreyi ayırarak kısa ölçüm kaydet. Benzer görevlerin toplam kullanımını (önbellek dahil) ve kalite/test sonuçlarını karşılaştır. Talep edilen model/eforu doğrulanmış kullanım sayma; API tahminini abonelik kotasıyla karıştırma. Hedef gereksiz Opus kullanımını azaltmaktır, yapay bir yüzde kotası uğruna ek ajan çağırmak değildir.
+
 - Opus ana beyin, mimar ve yöneticidir: mimariyi, ekonomik modeli (sabitler, fiyat eğrileri, değişmezler) ve görev dağılımını belirler; rutin kodlama ve uzun log incelemesiyle token harcamaz.
 - Sonnet (`uygulayici`) mümkün olan bütün uygulama işlerini yapar: kod, arayüz, test, simülasyon, hata düzeltme. Sonuçları kısa ve kanıta dayalı raporlar (değişen dosyalar, komutlar, geçen/kalan sayıları).
 - Paralel ajanlara ayrık dosya kümeleri verilir; ortak dosyanın tek sahibi olur.
