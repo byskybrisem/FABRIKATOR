@@ -2,7 +2,7 @@
 // invariant and save checks. Writes qa/empire-simulation.json and qa/empire-simulation.md.
 //   node scripts/empire-balance.mjs            full run (default plan, worker_threads)
 //   node scripts/empire-balance.mjs --quick    small sample for CI (seconds)
-//   --plan=14:850,60:120,180:20,365:10         runs PER STRATEGY for each horizon (days)
+//   --plan=14:929,60:60,180:10,365:1          runs PER STRATEGY for each horizon (days)
 //   --workers=N                                worker thread count (default min(4, cpus))
 import fs from "node:fs";
 import os from "node:os";
@@ -14,7 +14,7 @@ import { aggregate, renderMarkdown } from "./sim/empire-report.mjs";
 
 const arg = (name) => process.argv.find((a) => a.startsWith("--" + name + "="))?.split("=")[1];
 const quick = process.argv.includes("--quick");
-const FULL_PLAN = "14:850,60:120,180:20,365:10";
+const FULL_PLAN = "14:929,60:60,180:10,365:1";
 const QUICK_PLAN = "14:3,60:2,120:1";
 const planText = arg("plan") ?? (quick ? QUICK_PLAN : FULL_PLAN);
 const plan = Object.fromEntries(planText.split(",").map((p) => p.split(":").map(Number)));

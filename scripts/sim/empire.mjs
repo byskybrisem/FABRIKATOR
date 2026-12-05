@@ -5,9 +5,8 @@
 import assert from "node:assert/strict";
 import { Player } from "./player.mjs";
 import { progressStrategies } from "./strategies.mjs";
-import { REAL_DAY } from "./model.mjs";
-import { lcg } from "./model.mjs";
-import { advance, assets, debt, due, equity, validate, upgradeGame, creditLimit, loanQuote, CAPITAL } from "../../src/workshop.ts";
+import { REAL_DAY, lcg } from "./model.mjs";
+import { advance, assets, debt, due, equity, validate, upgradeGame, creditLimit, loanQuote } from "../../src/workshop.ts";
 import * as E from "../../src/empire/index.ts";
 import { branchIds } from "../../src/production/data.ts";
 
@@ -17,7 +16,6 @@ const STEP_MIN = 90_000;
 const STEP_SPAN = 60_000;
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
 const sum = (xs) => xs.reduce((s, x) => s + x, 0);
-const TL = (v) => Math.round(v * 100);
 
 // ── strategy definitions ──────────────────────────────────────────────────────
 // Every field is a bot setting (what the player wants), never a game constant.
@@ -47,6 +45,7 @@ const S = (o) => ({
   coverPeriods: 48, // fixed-cost periods kept as a cash buffer
   grant: null, // { id, everyDays }
   premium: false,
+  sink: 0, // 1: with idle cash buys any remaining applicable investment (cheapest first)
   free: false, // claims the free daily rewards
   ...o,
 });
@@ -59,9 +58,9 @@ export const EMPIRE_STRATEGIES = {
   enerji: S({ energy: 2, research: 2 }),
   borclu: S({ borrow: 2, maxPayback: 1000, coverPeriods: 12 }),
   "satin-alan": S({ stake: 1, takeover: 2, sweep: 1, holding: 1, maxPayback: 500 }),
-  holding: S({ takeover: 2, holding: 1, merge: 1, sweep: 1, restruct: 1, stake: 1, mega: 1, markets: 2, prestige: 1 }),
+  holding: S({ sink: 1, takeover: 2, holding: 1, merge: 1, sweep: 1, restruct: 1, stake: 1, mega: 1, markets: 2, prestige: 1 }),
   "yuksek-sermaye": S({
-    mega: 1, prestige: 1, intl: 1, markets: 2, takeover: 2, holding: 1, merge: 1, sweep: 1, energy: 2, fleet: 1, hub: 1, research: 2, certs: 2,
+    sink: 1, mega: 1, prestige: 1, intl: 1, markets: 2, takeover: 2, holding: 1, merge: 1, sweep: 1, energy: 2, fleet: 1, hub: 1, research: 2, certs: 2,
     maxPayback: 4000, contracts: 0.8, premium: true, grant: { id: "iap:cash_10000k", everyDays: 1 }, coverPeriods: 96,
   }),
 };
@@ -107,7 +106,8 @@ const liquid = (g) => g.cash + g.bank;
 export class EmpireBot extends Player {
   constructor(seed, stratName, days) {
     const strat = EMPIRE_STRATEGIES[stratName];
-    const base = progressStrategies[seed % 2 === 0 ? "expansion" : "integrated"];
+    // Base production plan alternates in blocks of 10 seeds so it is independent of the strategy (strategy = seed offset mod 10).
+    const base = progressStrategies[Math.floor(seed / 10) % 2 === 0 ? "expansion" : "integrated"];
     super(seed, base, { days, stepMin: STEP_MIN, stepSpan: STEP_SPAN });
     this.strat = strat;
     this.stratName = stratName;
@@ -179,10 +179,14 @@ export class EmpireBot extends Player {
       this.corpSession = this.si;
       this.round();
     }
-    if (this.closing && this.closeSession !== this.si) {
-      this.closeSession = this.si;
-      this.round();
+    // The last decision of a session lies within STEP_MIN + STEP_SPAN of its end, so this window always catches one.
+    if (this.t + STEP_MIN + STEP_SPAN >= cur[1]) {
+      if (this.closeSession !== this.si) {
+        this.closeSession = this.si;
+        this.round();
+      }
       this.eqPrev = equity(this.g);
+      this.plPrev = { ...this.g.corp.pl };
     }
   }
   sessionStart() {
@@ -190,7 +194,13 @@ export class EmpireBot extends Player {
     this.settle();
     if (this.eqPrev !== null && this.g.corp.on) {
       const eq = equity(this.g);
-      this.stat.drops.push((this.eqPrev - eq) / Math.max(1, this.eqPrev));
+      const drop = (this.eqPrev - eq) / Math.max(1, this.eqPrev);
+      this.stat.drops.push(drop);
+      if (drop > 0.08 && this.dbg) {
+        const pl = this.g.corp.pl;
+        const diff = Object.fromEntries(Object.keys(pl).map((k) => [k, pl[k] - (this.plPrev?.[k] ?? 0)]).filter(([, v]) => v !== 0));
+        this.dbg.push({ day: Math.floor((this.t - this.born) / REAL_DAY), drop, eqPrev: this.eqPrev, eq, diff });
+      }
     }
     const day = Math.floor((this.t - this.born) / REAL_DAY);
     if (day !== this.lastGrantDay) {
@@ -239,6 +249,17 @@ export class EmpireBot extends Player {
 
   // ── scoring: lower = better (expected payback in periods); null = do not buy ─────
   score(o, x) {
+    const sc = this.scoreBase(o, x);
+    if (sc !== null || !this.strat.sink) return sc;
+    // Idle-cash sink: lowest priority, only with plenty of cash left after the purchase.
+    const [kind] = o.id.split(":");
+    if (kind === "lease" || kind === "stake") return null;
+    if (liquid(x.g) < 3 * o.cost + x.reserve) return null;
+    if (kind === "parcel" && x.c.parcels.filter((p) => p.use === "" && p.own === "buy").length >= 2) return null;
+    if (kind === "build" && o.cost > liquid(x.g) / 6) return null;
+    return 6000 + o.cost / 1e13;
+  }
+  scoreBase(o, x) {
     const s = this.strat;
     const { c, rev, gaps } = x;
     const id = o.id;
@@ -588,7 +609,7 @@ export class EmpireBot extends Player {
 
   investRound() {
     const s = this.strat;
-    for (let k = 0; k < 16; k++) {
+    for (let k = 0; k < (s.sink ? 40 : 16); k++) {
       const x = this.context();
       const { g, c } = x;
       const reserve = x.reserve;
@@ -684,7 +705,7 @@ export class EmpireBot extends Player {
     }
     this.timeline.push({ d, eq, liq: cs.liquid, fixed: cs.fixedPerPeriod, tight });
     if (this.exhaustDay === null && d >= 5) {
-      const open = E.investmentOptions(g).filter((o) => o.block === "" || o.block === "Nakit yetersiz.");
+      const open = E.investmentOptions(g).filter((o) => !o.id.startsWith("lease:") && (o.block === "" || o.block === "Nakit yetersiz."));
       if (!open.length) this.exhaustDay = d;
     }
   }
@@ -762,7 +783,7 @@ function finish(bot, rec) {
   rec.merged = c.rivals.filter((r) => r.status === "birlesti").length;
   // Option exhaustion.
   const opts = E.investmentOptions(g);
-  const ok = opts.filter((o) => o.block === "");
+  const ok = opts.filter((o) => o.block === "" && !o.id.startsWith("lease:"));
   const cashGated = opts.filter((o) => o.block === "Nakit yetersiz.");
   const locked = opts.filter((o) => o.block && o.block !== "Nakit yetersiz.");
   const lockedByTier = locked.filter((o) => /kademe/.test(o.block));
@@ -804,7 +825,6 @@ export function hourlyTail(bot, hours) {
   const by = {};
   let maxDrop = 0;
   let prevEq = equity(g);
-  let prevRev = E.corpProfit ? 0 : 0;
   const rev = (gg) => gg.corp.pl.rev + gg.corp.pl.con + gg.corp.pl.exp;
   let prevR = rev(g);
   for (let h = 0; h < hours; h++) {

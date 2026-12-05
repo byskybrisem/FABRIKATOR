@@ -65,6 +65,7 @@ export function aggregate(records, meta) {
         opts: Object.fromEntries(["applicable", "applicableCost", "cashGated", "cashGatedCost", "locked", "lockedCost", "lockedByTier", "finiteLeftCost"].map((k) => [k, stat(rs.map((r) => r.opts[k]))])),
         contracts: Object.fromEntries(["accepted", "counterOk", "counterLost", "tenderWon", "tenderLost"].map((k) => [k, rs.reduce((s, r) => s + r.contracts[k], 0)])),
         gaps: topGaps(rs),
+        ms: stat(rs.map((r) => r.ms)),
       };
     }
   }
@@ -136,8 +137,8 @@ export function aggregate(records, meta) {
 const avgEq = (rs) => rs.reduce((s, r) => s + r.equity, 0) / Math.max(1, rs.length);
 function topGaps(rs) {
   const c = {};
-  for (const r of rs) for (const k of Object.keys(r.gaps ?? {})) c[k] = (c[k] ?? 0) + 1;
-  return Object.fromEntries(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4));
+  for (const r of rs) for (const [k, v] of Object.entries(r.gaps ?? {})) (c[k] ??= []).push(v);
+  return Object.fromEntries(Object.entries(c).sort((a, b) => b[1].length - a[1].length).slice(0, 4).map(([k, v]) => [k, { runs: v.length, haveMed: stat(v.map((x) => x[0])).med, need: v[0][1] }]));
 }
 
 const mn = (k) => (k === null ? "-" : fmt(k / 1e8));
