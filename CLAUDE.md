@@ -29,10 +29,15 @@
 - Gereksiz yere çağırma: kütüphaneye dayanmayan oyun mantığı, ekonomi hesapları, yeniden düzenleme veya genel programlama soruları için kullanma. Bir soru için en fazla üç Context7 çağrısı yap.
 - Sorgulara gizli bilgi, kişisel veri veya oyuncu kaydı koyma.
 
-## Opus + Sonnet iş akışı
+## Opus + Sonnet iş akışı (kalıcı)
 
-- Ana oturum Opus 5.5 (High) iken plan, mimari ve kritik kararlar ana oturumda kalır.
-- Kapsamı net ve birkaç dosyalık uygulama işlerini, test yazmayı ve log incelemeyi `uygulayici` alt ajanına (`.claude/agents/uygulayici.md`, Sonnet) devret. Görevde dosyaları, beklenen davranışı ve çalıştırılacak testleri açıkça belirt.
-- Alt ajan yalnız değişiklik özetini ve test sonuçlarını döner; commit/push yapmaz. Ana oturum `git diff` ile farkı topluca inceler, son kararı verir ve commit eder.
-- Tek satırlık işler için alt ajan açma; doğrudan yap.
-- Kayıt (save) şeması, satın alma ve yayın/build kararları her zaman ana oturumda kalır; alt ajana devredilmez.
+Opus ana yönetici ve mimardır; Sonnet (`uygulayici` alt ajanı, `.claude/agents/uygulayici.md`) uygulayıcıdır. Bu düzen kullanıcıdan rutin onay istenmeden uygulanır.
+
+- **Opus:** görevi analiz eder, mimariyi belirler, işi kapsamı net parçalara bölüp `uygulayici`'ya dağıtır. Görevde dosyaları, beklenen davranışı, kabul ölçütünü ve çalıştırılacak testleri açıkça yazar. Ayrık dosya kümeleri paralel ajanlara verilebilir.
+- **Sonnet:** mümkün olan bütün kod geliştirmelerini, arayüzleri, testleri, simülasyon/denge betiklerini ve hata düzeltmelerini yapar; ilgili testleri çalıştırır; kısa değişiklik özeti + test kanıtı (komut, geçen/kalan sayısı) döner. Commit/push yapmaz.
+- **İnceleme döngüsü:** Opus bütünleşik farkı (`git diff`) ve kritik sistemleri inceler, sorunları belirler, düzeltmeyi yine Sonnet'e verir; Sonnet düzeltip testleri tekrar çalıştırır. Döngü temiz olana kadar sürer.
+- **Son kalite kontrolü ve entegrasyon** Opus'tadır: son test/tsc doğrulaması, commit, push, PR ve CI olaylarını izleme.
+- **Opus'ta kalan sorumluluklar (devredilmez):** kayıt (save) şeması ve göçü, kritik ekonomi kararları, satın alma, güvenlik, yayın/build/sürüm kararları. Sonnet bunlara dokunmaz, ihtiyaç görürse raporlar.
+- **Opus doğrudan uygulama yapmaz,** yalnız gerçekten gerektiğinde yapar: tek satırlık işler, yukarıdaki devredilmez alanlar, alt ajanın çözemediği kritik düzeltmeler. Rutin dosya okuma, rutin test koşturma ve gereksiz kod yazımı Sonnet'e bırakılır.
+- **Bağlam ekonomisi:** Graphify (kod keşfi), Napkin (`.claude/napkin.md` runbook'u, oturum başında okunur ve derslerle güncellenir), Caveman (kısa ara iletişim; kod, commit ve kullanıcı teslim metni normal dilde), RTK (kuruluysa; komut çıktısı sıkıştırma) ve uygun diğer skill'ler kullanılır. Gereksiz alt ajan açılmaz; aynı bağlamı tekrar türetecek iş için açık ajana `SendMessage` ile devam edilir.
+- **Devir:** önemli ilerlemelerde `handoff.md` güncellenir (bkz. yukarıdaki devir kuralları).

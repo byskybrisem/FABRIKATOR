@@ -35,6 +35,7 @@ Süren / kalan: yok (aşama tamamlandı).
 - Kayıt şeması: yeni tablo yok; `factory_save` JSON'una `net` alanı. Eski kayıt `upgradeGame` ile boş ağla açılır.
 
 ## Kullanılan ajan ve araçlar
+- Kalıcı düzen: CLAUDE.md "Opus + Sonnet iş akışı (kalıcı)" — Opus planlar/inceler/entegre eder, Sonnet `uygulayici` kod/arayüz/test/simülasyon/düzeltme yapar (2026-12-05, dal `claude/opus-sonnet-workflow-j6fys2`).
 - Opus (ana oturum): mimari, katalog/ekonomi, motor, kayıt göçü, inceleme, commit.
 - Sonnet `uygulayici`: arayüz, motor testleri, denge betiği, görseller (paralel, ayrık dosya kümeleri).
 - Graphify (indeks kontrolü), napkin, Context7 gerektiğinde.
