@@ -1,13 +1,16 @@
 // Tedarik ve depo: ham madde alımı (ürün partisine göre), stoklar ve mamul deposu.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { Chip, Empty, GameButton, Note, Panel, Pill, ProductArt, Txt } from "../src/design/components";
+import { Chip, Empty, GameButton, Meter, Note, Panel, Pill, ProductArt, Txt } from "../src/design/components";
 import { count, money, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
+import { depotCapacity, depotUsed, netOf } from "../src/production/engine";
+import { stockRows } from "../src/screens/network";
+import { t } from "../src/i18n";
 import { available, catalog, lotsOf, materials, products, unlocked, SALVAGE_PERCENT, type MaterialId, type ProductId } from "../src/workshop";
 
 const QTY = [1, 2, 5];
@@ -117,7 +120,34 @@ export default function Stock() {
           onPress={() => execute("salvage", { product: "chair" })}
         />
       </Panel>
+      <NetDepot />
     </Screen>
+  );
+}
+
+function NetDepot() {
+  const { g } = useAtolye();
+  const n = netOf(g);
+  const used = depotUsed(n),
+    cap = depotCapacity(n);
+  const rows = stockRows(g);
+  return (
+    <Panel testID="net-depot" overline={t.net.depo.overline} title={t.net.depo.title} icon="warehouse">
+      <Meter value={used / cap} tone={used / cap > 0.9 ? "bad" : "good"} label={t.net.supply.depotUse} />
+      <Txt variant="small" color={color.muted}>{t.net.supply.depotText(count(used), count(cap))}</Txt>
+      {rows.slice(0, 6).map((r) => (
+        <View key={r.id} style={styles.good} accessible accessibilityLabel={t.net.supply.stockLabel(r.name, r.qty, r.reserved, r.quality, moneyShort(r.value))}>
+          <ProductArt id={r.id} size={36} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="bodyStrong" numberOfLines={1}>{r.name}</Txt>
+            <Txt variant="small" color={color.muted}>{t.net.supply.stockSub(r.reserved, r.quality)}</Txt>
+          </View>
+          <Txt variant="h3" style={{ fontVariant: ["tabular-nums"] }}>{count(r.qty)}</Txt>
+        </View>
+      ))}
+      {!rows.length ? <Empty icon="crate" title={t.net.supply.stockEmpty} text={t.net.supply.stockEmptyText} /> : null}
+      <GameButton testID="open-net-supply" variant="secondary" size="md" label={t.net.depo.all} icon="truck" onPress={() => router.navigate("/tedarik" as never)} />
+    </Panel>
   );
 }
 

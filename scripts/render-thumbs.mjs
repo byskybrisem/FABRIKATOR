@@ -1,9 +1,11 @@
 // Ürün/ham madde küçük görsellerini oyundaki 3B prefablardan üretir.
-// Kullanım: npm run build:scene && node scripts/render-thumbs.mjs
+// Kullanım: npm run build:scene && node scripts/render-thumbs.mjs [filtre...]
+// Filtre (isteğe bağlı): ad veya "net" (ağ ürünleri) ya da "legacy" (ilk 19 görsel); verilmezse
+// yalnız ağ ürünleri üretilir (mevcut 19 görsel yeniden üretilmez). Kimlik alt dizesi de olur.
 // Playwright (Chromium) gerekir; CHROME_PATH veya PLAYWRIGHT modülü ortamdan gelir.
 import { Buffer } from "node:buffer";
 import { createServer } from "node:http";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,11 +32,29 @@ const page = await browser.newPage({ viewport: { width: 768, height: 768 } });
 page.on("pageerror", (e) => console.error(e.message));
 await page.goto(`http://localhost:${port}/scene-harness/thumbs.html`);
 await page.waitForFunction(() => "renderThumb" in window);
-const names = await page.evaluate(() => window.thumbNames);
-for (const name of names) {
-  const url = await page.evaluate((n) => window.renderThumb(n), name);
-  await writeFile(join(root, "assets/products", name + ".png"), Buffer.from(url.split(",")[1], "base64"));
-  console.log("assets/products/" + name + ".png");
+const legacy = await page.evaluate(() => window.thumbNames);
+const net = await page.evaluate(() => window.netThumbNames);
+const filters = process.argv.slice(2);
+const wantLegacy = filters.includes("legacy");
+const wantNet = !filters.length || filters.includes("net") || filters.some((f) => f !== "legacy" && f !== "net");
+const sub = filters.filter((f) => f !== "legacy" && f !== "net");
+const pick = (list) => (sub.length ? list.filter((n) => sub.some((f) => n.includes(f))) : list);
+await mkdir(join(root, "assets/products/net"), { recursive: true });
+const jobs = [
+  ...(wantLegacy ? pick(legacy).map((n) => ["assets/products/" + n + ".png", n]) : []),
+  ...(wantNet ? pick(net).map((n) => ["assets/products/net/" + n + ".png", n]) : []),
+];
+for (const [file, name] of jobs) {
+  // Ağ görselleri dosya başına ≤ 25 KB hedefler: büyük çıkarsa daha küçük boyutla yeniden çizilir.
+  const limit = file.includes("/net/") ? 25_000 : Infinity;
+  let bytes;
+  for (const size of [176, 160, 144, 128]) {
+    const url = await page.evaluate(([n, sz]) => window.renderThumb(n, sz), [name, size]);
+    bytes = Buffer.from(url.split(",")[1], "base64");
+    if (bytes.length <= limit) break;
+  }
+  await writeFile(join(root, file), bytes);
+  console.log(file, bytes.length);
 }
 await browser.close();
 server.close();

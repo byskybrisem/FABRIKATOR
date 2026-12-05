@@ -20,10 +20,12 @@ import {
 } from "three";
 import { AssetManager } from "../src/engine/assets.ts";
 import { prefabGeometry } from "../src/engine/prefabs.ts";
+import { items } from "../src/production/catalog.ts";
 import { woodMaterial } from "../src/engine/renderers.ts";
 
 const SIZE = 768;
-const OUT = 288;
+/** Çıktı boyutu (px): ağ ürünleri 176 px, dosya başına ≤ 25 KB hedefi. */
+const OUT = 176;
 const canvas = document.getElementById("scene") as HTMLCanvasElement;
 canvas.width = canvas.height = SIZE;
 const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
@@ -61,7 +63,31 @@ const LAYOUT: Record<string, { id: string; at: [number, number, number]; rotY?: 
   ),
 };
 
-export function render(name: string) {
+type Slot = { id: string; at: [number, number, number]; rotY?: number };
+/** Ağ ürünü kompozisyonu: büyük parça tek, küçükler 2–4 kopya (kimlikten sabit yerleşim). */
+function netLayout(id: string): Slot[] {
+  const geo = prefabGeometry(assets, id);
+  geo.computeBoundingBox();
+  const size = geo.boundingBox!.getSize(new Vector3());
+  const span = Math.max(size.x, size.z);
+  const big = span > 0.9 || size.y > 0.9;
+  if (big) return [{ id, at: [0, 0, 0], rotY: 0.4 }];
+  const n = span > 0.55 ? 2 : span > 0.35 ? 3 : 4;
+  const gap = span * 1.1 + 0.04;
+  const spots: [number, number, number][] = [
+    [0, 0, 0],
+    [gap * 0.9, 0, -gap * 0.55],
+    [-gap * 0.55, 0, gap * 0.9],
+    [gap * 0.35, size.y * 0.9, gap * 0.1],
+  ];
+  return spots.slice(0, n).map((at, i) => ({ id, at, rotY: 0.35 + i * 0.5 }));
+}
+// Ağ ürünleri ve ham maddeleri: katalogdan otomatik (dosya assets/products/net/<id>.png).
+const NET_IDS = Object.values(items)
+  .filter((it) => it.store === "net")
+  .map((it) => it.id);
+
+export function render(name: string, outSize = OUT) {
   const scene = new Scene();
   scene.add(new HemisphereLight(new Color("#e8f0ff"), new Color("#3a3026"), 1.1));
   scene.add(new AmbientLight(new Color("#ffffff"), 0.25));
@@ -77,7 +103,7 @@ export function render(name: string) {
   rim.position.set(-3, 2, -3);
   scene.add(rim);
   const group = new Group();
-  for (const item of LAYOUT[name]) {
+  for (const item of LAYOUT[name] ?? netLayout(name)) {
     const m = new Mesh(prefabGeometry(assets, item.id), woodMaterial(assets));
     m.position.set(...item.at);
     m.rotation.y = item.rotY ?? 0;
@@ -105,12 +131,13 @@ export function render(name: string) {
   renderer.render(scene, cam);
   // Yüksek çözünürlükte çizilip yumuşatılarak küçültülür (kenar yumuşatma + küçük dosya).
   const out = document.createElement("canvas");
-  out.width = out.height = OUT;
+  out.width = out.height = outSize;
   const ctx = out.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(canvas, 0, 0, OUT, OUT);
+  ctx.drawImage(canvas, 0, 0, outSize, outSize);
   return out.toDataURL("image/png");
 }
 
 (window as unknown as { renderThumb: typeof render; thumbNames: string[] }).renderThumb = render;
 (window as unknown as { thumbNames: string[] }).thumbNames = Object.keys(LAYOUT);
+(window as unknown as { netThumbNames: string[] }).netThumbNames = NET_IDS;

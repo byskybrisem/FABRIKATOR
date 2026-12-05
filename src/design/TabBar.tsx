@@ -23,6 +23,10 @@ export const TABS: { name: string; label: string; icon: IconName }[] = [
 export const PARENT: Record<string, string> = {
   urun: "uretim",
   depo: "uretim",
+  katalog: "uretim",
+  kalem: "uretim",
+  hatlar: "uretim",
+  tedarik: "uretim",
   piyasa: "sirket",
   siparisler: "sirket",
   finans: "sirket",

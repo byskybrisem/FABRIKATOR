@@ -5,13 +5,15 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { Meter, Note, Panel, Pill, ProductArt, Txt } from "../src/design/components";
+import { GameButton, Meter, Note, Panel, Pill, ProductArt, Stat, StatGrid, Txt } from "../src/design/components";
 import { Icon } from "../src/design/icons";
 import { clock, duration, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { plan, recommend, ROUTES } from "../src/game/advisor";
 import { progress, snapshot } from "../src/game/factoryState";
 import { catalog, products, type ProductId } from "../src/workshop";
+import { recipeIds } from "../src/production/catalog";
+import { activeJob, netOf } from "../src/production/engine";
 import { t } from "../src/i18n";
 import { LockSheet, Need, STATUS_TONE } from "../src/screens/production";
 
@@ -20,8 +22,22 @@ export default function Production() {
   const [why, setWhy] = useState<ProductId | null>(null);
   const rec = recommend(g, now);
   const snap = snapshot(g);
+  const lines = netOf(g).lines;
+  const running = lines.filter((l) => activeJob(l, now)).length;
+  const queued = lines.reduce((sum, l) => sum + l.jobs.length, 0);
   return (
     <Screen title={t.tabs.production} overline={t.advisor.facility} testID="screen-production">
+      <Panel testID="network-panel" overline={t.net.hub.overline} title={t.net.hub.title} icon="factory">
+        <StatGrid>
+          <Stat label={t.net.hub.activeLines} value={running + "/" + lines.length} />
+          <Stat label={t.net.hub.queue} value={String(queued)} />
+        </StatGrid>
+        <GameButton testID="open-catalog" size="md" label={t.net.hub.catalog(recipeIds.length)} icon="production" onPress={() => router.navigate("/katalog" as never)} />
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <GameButton testID="open-lines" variant="secondary" size="sm" label={t.net.hub.lines} icon="machine" style={{ flex: 1 }} onPress={() => router.navigate("/hatlar" as never)} />
+          <GameButton testID="open-network-supply" variant="secondary" size="sm" label={t.net.hub.supply} icon="truck" style={{ flex: 1 }} onPress={() => router.navigate("/tedarik" as never)} />
+        </View>
+      </Panel>
       {g.job ? (
         <Panel kind="accent" overline="Hatta" title={g.job + " " + catalog[g.jobProduct || "chair"].short} right={<Txt variant="h3" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(g.ready - now)}</Txt>}>
           <Meter value={progress(snap, now)} tone="good" active label="Üretim ilerlemesi" />

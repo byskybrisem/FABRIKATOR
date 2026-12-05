@@ -27,6 +27,7 @@ import { usePrefs } from "../prefs";
 import { hapticFor, playSound, type SoundName } from "../feedback/cues";
 import { EMBLEM_COLORS, type Emblem as EmblemName } from "../prefsModel";
 import { t } from "../i18n";
+import { NET_ART } from "./productArt";
 
 // ---------- Yazı ----------
 
@@ -839,7 +840,20 @@ export const PRODUCT_ART: Record<string, ImageSourcePropType> = {
   "electronics:material": require("../../assets/products/electronics-material.png"),
   "automotive:product": require("../../assets/products/automotive-product.png"),
   "automotive:material": require("../../assets/products/automotive-material.png"),
+  // Üretim ağı ürünleri ve ham maddeleri (otomatik kayıt: scripts/gen-product-art.mjs).
+  ...NET_ART,
 };
+// Eski sanayi ürün kimlikleri (LEGACY_PLANT_ITEMS) sektör ürün görselini kullanır.
+for (const [alias, id] of Object.entries({
+  "kumas-topu": "textile:product",
+  kasa: "plastics:product",
+  "un-cuvali": "food:product",
+  "baglanti-plakasi": "metal:product",
+  "yapi-blogu": "building:product",
+  "kontrol-karti": "electronics:product",
+  "mil-yatagi": "automotive:product",
+}))
+  PRODUCT_ART[alias] = PRODUCT_ART[id];
 
 /** 3B modelden üretilmiş ürün/ham madde görseli; altlıklı, kilitliyse karartılmış. */
 export function ProductArt({ id, size = 72, locked = false, plate = true }: { id: string; size?: number; locked?: boolean; plate?: boolean }) {

@@ -11,3 +11,7 @@ Uygulama ikonu ve açılış görseli main dalında kabul edilen mağaza varlık
 - 3B modeller (`assets/3d/`, `src/engine/models/data/`): `scripts/blender/` altındaki özgün Blender Python betikleriyle bu depoda üretildi. Harici model, doku, tarama veya marka kullanılmadı. Kayıt: `assets/3d/manifest.json`.
 - Sanayi ürün/ham madde görselleri (`assets/products/<sektör>-*.png`): oyundaki prosedürel prefablardan `scripts/render-thumbs.mjs` ile çizildi.
 - Sesler: yukarıdaki "Ses" bölümüne bakın.
+
+## Üretim ağı ürün görselleri
+
+`assets/products/net/<kimlik>.png` (150 ağ ürünü ve ham maddesi): oyunun kendi prosedürel prefablarından (`src/engine/prefabs.ts`, katalog ailesi ve renginden türetilir) `scene-harness/thumbs.ts` + `scripts/render-thumbs.mjs` ile çizildi; kayıt `scripts/gen-product-art.mjs` ile `src/design/productArt.ts` olarak üretilir. Harici görsel, doku, stok malzeme veya marka kullanılmadı.

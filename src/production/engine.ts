@@ -5,7 +5,7 @@
 // ödenmiş varlıktır. Hat, geliştirme ve depo bedeli makine yatırımıdır. Böylece
 // varlıklar − borçlar = özkaynak eşitliği her adımda korunur (workshop.ts validate).
 import type { Game } from "../workshop.ts";
-import { sectors, type Plant, type Sector } from "../industry.ts";
+import type { Plant, Sector } from "../industry.ts";
 import { items, machines, machineIds, branchIds, branchNames, type Branch, type Item, type Recipe } from "./catalog.ts";
 
 export const MODULES = ["speed", "size", "power", "yield", "quality", "care"] as const;
@@ -38,7 +38,7 @@ export const DEPOT_CAPACITY = [2000, 4000, 7000, 11000, 16000, 24000];
 export const DEPOT_PRICE = [0, 4_000_000, 12_000_000, 30_000_000, 70_000_000, 150_000_000];
 /** Tedarikçiden gelen ve eski depolardan çekilen malın varsayılan kalitesi. */
 export const BASE_QUALITY = 70;
-const TAX_PERCENT = 5;
+export const TAX_PERCENT = 5;
 /** Toptancı günlük fiyat ve talep döngüsü (yüzde). */
 const PRICE_CYCLE = [100, 105, 96, 110, 99];
 const DEMAND_CYCLE = [80, 120, 100, 140, 90];
