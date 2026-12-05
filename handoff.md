@@ -17,11 +17,17 @@ Tamamlanan:
 - [x] 3B: `src/engine/world/empire.ts`, `snapshot.empire = empireView(g)`. Görsel: `qa/scene/empire-high-*.png` (gitignore'lu, yerel).
 - [x] Arayüz 1: kurumsal, tesisler, arazi, lojistik, enerji, ekonomi (`src/screens/empireOps.ts`, `src/design/charts.tsx`, `src/i18n/corpOps.ts`).
 - [x] Göç testleri `tests/migration-corp.test.mjs` (v1.2 + v1.1.0 gerçek kayıtlar).
-Süren:
-- [ ] Sonnet: arayüz 2 (yatirim, ticaret, rakipler, holding, megaprojeler, raporlar, gelisim) + olay/ses + danışman + Maestro.
-- [ ] Sonnet: 10.000 koşu simülasyonu (`scripts/empire-balance.mjs`, `qa/empire-simulation.json`) → Opus denge kararı → Sonnet düzeltme.
-Kalan: inceleme, belgeler (PROJECT_STATE, QA_REPORT, EMPIRE.md denge eki), PR/CI/merge.
-Testler (son): `npm test` 450/450, tsc temiz.
+- [x] Arayüz 2 (commit eee2fc5): yatirim, ticaret, rakipler, holding, megaprojeler, raporlar, gelisim + olay/ses/bildirim + danışman `corpStep` + Maestro akışı (`scripts/ios-scene/fabrikam.yaml`, çalıştırılmadı).
+Yarım kalan (limit nedeniyle durduruldu):
+- [ ] Sonnet simülasyon ajanı tamamlanmadan durdu. Dosyalar ara commit'lerde: `scripts/empire-balance.mjs`, `scripts/sim/empire*.mjs`, `tests/empire-balance.test.mjs` (son koşu 3/3 geçti), `qa/empire-simulation.{json,md}` (ara rapor, kesin değil).
+Sonraki adım (sırayla):
+1. `npm run test:empire-balance` ile simülasyonu tamamla/yeniden koştur; `qa/empire-simulation.md`'yi oku (10 strateji, açık arama).
+2. Opus denge kararı (`src/empire/data.ts` sabitleri) → Sonnet düzeltme → yeniden koşu.
+3. `npm test`, `npx tsc --noEmit`, `npx eslint app src tests`.
+4. Belgeler: PROJECT_STATE.md, QA_REPORT.md, docs/EMPIRE.md denge eki, napkin dersleri.
+5. PR (şablonu izle), CI'ı PR olaylarıyla bekle, kritik sorun yoksa main'e merge. Son rapor "ADVANCED ECONOMY & CORPORATE EMPIRE COMPLETE" ile biter.
+Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel (komut sonucu kayda yazılmıyor); ekranlar cihazda/simülatörde doğrulanmadı.
+Testler (son tam koşu, eee2fc5): `npm test` 474/474, tsc temiz, eslint 0 hata (3 eski uyarı).
 
 ## Önceki görev özeti (üretim ağı, main'de)
 - Üretim ağı: `src/production/*`, 8 kol, 128 tarif, denge `qa/economy-simulation.json`, ayrıntı `docs/PRODUCTION.md`.
@@ -52,4 +58,4 @@ Testler (son): `npm test` 450/450, tsc temiz.
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Gelişmiş üretim sistemi main'de. Sonraki adaylar: geç oyun para yutağı (180. gün atıl nakit ~210–250 mn TL), otomasyon kuralları (`planJob`/`bestLine` üstüne "stok X altına düşünce kuyruğa al"), fiziksel iPhone'da yeni ekranların akıcılık/bellek ölçümü.
+Kurumsal imparatorluk görevi ~%80: yukarıdaki "Sonraki adım" listesinin 1. maddesinden devam et.

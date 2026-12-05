@@ -795,6 +795,8 @@ function finish(bot, rec) {
     finiteLeftCost: sum(opts.filter((o) => /^(mega|prestige|market|cert|holding|research|energy)/.test(o.id) && (o.block === "" || o.block === "Nakit yetersiz." || /kademe/.test(o.block))).map((o) => o.cost)),
   };
   rec.exhaustDay = bot.exhaustDay;
+  const ex = bot.exhaustDay === null ? null : bot.timeline.find((q) => q.d === bot.exhaustDay);
+  rec.afterExhaust = ex ? { day: ex.d, liqAt: ex.liq, liqEnd: liquid(g), eqAt: ex.eq, eqEnd: eq, daysAfter: bot.days - ex.d } : null;
   rec.gaps = Object.fromEntries(E.tierGaps(g, Math.min(7, rec.tier + 1)).map((q) => [q.key, [q.have, q.need]]));
   // Cash bottlenecks and crises.
   rec.tightRatio = bot.corpDays ? bot.tight / bot.corpDays : 0;

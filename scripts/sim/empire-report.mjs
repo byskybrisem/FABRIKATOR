@@ -61,7 +61,12 @@ export function aggregate(records, meta) {
           rescues: rs.reduce((s, r) => s + r.rescues, 0),
           restructures: rs.reduce((s, r) => s + r.restructures, 0),
         },
-        exhaust: { reached: exhaust.filter((x) => x !== null).length, day: stat(exhaust) },
+        exhaust: {
+          reached: exhaust.filter((x) => x !== null).length, day: stat(exhaust),
+          liquidGrowth: stat(rs.map((r) => (r.afterExhaust && r.afterExhaust.liqAt > 0 ? r4(r.afterExhaust.liqEnd / r.afterExhaust.liqAt) : null))),
+          equityGrowth: stat(rs.map((r) => (r.afterExhaust ? r4(r.afterExhaust.eqEnd / Math.max(1, r.afterExhaust.eqAt)) : null))),
+          daysAfter: stat(rs.map((r) => r.afterExhaust?.daysAfter ?? null)),
+        },
         opts: Object.fromEntries(["applicable", "applicableCost", "cashGated", "cashGatedCost", "locked", "lockedCost", "lockedByTier", "finiteLeftCost"].map((k) => [k, stat(rs.map((r) => r.opts[k]))])),
         contracts: Object.fromEntries(["accepted", "counterOk", "counterLost", "tenderWon", "tenderLost"].map((k) => [k, rs.reduce((s, r) => s + r.contracts[k], 0)])),
         gaps: topGaps(rs),
@@ -174,11 +179,11 @@ export function renderMarkdown(r) {
   }
   const long = r.horizons.filter((d) => d >= 180);
   for (const d of long) {
-    L.push("", `## Harcama seçenekleri tükenmesi, ufuk ${d} gün`, "", "| strateji | tükenen koşu | tükenme günü (med) | uygulanabilir (adet) | uygulanabilir bedel med | kademe kilidi | kalan sonlu yatırım bedeli med |", "|---|---|---|---|---|---|---|");
+    L.push("", `## Harcama seçenekleri tükenmesi, ufuk ${d} gün`, "", "| strateji | tükenen koşu | tükenme günü (med) | uygulanabilir (adet) | uygulanabilir bedel med | kademe kilidi | kalan sonlu yatırım bedeli med | tükenme sonrası kasa x / özkaynak x (med) |", "|---|---|---|---|---|---|---|---|");
     for (const s of r.strategies) {
       const t = r.table[s][d];
       if (!t) continue;
-      L.push(`| ${s} | ${t.exhaust.reached}/${t.runs} | ${t.exhaust.day.med ?? "-"} | ${t.opts.applicable.med} | ${mn(t.opts.applicableCost.med)} | ${t.opts.lockedByTier.med} | ${mn(t.opts.finiteLeftCost.med)} |`);
+      L.push(`| ${s} | ${t.exhaust.reached}/${t.runs} | ${t.exhaust.day.med ?? "-"} | ${t.opts.applicable.med} | ${mn(t.opts.applicableCost.med)} | ${t.opts.lockedByTier.med} | ${mn(t.opts.finiteLeftCost.med)} | ${t.exhaust.reached ? `${t.exhaust.liquidGrowth.med}x / ${t.exhaust.equityGrowth.med}x (${t.exhaust.daysAfter.med} gün)` : "-"} |`);
     }
   }
   L.push("", "## Kriz ve kurtarma", "", "| strateji | ufuk | krizli koşu | dönem | toparlanan | kaybeden | açık | kilitlenme | kredi | kurtarma | yapılandırma |", "|---|---|---|---|---|---|---|---|---|---|---|");
