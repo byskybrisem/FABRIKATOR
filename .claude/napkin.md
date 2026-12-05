@@ -74,3 +74,5 @@
    Do instead: finish, PR, verify CI, merge own work; never start next phase unasked; no force push.
 4. **[2026-12-01] Concurrent Codex work on `feat/production-tycoon` (PR #11)**
    Do instead: don't merge or overwrite it; keep own changes additive and on own branch.
+
+- Kurumsal denge: doğrusal "zamanla değer artışı" olan pasif varlık (arsa) risksiz al-tut-sat döngüsü yaratır; getiri/dönem üretim yatırımının geç oyun getirisinin altında kalmalı. `empire-balance.mjs --plan=...` tam raporun üstüne yazar: önce `qa/empire-simulation.*` yedeklenmeli (`--quick` yazmaz).

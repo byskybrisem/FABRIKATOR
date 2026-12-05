@@ -10,6 +10,8 @@ import {
   REP_PER_LEVEL,
 } from "../src/game/events.ts";
 import { snapshot, progress, WEAR_LIMIT } from "../src/game/factoryState.ts";
+import { macro } from "../src/empire/macro.ts";
+import { corpSeed } from "../src/empire/state.ts";
 
 function db(t) {
   const sql = new DatabaseSync(":memory:");
@@ -31,20 +33,31 @@ const deepFreeze = (o) => {
 };
 const types = (events) => events.map((e) => e.type);
 
-test("olay listesi istenen on iki türü içerir", () => {
+test("olay listesi: oyun olayları ve kurumsal olaylar", () => {
   assert.deepEqual([...EVENT_TYPES].sort(), [
+    "BUILD_COMPLETED",
+    "COMPANY_ACQUIRED",
+    "CONTRACT_COMPLETED",
+    "CONTRACT_SHORT",
+    "CRISIS_WARNING",
+    "ECONOMY_EVENT_STARTED",
     "FACTORY_UNLOCKED",
     "LEVEL_UP",
     "MACHINE_BREAKDOWN",
     "MACHINE_REPAIRED",
     "MACHINE_UPGRADED",
     "MATERIAL_PURCHASED",
+    "MEGA_COMPLETED",
+    "MEGA_PHASE_COMPLETED",
     "PRODUCTION_COMPLETED",
     "PRODUCTION_PROGRESS",
     "PRODUCTION_STARTED",
     "PRODUCT_DELIVERED",
     "RESEARCH_COMPLETED",
     "RESEARCH_STARTED",
+    "TENDER_LOST",
+    "TENDER_WON",
+    "TIER_UP",
   ]);
 });
 
@@ -174,4 +187,84 @@ test("olay belleği sınırlı kalır", () => {
   for (let i = 0; i < 50; i++)
     bus.publish([{ id: "x" + i, type: "LEVEL_UP", rev: i, at: 0, data: {} }]);
   assert.equal(bus.seen.size, 8);
+});
+
+// ── Kurumsal olaylar (kayıt farkından) ───────────────────────────────────────
+
+
+const T0C = 1_700_000_000_000;
+/** Kurumsal yapı açık bir önceki/sonraki kayıt çifti: `change` yalnız sonraki kayıta uygulanır. */
+function pair(change, base = () => {}) {
+  const prev = initial(T0C);
+  prev.corp.on = true;
+  prev.corp.tier = 2;
+  prev.corp.pd = 10;
+  prev.cash = 5_000_000_000_00;
+  base(prev);
+  prev.rev = 5;
+  const next = structuredClone(prev);
+  next.rev = 6;
+  change(next);
+  return deriveEvents(prev, next, 123);
+}
+const kinds = (list) => list.map((e) => e.type);
+const build = { id: "b1", kind: "exp", key: "furniture:hat", done: 12, cost: 1 };
+
+test("kurumsal olay: kademe atlama, yapım bitişi ve mega proje aşamaları", () => {
+  assert.deepEqual(kinds(pair((n) => { n.corp.tier = 3; })), ["TIER_UP"]);
+  const ev = pair((n) => { n.corp.tier = 3; })[0];
+  assert.equal(ev.data.tier, 3);
+  assert.deepEqual(kinds(pair((n) => { n.corp.builds = []; }, (p) => { p.corp.builds = [build]; })), ["BUILD_COMPLETED"]);
+  const mega = { id: "m1", kind: "mega", key: "arastirma", done: 12, cost: 1 };
+  assert.deepEqual(kinds(pair((n) => { n.corp.builds = []; n.corp.mega.arastirma = { ph: 2, book: 1, branch: "" }; }, (p) => { p.corp.builds = [mega]; p.corp.mega.arastirma = { ph: 1, book: 1, branch: "" }; })), ["MEGA_PHASE_COMPLETED"]);
+  assert.deepEqual(kinds(pair((n) => { n.corp.mega.arastirma = { ph: 5, book: 1, branch: "" }; }, (p) => { p.corp.mega.arastirma = { ph: 4, book: 1, branch: "" }; })), ["MEGA_COMPLETED"]);
+  // Aynı kayıt tekrar türetilirse aynı kimlik oluşur (olay hattı tekrar yayımlamaz).
+  const a = pair((n) => { n.corp.tier = 3; });
+  const bus = new GameEventBus();
+  assert.equal(bus.publish(a).length, 1);
+  assert.equal(bus.publish(a).length, 0);
+});
+
+test("kurumsal olay: kapalı yapıda ve değişmeyen kayıtta olay yok", () => {
+  assert.deepEqual(pair(() => {}), []);
+  const prev = initial(T0C);
+  const next = structuredClone(prev);
+  next.rev = prev.rev + 1;
+  next.corp.tier = 4; // on=false: kapalı yapıda kademe olayı çıkmaz
+  assert.deepEqual(kinds(deriveEvents(prev, next, 1)).filter((t) => t === "TIER_UP"), []);
+});
+
+test("kurumsal olay: şirket devralındı ve sözleşme tamamlandı/eksik", () => {
+  assert.deepEqual(kinds(pair((n) => { n.corp.rivals[0].status = "bagli"; })), ["COMPANY_ACQUIRED"]);
+  const con = { id: "c1", kind: "tedarik", client: 0, branch: "furniture", qty: 5, periods: 10, price: 100, penalty: 1000, market: "", start: 1, left: 1, delivered: 50, short: 0 };
+  assert.deepEqual(kinds(pair((n) => { n.corp.contracts = []; }, (p) => { p.corp.contracts = [con]; })), ["CONTRACT_COMPLETED"]);
+  assert.deepEqual(kinds(pair((n) => { n.corp.contracts = []; }, (p) => { p.corp.contracts = [{ ...con, short: 3 }]; })), ["CONTRACT_SHORT"]);
+  assert.deepEqual(kinds(pair((n) => { n.corp.contracts = []; n.corp.pl.pen += 10; }, (p) => { p.corp.contracts = [con]; })), ["CONTRACT_SHORT"]);
+});
+
+test("kurumsal olay: ihale kazanıldı ve kaybedildi (dönem işlemeden kalkan teklif)", () => {
+  const offer = { id: "o1", kind: "ihale", client: 8, branch: "furniture", qty: 5, periods: 10, price: 100, penalty: 1000, minRep: 0, cert: "", market: "", expires: 20, ceiling: 110, countered: false };
+  const con = { id: "c9", kind: "ihale", client: 8, branch: "furniture", qty: 5, periods: 10, price: 95, penalty: 1000, market: "", start: 10, left: 10, delivered: 0, short: 0 };
+  assert.deepEqual(kinds(pair((n) => { n.corp.offers = []; n.corp.contracts = [con]; }, (p) => { p.corp.offers = [offer]; })), ["TENDER_WON"]);
+  assert.deepEqual(kinds(pair((n) => { n.corp.offers = []; }, (p) => { p.corp.offers = [offer]; })), ["TENDER_LOST"]);
+  // Dönem ilerlediyse (teklif süresi dolmuş olabilir) kayıp sayılmaz.
+  assert.deepEqual(kinds(pair((n) => { n.corp.offers = []; n.corp.pd += 1; }, (p) => { p.corp.offers = [offer]; })), []);
+  // İhale dışı teklif kaybı olay üretmez.
+  assert.deepEqual(kinds(pair((n) => { n.corp.offers = []; }, (p) => { p.corp.offers = [{ ...offer, kind: "tedarik" }]; })), []);
+});
+
+test("kurumsal olay: ekonomik olay başladı ve kriz uyarısı", () => {
+  const seed = corpSeed(initial(T0C));
+  let pd = 2;
+  const key = (m) => new Set(m.events.map((e) => e.kind + ":" + e.start));
+  while (pd < 5000 && [...key(macro(seed, pd))].every((k) => key(macro(seed, pd - 1)).has(k))) pd++;
+  assert.ok(pd < 5000, "tohumda bir olay başlangıcı bulunmalı");
+  const ev = pair((n) => { n.corp.pd = pd; }, (p) => { p.corp.pd = pd - 1; });
+  assert.ok(kinds(ev).includes("ECONOMY_EVENT_STARTED"));
+  const crisis = pair((n) => {
+    n.cash = 0;
+    n.bank = 0;
+    n.corp.parcels = [{ id: "p1", region: "osb", own: "lease", paid: 0, since: 1, use: "", lv: 0, branch: "", bbook: 0, missed: 0 }];
+  }, (p) => { p.corp.parcels = [{ id: "p1", region: "osb", own: "lease", paid: 0, since: 1, use: "", lv: 0, branch: "", bbook: 0, missed: 0 }]; });
+  assert.deepEqual(kinds(crisis), ["CRISIS_WARNING"]);
 });

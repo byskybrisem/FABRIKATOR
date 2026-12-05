@@ -25,6 +25,12 @@ import {
   type NetCommand,
 } from "./production/engine.ts";
 import { items } from "./production/catalog.ts";
+import { CORP_COMMANDS, type Corp, type CorpArg, type CorpCommand } from "./empire/types.ts";
+import { cloneCorp, corpAssets, corpOf, corpProfit, corpSeed, emptyCorp, setLedger, upgradeCorp, validateCorp } from "./empire/state.ts";
+import { corpDue } from "./empire/tick.ts";
+import { corpCommand } from "./empire/commands.ts";
+import { macro } from "./empire/macro.ts";
+import { mulDiv } from "./empire/money.ts";
 import {
   catalog,
   customers,
@@ -99,9 +105,10 @@ export type Command =
   | "borrow"
   | "repay"
   | "bank"
-  | NetCommand;
+  | NetCommand
+  | CorpCommand;
 /** İşlem bağımsız değişkeni: miktar (parti veya adet), ürün ve teklif/sipariş kimliği. */
-export type Arg = NetArg & {
+export type Arg = NetArg & CorpArg & {
   symbol?: SymbolId;
   sector?: Sector;
   qty?: number;
@@ -152,6 +159,8 @@ export type Order = Omit<Offer, "ceiling"> & { reserved: number };
 export type Game = {
   /** Üretim ağı: hatlar, kuyruklar, ağ deposu, tedarik (src/production/engine.ts). */
   net: Net;
+  /** Kurumsal katman (src/empire): tesisler, arazi, rakipler, holding. `on` olmadan dönem işlemez. */
+  corp: Corp;
   /** Satın alma, günlük ve reklam ödülleriyle eklenen toplam sanal para (kuruş). Kâr sayılmaz. */
   grants: number;
   /** Kalıcı satın alma avantajları (premium üretim, lüks fabrika, imparatorluk). */
@@ -230,6 +239,7 @@ const materialIds = Object.keys(materials) as MaterialId[];
 export function initial(now: number): Game {
   const g: Game = {
     net: emptyNet(),
+    corp: emptyCorp(),
     grants: 0,
     owned: [],
     rewards: initialRewards(),
@@ -294,7 +304,7 @@ export const operatingProfit = (g: Game) =>
  * kasa–banka transferi kâr değildir; makine yatırımı gider değildir.
  */
 export const profit = (g: Game) =>
-  operatingProfit(g) - g.interest - g.lateFees + g.interestIncome + g.tradingIncome - g.tradingCost + g.dividends + rewardTotal(g.claimed);
+  operatingProfit(g) - g.interest - g.lateFees + g.interestIncome + g.tradingIncome - g.tradingCost + g.dividends + rewardTotal(g.claimed) + corpProfit(corpOf(g));
 /** Toplam kredi borcu (kalan anapara + eklenen gecikme bedelleri). */
 export const debt = (g: Game) => g.loans.reduce((s, l) => s + l.balance, 0);
 /** Özkaynak: başlangıç sermayesi + birikmiş net kâr. */
@@ -534,6 +544,8 @@ export function upgradeGame(raw: unknown): Game {
   if (g.pace === undefined) g.pace = {};
   // Üretim ağı öncesi kayıt: ağ boş başlar; atölye, sanayi hatları ve stoklar olduğu gibi kalır.
   if (g.net === undefined) g.net = emptyNet();
+  // Kurumsal katman öncesi kayıt: kurumsal yapı kapalı başlar; eski ekonomi aynen sürer.
+  g.corp = g.corp === undefined ? emptyCorp() : upgradeCorp(g.corp);
   return g as Game;
 }
 
@@ -650,6 +662,7 @@ export function validate(g: Game) {
       bad();
   }
   validateNet(g, netReserved);
+  validateCorp(g);
   const job = g.jobProduct ? catalog[g.jobProduct] : undefined;
   if (
     g.level < 1 ||
@@ -706,7 +719,7 @@ function pay(g: Game, amount: number) {
 const bankActive = (g: Game) => g.loans.length > 0 || g.bank > 0 || Object.keys(g.portfolio).length > 0;
 /** Varlıklar: kasa, banka, stoklar, yarı mamul ve makine yatırımı. */
 export const assets = (g: Game) =>
-  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment + netValue(netOf(g));
+  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment + netValue(netOf(g)) + corpAssets(corpOf(g));
 /**
  * Açıklanabilir kredi notu (0–1000): her kalem ve puanı ayrı döner.
  * Oyuna özgü, kurgusal bir puandır.
@@ -741,15 +754,18 @@ export function credit(g: Game) {
 export function creditLimit(g: Game) {
   const { score } = credit(g);
   if (score < MIN_SCORE || g.loans.some((l) => l.missed > 0)) return 0;
-  const room = Math.floor(((CAPITAL + profit(g)) * (score - 300)) / 1000) - debt(g);
+  const room = mulDiv(CAPITAL + profit(g), score - 300, 1000) - debt(g);
   return Math.max(0, Math.floor(room / 100000) * 100000);
 }
 /** Kredi teklifi: nota göre faiz, toplam geri ödeme ve ilk taksit. */
 export function loanQuote(g: Game, kind: LoanKind, amount: number) {
   const product = loanProducts[kind];
   const { score } = credit(g);
-  const rate = Math.round((product.rate * (1600 - score)) / 1000);
-  const interest = Math.round((amount * rate) / 10000);
+  const c = corpOf(g);
+  // Kurumsal yapıda politika faizi (makro faiz endeksi) kredi faizini ölçekler; öncesinde eski kural.
+  const base = Math.round((product.rate * (1600 - score)) / 1000);
+  const rate = c.on ? Math.round((base * macro(corpSeed(g), Math.max(1, c.pd)).rate) / 10000) : base;
+  const interest = Number.isSafeInteger(amount) ? mulDiv(amount, rate, 10000) : 0;
   const total = amount + interest;
   const reason =
     g.loans.length >= MAX_LOANS
@@ -905,6 +921,7 @@ export function due(g: Game, now: number): Command | undefined {
   if (g.job && now >= g.ready) return "finish";
   if (Object.values(g.plants).some(p => p.ready && p.ready <= Math.max(now, g.last))) return "plantFinish";
   if (netDue(g, now)) return "netTick";
+  if (corpDue(g, now)) return "corpTick";
   return undefined;
 }
 function need(ok: unknown, message: string): asserts ok {
@@ -956,6 +973,7 @@ export function advance(
     loans: previous.loans.map((l) => ({ ...l })),
     pace: { ...previous.pace },
     net: cloneNet(previous.net),
+    corp: cloneCorp(corpOf(previous)),
     last: Math.max(now, previous.last),
     rev: previous.rev + 1,
   };
@@ -982,6 +1000,11 @@ export function advance(
     g.net.sales = {};
   }
   const q = market(g, g.last, product);
+  if ((CORP_COMMANDS as string[]).includes(cmd)) {
+    corpCommand(g, cmd as CorpCommand, typeof arg === "number" ? { qty: arg } : arg);
+    validate(g);
+    return g;
+  }
   if ((NET_COMMANDS as string[]).includes(cmd)) {
     netCommand(g, cmd as NetCommand, typeof arg === "number" ? { qty: arg } : arg, today);
     validate(g);
@@ -1176,7 +1199,7 @@ export function advance(
       break;
     case "borrow": {
       need(
-        loan && Object.hasOwn(loanProducts, loan) && loan !== "leasing",
+        loan && Object.hasOwn(loanProducts, loan) && loan !== "leasing" && loan !== "kurtarma",
         "Geçersiz kredi türü.",
       );
       openLoan(g, loan, qty, quote);
@@ -1379,3 +1402,6 @@ export function advance(
   validate(g);
   return g;
 }
+
+// Kurumsal modüller özkaynak ve kârı bu bağlantıdan okur (döngüsel içe aktarma yok).
+setLedger({ equity, profit });

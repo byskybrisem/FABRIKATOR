@@ -1,5 +1,7 @@
 // Oyun durumundan grafik sahnesinin okuduğu salt-okunur görünüm.
 // Ekonomi motorunu değiştirmez; sahne kapalıyken hiç çağrılmaz.
+import { empireView } from "../empire/view.ts";
+import type { EmpireView } from "../empire/types.ts";
 import {
   duration,
   lotsOf,
@@ -89,6 +91,8 @@ export type FactorySnapshot = {
   plots: PlotView[];
   /** "Lüks Fabrika" görünümü satın alındı (kayıttaki `owned` listesi). Yalnız kozmetik. */
   luxury: boolean;
+  /** Kurumsal yatırımlar (src/empire/view.ts); kurumsal yapı yoksa on=false ve boş. */
+  empire: EmpireView;
 };
 
 /** Sanayi hattı bu aşınmada bakım bekler (sanayi kuralı: aşınma + kuyruk ≤ 10). */
@@ -219,6 +223,7 @@ export function snapshot(g: Game): FactorySnapshot {
     faults: plants.filter((p) => p.broken).length,
     plots: plotsOf(g),
     luxury: luxuryOf(g),
+    empire: empireView(g),
   };
 }
 

@@ -36,6 +36,20 @@ export const PARENT: Record<string, string> = {
   sanayi: "sirket",
   borsa: "sirket",
   gizlilik: "sirket",
+  kurumsal: "sirket",
+  tesisler: "sirket",
+  arazi: "sirket",
+  lojistik: "sirket",
+  enerji: "sirket",
+  ekonomi: "sirket",
+  // Kurumsal ikinci grup (ekran dosyaları ayrı ajan tarafından yazılır).
+  yatirim: "sirket",
+  ticaret: "sirket",
+  rakipler: "sirket",
+  holding: "sirket",
+  megaprojeler: "sirket",
+  raporlar: "sirket",
+  gelisim: "sirket",
   hedefler: "gorevler",
 };
 

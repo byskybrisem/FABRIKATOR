@@ -6,6 +6,7 @@ import type { GameEvent } from "./events.ts";
 import { duration, money, moneyDelta } from "../design/format.ts";
 import { t } from "../i18n/index.ts";
 import { ROUTES } from "./advisor.ts";
+import { corpGroup as cg } from "../i18n/corpGroup.ts";
 
 export type NoticeTone = "good" | "accent" | "bad" | "tech" | "gold" | "neutral";
 /** Ses ve titreşim türü; katmanlar bu anahtara göre çalar. */
@@ -166,6 +167,32 @@ export function noticeFor(e: GameEvent): Notice | null {
         route: ROUTES.factory,
         cue: e.type === "RESEARCH_STARTED" ? "start" : "success",
       };
+    // Kurumsal katman. Kademe atlama belirgin kutlamadır: altın ton, "levelUp" ipucu (ses + başarı titreşimi).
+    case "TIER_UP":
+      return { ...base, title: cg.notice.tierUp, parts: [cg.notice.tierUpBody(num(d.tier), String(d.name ?? ""))], tone: "gold", icon: "level", route: ROUTES.corp, cue: "levelUp" };
+    case "BUILD_COMPLETED": {
+      const kind = String(d.kind ?? "");
+      const route = kind === "parcel" ? ROUTES.land : kind === "energy" ? ROUTES.energy : kind === "research" || kind === "prestige" ? ROUTES.growth : ROUTES.facilities;
+      return { ...base, group: e.rev + ":BUILD_COMPLETED", title: cg.notice.buildDone, parts: [cg.notice.buildDoneBody(cg.notice.buildKind[kind] ?? "Yapım")], tone: "good", icon: "machine", route, cue: "success" };
+    }
+    case "COMPANY_ACQUIRED":
+      return { ...base, title: cg.notice.acquired, parts: [cg.notice.acquiredBody(String(d.name ?? ""))], tone: "gold", icon: "unlock", route: ROUTES.holding, cue: "levelUp" };
+    case "CONTRACT_COMPLETED":
+      return { ...base, title: cg.notice.contractDone, parts: [cg.notice.contractDoneBody(String(d.client ?? ""))], tone: "good", icon: "truck", route: ROUTES.trade, cue: "success" };
+    case "CONTRACT_SHORT":
+      return { ...base, title: cg.notice.contractShort, parts: [cg.notice.contractShortBody(String(d.client ?? ""))], tone: "bad", icon: "time", route: ROUTES.trade, cue: "error" };
+    case "TENDER_WON":
+      return { ...base, title: cg.notice.tenderWon, parts: [cg.notice.tenderWonBody], tone: "gold", icon: "level", route: ROUTES.trade, cue: "levelUp" };
+    case "TENDER_LOST":
+      return { ...base, title: cg.notice.tenderLost, parts: [cg.notice.tenderLostBody], tone: "neutral", icon: "time", route: ROUTES.trade, cue: "error" };
+    case "MEGA_PHASE_COMPLETED":
+      return { ...base, title: cg.notice.megaPhase, parts: [cg.notice.megaPhaseBody(String(d.name ?? ""), num(d.phase))], tone: "tech", icon: "machine", route: ROUTES.megas, cue: "success" };
+    case "MEGA_COMPLETED":
+      return { ...base, title: cg.notice.megaDone, parts: [cg.notice.megaDoneBody(String(d.name ?? ""))], tone: "gold", icon: "level", route: ROUTES.megas, cue: "levelUp" };
+    case "ECONOMY_EVENT_STARTED":
+      return { ...base, title: cg.notice.economy, parts: [String(d.label ?? "")].filter(Boolean), tone: "accent", icon: "money", route: ROUTES.economy, cue: "start" };
+    case "CRISIS_WARNING":
+      return { ...base, critical: true, title: cg.notice.crisis, parts: [cg.notice.crisisBody(num(d.cover) >= 0 ? num(d.cover) : null)], tone: "bad", icon: "loan", route: ROUTES.reports, cue: "warning" };
     default:
       return null;
   }

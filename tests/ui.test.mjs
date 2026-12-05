@@ -11,6 +11,7 @@ import { alerts, noticeFor, NoticeLog } from "../src/game/notifications.ts";
 import { GameEventBus } from "../src/game/events.ts";
 import { cleanName, DEFAULT_PREFS, found, parsePrefs } from "../src/prefsModel.ts";
 import { t } from "../src/i18n/index.ts";
+import { ensureFacilities } from "../src/empire/facility.ts";
 
 const T0 = 1_700_000_000_000;
 function play(steps) {
@@ -225,4 +226,60 @@ test("ilerleme: itibar tavanında seviye çubuğu dolu, sonraki eşik yok", () =
   assert.equal(mid.maxed, false);
   assert.equal(mid.nextAt, 100);
   assert.equal(mid.toNext, 5);
+});
+
+// ── Danışman: kurumsal adımlar ───────────────────────────────────────────────
+
+
+test("danışman: kademe 2 şartı sağlanınca kurumsal yapıya geçiş önerilir; şart yoksa önerilmez", () => {
+  const g = initial(T0);
+  assert.notEqual(nextStep(g, T0).key, "corpFound");
+  g.cash = 20_000_000_000;
+  g.sold = 5_000;
+  g.dividends = 5_000_000_000;
+  g.staff = 6;
+  const s = nextStep(g, T0);
+  assert.equal(s.key, "corpFound");
+  assert.equal(s.route, ROUTES.corp);
+  assert.ok(s.title && s.text && s.action);
+});
+
+test("danışman: atıl nakit yatırım merkezine, teklif ticarete, kriz raporlara yönlendirir", () => {
+  const g = initial(T0);
+  g.corp.on = true;
+  g.corp.tier = 2;
+  g.corp.pd = 1;
+  g.cash = 10_000_000_000;
+  ensureFacilities(g);
+  assert.equal(nextStep(g, T0).key, "corpInvest");
+  assert.equal(nextStep(g, T0).route, ROUTES.invest);
+  g.cash = 100_000_000; // atıl nakit eşiğinin altı
+  assert.notEqual(nextStep(g, T0).key, "corpInvest");
+  g.cash = 10_000_000_000;
+  g.corp.offers = [{ id: "o1", kind: "tedarik", client: 0, branch: "furniture", qty: 1, periods: 5, price: 100, penalty: 1000, minRep: 0, cert: "", market: "", expires: 50, ceiling: 110, countered: false }];
+  g.corp.fac.furniture.lv.hat = 1;
+  const trade = nextStep(g, T0);
+  assert.equal(trade.key, "corpTrade");
+  assert.equal(trade.route, ROUTES.trade);
+  // Kriz her şeyden önce gelir.
+  g.cash = 0;
+  g.bank = 0;
+  g.corp.parcels = [{ id: "p1", region: "osb", own: "lease", paid: 0, since: 1, use: "", lv: 0, branch: "", bbook: 0, missed: 0 }];
+  const crisis = nextStep(g, T0);
+  assert.equal(crisis.key, "corpCrisis");
+  assert.equal(crisis.route, ROUTES.reports);
+});
+
+test("bildirim: kademe atlama altın tonlu ve kutlama ipucu taşır; kriz kritik", () => {
+  const mk = (type, data = {}) => ({ id: "1:" + type, type, rev: 1, at: 0, data });
+  const tier = noticeFor(mk("TIER_UP", { tier: 3, name: "Sanayici" }));
+  assert.equal(tier.tone, "gold");
+  assert.equal(tier.cue, "levelUp");
+  assert.equal(tier.route, ROUTES.corp);
+  assert.match(tier.parts[0], /3\. kademe/);
+  assert.equal(noticeFor(mk("CRISIS_WARNING", { cover: 2 })).critical, true);
+  for (const type of ["BUILD_COMPLETED", "COMPANY_ACQUIRED", "CONTRACT_COMPLETED", "CONTRACT_SHORT", "TENDER_WON", "TENDER_LOST", "MEGA_PHASE_COMPLETED", "MEGA_COMPLETED", "ECONOMY_EVENT_STARTED", "CRISIS_WARNING"]) {
+    const n = noticeFor(mk(type, { kind: "exp", name: "X", label: "Y", phase: 2 }));
+    assert.ok(n && n.title && n.parts.length && n.route.startsWith("/"), type);
+  }
 });

@@ -37,6 +37,14 @@
 - Opus, alt ajanın kısa raporunu ve değişiklik farkını kabul ölçütlerine göre inceler. Hata veya eksik varsa `SendMessage` ile aynı ajana somut bulguları ve beklenen düzeltmeyi gönder, ardından sonucu yeniden denetle. İş karmaşıklaşırsa kalan kapsamı Sonnet'e aktar. Opus, açık engeller çözülünce sonucu onaylar ve commit kararını verir.
 - Etkilenen davranış için gerekli en dar doğrulamayı yap ve zorunlu proje kontrollerini koru. Alt ajanın doğrulama kanıtını incele ve yalnız eksik veya şüpheli kontrolü tekrarla. Ortak hafızaya onaylanan sonucu, doğrulama durumunu ve varsa açık noktaları ana oturum kısa biçimde kaydeder.
 
+## Opus yönetici / Sonnet uygulayıcı çalışma düzeni (kalıcı)
+
+- Opus ana beyin, mimar ve yöneticidir: mimariyi, ekonomik modeli (sabitler, fiyat eğrileri, değişmezler) ve görev dağılımını belirler; rutin kodlama ve uzun log incelemesiyle token harcamaz.
+- Sonnet (`uygulayici`) mümkün olan bütün uygulama işlerini yapar: kod, arayüz, test, simülasyon, hata düzeltme. Sonuçları kısa ve kanıta dayalı raporlar (değişen dosyalar, komutlar, geçen/kalan sayıları).
+- Paralel ajanlara ayrık dosya kümeleri verilir; ortak dosyanın tek sahibi olur.
+- Opus bütünleşik farkı (`git diff`) inceler, sorunları listeler; düzeltmeleri Sonnet yapar; son doğrulama, commit, PR ve merge Opus'tadır.
+- Kritik ekonomi, kayıt şeması, güvenlik ve satın alma kararları yukarıdaki kurallara göre ana oturumda kalır.
+
 ## Ortak hafıza (AI-BRAIN)
 
 - Oturum başında `.claude/hooks/ai-brain-memory.sh` (SessionStart) AI-BRAIN'i klonlar/günceller ve AGENTS.md, MEMORY.md, `FABRIKATOR/HANDOFF.md` içeriğini bağlama koyar; hook "okunamadı" derse aşağıdaki elle adımı uygula.

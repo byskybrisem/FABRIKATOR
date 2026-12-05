@@ -33,7 +33,7 @@ const FONTS = {
  * Alt ekranlar: özel sekme çubuğu yalnız beş ana bölümü çizer, bunlar üst sekmeyi aktif
  * gösterir. `href: null` kullanılmaz: expo-router 58'de rotayı tamamen erişilemez yapar.
  */
-const HIDDEN = ["fabrikam", "depo", "piyasa", "siparisler", "finans", "banka", "ayarlar", "urun", "sanayi", "borsa", "hedefler", "gizlilik", "gelir", "katalog", "kalem", "hatlar", "tedarik"];
+const HIDDEN = ["fabrikam", "depo", "piyasa", "siparisler", "finans", "banka", "ayarlar", "urun", "sanayi", "borsa", "hedefler", "gizlilik", "gelir", "katalog", "kalem", "hatlar", "tedarik", "kurumsal", "tesisler", "arazi", "lojistik", "enerji", "ekonomi", "yatirim", "ticaret", "rakipler", "holding", "megaprojeler", "raporlar", "gelisim"];
 
 export default function Layout() {
   const [loaded, failed] = useFonts(FONTS);

@@ -28,6 +28,8 @@ import { Crowd } from "./world/crowd.ts";
 import { District, PLOTS } from "./world/district.ts";
 import { Logistics, type TripSpec } from "./world/logistics.ts";
 import { NetBelt } from "./world/netbelt.ts";
+import { BASE_BOUNDS, EmpireWorld, empireBounds } from "./world/empire.ts";
+import type { EmpireView } from "../empire/types.ts";
 import type { PlantSite } from "./world/plant.ts";
 import { SECTOR_GOODS } from "./prefabs.ts";
 import { finishedGoods, progress, type FactorySnapshot } from "../game/factoryState.ts";
@@ -63,6 +65,8 @@ export class FactoryScene {
   readonly crowd: Crowd;
   readonly district: District;
   readonly logistics: Logistics;
+  /** Kurumsal katman (`snapshot.empire`); alan yoksa veya kapalıysa hiçbir şey çizilmez. */
+  readonly empire: EmpireWorld;
   /** Çekirdek paketler (işçi, araç, bölge, sahip olunan sektörler) yüklenince çözülür. */
   readonly ready: Promise<void>;
   private lights: LightRig;
@@ -136,6 +140,7 @@ export class FactoryScene {
         logistics: ({ site, kind }) => this.siteTrip(site, kind),
       },
     );
+    this.empire = new EmpireWorld(this.assets, o.tier);
     this.scene.add(
       this.district.group,
       env.group,
@@ -146,12 +151,13 @@ export class FactoryScene {
       this.netBelt.group,
       this.crowd.group,
       this.logistics.group,
+      this.empire.group,
     );
     this.lights = createLighting(this.scene, q, { halfX: LAYOUT.half, halfZ: LAYOUT.half });
     this.pickables = [...env.proxies, this.machine.proxy, ...this.workers.proxies, ...this.district.proxies];
     this.camera = new CameraController({
       fitWidth: 17,
-      bounds: { minX: -32, maxX: 32, minZ: -32, maxZ: 32 },
+      bounds: { ...BASE_BOUNDS },
       target: { x: 0.2, z: -0.6 },
       minZoom: 0.3,
     });
@@ -163,6 +169,7 @@ export class FactoryScene {
     this.animation.add({ update: (t, dt) => this.district.update(t, dt, this.clock()) });
     this.animation.add({ update: (t, dt) => this.crowd.update(t, dt) });
     this.animation.add({ update: (t, dt) => this.logistics.update(t, dt) });
+    this.animation.add({ update: (t, dt) => this.empire.update(t, dt) });
     this.animation.add({ update: (t, dt) => this.particles.update(t, dt) });
     this.scene.traverse((obj) => {
       if ((obj as Mesh).isMesh) obj.frustumCulled = true;
@@ -252,9 +259,17 @@ export class FactoryScene {
     this.netBelt.set(s.lines ?? [], running, this.clock());
     this.district.apply(s, this.clock());
     this.applyShop(s);
+    this.applyEmpire((s as { empire?: EmpireView }).empire);
     const { x, z } = LAYOUT.machine;
     this.particles.emitter("saw", running ? "dust" : null, [x + 0.2, 1.1, z]);
     this.tickProgress();
+  }
+
+  /** Kurumsal görünümü uygular; harita sınırı (kamera) yeni alanlara göre genişler/daralır. */
+  private applyEmpire(view: EmpireView | undefined) {
+    if (!this.empire.set(view)) return;
+    Object.assign(this.camera.bounds, empireBounds(view, BASE_BOUNDS));
+    this.wake();
   }
 
   /** Lüks görünüm açık mı (sınama ve harness okur). */
@@ -456,6 +471,7 @@ export class FactoryScene {
     this.animation.clear();
     this.decor?.dispose();
     this.decor = null;
+    this.empire.dispose();
     this.district.dispose();
     this.crowd.clear();
     this.lights.dispose();
