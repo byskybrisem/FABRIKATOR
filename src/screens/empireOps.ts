@@ -39,6 +39,7 @@ import { forecast, macro, phaseName, type Macro, type MacroEvent, type MacroPhas
 import { corpSeed, ledger, period, slotsCap, slotsUsed, type G } from "../empire/state.ts";
 import { companyValue, currentTier, earningsAvg, meets, tierMetrics } from "../empire/tier.ts";
 import { quoteStake, rivalValue } from "../empire/rivals.ts";
+import { energySellBlock as coreEnergySellBlock, expSellBlock as coreExpSellBlock, fleetSellBlock } from "../empire/commands.ts";
 import type { Build, FacMode } from "../empire/types.ts";
 import { count, moneyShort } from "../design/format.ts";
 import type { Tone } from "../design/tokens.ts";
@@ -240,14 +241,8 @@ export type ExpRow = {
 const EXP_GROUPS: Record<"yatirim" | "operasyon", number> = { yatirim: 0, operasyon: 1 };
 /** Genişletme komutu argümanı ve satır sırası: yatırım grubu önce, sonra operasyon. */
 export const expOrder: ExpansionId[] = [...expansionIds].sort((a, b) => EXP_GROUPS[EXPANSIONS[a].group] - EXP_GROUPS[EXPANSIONS[b].group]);
-/** Genişletme sökme engeli (komut kuralı: seviye var ve yapımı süren yok). */
-export function expSellBlock(g: Game, b: Branch, e: ExpansionId): string {
-  const c = asG(g).corp;
-  const f = c.fac[b];
-  if (!f || f.lv[e] <= 0) return o.fac.sellNone;
-  if (c.builds.some((x) => x.kind === "exp" && x.key === b + ":" + e)) return o.fac.sellBusy;
-  return "";
-}
+/** Genişletme sökme engeli: tek kural kaynağı komut katmanıdır (empire/commands.ts). */
+export const expSellBlock = (g: Game, b: Branch, e: ExpansionId): string => coreExpSellBlock(asG(g), b, e);
 /** Sökülen son seviyenin geri alınan ve zarar yazılan tutarı. */
 export function expRefund(g: Game, b: Branch, e: ExpansionId): { back: number; loss: number } {
   const f = asG(g).corp.fac[b];
@@ -474,7 +469,7 @@ export function vehicleRows(g: Game, now: number, qty = 1): VehicleRow[] {
       owned: have,
       perM3Own: Math.round((v.fixed * ff) / v.cap + v.fuel * en * ff),
       buyBlock: fleetBlock(x, id, qty),
-      sellBlock: have < qty ? o.logi.sellNone : "",
+      sellBlock: fleetSellBlock(x, id, qty),
       refund: Math.floor((v.price * v.resale) / 100),
     };
   });
@@ -566,9 +561,8 @@ export type EnergyRow = {
   sellBlock: string;
   refund: number;
 };
-export function energySellBlock(g: Game, id: EnergyId): string {
-  return (asG(g).corp.energy[id] ?? 0) < 1 ? o.energy.sellNone : "";
-}
+/** Enerji yatırımı satış engeli: tek kural kaynağı komut katmanıdır. */
+export const energySellBlock = (g: Game, id: EnergyId): string => coreEnergySellBlock(asG(g), id);
 export function energyRows(g: Game): EnergyRow[] {
   const x = asG(g);
   return energyIds.map((id) => {

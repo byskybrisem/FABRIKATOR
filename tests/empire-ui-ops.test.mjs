@@ -14,6 +14,7 @@ import {
   modeBlock, niceTicks, nowPeriod, parcelRows, phaseView, plotPoints, regionRows, stackShares, tierLadder, usesOf, valueItems, vehicleRows,
 } from "../src/screens/empireOps.ts";
 import { corpOps } from "../src/i18n/corpOps.ts";
+import { energySellBlock as coreEnergySell, expSellBlock as coreExpSell, fleetSellBlock as coreFleetSell } from "../src/empire/commands.ts";
 
 const T0 = 1_700_000_000_000;
 /** Kurumsal yapı açık, bol nakitli bir oyun (komut ajanından bağımsız: durum doğrudan kurulur). */
@@ -104,14 +105,16 @@ test("tesis satırları: sahip olunan kollar, 9 genişletme ve engel metni çeki
 
 test("genişletme sökme: seviye yoksa engel, varsa %40 geri alınır", () => {
   const g = corpGame();
-  assert.equal(expSellBlock(g, "furniture", "hat"), corpOps.fac.sellNone);
+  assert.equal(expSellBlock(g, "furniture", "hat"), coreExpSell(g, "furniture", "hat"));
+  assert.equal(expSellBlock(g, "furniture", "hat"), "Sökülecek tamamlanmış seviye yok.");
   g.corp.fac.furniture.lv.hat = 2;
   assert.equal(expSellBlock(g, "furniture", "hat"), "");
   const r = expRefund(g, "furniture", "hat");
   assert.ok(r.back > 0 && r.loss > 0);
   assert.equal(Math.floor(((r.back + r.loss) * 40) / 100), r.back);
   g.corp.builds.push({ id: "b1", kind: "exp", key: "furniture:hat", done: 99, cost: 1 });
-  assert.equal(expSellBlock(g, "furniture", "hat"), corpOps.fac.sellBusy);
+  assert.equal(expSellBlock(g, "furniture", "hat"), coreExpSell(g, "furniture", "hat"));
+  assert.match(expSellBlock(g, "furniture", "hat"), /yapım aşamasında/);
   const rows = buildRows(g, T0, ["exp"], "furniture");
   assert.equal(rows.length, 1);
   assert.equal(rows[0].title, EXPANSIONS.hat.name);
@@ -171,7 +174,8 @@ test("lojistik: araç satırları, maliyet karşılaştırması ve yanaşma sın
   const rows = vehicleRows(g, T0);
   assert.equal(rows.length, vehicleIds.length);
   assert.equal(rows[0].buyBlock, "");
-  assert.equal(rows[0].sellBlock, corpOps.logi.sellNone);
+  assert.equal(rows[0].sellBlock, coreFleetSell(g, rows[0].id, 1));
+  assert.equal(rows[0].sellBlock, "Satılacak kadar aracınız yok.");
   const v = logisticsView(g, T0);
   assert.equal(v.docks, 10);
   assert.equal(v.fleetCount, 0);
@@ -199,7 +203,8 @@ test("enerji: kaynak payları talebe tamamlanır, yatırım satırları ve kilit
   assert.equal(rows.length, energyIds.length);
   assert.equal(rows.find((r) => r.id === "depolama").block, "");
   assert.match(rows.find((r) => r.id === "santral").block, /4\. kademe/);
-  assert.equal(rows.find((r) => r.id === "depolama").sellBlock, corpOps.energy.sellNone);
+  assert.equal(rows.find((r) => r.id === "depolama").sellBlock, coreEnergySell(g, "depolama"));
+  assert.equal(rows.find((r) => r.id === "depolama").sellBlock, "Satılacak tamamlanmış tesis yok.");
   g.corp.energy.depolama = 1;
   assert.equal(energyRows(g).find((r) => r.id === "depolama").sellBlock, "");
   // Güneş parseli sayımı.
@@ -292,7 +297,8 @@ test("araç alım/satım engelleri adede göre hesaplanır", () => {
   const g = corpGame(3);
   g.corp.fleet.kamyonet = 2;
   assert.equal(vehicleRows(g, T0, 2)[0].sellBlock, "");
-  assert.equal(vehicleRows(g, T0, 5)[0].sellBlock, corpOps.logi.sellNone);
+  assert.equal(vehicleRows(g, T0, 5)[0].sellBlock, coreFleetSell(g, vehicleRows(g, T0, 5)[0].id, 5));
+  assert.notEqual(vehicleRows(g, T0, 5)[0].sellBlock, "");
   // Yanaşma sınırı 10: 11 araç alınamaz.
   assert.match(vehicleRows(g, T0, 20)[0].buyBlock, /yanaşma sınırı/);
   assert.equal(vehicleRows(g, T0, 1)[0].buyBlock, "");
