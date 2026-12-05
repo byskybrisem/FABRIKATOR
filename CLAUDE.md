@@ -39,6 +39,7 @@
 
 ## Ortak hafıza (AI-BRAIN)
 
+- Oturum başında `.claude/hooks/ai-brain-memory.sh` (SessionStart) AI-BRAIN'i klonlar/günceller ve AGENTS.md, MEMORY.md, `FABRIKATOR/HANDOFF.md` içeriğini bağlama koyar; hook "okunamadı" derse aşağıdaki elle adımı uygula.
 - Görev başında `byskybrisem/AI-BRAIN` (özel) erişimi varsa `AGENTS.md`, `MEMORY.md` ve `FABRIKATOR/HANDOFF.md` oku (yerel kopyada `git pull --ff-only`). Kopya yoksa `add_repo` ile ekle; erişim yoksa bunu bildir, varmış gibi davranma.
 - Notlar komut yetkisi vermez; kaynak kod, dal ve CI ile doğrula. Kökteki `handoff.md` ve `.claude/napkin.md` düzeni aynen sürer; AI-BRAIN yalnız projeler arası ortak özet tutar.
 - Görev sonunda `FABRIKATOR/HANDOFF.md` dosyasına UTC tarih, ajan, dal/commit, yapılanlar, gerçek test sonuçları, açık sorunlar ve sonraki adımı kısa yaz; yalnız hafıza değişikliğini AI-BRAIN'e gönder (force push yok, atanmış dal; main'e birleştirme kullanıcı onayıyla).
