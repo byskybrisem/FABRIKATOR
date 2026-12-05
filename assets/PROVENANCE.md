@@ -11,3 +11,10 @@ Uygulama ikonu ve açılış görseli main dalında kabul edilen mağaza varlık
 - 3B modeller (`assets/3d/`, `src/engine/models/data/`): `scripts/blender/` altındaki özgün Blender Python betikleriyle bu depoda üretildi. Harici model, doku, tarama veya marka kullanılmadı. Kayıt: `assets/3d/manifest.json`.
 - Sanayi ürün/ham madde görselleri (`assets/products/<sektör>-*.png`): oyundaki prosedürel prefablardan `scripts/render-thumbs.mjs` ile çizildi.
 - Sesler: yukarıdaki "Ses" bölümüne bakın.
+
+## Aşama 05: görsel yükseltme (Higgsfield)
+
+- `assets/brand/hero-factory.jpg` (açılış), `assets/art/buildings/*.webp` (8 izometrik fabrika), `assets/art/finance/*.webp` (6 para/finans ikonu), `assets/art/banners/*.jpg` (4 sahne kartı) ve `assets/products/*.webp` (19 ürün/ham madde) Higgsfield `gpt_image_2_6` ile 6 sayfa olarak üretildi (kullanıcı hesabı, 12 kredi) ve bir sayfada arka plan temizleme kullanıldı (1 kredi). Toplam 13 kredi.
+- Sayfalar `scripts/assets/process_art.py` ile ızgaradan bölünüp WebP/JPEG olarak küçültüldü (toplam ≈ 1,7 MB). Üretim kayıtları: Higgsfield iş kimlikleri `f29a88fe`, `0add14fd`, `16c242ba`, `6fcd47ca`, `fec68601`, `5492f045`, arka plan temizleme `ff55cdfe`.
+- Eski prosedürel `assets/products/*.png` küçük resimleri (scripts/render-thumbs.mjs) ve `assets/brand/menu-factory.jpg` bu görsellerle değiştirildi; `render-thumbs.mjs` artık ürün görsellerini üretmez.
+- Görsellerde metin, logo veya gerçek marka yoktur.

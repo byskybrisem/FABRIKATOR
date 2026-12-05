@@ -1,9 +1,10 @@
 // Sanayi bölgesi (PR #11 ekonomisi): sektör fabrikası satın alma, vardiya üretimi, satış,
 // bakım ve teknoloji. Komutlar ve kurallar aynen korunur; yalnız arayüz tasarım sistemine taşındı.
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
+import { ArtStage, BUILDINGS } from "../src/design/art";
 import { GameButton, Meter, Note, Panel, Pill, ProductArt, Row, Stat, StatGrid, Txt } from "../src/design/components";
 import { Icon } from "../src/design/icons";
 import { clock, duration, money, moneyShort } from "../src/design/format";
@@ -38,7 +39,8 @@ export default function Industry() {
               onPress={() => select(key)}
               style={[styles.sector, key === id && styles.sectorOn]}
             >
-              <Icon name={mine ? "factory" : open ? "sector" : "lock"} size={18} color={key === id ? color.onAccent : mine ? color.good : color.muted} />
+              <Image source={BUILDINGS[key]} style={{ width: 30, height: 30, opacity: mine || open ? 1 : 0.4 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+              {!mine && !open ? <Icon name="lock" size={14} color={key === id ? color.onAccent : color.muted} /> : null}
               <Txt variant="label" color={key === id ? color.onAccent : color.text}>
                 {sectors[key].name}
               </Txt>
@@ -48,6 +50,14 @@ export default function Industry() {
       </ScrollView>
 
       <Panel kind="hero" overline={spec.name} title={spec.machine} icon="machine">
+        <ArtStage id={"plant-" + id} source={BUILDINGS[id]} glow={plant ? color.good : g.sold >= spec.unlockSales ? color.accent : color.lineHi} height={168} dim={!plant && g.sold < spec.unlockSales}>
+          <View style={styles.stageTag}>
+            <Icon name={plant ? "factory" : g.sold >= spec.unlockSales ? "sector" : "lock"} size={14} color={plant ? color.good : g.sold >= spec.unlockSales ? color.accentHi : color.muted} />
+            <Txt variant="micro" color={plant ? color.good : g.sold >= spec.unlockSales ? color.accentHi : color.muted}>
+              {(plant ? "FABRİKA ÇALIŞIYOR" : g.sold >= spec.unlockSales ? "KURULABİLİR" : "KİLİTLİ").toLocaleUpperCase("tr-TR")}
+            </Txt>
+          </View>
+        </ArtStage>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <ProductArt id={id + ":material"} size={56} />
           <Icon name="chevronRight" size={16} color={color.muted} />
@@ -189,4 +199,16 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
   },
   sectorOn: { backgroundColor: color.accent, borderColor: color.accentHi },
+  stageTag: {
+    position: "absolute",
+    left: 8,
+    top: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.xs,
+    backgroundColor: "rgba(7,11,18,0.78)",
+  },
 });

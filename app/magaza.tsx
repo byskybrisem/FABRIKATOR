@@ -2,12 +2,11 @@
 // Mağaza yoksa (Expo Go, sürüm dışı) düğmeler kilitli ve nedeni yazılıdır. Sahte indirim, geri sayım
 // veya "son fırsat" yoktur; paket değeri oyun içi karşılığıyla dürüstçe anlatılır.
 import { useEffect } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
-import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
+import { ActivityIndicator, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { router } from "expo-router";
 import { Screen } from "../src/design/Screen";
 import { GameButton, Note, Panel, Pill, Resource, Section, Txt } from "../src/design/components";
-import { Icon, type IconName } from "../src/design/icons";
+import { ArtStage, BUILDINGS, FINANCE } from "../src/design/art";
 import { money } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { useAtolye } from "../src/session";
@@ -17,36 +16,18 @@ import { entitlementIds, iapProducts, type Entitlement, type IapId, type IapProd
 import { packRatio } from "../src/monetization/iap/economy";
 import { iapText, storeText as T } from "../src/monetization/iap/strings";
 
-const PACKS: { id: IapId; icon: IconName; glow: string }[] = [
-  { id: "cash_250k", icon: "money", glow: color.good },
-  { id: "cash_750k", icon: "money", glow: color.accent },
-  { id: "cash_2500k", icon: "gold", glow: color.gold },
-  { id: "cash_5000k", icon: "bank", glow: color.accent },
-  { id: "cash_10000k", icon: "bank", glow: color.orange },
+const PACKS: { id: IapId; art: ImageSourcePropType; glow: string }[] = [
+  { id: "cash_250k", art: FINANCE.cash, glow: color.good },
+  { id: "cash_750k", art: FINANCE.crate, glow: color.accent },
+  { id: "cash_2500k", art: FINANCE.gold, glow: color.gold },
+  { id: "cash_5000k", art: FINANCE.vault, glow: color.tech },
+  { id: "cash_10000k", art: FINANCE.chest, glow: color.orange },
 ];
-const ADVANTAGES: { id: IapId; icon: IconName; glow: string; covers?: Entitlement }[] = [
-  { id: "premium_production", icon: "production", glow: color.tech, covers: "production" },
-  { id: "luxury_factory", icon: "factory", glow: color.gold, covers: "luxury" },
-  { id: "premium_empire", icon: "crown", glow: color.gold },
+const ADVANTAGES: { id: IapId; art: ImageSourcePropType; glow: string; covers?: Entitlement }[] = [
+  { id: "premium_production", art: BUILDINGS.metal, glow: color.tech, covers: "production" },
+  { id: "luxury_factory", art: BUILDINGS.electronics, glow: color.gold, covers: "luxury" },
+  { id: "premium_empire", art: FINANCE.bank, glow: color.gold },
 ];
-
-function Art({ icon, glow, size = 56 }: { icon: IconName; glow: string; size?: number }) {
-  const id = "store-glow-" + icon + glow.replace("#", "");
-  return (
-    <View style={[styles.art, { width: size, height: size }]}>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id={id} cx="50%" cy="45%" r="60%">
-            <Stop offset="0" stopColor={glow} stopOpacity="0.45" />
-            <Stop offset="1" stopColor={glow} stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-      <Icon name={icon} size={size * 0.56} color={glow} accent={color.text} />
-    </View>
-  );
-}
 
 const pct = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 /** Paketin oyun içi karşılığı: gerçek yatırım kalemleri toplamına göre, abartısız. */
@@ -119,11 +100,11 @@ export default function Store() {
 
       <Section title={T.packs} hint={T.packsHint} />
       <View style={styles.grid}>
-        {PACKS.map(({ id, icon, glow }) => {
+        {PACKS.map(({ id, art, glow }) => {
           const p = iapProducts[id];
           return (
             <View key={id} style={styles.card} testID={"store-pack-" + id}>
-              <Art icon={icon} glow={glow} />
+              <ArtStage id={"pack-" + id} source={art} glow={glow} height={104} />
               <Txt variant="h3" numberOfLines={2}>{p.name}</Txt>
               <Txt variant="number" color={color.gold} style={styles.num} numberOfLines={1} adjustsFontSizeToFit>
                 {money(p.cash)}
@@ -140,13 +121,15 @@ export default function Store() {
 
       <Section title={T.advantages} hint={T.advantagesHint} />
       <View style={{ gap: space.sm }}>
-        {ADVANTAGES.map(({ id, icon, glow, covers }) => {
+        {ADVANTAGES.map(({ id, art, glow, covers }) => {
           const p = iapProducts[id];
           const owned = ownedAll(p);
           const included = !owned && covers !== undefined && empire;
           return (
             <View key={id} style={styles.row} testID={"store-adv-" + id}>
-              <Art icon={icon} glow={glow} size={64} />
+              <View style={styles.advArt}>
+                <ArtStage id={"adv-" + id} source={art} glow={glow} height={84} />
+              </View>
               <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
                 <Txt variant="h3" numberOfLines={2}>{p.name}</Txt>
                 <Txt variant="small" color={color.muted}>{p.description}</Txt>
@@ -196,15 +179,7 @@ export default function Store() {
 }
 
 const styles = StyleSheet.create({
-  art: {
-    borderRadius: radius.md,
-    backgroundColor: color.inset,
-    borderWidth: 1,
-    borderColor: color.line,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
+  advArt: { width: 96, alignSelf: "flex-start", borderRadius: radius.md, overflow: "hidden", borderWidth: 1, borderColor: color.line },
   statusRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md },
   badges: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
@@ -216,7 +191,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: color.surface,
     borderWidth: 1,
+    borderBottomWidth: 3,
     borderColor: color.line,
+    borderBottomColor: "#050910",
   },
   num: { fontVariant: ["tabular-nums"] },
   row: {

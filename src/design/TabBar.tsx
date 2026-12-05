@@ -79,7 +79,7 @@ export function GameTabBar({ state, navigateToTab }: BottomTabBarProps) {
             }}
             style={({ pressed }) => [styles.tab, pressed && { transform: [{ scale: 0.92 }] }]}
           >
-            <View>
+            <View style={[styles.iconWrap, focused && styles.iconWrapOn]}>
               <Icon name={tab.icon} size={24} color={focused ? color.accent : color.muted} accent={focused ? color.text : undefined} />
               {alert ? <View style={styles.alert} /> : null}
             </View>
@@ -110,11 +110,13 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 3,
     backgroundColor: color.accent,
   },
+  iconWrap: { width: 52, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "transparent" },
+  iconWrapOn: { backgroundColor: "rgba(242,162,58,0.16)", borderColor: "rgba(242,162,58,0.45)" },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, minHeight: 50, paddingTop: 4 },
   alert: {
     position: "absolute",
-    right: -4,
-    top: -2,
+    right: 6,
+    top: 0,
     width: 9,
     height: 9,
     borderRadius: 5,
