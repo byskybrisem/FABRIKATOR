@@ -67,8 +67,13 @@ test("sıralama: ad, kâr/dk, zincir derinliği; ham madde kâr sırasında sond
   const firstRaw = rate.findIndex((r) => r.kind === "raw");
   assert.ok(rate.slice(firstRaw).every((r) => r.kind === "raw"));
   const made = rate.slice(0, firstRaw);
-  for (let i = 1; i < made.length; i++) assert.ok(made[i - 1].perMinute >= made[i].perMinute);
-  const profit = f({ sort: "profit" }).filter((r) => r.kind !== "raw");
+  // Erişilebilir ürünler kilitlilerden önce; her grup kendi içinde azalan kâr/dk.
+  const firstLocked = made.findIndex((r) => r.status === "locked");
+  assert.ok(firstLocked > 0, "başlangıçta mobilya ürünleri üstte");
+  assert.ok(made.slice(firstLocked).every((r) => r.status === "locked"));
+  for (const group of [made.slice(0, firstLocked), made.slice(firstLocked)])
+    for (let i = 1; i < group.length; i++) assert.ok(group[i - 1].perMinute >= group[i].perMinute);
+  const profit = f({ sort: "profit" }).filter((r) => r.kind !== "raw" && r.status !== "locked");
   for (let i = 1; i < profit.length; i++) assert.ok(profit[i - 1].profit >= profit[i].profit);
   const depth = f({ sort: "depth" });
   for (let i = 1; i < depth.length; i++) assert.ok(depth[i - 1].depth >= depth[i].depth);

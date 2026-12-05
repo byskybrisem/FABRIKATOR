@@ -123,12 +123,9 @@ const inCategory = (r: CatalogRow, c: Category) => {
 };
 
 const byName = (a: CatalogRow, b: CatalogRow) => a.name.localeCompare(b.name, "tr-TR");
-/** Ham maddeler (kâr yok) kâr sıralamasında sona gider. */
-const byRate = (key: "perMinute" | "profit") => (a: CatalogRow, b: CatalogRow) => {
-  const ar = a.kind === "raw" ? 1 : 0,
-    br = b.kind === "raw" ? 1 : 0;
-  return ar - br || b[key] - a[key] || byName(a, b);
-};
+/** Kâr sıralaması: önce erişilebilir ürünler, sonra kilitliler, en sonda ham maddeler (kâr yok). */
+const rateGroup = (r: CatalogRow) => (r.kind === "raw" ? 2 : r.status === "locked" ? 1 : 0);
+const byRate = (key: "perMinute" | "profit") => (a: CatalogRow, b: CatalogRow) => rateGroup(a) - rateGroup(b) || b[key] - a[key] || byName(a, b);
 const SORTERS: Record<SortKey, (a: CatalogRow, b: CatalogRow) => number> = {
   perMinute: byRate("perMinute"),
   profit: byRate("profit"),
