@@ -5,7 +5,7 @@ const PI = Math.PI;
 
 /** Yatak: döşemeli baza + ayaklar, kalın şilte (paspas dikişli), başlık, yastıklar ve katlı pike. */
 const yatak: ModelFn = (c) => {
-  const fabric = c.dark;
+  const fabric = "#6e7378";
   const piping = shade(c.main, 0.8);
   const parts: PartSpec[] = [];
   // Baza ve ayaklar.
@@ -89,7 +89,7 @@ const ofisKoltugu: ModelFn = (c) => {
     const a = (k * 2 * PI) / 5 + PI / 10;
     const ca = Math.cos(a),
       sa = Math.sin(a);
-    parts.push(box([0.26, 0.03, 0.045], [ca * 0.145, 0.088, sa * 0.145], COL.plasticBlack, { rot: [0, -a, 0], tile: "concrete", tag: "casters" }));
+    parts.push(box([0.26, 0.03, 0.045], [ca * 0.145, 0.088, sa * 0.145], COL.steelDark, { rot: [0, -a, 0], tile: "concrete", tag: "casters" }));
     parts.push(cyl([0.022, 0.045, 0.022], [ca * 0.265, 0.062, sa * 0.265], COL.chrome, { tile: "steel", tag: "casters" }));
     parts.push(cyl([0.055, 0.028, 0.055], [ca * 0.265, 0.03, sa * 0.265], COL.rubber, { rot: [PI / 2, 0, a], tile: "concrete", tag: "casters" }));
   }
@@ -99,17 +99,17 @@ const ofisKoltugu: ModelFn = (c) => {
   parts.push(box([0.2, 0.045, 0.2], [0, 0.455, 0], COL.plasticBlack, { tile: "concrete", tag: "gasLift" }));
   // Koltuk: taban, minder, yan destekler, ön kavis.
   parts.push(box([0.46, 0.035, 0.46], [0, 0.495, 0], COL.plasticBlack, { tile: "concrete", tag: "seat" }));
-  parts.push(box([0.46, 0.07, 0.42], [0, 0.545, -0.01], c.main, { tile: "concrete", tag: "seat" }));
-  parts.push(cyl([0.07, 0.46, 0.07], [0, 0.535, 0.215], c.main, { rot: [0, 0, PI / 2], tile: "concrete", tag: "seat" }));
+  parts.push(box([0.46, 0.07, 0.42], [0, 0.545, -0.01], shade(c.main, 1.6), { tile: "concrete", tag: "seat" }));
+  parts.push(cyl([0.07, 0.46, 0.07], [0, 0.535, 0.215], shade(c.main, 1.6), { rot: [0, 0, PI / 2], tile: "concrete", tag: "seat" }));
   for (const x of [-1, 1])
     parts.push(box([0.07, 0.085, 0.36], [x * 0.195, 0.57, -0.02], c.dark, { tile: "concrete", tag: "seat" }));
   // Arkalık: destek kolu, çerçeve, file, nervürler, bel desteği.
   parts.push(box([0.07, 0.22, 0.045], [0, 0.6, -0.245], COL.plasticBlack, { rot: [-0.18, 0, 0], tile: "concrete", tag: "backrest" }));
-  parts.push(box([0.46, 0.4, 0.045], [0, 0.78, -0.285], COL.plasticBlack, { rot: [-0.15, 0, 0], tile: "concrete", tag: "backrest" }));
-  parts.push(box([0.4, 0.34, 0.05], [0, 0.78, -0.272], shade(c.main, 1.7), { rot: [-0.15, 0, 0], tile: "concrete", tag: "backrest" }));
+  parts.push(box([0.46, 0.4, 0.035], [0, 0.78, -0.29], COL.plasticBlack, { rot: [-0.15, 0, 0], tile: "concrete", tag: "backrest" }));
+  parts.push(box([0.4, 0.34, 0.05], [0, 0.78, -0.272], shade(c.main, 2.6), { rot: [-0.15, 0, 0], tile: "concrete", tag: "backrest" }));
   for (const y of [0.68, 0.74, 0.8, 0.86, 0.92])
     parts.push(box([0.4, 0.008, 0.054], [0, y, -0.268 - (y - 0.78) * 0.15], c.dark, { rot: [-0.15, 0, 0], tile: "concrete", tag: "backrest" }));
-  parts.push(box([0.36, 0.09, 0.05], [0, 0.66, -0.235], c.dark, { rot: [-0.15, 0, 0], tile: "concrete", tag: "backrest" }));
+  parts.push(box([0.36, 0.09, 0.05], [0, 0.66, -0.235], shade(c.main, 1.9), { rot: [-0.15, 0, 0], tile: "concrete", tag: "backrest" }));
   // Kolçaklar.
   for (const x of [-1, 1]) {
     parts.push(cyl([0.034, 0.15, 0.034], [x * 0.25, 0.595, 0.0], COL.plasticBlack, { tile: "concrete", tag: "armrest" }));

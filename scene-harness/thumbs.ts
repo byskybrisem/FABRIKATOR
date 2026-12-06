@@ -48,7 +48,7 @@ export function render(name: string, outSize = OUT) {
     group.add(m);
   }
   if (name === "board") group.rotation.y = -0.5;
-  return studio.draw(group, outSize).toDataURL("image/png");
+  return studio.draw(group, outSize, LAYOUT[name] ? 1.12 : undefined).toDataURL("image/png");
 }
 
 (window as unknown as { renderThumb: typeof render; thumbNames: string[] }).renderThumb = render;

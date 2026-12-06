@@ -75,9 +75,9 @@ export class AssetManager {
   torus(tube = 0.25) {
     const t = Math.min(0.5, Math.max(0.1, Math.round(tube * 20) / 20));
     return this.geometry("tor" + t.toFixed(2), () => {
-      const g = new TorusGeometry(0.5 - t / 2, t / 2, 6, 14);
-      // Halka kalınlığı t: z sınırı ±t/2, birim derinliğe ölçekle.
-      g.scale(1, 1, 1 / t);
+      const g = new TorusGeometry(0.5 - t / 2, t / 2, 6, 16);
+      // Kesit 6 dilimli: en uç köşe sin(60°) * tüp yarıçapı; z sınırı birime ölçeklenir.
+      g.scale(1, 1, 1 / (t * Math.sin(Math.PI / 3)));
       return g;
     });
   }

@@ -23,8 +23,8 @@ import { AssetManager } from "../src/engine/assets.ts";
 import { prefabGeometry } from "../src/engine/prefabs.ts";
 import { woodMaterial } from "../src/engine/renderers.ts";
 
-/** Kadraj sabiti: bütün modeller sınır küresinin aynı oranında yer kaplar. */
-export const ZOOM = 1.12;
+/** Kadraj sabiti: bütün ağ modelleri sınır küresinin aynı oranında yer kaplar (eski görseller 1.12 kullanır). */
+export const ZOOM = 1;
 
 export function createStudio(canvas: HTMLCanvasElement, size = 768) {
   canvas.width = canvas.height = size;
@@ -72,13 +72,13 @@ export function createStudio(canvas: HTMLCanvasElement, size = 768) {
   }
 
   /** Grubu çizer ve yumuşatılarak küçültülmüş 2B tuval döndürür. */
-  function draw(group: Group, outSize: number) {
+  function draw(group: Group, outSize: number, zoom = ZOOM) {
     holder.clear();
     holder.add(group);
     box.setFromObject(group).getBoundingSphere(sphere);
     cam.position.copy(sphere.center).addScaledVector(dir, 10);
     cam.lookAt(sphere.center);
-    const r = sphere.radius / ZOOM;
+    const r = sphere.radius / zoom;
     cam.left = cam.bottom = -r;
     cam.right = cam.top = r;
     cam.updateProjectionMatrix();
