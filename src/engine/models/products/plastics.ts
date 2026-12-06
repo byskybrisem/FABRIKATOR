@@ -193,26 +193,47 @@ const tekerlek: ModelFn = (c) => {
   return p;
 };
 
-/** Plastik gövde: mavi açık kabuklar (köşe dolgulu, vida kuleli), iç içe iki adet. */
+/** Plastik gövde: cihaz muhafazası; yuvarlak köşeli iki mavi kabuk yarısı (biri kapalı, biri açık: vida kuleleri ve nervürler görünür). */
 const plastikGovde: ModelFn = (c) => {
   const p: PartSpec[] = [];
-  const shell = (w: number, d: number, h: number, y: number, col: string, yaw: number, bosses: boolean) => {
-    const r: [number, number, number] = [0, yaw, 0];
+  const R = 0.045;
+  const closedShell = (x: number, z: number, w: number, d: number, h: number, yaw: number) => {
     const s = Math.sin(yaw),
       co = Math.cos(yaw);
-    const at = (dx: number, yy: number, dz: number): [number, number, number] => [dx * co + dz * s, y + yy, -dx * s + dz * co];
-    p.push(box([w, 0.014, d], at(0, 0.007, 0), shade(col, 0.9), { rot: r, tile: "concrete" }));
-    for (const sz of [-1, 1]) p.push(box([w, h, 0.02], at(0, h / 2, sz * (d / 2 - 0.01)), col, { rot: r, tile: "concrete" }));
-    for (const sx of [-1, 1]) p.push(box([0.02, h, d - 0.04], at(sx * (w / 2 - 0.01), h / 2, 0), col, { rot: r, tile: "concrete" }));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(cyl([0.045, h, 0.045], at(sx * (w / 2 - 0.02), h / 2, sz * (d / 2 - 0.02)), col, { tile: "concrete" }));
-    if (bosses)
-      for (const sx of [-1, 1])
-        for (const sz of [-1, 1]) p.push(cyl([0.04, h * 0.7, 0.04], at(sx * (w / 2 - 0.07), h * 0.35, sz * (d / 2 - 0.07)), shade(col, 0.75), { tile: "concrete" }));
-    p.push(box([w - 0.1, h * 0.5, 0.012], at(0, h * 0.28, 0), shade(col, 0.82), { rot: r, tile: "concrete" }));
+    const at = (dx: number, yy: number, dz: number): [number, number, number] => [x + dx * co + dz * s, yy, z - dx * s + dz * co];
+    const r: [number, number, number] = [0, yaw, 0];
+    p.push(box([w, h, d - 2 * R], at(0, h / 2, 0), c.main, { rot: r, tile: "concrete", tag: "shell" }));
+    p.push(box([w - 2 * R, h, d], at(0, h / 2, 0), c.main, { rot: r, tile: "concrete", tag: "shell" }));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(cyl([2 * R, h, 2 * R], at(sx * (w / 2 - R), h / 2, sz * (d / 2 - R)), c.main, { tile: "concrete", tag: "shell" }));
+    p.push(box([w - 0.06, 0.008, d - 0.06], at(0, h + 0.003, 0), shade(c.main, 1.12), { rot: r, tile: "concrete", tag: "shell" }));
+    for (let i = 0; i < 5; i++) p.push(box([0.02, 0.006, 0.1], at(-w * 0.3 + i * 0.045, h + 0.009, -d * 0.18), shade(c.main, 0.45), { rot: r, tile: "concrete", tag: "vent" }));
+    p.push(box([0.16, 0.006, 0.07], at(w * 0.18, h + 0.009, d * 0.16), COL.paper, { rot: r, tile: "concrete", tag: "label" }));
+    p.push(cyl([0.045, 0.012, 0.045], at(-w * 0.3, h + 0.012, d * 0.2), COL.plasticWhite, { tile: "concrete", tag: "button" }));
   };
-  shell(0.66, 0.46, 0.14, 0, c.main, 0, true);
-  shell(0.46, 0.3, 0.12, 0.09, shade(c.main, 1.15), 0.12, false);
-  p.push(box([0.12, 0.05, 0.006], [0.18, 0.06, 0.232], COL.plasticBlack, { tile: "concrete" }));
+  const openShell = (x: number, z: number, w: number, d: number, h: number, yaw: number) => {
+    const s = Math.sin(yaw),
+      co = Math.cos(yaw);
+    const at = (dx: number, yy: number, dz: number): [number, number, number] => [x + dx * co + dz * s, yy, z - dx * s + dz * co];
+    const r: [number, number, number] = [0, yaw, 0];
+    const t = 0.02;
+    const col = shade(c.main, 0.92);
+    p.push(box([w - 2 * R, 0.014, d - 2 * R], at(0, 0.007, 0), shade(c.main, 0.72), { rot: r, tile: "concrete", tag: "shell" }));
+    for (const sz of [-1, 1]) p.push(box([w - 2 * R, h, t], at(0, h / 2, sz * (d / 2 - t / 2)), col, { rot: r, tile: "concrete", tag: "shell" }));
+    for (const sx of [-1, 1]) p.push(box([t, h, d - 2 * R], at(sx * (w / 2 - t / 2), h / 2, 0), col, { rot: r, tile: "concrete", tag: "shell" }));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(cyl([2 * R, h, 2 * R], at(sx * (w / 2 - R), h / 2, sz * (d / 2 - R)), col, { tile: "concrete", tag: "shell" }));
+    // Vida kuleleri (üstte delikli) ve nervürler.
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) {
+        p.push(cyl([0.05, h * 0.8, 0.05], at(sx * (w / 2 - 0.1), h * 0.4, sz * (d / 2 - 0.1)), shade(c.main, 0.8), { tile: "concrete", tag: "boss" }));
+        p.push(cyl([0.02, 0.006, 0.02], at(sx * (w / 2 - 0.1), h * 0.8 + 0.002, sz * (d / 2 - 0.1)), COL.plasticBlack, { tile: "concrete", tag: "boss" }));
+      }
+    for (const dz of [-0.07, 0, 0.07]) p.push(box([w - 0.2, h * 0.5, 0.008], at(0, h * 0.25, dz), shade(c.main, 0.8), { rot: r, tile: "concrete", tag: "rib" }));
+    for (const dx of [-0.12, 0.12]) p.push(box([0.008, h * 0.45, d - 0.22], at(dx, h * 0.23, 0), shade(c.main, 0.8), { rot: r, tile: "concrete", tag: "rib" }));
+    // Ön duvarda konnektör boşluğu.
+    p.push(box([0.12, 0.04, 0.006], at(w * 0.18, h * 0.45, d / 2 + 0.002), COL.plasticBlack, { rot: r, tile: "concrete", tag: "port" }));
+  };
+  closedShell(-0.08, -0.2, 0.62, 0.4, 0.12, 0.08);
+  openShell(0.06, 0.24, 0.62, 0.4, 0.11, -0.06);
   return p;
 };
 
@@ -273,30 +294,52 @@ const tampon: ModelFn = (c) => {
   return p;
 };
 
-/** Konsol paneli: koyu gri dashboard; sol göstergeli kaş, orta havalandırma/ekran, sağ torpido. */
-const konsolPaneli: ModelFn = (c) => {
+/** Konsol paneli: otomobil göstergesi; basamaklı koyu gri uzun pano, kaşlı gösterge bölmesi (iki yuvarlak kadran), orta dokunmatik ekran, ızgaralı havalandırmalar, direksiyon mili boşluğu, torpido. */
+const konsolPaneli: ModelFn = () => {
   const p: PartSpec[] = [];
-  p.push(box([0.92, 0.26, 0.12], [0, 0.17, 0.06], c.main, { tile: "concrete" }));
-  p.push(box([0.94, 0.06, 0.36], [0, 0.32, -0.04], shade(c.main, 0.78), { rot: [0.1, 0, 0], tile: "concrete" }));
-  p.push(box([0.9, 0.04, 0.2], [0, 0.04, -0.01], shade(c.main, 0.6), { tile: "concrete" }));
-  // Gösterge kaşı ve göstergeler.
-  p.push(box([0.3, 0.08, 0.12], [-0.22, 0.31, 0.12], shade(c.main, 0.65), { tile: "concrete" }));
-  p.push(box([0.28, 0.12, 0.012], [-0.22, 0.22, 0.126], COL.plasticBlack, { tile: "concrete" }));
-  for (const x of [-0.29, -0.15]) {
-    p.push(cyl([0.09, 0.01, 0.09], [x, 0.22, 0.135], COL.plasticWhite, { rot: [PI / 2, 0, 0], tile: "concrete" }));
-    p.push(cyl([0.07, 0.01, 0.07], [x, 0.22, 0.14], COL.plasticBlack, { rot: [PI / 2, 0, 0], tile: "concrete" }));
-    p.push(box([0.006, 0.05, 0.004], [x, 0.235, 0.146], COL.labelRed, { rot: [0, 0, 0.5], tile: "concrete" }));
+  const F = 0.15;
+  const base = "#8d949a",
+    pad = "#6c737a",
+    soft = "#7b8289",
+    dk = COL.plasticBlack;
+  // Gövde ve basamaklı üst pano (sürücü tarafı daha yüksek, eğimli).
+  p.push(box([0.94, 0.22, 0.3], [0, 0.12, 0], base, { tile: "concrete", tag: "body" }));
+  p.push(box([0.5, 0.06, 0.36], [-0.22, 0.25, -0.03], pad, { rot: [0.1, 0, 0], tile: "concrete", tag: "top" }));
+  p.push(box([0.2, 0.05, 0.36], [0.15, 0.245, -0.03], soft, { rot: [0.1, 0, 0], tile: "concrete", tag: "top" }));
+  p.push(box([0.3, 0.045, 0.36], [0.33, 0.24, -0.03], pad, { rot: [0.1, 0, 0], tile: "concrete", tag: "top" }));
+  p.push(cyl([0.05, 0.94, 0.05], [0, 0.255, 0.15], pad, { rot: [0, 0, PI / 2], tile: "concrete", tag: "top" }));
+  p.push(box([0.93, 0.005, 0.01], [0, 0.275, F + 0.002], COL.chrome, { tile: "steel", tag: "trim" }));
+  // Gösterge bölmesi: kaş, siyah panel, iki yuvarlak kadran.
+  p.push(box([0.32, 0.07, 0.15], [-0.25, 0.3, 0.1], "#4a5056", { tile: "concrete", tag: "binnacle" }));
+  p.push(cyl([0.07, 0.32, 0.07], [-0.25, 0.335, 0.165], "#4a5056", { rot: [0, 0, PI / 2], tile: "concrete", tag: "binnacle" }));
+  p.push(box([0.3, 0.12, 0.014], [-0.25, 0.225, F + 0.004], dk, { tile: "concrete", tag: "binnacle" }));
+  for (const x of [-0.31, -0.19]) {
+    p.push(cyl([0.1, 0.012, 0.1], [x, 0.225, F + 0.014], COL.chrome, { rot: [PI / 2, 0, 0], tile: "steel", tag: "gauge" }));
+    p.push(cyl([0.082, 0.012, 0.082], [x, 0.225, F + 0.02], COL.plasticWhite, { rot: [PI / 2, 0, 0], tile: "concrete", tag: "gauge" }));
+    p.push(box([0.006, 0.04, 0.004], [x, 0.24, F + 0.028], COL.labelRed, { rot: [0, 0, 0.6], tile: "concrete", tag: "gauge" }));
   }
-  // Orta ekran ve havalandırma ızgaraları.
-  p.push(box([0.2, 0.11, 0.014], [0.07, 0.22, 0.128], COL.plasticBlack, { tile: "concrete" }));
-  p.push(box([0.17, 0.08, 0.004], [0.07, 0.22, 0.136], COL.labelBlue, { tile: "concrete" }));
-  for (const x of [-0.04, 0.18])
-    for (let i = 0; i < 4; i++) p.push(box([0.006, 0.05, 0.01], [x + (i - 1.5) * 0.02 + (x < 0 ? -0.02 : 0.04), 0.31, 0.123], COL.plasticBlack, { tile: "concrete" }));
-  p.push(box([0.2, 0.03, 0.01], [0.07, 0.11, 0.123], COL.chrome, { tile: "steel" }));
-  // Torpido çizgisi ve kulpu.
-  p.push(box([0.3, 0.17, 0.008], [0.32, 0.19, 0.122], shade(c.main, 1.12), { tile: "concrete" }));
-  p.push(box([0.1, 0.012, 0.01], [0.32, 0.28, 0.128], COL.chrome, { tile: "steel" }));
-  p.push(box([0.3, 0.004, 0.012], [0.32, 0.102, 0.124], COL.plasticBlack, { tile: "concrete" }));
+  // Direksiyon mili boşluğu (gösterge altında).
+  p.push(box([0.14, 0.09, 0.012], [-0.25, 0.1, F + 0.003], dk, { tile: "concrete", tag: "column" }));
+  p.push(cyl([0.05, 0.02, 0.05], [-0.25, 0.1, F + 0.015], COL.steelDark, { rot: [PI / 2, 0, 0], tile: "steel", tag: "column" }));
+  // Orta dokunmatik ekran.
+  p.push(box([0.2, 0.12, 0.016], [0.07, 0.22, F + 0.006], dk, { tile: "concrete", tag: "screen" }));
+  p.push(box([0.17, 0.09, 0.006], [0.07, 0.22, F + 0.016], COL.labelBlue, { tile: "concrete", tag: "screen" }));
+  p.push(box([0.05, 0.02, 0.004], [0.04, 0.24, F + 0.02], COL.glass, { tile: "steel", tag: "screen" }));
+  // Izgaralı havalandırmalar: dış uçlarda ve ekran üstünde.
+  for (const [x, y] of [[-0.42, 0.2], [0.03, 0.31], [0.13, 0.31], [0.42, 0.2]] as [number, number][]) {
+    p.push(box([0.08, 0.05, 0.012], [x, y, F + 0.004], dk, { tile: "concrete", tag: "vent" }));
+    for (const dy of [-0.014, 0.014]) p.push(box([0.07, 0.006, 0.01], [x, y + dy, F + 0.01], COL.chrome, { rot: [0.3, 0, 0], tile: "steel", tag: "vent" }));
+  }
+  // Klima düğmeleri.
+  p.push(box([0.2, 0.025, 0.01], [0.07, 0.115, F + 0.003], "#4a5056", { tile: "concrete", tag: "controls" }));
+  for (const x of [0.0, 0.07, 0.14]) p.push(cyl([0.03, 0.012, 0.03], [x, 0.115, F + 0.01], COL.chrome, { rot: [PI / 2, 0, 0], tile: "steel", tag: "controls" }));
+  // Yolcu tarafı torpido: ayrı panel, derin koyu derz ve kol.
+  p.push(box([0.3, 0.14, 0.01], [0.3, 0.12, F + 0.003], "#aab1b6", { tile: "concrete", tag: "glovebox" }));
+  p.push(box([0.31, 0.006, 0.014], [0.3, 0.19, F + 0.004], dk, { tile: "concrete", tag: "glovebox" }));
+  p.push(box([0.31, 0.006, 0.014], [0.3, 0.05, F + 0.004], dk, { tile: "concrete", tag: "glovebox" }));
+  p.push(box([0.006, 0.14, 0.014], [0.15, 0.12, F + 0.004], dk, { tile: "concrete", tag: "glovebox" }));
+  p.push(box([0.006, 0.14, 0.014], [0.45, 0.12, F + 0.004], dk, { tile: "concrete", tag: "glovebox" }));
+  p.push(box([0.08, 0.014, 0.016], [0.3, 0.175, F + 0.014], COL.chrome, { tile: "steel", tag: "glovebox" }));
   return p;
 };
 

@@ -226,13 +226,13 @@ const ahsapKaplama: ModelFn = (c) => {
 const ahsapPalet: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const L = 1.0;
-  for (const z of [-0.28, 0, 0.28]) parts.push(box([L, 0.022, 0.1], [0, 0.011, z], shade(c.main, 0.82), { tile: "wood", tag: "pallet" }));
+  for (const z of [-0.28, 0, 0.28]) parts.push(box([L, 0.022, 0.1], [0, 0.011, z], shade(c.main, 0.82), { tile: "wood", tag: "woodPallet" }));
   for (const x of [-0.44, 0, 0.44])
-    for (const z of [-0.28, 0, 0.28]) parts.push(box([0.1, 0.082, 0.1], [x, 0.063, z], shade(c.main, 0.7), { tile: "wood", tag: "pallet" }));
+    for (const z of [-0.28, 0, 0.28]) parts.push(box([0.1, 0.082, 0.1], [x, 0.063, z], shade(c.main, 0.7), { tile: "wood", tag: "woodPallet" }));
   [-0.26, -0.13, 0, 0.13, 0.26].forEach((z, i) =>
-    parts.push(box([L, 0.022, i % 4 === 0 ? 0.13 : 0.1], [0, 0.115, z + (i === 0 ? -0.01 : i === 4 ? 0.01 : 0)], shade(c.main, 0.96 + (i % 2) * 0.1), { tile: "wood", tag: "pallet" })),
+    parts.push(box([L, 0.022, i % 4 === 0 ? 0.13 : 0.1], [0, 0.115, z + (i === 0 ? -0.01 : i === 4 ? 0.01 : 0)], shade(c.main, 0.96 + (i % 2) * 0.1), { tile: "wood", tag: "woodPallet" })),
   );
-  parts.push(box([0.07, 0.03, 0.004], [-0.44, 0.065, 0.352], COL.rubber, { tile: "concrete", tag: "pallet" }));
+  parts.push(box([0.07, 0.03, 0.004], [-0.44, 0.065, 0.352], COL.rubber, { tile: "concrete", tag: "woodPallet" }));
   return parts;
 };
 
@@ -408,7 +408,7 @@ const gardirop: ModelFn = (c) => {
     if (i === 1) {
       parts.push(box([0.15, 0.72, 0.008], [x, 0.49, 0.194], COL.chrome, { tile: "steel", tag: "mirror" }));
       parts.push(box([0.13, 0.7, 0.01], [x, 0.49, 0.197], COL.glass, { tile: "steel", tag: "mirror" }));
-      parts.push(box([0.02, 0.5, 0.004], [x - 0.03, 0.55, 0.203], COL.paper, { rot: [0, 0, 0.3], tile: "steel", tag: "mirror" }));
+      parts.push(box([0.012, 0.46, 0.004], [x - 0.03, 0.55, 0.203], shade(COL.glass, 1.25), { rot: [0, 0, 0.3], tile: "steel", tag: "mirror" }));
     } else {
       parts.push(box([0.14, 0.72, 0.008], [x, 0.49, 0.193], shade(c.main, 1.18), { tile: "wood", tag: "door" }));
       parts.push(box([0.11, 0.69, 0.006], [x, 0.49, 0.198], shade(c.main, 0.96), { tile: "wood", tag: "door" }));

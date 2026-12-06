@@ -16,7 +16,6 @@ const bounds = (id) => {
   g.computeBoundingBox();
   return { box: g.boundingBox, verts: g.getAttribute("position").count };
 };
-const BASE_COLORS = new Set([COL.palletWood, COL.palletDark, COL.tray, COL.trayRim, COL.trayMark]);
 const bottom = (p) => p.at[1] - p.size[1] / 2;
 
 test("(a) her ağ ürününün özel modeli var (Faz B tamamlanınca geçer)", () => {
@@ -54,9 +53,13 @@ test("(d) aşama: raw palet, semi tepsi, final tabansız", () => {
   for (const id of implemented) {
     const parts = productParts(id);
     const stage = stageOf(id);
-    if (stage === "raw") assert.ok(parts.some((p) => p.color === COL.palletWood && bottom(p) < 0.08), id + " palet yok");
-    else if (stage === "semi") assert.ok(parts.some((p) => p.color === COL.tray && bottom(p) < 0.04), id + " tepsi yok");
-    else assert.ok(!parts.some((p) => BASE_COLORS.has(p.color)), id + " nihai ürün tabanlı");
+    // Taban parçaları rengiyle değil `tag` ile (pallet/tray) ayırt edilir; katalog renkleri taban renkleriyle çakışabilir.
+    const isBase = (p) => p.tag === "pallet" || p.tag === "tray";
+    if (stage === "raw") assert.ok(parts.some((p) => p.tag === "pallet" && p.color === COL.palletWood && bottom(p) < 0.08), id + " palet yok");
+    else if (stage === "semi") assert.ok(parts.some((p) => p.tag === "tray" && p.color === COL.tray && bottom(p) < 0.04), id + " tepsi yok");
+    else assert.ok(!parts.some(isBase), id + " nihai ürün tabanlı");
+    if (stage === "raw") assert.ok(!parts.some((p) => p.tag === "tray"), id + " hammaddede tepsi var");
+    if (stage === "semi") assert.ok(!parts.some((p) => p.tag === "pallet"), id + " yarı mamulde palet var");
   }
 });
 

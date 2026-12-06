@@ -259,63 +259,82 @@ const tenekeKutu: ModelFn = (c) => {
   return parts;
 };
 
-/** Yay seti: 3 helis yay (kutu parçalarıyla sarım), büyük/orta/küçük. */
+/** Yay seti: 2 helis yay (kısa eğik parçalarla sarım, tam sarımlı), büyük ve küçük. */
 const yaySeti: ModelFn = (c) => {
   const parts: PartSpec[] = [];
-  const spring = (cx: number, cz: number, R: number, wire: number, coils: number, h: number, col: string) => {
-    const seg = 8,
-      n = coils * seg;
+  const spring = (cx: number, cz: number, R: number, wire: number, coils: number, seg: number, h: number, col: string) => {
+    const n = coils * seg;
     const slope = Math.atan((h - wire) / (coils * 2 * PI * R));
-    const chord = 2 * R * Math.sin(PI / seg) + wire * 1.05;
+    const chord = 2 * R * Math.sin(PI / seg) + wire * 1.1;
     for (let i = 0; i < n; i++) {
       const th = (2 * PI * (i + 0.5)) / seg;
       const y = wire / 2 + (h - wire) * ((i + 0.5) / n);
-      parts.push(box([chord, wire, wire], [cx + Math.cos(th) * R, y, cz + Math.sin(th) * R], col, { rot: [0, -th - PI / 2, slope], tile: "steel" }));
+      parts.push(box([chord, wire, wire], [cx + Math.cos(th) * R, y, cz + Math.sin(th) * R], col, { rot: [0, -th - PI / 2, slope], tile: "steel", tag: "coil" }));
     }
   };
-  spring(-0.26, 0, 0.15, 0.032, 2.5, 0.42, c.main);
-  spring(0.08, -0.02, 0.1, 0.034, 2, 0.32, shade(c.main, 1.25));
-  spring(0.32, 0.04, 0.065, 0.028, 2, 0.24, shade(c.main, 0.85));
+  spring(-0.22, -0.02, 0.17, 0.042, 3, 10, 0.44, c.main);
+  spring(0.22, 0.04, 0.1, 0.036, 2, 12, 0.32, shade(c.main, 1.25));
   return parts;
 };
 
-/** Kaporta sacı: bombeli (3 parçalı) pres panelleri; sol kaput yığını, sağ kapı kaplaması yığını. */
-const kaportaSaci: ModelFn = (c) => {
+/** Kaporta sacı: gri astarlı otomobil kaporta panelleri tepsiye yaslı; pencere boşluklu kapı dış kaplaması ve tekerlek kemerli ön çamurluk (her biri iki kat). */
+const kaportaSaci: ModelFn = () => {
   const parts: PartSpec[] = [];
-  const crown = (cx: number, y: number, cz: number, w: number, d: number, col: string) => {
-    const t = 0.016,
-      phi = 0.3,
-      ww = w * 0.3;
-    parts.push(box([w * 0.5, t, d], [cx, y, cz], col, { tile: "steel" }));
-    for (const s of [-1, 1])
-      parts.push(
-        box([ww, t, d], [cx + s * (w * 0.25 + (ww / 2) * Math.cos(phi)), y - (ww / 2) * Math.sin(phi), cz], shade(col, 0.96), {
-          rot: [0, 0, -s * phi],
-          tile: "steel",
-        }),
-      );
+  const PRIMER = "#a3aaaf";
+  const t = 0.016;
+  const lean = -0.12;
+  const cs = Math.cos(lean),
+    sn = Math.sin(lean);
+  // Yerel (x, y, z) tabandan -> dünya: arkaya hafif yaslı (x ekseninde dönme), her parça aynı eğimde.
+  const P = (ox: number, oz: number, lx: number, ly: number, lz: number): [number, number, number] => [ox + lx, ly * cs - lz * sn + 0.01, oz + ly * sn + lz * cs + 0.06];
+  const R: [number, number, number] = [lean, 0, 0];
+  // Kapı kaplaması: omuz bölümü, üst kasa, iki sütun (pencere boşluğu açık), kulp çukuru, pres çizgisi.
+  const door = (ox: number, oz: number, col: string, top: boolean) => {
+    const put = (w: number, h: number, x: number, y: number, c2 = col, zz = 0, tt = t) => parts.push(box([w, h, tt], P(ox, oz, x, y, zz), c2, { rot: R, tile: "steel", tag: "door" }));
+    put(0.48, 0.32, 0, 0.16);
+    put(0.48, 0.045, 0, 0.5575);
+    for (const sx of [-1, 1]) put(0.1, 0.2, sx * 0.19, 0.42);
+    if (top) {
+      put(0.07, 0.022, 0.12, 0.22, DARK, t / 2 + 0.002, 0.006);
+      put(0.44, 0.008, 0, 0.3, shade(PRIMER, 1.3), t / 2 + 0.002, 0.006);
+      put(0.03, 0.03, 0.25, 0.46, DARK, 0, t);
+    }
   };
-  // Kaput yığını (sol).
-  for (let i = 0; i < 4; i++) crown(-0.22 + (i % 2) * 0.01, 0.07 + i * 0.03, -0.02 + ((i * 3) % 3) * 0.008, 0.48, 0.82, i % 2 ? shade(c.main, 0.95) : shade(c.main, 1.05));
-  parts.push(box([0.18, 0.006, 0.4], [-0.23, 0.07 + 3 * 0.03 + 0.011, -0.05], shade(c.main, 1.2), { tile: "steel" }));
-  parts.push(box([0.3, 0.005, 0.1], [-0.23, 0.07 + 3 * 0.03 + 0.0105, 0.26], DARK, { tile: "steel" }));
-  // Kapı kaplaması yığını (sağ).
-  for (let i = 0; i < 3; i++) crown(0.28, 0.07 + i * 0.03, 0.0 + (i % 2) * 0.008, 0.34, 0.78, i % 2 ? shade(c.main, 1.04) : shade(c.main, 0.94));
-  parts.push(box([0.2, 0.006, 0.26], [0.28, 0.07 + 2 * 0.03 + 0.011, -0.2], DARK, { tile: "steel" }));
-  parts.push(box([0.05, 0.006, 0.014], [0.28, 0.07 + 2 * 0.03 + 0.011, 0.22], COL.steelDark, { tile: "steel" }));
-  parts.push(box([0.02, 0.006, 0.78], [0.28, 0.07 + 2 * 0.03 + 0.011, 0], shade(c.main, 1.2), { tile: "steel" }));
+  door(-0.25, -0.12, shade(PRIMER, 0.78), false);
+  door(-0.25, -0.06, shade(PRIMER, 0.88), false);
+  door(-0.25, 0.0, PRIMER, true);
+  // Ön çamurluk: kemerin üstü ve iki yanı; kemer dudağı yarım daire (küçük parçalar).
+  const fender = (ox: number, oz: number, col: string, top: boolean) => {
+    const put = (w: number, h: number, x: number, y: number, c2 = col, zz = 0, tt = t) => parts.push(box([w, h, tt], P(ox, oz, x, y, zz), c2, { rot: R, tile: "steel", tag: "fender" }));
+    put(0.44, 0.2, 0, 0.26);
+    for (const sx of [-1, 1]) put(0.09, 0.16, sx * 0.175, 0.08);
+    if (top) {
+      const Ra = 0.13;
+      for (let i = 0; i <= 6; i++) {
+        const a = (i * PI) / 6;
+        const x = Math.cos(a) * Ra,
+          y = Math.sin(a) * Ra;
+        parts.push(box([0.07, 0.02, 0.026], P(ox, oz, x, y + 0.01, 0.018), shade(PRIMER, 0.72), { rot: [lean, 0, a - PI / 2], tile: "steel", tag: "arch" }));
+      }
+      put(0.4, 0.008, 0, 0.3, shade(PRIMER, 1.3), t / 2 + 0.002, 0.006);
+    }
+  };
+  fender(0.26, -0.12, shade(PRIMER, 0.78), false);
+  fender(0.26, -0.06, shade(PRIMER, 0.88), false);
+  fender(0.26, 0.0, PRIMER, true);
   return parts;
 };
 
 /** Tencere seti: paslanmaz iki tencere + sos tenceresi (kapaklı) ve tava. */
-const tencereSeti: ModelFn = (c) => {
+const tencereSeti: ModelFn = () => {
   const parts: PartSpec[] = [];
   const Z0 = -0.04;
+  const STEEL = shade(COL.steel, 0.82);
   const pot = (cx: number, cz: number, R: number, H: number, sideHandles: boolean) => {
-    parts.push(cyl([2 * R, H, 2 * R], [cx, H / 2, cz], c.main, { tile: "steel" }));
-    parts.push(cyl([2 * R + 0.004, 0.05, 2 * R + 0.004], [cx, 0.025, cz], shade(c.main, 0.78), { tile: "steel" }));
+    parts.push(cyl([2 * R, H, 2 * R], [cx, H / 2, cz], STEEL, { tile: "steel" }));
+    parts.push(cyl([2 * R + 0.004, 0.05, 2 * R + 0.004], [cx, 0.025, cz], shade(STEEL, 0.78), { tile: "steel" }));
     parts.push(cyl([2 * R + 0.016, 0.014, 2 * R + 0.016], [cx, H, cz], COL.chrome, { tile: "steel" }));
-    parts.push(cone([2 * R + 0.004, 0.06, 2 * R + 0.004], [cx, H + 0.037, cz], shade(c.main, 1.05), { taper: 0.35, tile: "steel" }));
+    parts.push(cone([2 * R + 0.004, 0.06, 2 * R + 0.004], [cx, H + 0.037, cz], shade(STEEL, 1.05), { taper: 0.35, tile: "steel" }));
     parts.push(cyl([0.03, 0.018, 0.03], [cx, H + 0.076, cz], COL.chrome, { tile: "steel" }));
     parts.push(cyl([0.045, 0.03, 0.045], [cx, H + 0.098, cz], COL.plasticBlack, { tile: "concrete" }));
     if (sideHandles)
@@ -330,11 +349,11 @@ const tencereSeti: ModelFn = (c) => {
   // Tava: koyu iç, uzun sap, perçinli.
   const px = -0.2,
     pz = 0.26 + Z0;
-  parts.push(cyl([0.38, 0.06, 0.38], [px, 0.03, pz], shade(c.main, 0.9), { tile: "steel" }));
+  parts.push(cyl([0.38, 0.06, 0.38], [px, 0.03, pz], shade(STEEL, 0.9), { tile: "steel" }));
   parts.push(cyl([0.4, 0.014, 0.4], [px, 0.06, pz], COL.chrome, { tile: "steel" }));
-  parts.push(cyl([0.33, 0.004, 0.33], [px, 0.059, pz], shade(c.main, 0.55), { tile: "steel" }));
+  parts.push(cyl([0.33, 0.004, 0.33], [px, 0.059, pz], shade(STEEL, 0.55), { tile: "steel" }));
   parts.push(box([0.26, 0.026, 0.044], [px + 0.32, 0.055, pz], COL.plasticBlack, { tile: "concrete" }));
-  parts.push(box([0.06, 0.012, 0.05], [px + 0.2, 0.052, pz], COL.steel, { tile: "steel" }));
+  parts.push(box([0.06, 0.012, 0.05], [px + 0.2, 0.052, pz], STEEL, { tile: "steel" }));
   return parts;
 };
 

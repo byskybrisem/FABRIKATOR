@@ -27,29 +27,31 @@ const kaucuk: ModelFn = (c) => {
   return parts;
 };
 
-/** Jant: dik duran alaşım jant (+z yüzü): dış kenar, 5 kol, göbek kapağı, 5 bijon deliği. */
+/** Jant: lastiksiz alaşım jant (+z yüzü): ince krom dudak, derin namlu, koyu tabla, 5 belirgin kol, göbek kapağı ve bijon delikleri. */
 const jant: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const R = 0.4,
     cy = R;
-  parts.push(cyl([0.7, 0.14, 0.7], [0, cy, -0.05], shade(c.main, 0.4), { rot: Z90, tile: "steel" }));
-  parts.push(tor([0.8, 0.8, 0.14], [0, cy, 0.06], c.main, { tube: 0.12, tile: "steel" }));
-  parts.push(tor([0.8, 0.8, 0.14], [0, cy, -0.08], shade(c.main, 0.85), { tube: 0.12, tile: "steel" }));
-  // Göbek diski + kollar.
-  parts.push(cyl([0.26, 0.07, 0.26], [0, cy, 0.04], c.main, { rot: Z90, tile: "steel" }));
+  // Namlu (derinlik görünür) ve iki ince krom dudak.
+  parts.push(tor([0.76, 0.76, 0.24], [0, cy, -0.02], shade(COL.steel, 0.75), { tube: 0.05, tile: "steel" }));
+  parts.push(tor([0.8, 0.8, 0.03], [0, cy, 0.1], shade(COL.steel, 1.12), { tube: 0.04, tile: "steel" }));
+  parts.push(tor([0.8, 0.8, 0.03], [0, cy, -0.14], shade(COL.steel, 1.05), { tube: 0.04, tile: "steel" }));
+  // Kolların arkasında çukur koyu tabla.
+  parts.push(cyl([0.7, 0.03, 0.7], [0, cy, -0.03], "#262b2f", { rot: Z90, tile: "steel" }));
+  // Göbek diski + beş kol.
+  parts.push(cyl([0.26, 0.08, 0.26], [0, cy, 0.04], COL.steel, { rot: Z90, tile: "steel" }));
   for (let k = 0; k < 5; k++) {
     const a = PI / 2 + (k * 2 * PI) / 5;
-    const r = 0.22;
-    parts.push(box([0.14, 0.32, 0.05], [Math.cos(a) * r, cy + Math.sin(a) * r, 0.06], c.main, { rot: [0, 0, a - PI / 2], tile: "steel" }));
-    const r2 = 0.34;
-    parts.push(box([0.17, 0.08, 0.045], [Math.cos(a) * r2, cy + Math.sin(a) * r2, 0.06], c.main, { rot: [0, 0, a - PI / 2], tile: "steel" }));
-    parts.push(box([0.03, 0.2, 0.012], [Math.cos(a) * 0.22, cy + Math.sin(a) * 0.22, 0.09], shade(c.main, 1.12), { rot: [0, 0, a - PI / 2], tile: "steel" }));
+    const rot: [number, number, number] = [0, 0, a - PI / 2];
+    parts.push(box([0.12, 0.3, 0.06], [Math.cos(a) * 0.22, cy + Math.sin(a) * 0.22, 0.045], COL.steel, { rot, tile: "steel" }));
+    parts.push(box([0.17, 0.1, 0.06], [Math.cos(a) * 0.33, cy + Math.sin(a) * 0.33, 0.045], COL.steel, { rot, tile: "steel" }));
+    parts.push(box([0.03, 0.34, 0.014], [Math.cos(a) * 0.23, cy + Math.sin(a) * 0.23, 0.08], COL.chrome, { rot, tile: "steel" }));
     const b = a + PI / 5;
-    parts.push(cyl([0.03, 0.01, 0.03], [Math.cos(b) * 0.095, cy + Math.sin(b) * 0.095, 0.078], COL.rubber, { rot: Z90, tile: "steel" }));
+    parts.push(cyl([0.03, 0.01, 0.03], [Math.cos(b) * 0.095, cy + Math.sin(b) * 0.095, 0.082], COL.rubber, { rot: Z90, tile: "steel" }));
   }
-  parts.push(cyl([0.14, 0.04, 0.14], [0, cy, 0.09], COL.steelDark, { rot: Z90, tile: "steel" }));
-  parts.push(cyl([0.1, 0.02, 0.1], [0, cy, 0.115], COL.chrome, { rot: Z90, tile: "steel" }));
-  parts.push(box([0.06, 0.012, 0.006], [0, cy, 0.126], COL.labelRed, { tile: "steel" }));
+  parts.push(cyl([0.15, 0.03, 0.15], [0, cy, 0.09], COL.steelDark, { rot: Z90, tile: "steel" }));
+  parts.push(cyl([0.1, 0.03, 0.1], [0, cy, 0.115], COL.chrome, { rot: Z90, tile: "steel" }));
+  parts.push(cyl([0.045, 0.01, 0.045], [0, cy, 0.134], c.main, { rot: Z90, tile: "steel" }));
   parts.push(box([0.04, 0.03, 0.04], [0.0, 0.015, 0.0], COL.rubber, { tile: "concrete" }));
   return parts;
 };
@@ -417,33 +419,48 @@ const otoKoltuk: ModelFn = (c) => {
   return parts;
 };
 
-/** Far grubu: siyah gövde, çift projektör mercek, LED gündüz ışığı (DRL), sinyal şeridi, şeffaf lens çerçevesi. */
-const farGrubu: ModelFn = (c) => {
+/** Far grubu: yana doğru geriye süpürülmüş (üç açılı bölümlü) kama gövdeli otomobil farı; şeffaf lens çerçevesi, iki krom reflektör çanaklı projektör, alt kenarda LED DRL, arkada siyah gövde ve konnektör. */
+const farGrubu: ModelFn = () => {
   const parts: PartSpec[] = [];
-  parts.push(box([0.82, 0.34, 0.2], [0, 0.17, -0.06], COL.plasticBlack, { tile: "concrete" }));
-  parts.push(box([0.72, 0.26, 0.02], [0, 0.17, 0.045], shade(c.main, 0.6), { tile: "steel" }));
-  for (const x of [-0.2, 0.2]) {
-    parts.push(cyl([0.2, 0.06, 0.2], [x, 0.18, 0.08], COL.steelDark, { rot: Z90, tile: "steel" }));
-    parts.push(cyl([0.17, 0.07, 0.17], [x, 0.18, 0.09], COL.plasticBlack, { rot: Z90, tile: "concrete" }));
-    parts.push(cone([0.14, 0.05, 0.14], [x, 0.18, 0.13], "#5f9fcf", { taper: 0.6, rot: [PI / 2, 0, 0], tile: "steel" }));
-    parts.push(cyl([0.07, 0.012, 0.07], [x, 0.18, 0.158], "#1b2d3a", { rot: Z90, tile: "steel" }));
-    parts.push(cyl([0.2, 0.01, 0.2], [x, 0.18, 0.112], COL.chrome, { rot: Z90, tile: "steel" }));
-  }
-  // LED DRL çizgisi ve sinyal.
-  parts.push(box([0.66, 0.02, 0.016], [0, 0.305, 0.07], "#f4fbff", { tile: "concrete" }));
-  for (let i = 0; i < 5; i++) parts.push(box([0.1, 0.012, 0.006], [-0.26 + i * 0.13, 0.305, 0.082], COL.paper, { tile: "concrete" }));
-  parts.push(box([0.66, 0.026, 0.016], [0, 0.04, 0.07], "#e7922b", { tile: "concrete" }));
-  // Şeffaf lens çerçevesi.
-  parts.push(box([0.82, 0.026, 0.07], [0, 0.327, 0.07], COL.glass, { tile: "steel" }));
-  parts.push(box([0.82, 0.026, 0.07], [0, 0.013, 0.07], COL.glass, { tile: "steel" }));
-  for (const x of [-1, 1]) parts.push(box([0.026, 0.34, 0.07], [x * 0.397, 0.17, 0.07], COL.glass, { tile: "steel" }));
-  parts.push(box([0.78, 0.012, 0.06], [0, 0.2, 0.07], shade(COL.glass, 0.9), { tile: "steel" }));
-  // Arka soket ve montaj kulakları.
-  parts.push(cyl([0.12, 0.08, 0.12], [0.0, 0.17, -0.19], COL.plasticBlack, { rot: Z90, tile: "concrete" }));
-  for (const x of [-1, 1]) {
-    parts.push(box([0.07, 0.05, 0.05], [x * 0.43, 0.25, -0.1], COL.plasticBlack, { tile: "concrete" }));
-    parts.push(cyl([0.026, 0.052, 0.026], [x * 0.43, 0.25, -0.1], COL.steel, { rot: Z90, tile: "steel" }));
-  }
+  const W = 0.3;
+  const glass = shade(COL.glass, 0.85);
+  type Seg = { px: number; pz: number; yaw: number; h: number; module: boolean };
+  const segs: Seg[] = [
+    { px: -0.32, pz: 0.12, yaw: 0, h: 0.3, module: true },
+    { px: -0.027, pz: 0.076, yaw: 0.3, h: 0.27, module: true },
+    { px: 0.236, pz: -0.06, yaw: 0.65, h: 0.22, module: false },
+  ];
+  segs.forEach((s, k) => {
+    const sn = Math.sin(s.yaw),
+      co = Math.cos(s.yaw);
+    const at = (lx: number, y: number, lz: number): [number, number, number] => [s.px + lx * co + lz * sn, y, s.pz - lx * sn + lz * co];
+    const rY: [number, number, number] = [0, s.yaw, 0];
+    const rZ: [number, number, number] = [PI / 2, 0, -s.yaw];
+    const h = s.h;
+    // Siyah arka gövde ve iç koyu panel.
+    parts.push(box([W + 0.01, h, 0.2], at(0, h / 2, -0.1), COL.plasticBlack, { rot: rY, tile: "concrete", tag: "housing" }));
+    parts.push(box([W, h - 0.04, 0.02], at(0, h / 2, 0.005), shade(COL.steelDark, 0.8), { rot: rY, tile: "steel", tag: "housing" }));
+    if (s.module) {
+      parts.push(cyl([0.25, 0.06, 0.25], at(0, h / 2, 0.04), COL.chrome, { rot: rZ, tile: "steel", tag: "reflector" }));
+      parts.push(cyl([0.18, 0.07, 0.18], at(0, h / 2, 0.06), COL.steelDark, { rot: rZ, tile: "steel", tag: "projector" }));
+      parts.push(cyl([0.12, 0.03, 0.12], at(0, h / 2, 0.1), COL.plasticBlack, { rot: rZ, tile: "concrete", tag: "projector" }));
+      parts.push(cyl([0.085, 0.012, 0.085], at(0, h / 2, 0.122), "#3b6f95", { rot: rZ, tile: "steel", tag: "projector" }));
+    } else {
+      // Dış bölüm: kehribar sinyal paneli.
+      parts.push(box([W - 0.04, h - 0.1, 0.012], at(0, h / 2 + 0.01, 0.02), "#e7922b", { rot: rY, tile: "concrete", tag: "signal" }));
+    }
+    // LED DRL şeridi (alt kenar).
+    parts.push(box([W, 0.026, 0.024], at(0, 0.03, 0.1), "#f4fbff", { rot: rY, tile: "concrete", tag: "drl" }));
+    // Şeffaf lens çerçevesi (üst/alt kenar) ve uçlar.
+    parts.push(box([W + 0.01, 0.018, 0.06], at(0, h - 0.009, 0.08), glass, { rot: rY, tile: "steel", tag: "lens" }));
+    parts.push(box([W + 0.01, 0.018, 0.06], at(0, 0.009, 0.08), glass, { rot: rY, tile: "steel", tag: "lens" }));
+    if (k === 0 || k === 2) parts.push(box([0.022, h, 0.06], at((k === 0 ? -1 : 1) * (W / 2), h / 2, 0.08), glass, { rot: rY, tile: "steel", tag: "lens" }));
+    parts.push(box([W, 0.012, 0.012], at(0, h * 0.72, 0.112), shade(glass, 1.2), { rot: rY, tile: "steel", tag: "lens" }));
+  });
+  // Arka konnektör ve montaj kulakları.
+  parts.push(box([0.2, 0.12, 0.1], [-0.12, 0.15, -0.24], COL.plasticBlack, { tile: "concrete", tag: "connector" }));
+  parts.push(box([0.1, 0.08, 0.08], [-0.12, 0.15, -0.32], shade(COL.plasticBlack, 1.4), { tile: "concrete", tag: "connector" }));
+  for (const dx of [-0.03, 0.03]) parts.push(cyl([0.024, 0.06, 0.024], [-0.12 + dx, 0.15, -0.375], GOLD, { rot: Z90, tile: "steel", tag: "connector" }));
   return parts;
 };
 

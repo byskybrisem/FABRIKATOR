@@ -65,25 +65,42 @@ const kum: ModelFn = (c) => {
   return parts;
 };
 
-/** Kil: streç filmli, 3 kat kırmızı kil bloğu istifi, üstte ham kil topakları. */
+/** Kil: açık big-bag içinde ıslak, düzensiz ham kil topakları (tuğla biçimi yok); önde dökülmüş topaklar. */
 const kil: ModelFn = (c) => {
   const parts: PartSpec[] = [];
-  let i = 0;
-  for (let k = 0; k < 3; k++)
-    for (const x of [-0.22, 0.22])
-      for (const z of [-0.15, 0.15]) {
-        const jx = ((i * 5) % 7) * 0.004 - 0.012,
-          jz = ((i * 3) % 5) * 0.004 - 0.008;
-        parts.push(box([0.42, 0.14, 0.28], [x + jx + (k % 2) * 0.02, 0.07 + k * 0.14, z + jz], shade(c.main, 0.9 + ((i * 7) % 5) * 0.04), { rot: [0, ((i % 3) - 1) * 0.02, 0], tile: "concrete" }));
-        i++;
-      }
-  for (const x of [-0.2, 0.2]) {
-    parts.push(box([0.03, 0.004, 0.66], [x, 0.424, 0], "#dde3e6", { tile: "concrete" }));
-    for (const z of [-1, 1]) parts.push(box([0.03, 0.42, 0.006], [x, 0.21, z * 0.33], "#dde3e6", { tile: "concrete" }));
-  }
-  parts.push(sph([0.2, 0.11, 0.15], [-0.18, 0.47, -0.05], shade(c.main, 0.82), { tile: "concrete" }));
-  parts.push(sph([0.16, 0.1, 0.14], [0.12, 0.465, 0.1], shade(c.main, 0.95), { tile: "concrete" }));
-  parts.push(sph([0.13, 0.08, 0.11], [0.2, 0.46, -0.12], shade(c.main, 0.75), { tile: "concrete" }));
+  const bag = "#d6cdb4";
+  const clay = (i: number) => shade("#7a6552", 0.85 + ((i * 7) % 6) * 0.06);
+  const W = 0.72,
+    D = 0.62,
+    H = 0.46,
+    Z = -0.12;
+  // Big-bag: dokuma çuval gövdesi, ağız kenarı, dikişler, etiket, kaldırma kulpları.
+  parts.push(box([W, H, D], [0, H / 2, Z], bag, { tile: "concrete", tag: "bag" }));
+  parts.push(box([W + 0.02, 0.03, D + 0.02], [0, H - 0.01, Z], shade(bag, 0.9), { tile: "concrete", tag: "bag" }));
+  for (const s of [-1, 1]) parts.push(box([0.02, H - 0.02, 0.012], [s * 0.18, H / 2, Z + D / 2 + 0.002], shade(bag, 0.78), { tile: "concrete", tag: "bag" }));
+  parts.push(box([0.3, 0.14, 0.006], [0, 0.26, Z + D / 2 + 0.004], COL.paper, { tile: "concrete", tag: "label" }));
+  parts.push(box([0.2, 0.03, 0.008], [0, 0.28, Z + D / 2 + 0.007], c.main, { tile: "concrete", tag: "label" }));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(box([0.05, 0.22, 0.012], [sx * 0.33, H + 0.1, Z + sz * 0.28], COL.labelBlue, { rot: [0, 0, sx * 0.2], tile: "concrete", tag: "loop" }));
+  // Ağızdan taşan ıslak kil yığını: yassı küre ve düzensiz koniler.
+  const heapS: [number, number, number, number, number, number][] = [
+    [0.0, 0.5, Z, 0.5, 0.2, 0.44],
+    [0.2, 0.56, Z + 0.1, 0.28, 0.16, 0.24],
+    [-0.2, 0.55, Z - 0.08, 0.28, 0.16, 0.24],
+  ];
+  heapS.forEach(([x, y, z, w, h, d], i) => parts.push(sph([w, h, d], [x, y, z], clay(i), { rot: [i * 0.3, i * 0.9, i * 0.2], tile: "concrete", tag: "clay" })));
+  const heapC: [number, number, number, number, number, number][] = [
+    [-0.05, 0.62, Z + 0.02, 0.26, 0.14, 0.2],
+    [0.15, 0.62, Z - 0.1, 0.22, 0.12, 0.2],
+    [-0.2, 0.6, Z + 0.1, 0.2, 0.12, 0.18],
+    [0.0, 0.66, Z - 0.05, 0.16, 0.1, 0.14],
+  ];
+  heapC.forEach(([x, y, z, w, h, d], i) => parts.push(cone([w, h, d], [x, y, z], clay(i + 3), { taper: 0.2, rot: [(i - 1.5) * 0.25, i * 1.3, (1.5 - i) * 0.2], tile: "concrete", tag: "clay" })));
+  // Önde yere dökülmüş topaklar.
+  [[-0.22, 0.06, 0.4, 0.22, 0.12, 0.18], [0.26, 0.05, 0.38, 0.18, 0.1, 0.15]].forEach(([x, y, z, w, h, d], i) =>
+    parts.push(sph([w, h, d], [x, y, z], clay(i + 7), { rot: [0, i * 1.1, 0.1 * i], tile: "concrete", tag: "clay" })),
+  );
+  parts.push(cone([0.14, 0.12, 0.12], [0.02, 0.06, 0.46], clay(9), { taper: 0.15, rot: [0, 0.8, 0.1], tile: "concrete", tag: "clay" }));
+
   return parts;
 };
 
@@ -386,18 +403,29 @@ const lavabo: ModelFn = (c) => {
   return parts;
 };
 
-/** Cam kavanoz: şeffaf, boş, kapaksız 6 kavanoz (omuz, vida boyun, ağız halkası). */
+/** Cam kavanoz: karton ayırıcılı tepside 6 geniş, alçak, boş cam kavanoz (dişli boyun halkası, kapaksız, cam tonu). */
 const camKavanoz: ModelFn = (c) => {
   const parts: PartSpec[] = [];
+  const tint = shade(COL.glass, 0.92);
+  // Karton tepsi: taban, dış duvarlar, ayırıcı ızgara.
+  const TH = 0.1;
+  parts.push(box([0.86, 0.012, 0.6], [0, 0.006, 0], COL.cardboard, { tile: "concrete", tag: "cardboardTray" }));
+  for (const s of [-1, 1]) {
+    parts.push(box([0.86, TH, 0.012], [0, TH / 2, s * 0.294], shade(COL.cardboard, 0.92), { tile: "concrete", tag: "cardboardTray" }));
+    parts.push(box([0.012, TH, 0.6], [s * 0.424, TH / 2, 0], shade(COL.cardboard, 0.92), { tile: "concrete", tag: "cardboardTray" }));
+  }
+  for (const x of [-0.14, 0.14]) parts.push(box([0.008, TH, 0.58], [x, TH / 2, 0], shade(COL.cardboard, 1.06), { tile: "concrete", tag: "divider" }));
+  parts.push(box([0.84, TH, 0.008], [0, TH / 2, 0], shade(COL.cardboard, 1.06), { tile: "concrete", tag: "divider" }));
   const jar = (x: number, z: number, k: number) => {
-    const col = k % 2 ? shade(c.main, 0.94) : c.main;
-    parts.push(cyl([0.25, 0.2, 0.25], [x, 0.1, z], col, { tile: "steel" }));
-    parts.push(cone([0.25, 0.06, 0.25], [x, 0.23, z], col, { taper: 0.64, tile: "steel" }));
-    parts.push(cyl([0.16, 0.06, 0.16], [x, 0.28, z], shade(c.main, 1.04), { tile: "steel" }));
-    parts.push(cyl([0.124, 0.004, 0.124], [x, 0.318, z], shade(c.main, 0.45), { tile: "steel" }));
+    const col = k % 2 ? shade(tint, 0.96) : tint;
+    parts.push(cyl([0.27, 0.11, 0.27], [x, 0.012 + 0.055, z], col, { tile: "steel", tag: "jar" }));
+    parts.push(cone([0.27, 0.035, 0.27], [x, 0.012 + 0.1275, z], col, { taper: 0.66, tile: "steel", tag: "jar" }));
+    parts.push(cyl([0.18, 0.03, 0.18], [x, 0.012 + 0.16, z], shade(c.main, 1.0), { tile: "steel", tag: "jar" }));
+    parts.push(cyl([0.205, 0.016, 0.205], [x, 0.012 + 0.172, z], COL.chrome, { tile: "steel", tag: "thread" }));
+    parts.push(box([0.12, 0.006, 0.12], [x, 0.012 + 0.182, z], COL.steelDark, { tile: "steel", tag: "jar" }));
   };
   let k = 0;
-  for (const x of [-0.28, 0, 0.28]) for (const z of [-0.14, 0.14]) jar(x, z, k++);
+  for (const x of [-0.28, 0, 0.28]) for (const z of [-0.15, 0.15]) jar(x, z, k++);
   return parts;
 };
 

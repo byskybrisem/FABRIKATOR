@@ -1,50 +1,42 @@
 // food kolu ürün modelleri (docs/PRODUCT_MODELS.md). Birim metre, taban y=0, ön yüz +z.
-import { box, COL, cone, cyl, footprint, shade, sph, tor, type ModelFn, type PartSpec } from "./kit.ts";
+import { box, COL, cone, cyl, footprint, shade, sph, type ModelFn, type PartSpec } from "./kit.ts";
 
 const PI = Math.PI;
 const rnd = (i: number) => Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1;
 const JUTE = "#a98a58";
-const KRAFT = COL.cardboard;
 
-/** Yumuşak, şişkin jüt çuval: yuvarlak karın, omuza daralan üst, devrilmiş kıvrık ağız ve içinde tane (merkez x,z; taban y). */
+/** Yumuşak, şişkin jüt çuval: yuvarlak karın, omuza daralan üst, kalın kıvrık ağız ve içinde tane (merkez x,z; taban y). */
 const juteSack = (p: PartSpec[], x: number, z: number, y: number, s: number, grain: string, grainCol: string, band: string) => {
   const o = (dx: number, yy: number, dz: number): [number, number, number] => [x + dx * s, y + yy * s, z + dz * s];
   const z3 = (w: number, h: number, d: number): [number, number, number] => [w * s, h * s, d * s];
-  p.push(cyl(z3(0.34, 0.04, 0.26), o(0, 0.02, 0), shade(JUTE, 0.8), { tile: "concrete" }));
-  p.push(sph(z3(0.46, 0.34, 0.36), o(0, 0.19, 0), JUTE, { tile: "concrete" }));
-  p.push(sph(z3(0.4, 0.3, 0.32), o(0.01, 0.31, 0), shade(JUTE, 1.06), { tile: "concrete" }));
-  p.push(sph(z3(0.16, 0.2, 0.2), o(0.2, 0.2, 0.08), shade(JUTE, 0.92), { tile: "concrete" }));
-  p.push(cone(z3(0.34, 0.14, 0.28), o(0, 0.44, 0), shade(JUTE, 0.95), { taper: 0.75, tile: "concrete" }));
-  p.push(tor(z3(0.32, 0.32, 0.09), o(0, 0.52, 0), shade(JUTE, 1.1), { rot: [PI / 2, 0, 0], tube: 0.3, tile: "concrete" }));
-  p.push(cyl(z3(0.24, 0.03, 0.24), o(0, 0.53, 0), shade(JUTE, 0.5), { tile: "concrete" }));
-  p.push(sph(z3(0.24, 0.1, 0.24), o(0, 0.545, 0), grain, { tile: "concrete" }));
-  for (let i = 0; i < 7; i++) p.push(sph(z3(0.04, 0.03, 0.03), o((rnd(i + 3) - 0.5) * 0.2, 0.585, (rnd(i + 7) - 0.5) * 0.18), grainCol, { rot: [rnd(i), rnd(i + 4), 0], tile: "concrete" }));
-  p.push(tor(z3(0.34, 0.34, 0.05), o(0, 0.4, 0), COL.woodDark, { rot: [PI / 2, 0, 0], tube: 0.22, tile: "concrete" }));
-  p.push(box(z3(0.01, 0.34, 0.01), o(-0.14, 0.2, 0.15), shade(JUTE, 0.7), { rot: [0, 0, 0.2], tile: "concrete" }));
-  p.push(box(z3(0.2, 0.12, 0.012), o(0, 0.22, 0.176), band, { tile: "concrete" }));
-  p.push(box(z3(0.12, 0.014, 0.014), o(0, 0.22, 0.18), COL.paper, { tile: "concrete" }));
+  p.push(sph(z3(0.52, 0.3, 0.4), o(0, 0.14, 0), JUTE, { tile: "concrete" }));
+  p.push(cone(z3(0.52, 0.3, 0.4), o(0, 0.3, 0), shade(JUTE, 1.04), { taper: 0.84, tile: "concrete" }));
+  p.push(cone(z3(0.2, 0.2, 0.2), o(0.24, 0.15, 0.1), shade(JUTE, 0.9), { taper: 0.7, tile: "concrete" }));
+  p.push(cyl(z3(0.5, 0.012, 0.38), o(0, 0.27, 0), shade(JUTE, 0.7), { tile: "concrete" }));
+  p.push(cyl(z3(0.46, 0.09, 0.35), o(0, 0.5, 0), shade(JUTE, 1.14), { tile: "concrete" }));
+  p.push(cyl(z3(0.34, 0.02, 0.26), o(0, 0.55, 0), shade(JUTE, 0.5), { tile: "concrete" }));
+  p.push(cone(z3(0.34, 0.07, 0.26), o(0, 0.575, 0), grain, { taper: 0.5, tile: "concrete" }));
+  for (let i = 0; i < 4; i++) p.push(box(z3(0.04, 0.03, 0.03), o((rnd(i + 3) - 0.5) * 0.24, 0.615, (rnd(i + 7) - 0.5) * 0.16), grainCol, { rot: [rnd(i), rnd(i + 4), 0], tile: "concrete" }));
+  p.push(box(z3(0.2, 0.11, 0.012), o(0, 0.2, 0.2), band, { tile: "concrete" }));
+  p.push(box(z3(0.12, 0.014, 0.014), o(0, 0.2, 0.206), COL.paper, { tile: "concrete" }));
 };
 
 /** Buğday: şişkin, ağzı kıvrık jüt çuval (altın tane dolu), çuvaldan uzanan başaklar + yatan ikinci çuval. */
 const bugday: ModelFn = (c) => {
   const p: PartSpec[] = [];
-  juteSack(p, -0.14, -0.1, 0, 1.0, "#d8b04a", c.main, COL.labelRed);
-  // Buğday başakları: ince sap, taneli başak, sakal.
-  for (let i = 0; i < 6; i++) {
-    const tilt = (i - 2.5) * 0.11,
-      x = -0.14 + (i - 2.5) * 0.055,
+  juteSack(p, -0.12, -0.1, 0, 1.15, "#d8b04a", c.main, COL.labelRed);
+  // Buğday başakları: ince sap, taneli sivri başak.
+  for (let i = 0; i < 4; i++) {
+    const tilt = (i - 1.5) * 0.14,
+      x = -0.12 + (i - 1.5) * 0.07,
       z = -0.1 + (i % 2 ? 0.05 : -0.04);
-    p.push(cyl([0.012, 0.3, 0.012], [x + tilt * 0.12, 0.7, z], shade(c.main, 1.1), { rot: [0, 0, -tilt], tile: "concrete" }));
-    p.push(sph([0.05, 0.16, 0.04], [x + tilt * 0.3, 0.88 + (i % 3) * 0.02, z], shade(c.main, 0.95), { rot: [0, 0, -tilt], tile: "concrete" }));
-    for (const [dx, dr] of [[-0.02, 0.12], [0.02, -0.12]] as [number, number][])
-      p.push(cyl([0.006, 0.12, 0.006], [x + tilt * 0.3 + dx, 0.99 + (i % 3) * 0.015, z], shade(c.main, 1.2), { rot: [0, 0, -tilt + dr], tile: "concrete" }));
+    p.push(cyl([0.012, 0.24, 0.012], [x + tilt * 0.12, 0.72, z], shade(c.main, 1.1), { rot: [0, 0, -tilt], tile: "concrete" }));
+    p.push(cone([0.075, 0.2, 0.06], [x + tilt * 0.3, 0.84 + (i % 3) * 0.015, z], shade(c.main, 0.95), { taper: 0.3, rot: [0, 0, -tilt], tile: "concrete" }));
   }
   // Yatan çuval (ağzı sağa doğru bağlı).
   p.push(sph([0.5, 0.26, 0.34], [0.26, 0.15, 0.27], JUTE, { rot: [0, 0.35, 0], tile: "concrete" }));
-  p.push(sph([0.3, 0.2, 0.3], [0.2, 0.22, 0.24], shade(JUTE, 1.08), { rot: [0, 0.35, 0], tile: "concrete" }));
   p.push(cone([0.14, 0.14, 0.14], [0.5, 0.14, 0.18], shade(JUTE, 0.9), { taper: 0.4, rot: [0, 0.35, -PI / 2], tile: "concrete" }));
   p.push(cyl([0.07, 0.03, 0.07], [0.56, 0.14, 0.17], COL.woodDark, { rot: [0, 0.35, -PI / 2], tile: "concrete" }));
-  p.push(box([0.2, 0.1, 0.012], [0.23, 0.15, 0.435], COL.labelRed, { rot: [0, 0.35, 0], tile: "concrete" }));
   return p;
 };
 
@@ -120,23 +112,24 @@ const meyve: ModelFn = (c) => {
 const kakao: ModelFn = (c) => {
   const p: PartSpec[] = [];
   const bean = shade(c.main, 0.8);
-  juteSack(p, -0.17, -0.12, 0, 1.0, bean, shade(c.main, 0.65), COL.labelGreen);
-  // Kakao meyveleri: sarı-turuncu, uzun, sivri uçlu, boyuna nervürlü.
+  juteSack(p, -0.15, -0.12, 0, 1.2, bean, shade(c.main, 0.65), COL.labelGreen);
+  // Kakao meyveleri: sarı-turuncu, iki ucu sivri, boyuna nervürlü (yatan).
   const pods: [number, number, number][] = [
-    [0.25, 0.09, 0.18],
-    [0.08, 0.09, 0.34],
-    [0.36, 0.09, -0.08],
+    [0.22, 0.08, 0.18],
+    [0.04, 0.08, 0.36],
+    [0.33, 0.08, -0.1],
   ];
   pods.forEach(([x, y, z], i) => {
     const col = i === 1 ? "#d98a2a" : "#c9722a";
     const yaw = 0.5 * i + 0.3;
     const ax: [number, number, number] = [Math.sin(yaw), 0, Math.cos(yaw)];
-    p.push(sph([0.15, 0.17, 0.3], [x, y, z], col, { rot: [0, yaw, 0], tile: "concrete" }));
-    p.push(cone([0.07, 0.1, 0.07], [x + ax[0] * 0.17, y, z + ax[2] * 0.17], shade(col, 0.85), { taper: 0.2, rot: [PI / 2, yaw, 0], tile: "concrete" }));
-    for (const dx of [-0.045, 0, 0.045])
-      p.push(box([0.008, 0.008, 0.24], [x + Math.cos(yaw) * dx, y + 0.075 - Math.abs(dx) * 0.4, z - Math.sin(yaw) * dx], shade(col, 0.62), { rot: [0, yaw, 0], tile: "concrete" }));
+    const R: [number, number, number] = [PI / 2, 0, -yaw];
+    p.push(cyl([0.17, 0.16, 0.17], [x, y, z], col, { rot: R, tile: "concrete" }));
+    for (const sg of [-1, 1]) p.push(cone([0.17, 0.1, 0.17], [x + ax[0] * sg * 0.13, y, z + ax[2] * sg * 0.13], shade(col, 0.88), { taper: 0.3, rot: [sg > 0 ? PI / 2 : -PI / 2, 0, sg > 0 ? -yaw : yaw], tile: "concrete" }));
+    for (const dx of [-0.05, 0, 0.05])
+      p.push(box([0.008, 0.008, 0.2], [x + Math.cos(yaw) * dx, y + 0.07 - Math.abs(dx) * 0.3, z - Math.sin(yaw) * dx], shade(col, 0.6), { rot: [0, yaw, 0], tile: "concrete" }));
   });
-  for (let i = 0; i < 6; i++) p.push(sph([0.04, 0.025, 0.028], [0.0 + rnd(i + 20) * 0.3, 0.014, 0.12 + rnd(i + 25) * 0.1], bean, { rot: [0, rnd(i), 0], tile: "concrete" }));
+  for (let i = 0; i < 6; i++) p.push(box([0.04, 0.025, 0.028], [0.0 + rnd(i + 20) * 0.3, 0.014, 0.12 + rnd(i + 25) * 0.1], bean, { rot: [0, rnd(i), 0], tile: "concrete" }));
   return p;
 };
 
@@ -457,27 +450,34 @@ const meyveSuyu: ModelFn = (c) => {
   return p;
 };
 
-/** Reçel: üç cam kavanoz; kırmızı reçel, kâğıt etiket, ekose kumaş kapak ve sicim. */
+/** Reçel: üç alçak, geniş cam kavanoz; omuza kadar koyu kırmızı reçel, kısa dişli boyun, düz ekose kapak, kâğıt etiket bandı. */
 const recel: ModelFn = (c) => {
   const p: PartSpec[] = [];
+  const jam = "#6e0f1c";
   const jar = (x: number, z: number, s: number, yaw: number) => {
     const sn = Math.sin(yaw),
       co = Math.cos(yaw);
     const at = (dx: number, y: number, dz: number): [number, number, number] => [x + dx * s * co + dz * s * sn, y * s, z - dx * s * sn + dz * s * co];
-    p.push(cyl([0.2 * s, 0.03 * s, 0.2 * s], at(0, 0.015, 0), COL.glass, { tile: "steel" }));
-    p.push(cyl([0.196 * s, 0.17 * s, 0.196 * s], at(0, 0.115, 0), c.main, { tile: "concrete" }));
-    p.push(cone([0.2 * s, 0.05 * s, 0.2 * s], at(0, 0.225, 0), COL.glass, { taper: 0.8, tile: "steel" }));
-    p.push(cyl([0.15 * s, 0.03 * s, 0.15 * s], at(0, 0.265, 0), COL.glass, { tile: "steel" }));
-    p.push(box([0.13 * s, 0.1 * s, 0.01 * s], at(0, 0.115, 0.1), COL.paper, { rot: [0, yaw, 0], tile: "concrete" }));
-    p.push(box([0.09 * s, 0.03 * s, 0.012 * s], at(0, 0.13, 0.1), COL.labelRed, { rot: [0, yaw, 0], tile: "concrete" }));
-    // Ekose kumaş kapak: kırmızı koni + beyaz kareler + sicim.
-    p.push(cone([0.24 * s, 0.07 * s, 0.24 * s], at(0, 0.315, 0), COL.labelRed, { taper: 0.55, tile: "concrete" }));
-    p.push(cyl([0.155 * s, 0.012 * s, 0.155 * s], at(0, 0.292, 0), "#c9a76a", { tile: "concrete" }));
-    for (const [dx, dz] of [[-0.03, -0.02], [0.035, 0.01], [-0.005, 0.04]]) p.push(box([0.026 * s, 0.004, 0.026 * s], at(dx, 0.352, dz), COL.plasticWhite, { rot: [0, yaw, 0], tile: "concrete" }));
+    const R: [number, number, number] = [0, yaw, 0];
+    // Cam taban, içindeki reçel (omuza kadar), cam parlama şeritleri ve üst cam bilezik.
+    p.push(cyl([0.31 * s, 0.02 * s, 0.31 * s], at(0, 0.01, 0), COL.glass, { tile: "steel" }));
+    p.push(cyl([0.29 * s, 0.17 * s, 0.29 * s], at(0, 0.105, 0), jam, { tile: "concrete" }));
+    p.push(cyl([0.3 * s, 0.012 * s, 0.3 * s], at(0, 0.196, 0), COL.glass, { tile: "steel" }));
+    for (const a of [-0.9, 2.2]) p.push(box([0.012 * s, 0.15 * s, 0.012 * s], at(Math.sin(a) * 0.145, 0.105, Math.cos(a) * 0.145), COL.glass, { rot: R, tile: "steel" }));
+    // Cam omuz ve kısa dişli boyun.
+    p.push(cone([0.3 * s, 0.045 * s, 0.3 * s], at(0, 0.225, 0), COL.glass, { taper: 0.7, tile: "steel" }));
+    p.push(cyl([0.2 * s, 0.03 * s, 0.2 * s], at(0, 0.263, 0), COL.glass, { tile: "steel" }));
+    p.push(cyl([0.22 * s, 0.014 * s, 0.22 * s], at(0, 0.272, 0), COL.glass, { tile: "steel" }));
+    // Düz ince ekose kapak.
+    p.push(cyl([0.225 * s, 0.022 * s, 0.225 * s], at(0, 0.292, 0), COL.labelRed, { tile: "concrete" }));
+    for (const [dx, dz] of [[-0.06, -0.06], [0.06, -0.06], [0, 0], [-0.06, 0.06], [0.06, 0.06]]) p.push(box([0.06 * s, 0.004, 0.06 * s], at(dx, 0.305, dz), COL.plasticWhite, { rot: R, tile: "concrete" }));
+    // Kâğıt etiket bandı.
+    p.push(box([0.18 * s, 0.09 * s, 0.01 * s], at(0, 0.105, 0.147), COL.paper, { rot: R, tile: "concrete" }));
+    p.push(box([0.12 * s, 0.025 * s, 0.012 * s], at(0, 0.115, 0.15), COL.labelRed, { rot: R, tile: "concrete" }));
   };
-  jar(-0.22, -0.08, 1.15, 0.3);
-  jar(0.22, -0.08, 1.0, -0.2);
-  jar(0.0, 0.24, 0.85, 0.1);
+  jar(-0.22, -0.1, 1.15, 0.25);
+  jar(0.24, -0.08, 1.0, -0.2);
+  jar(0.0, 0.26, 0.9, 0.1);
   return p;
 };
 

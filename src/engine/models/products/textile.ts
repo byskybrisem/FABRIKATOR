@@ -99,7 +99,7 @@ const denim: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const r = 0.36,
     y = r / 2 + 0.02,
-    z0 = -0.14;
+    z0 = -0.24;
   parts.push(cyl([r, 0.8, r], [0, y, z0], c.main, { rot: RX, tile: "concrete", tag: "roll" }));
   // Çapraz dimi izleri (yüzeyde hafif açık şeritler).
   for (const x of [-0.3, -0.1, 0.1, 0.3])
@@ -116,14 +116,14 @@ const denim: ModelFn = (c) => {
   // Kâğıt bant + etiket.
   parts.push(cyl([r + 0.012, 0.1, r + 0.012], [-0.15, y, z0], COL.paper, { rot: RX, tile: "concrete", tag: "band" }));
   parts.push(box([0.07, 0.05, 0.004], [-0.15, y, z0 + r / 2 + 0.008], COL.labelRed, { tile: "concrete", tag: "label" }));
-  // Ruloda sarkan uç: üstten ön tarafa inen, kenarı beyaz-kırmızı dokuma.
-  parts.push(box([0.76, 0.012, 0.12], [0, y + r / 2 - 0.01, z0 + 0.2], shade(c.main, 1.15), { rot: [0.3, 0, 0], tile: "concrete", tag: "flap" }));
-  parts.push(box([0.76, 0.17, 0.012], [0, y - 0.07, z0 + r / 2 + 0.036], shade(c.main, 1.15), { tile: "concrete", tag: "flap" }));
-  parts.push(box([0.012, 0.19, 0.014], [-0.37, y - 0.07, z0 + r / 2 + 0.038], COL.paper, { tile: "concrete", tag: "selvedge" }));
-  parts.push(box([0.006, 0.19, 0.016], [-0.37, y - 0.07, z0 + r / 2 + 0.04], COL.labelRed, { tile: "concrete", tag: "selvedge" }));
+  // Ruloda sarkan uç: üstten ön tarafa eğimle inen kumaş, kenarı beyaz-kırmızı dokuma.
+  const dz = z0 + 0.185;
+  parts.push(box([0.76, 0.012, 0.46], [0, 0.2, dz], shade(c.main, 1.15), { rot: [0.8, 0, 0], tile: "concrete", tag: "flap" }));
+  parts.push(box([0.014, 0.014, 0.46], [-0.37, 0.2, dz], COL.paper, { rot: [0.8, 0, 0], tile: "concrete", tag: "selvedge" }));
+  parts.push(box([0.007, 0.016, 0.46], [-0.37, 0.2, dz], COL.labelRed, { rot: [0.8, 0, 0], tile: "concrete", tag: "selvedge" }));
   // Önde katlı denim numuneleri.
   [0.9, 1.25, 1.05].forEach((k, i) =>
-    parts.push(box([0.5, 0.03, 0.26], [0.1 + i * 0.01, 0.015 + i * 0.03, 0.3], shade(c.main, k), { rot: [0, 0.05 * i, 0], tile: "concrete", tag: "swatch" })),
+    parts.push(box([0.4, 0.03, 0.22], [0.2 + i * 0.01, 0.015 + i * 0.03, 0.28], shade(c.main, k), { rot: [0, 0.05 * i, 0], tile: "concrete", tag: "swatch" })),
   );
   return parts;
 };
@@ -315,16 +315,17 @@ const kotPantolon: ModelFn = (c) => {
   for (const s of [-1, 1]) {
     const m = s > 0 ? c.main : shade(c.main, 0.94);
     // Uyluk (bitişik), baldır ve paça: x'te daralır, ortada açık aralık oluşur.
-    parts.push(box([0.2, 0.24, 0.082], [s * 0.1, 0.52, 0], m, { tile: "concrete", tag: "leg" }));
-    parts.push(box([0.17, 0.2, 0.078], [s * 0.108, 0.3, 0], m, { tile: "concrete", tag: "leg" }));
-    parts.push(box([0.15, 0.2, 0.076], [s * 0.115, 0.14, 0], m, { tile: "concrete", tag: "leg" }));
+    parts.push(box([0.19, 0.24, 0.082], [s * 0.105, 0.52, 0], m, { tile: "concrete", tag: "leg" }));
+    parts.push(box([0.16, 0.2, 0.078], [s * 0.115, 0.3, 0], m, { tile: "concrete", tag: "leg" }));
+    parts.push(box([0.14, 0.2, 0.076], [s * 0.125, 0.14, 0], m, { tile: "concrete", tag: "leg" }));
     // Katlı paça ağzı + dikişi.
-    parts.push(box([0.158, 0.045, 0.084], [s * 0.115, 0.035, 0], light, { tile: "concrete", tag: "cuff" }));
-    parts.push(box([0.15, 0.005, 0.088], [s * 0.115, 0.06, 0], stitch, { tile: "concrete", tag: "cuff" }));
+    parts.push(box([0.15, 0.045, 0.084], [s * 0.125, 0.035, 0], light, { tile: "concrete", tag: "cuff" }));
+    parts.push(box([0.145, 0.005, 0.088], [s * 0.125, 0.06, 0], stitch, { tile: "concrete", tag: "cuff" }));
     // Dış dikiş (turuncu) ve iç dikiş.
-    parts.push(box([0.005, 0.5, 0.084], [s * 0.2, 0.33, 0], stitch, { tile: "concrete", tag: "seam" }));
+    parts.push(box([0.005, 0.5, 0.004], [s * 0.196, 0.33, 0.042], stitch, { tile: "concrete", tag: "seam" }));
+    parts.push(box([0.005, 0.5, 0.004], [s * 0.196, 0.33, -0.042], stitch, { tile: "concrete", tag: "seam" }));
     // Ön cep: koyu ağız ve turuncu dikişi.
-    parts.push(box([0.09, 0.07, 0.006], [s * 0.125, 0.605, 0.043], shade(c.main, 0.62), { rot: [0, 0, s * 0.45], tile: "concrete", tag: "pocket" }));
+    parts.push(box([0.09, 0.07, 0.006], [s * 0.125, 0.605, 0.043], shade(c.main, 0.8), { rot: [0, 0, s * 0.45], tile: "concrete", tag: "pocket" }));
     parts.push(box([0.1, 0.006, 0.006], [s * 0.15, 0.58, 0.047], stitch, { rot: [0, 0, s * -0.55], tile: "concrete", tag: "pocket" }));
     // Arka cep (arka yüzde, dikişli).
     parts.push(box([0.09, 0.09, 0.006], [s * 0.1, 0.55, -0.043], shade(c.main, 1.12), { tile: "concrete", tag: "pocket" }));
