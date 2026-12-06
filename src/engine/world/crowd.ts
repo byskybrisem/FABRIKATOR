@@ -73,78 +73,117 @@ export type Agent = {
 
 type Pose = Partial<Record<Segment, [number, number, number]>> & { lift?: number };
 
-/** Klip pozu: eklem açıları (radyan, X öne eğilme/kaldırma, Z yana açma). `t` saniye. */
+/**
+ * Klip pozu: eklem açıları (radyan). Karakter +z'ye bakar. Sağ-el kuralı, X ekseni:
+ * uyluk/kol negatif = ileri, ön kol negatif = dirsek ileri bükülür, baldır pozitif = diz bükülür
+ * (ayak geriye), gövde/baş pozitif = öne eğilme. Z: kolu yana açma (sol +, sağ -). Y: dönüş.
+ * Açılar eklem başına ebeveyne göredir; bot, ayağı yere paralel tutmak için -(uyluk+baldır) alır.
+ * `t` saniye.
+ */
 export function pose(clip: Clip, t: number): Pose {
   const s = Math.sin,
     c = Math.cos;
+  /** Ayak tabanı yerle paralel kalsın: bot = -(uyluk + baldır) (+ ayak ucu eğimi). */
+  const flat = (thigh: number, shin: number, toe = 0): [number, number, number] => [-(thigh + shin) + toe, 0, 0];
   switch (clip) {
     case "walk": {
       const w = t * 7.2;
+      const sw = s(w);
+      const thL = sw * 0.32, thR = -sw * 0.32;
+      // Diz yalnız salınım fazında (bacak ileri geçerken) bükülür; basma fazında hafif esner.
+      const shL = 0.06 + Math.max(0, -c(w)) * 0.75, shR = 0.06 + Math.max(0, c(w)) * 0.75;
       return {
-        thighL: [s(w) * 0.5, 0, 0], thighR: [-s(w) * 0.5, 0, 0],
-        shinL: [Math.max(0, -c(w)) * 0.7, 0, 0], shinR: [Math.max(0, c(w)) * 0.7, 0, 0],
-        upperarmL: [-s(w) * 0.4, 0, 0.05], upperarmR: [s(w) * 0.4, 0, -0.05],
-        forearmL: [-0.3, 0, 0], forearmR: [-0.3, 0, 0],
-        torso: [0.04, s(w) * 0.05, 0], lift: Math.abs(s(w)) * 0.03,
+        pelvis: [0, sw * 0.08, 0],
+        thighL: [thL, 0, 0.02], thighR: [thR, 0, -0.02],
+        shinL: [shL, 0, 0], shinR: [shR, 0, 0],
+        bootL: flat(thL, shL), bootR: flat(thR, shR),
+        // Karşıt kol sallanımı: sol kol, sol bacak gerideyken ileri.
+        upperarmL: [-sw * 0.35, 0, 0.09], upperarmR: [sw * 0.35, 0, -0.09],
+        forearmL: [-0.25 - Math.max(0, sw) * 0.3, 0, 0], forearmR: [-0.25 - Math.max(0, -sw) * 0.3, 0, 0],
+        torso: [0.06, -sw * 0.15, 0], head: [-0.04, 0, 0], lift: -0.045 * Math.abs(sw),
       };
     }
     case "carry": {
+      // Koli göğüs/bel önünde, dirsekler bükülü; hafif geri yaslanma.
       const w = t * 6.4;
+      const sw = s(w);
+      const thL = sw * 0.3, thR = -sw * 0.3;
+      const shL = 0.06 + Math.max(0, -c(w)) * 0.75, shR = 0.06 + Math.max(0, c(w)) * 0.75;
       return {
-        thighL: [s(w) * 0.38, 0, 0], thighR: [-s(w) * 0.38, 0, 0],
-        shinL: [Math.max(0, -c(w)) * 0.5, 0, 0], shinR: [Math.max(0, c(w)) * 0.5, 0, 0],
-        upperarmL: [-0.9, 0, 0.12], upperarmR: [-0.9, 0, -0.12],
-        forearmL: [-0.9, 0, 0], forearmR: [-0.9, 0, 0],
-        torso: [-0.06, 0, 0], lift: Math.abs(s(w)) * 0.02,
+        pelvis: [0, sw * 0.04, 0],
+        thighL: [thL, 0, 0.02], thighR: [thR, 0, -0.02],
+        shinL: [shL, 0, 0], shinR: [shR, 0, 0],
+        bootL: flat(thL, shL), bootR: flat(thR, shR),
+        upperarmL: [-0.4, 0, 0.12], upperarmR: [-0.4, 0, -0.12],
+        forearmL: [-1.15, 0, 0], forearmR: [-1.15, 0, 0],
+        torso: [-0.05, -sw * 0.05, 0], lift: -0.035 * Math.abs(sw),
       };
     }
     case "operate": {
-      // Makine başında: iki el önde, malzeme besleme/çekme ritmi.
+      // Makine/bant başında (yüzey ~0,92 m): gövde hafif önde, eller bant yüksekliğinde,
+      // bir el iter bir el çeker (besleme ritmi). Ayaklar yerde, bir diz hafif esnek.
       const w = t * 3.1;
       return {
-        upperarmL: [-0.75 + s(w) * 0.25, 0, 0.12], upperarmR: [-0.75 - s(w) * 0.25, 0, -0.12],
-        forearmL: [-0.7 + s(w + 1) * 0.2, 0, 0], forearmR: [-0.7 - s(w + 1) * 0.2, 0, 0],
-        torso: [0.14 + s(w) * 0.04, s(w * 0.5) * 0.06, 0], head: [0.15, 0, 0],
-        thighL: [0.05, 0, 0], thighR: [-0.05, 0, 0],
+        thighL: [-0.05, 0, 0.03], thighR: [0.05, 0, -0.03], shinL: [0.1, 0, 0], shinR: [0.06, 0, 0],
+        bootL: flat(-0.05, 0.1), bootR: flat(0.05, 0.06),
+        upperarmL: [-0.45 + s(w) * 0.16, 0, 0.1], upperarmR: [-0.45 - s(w) * 0.16, 0, -0.1],
+        forearmL: [-1.0 + s(w + 1) * 0.22, 0, 0], forearmR: [-1.0 - s(w + 1) * 0.22, 0, 0],
+        torso: [0.2 + s(w) * 0.03, s(w * 0.5) * 0.06, 0], head: [0.12, 0, 0], lift: -0.01,
       };
     }
     case "panel": {
-      // Kumanda paneli: sağ el dokunmatik ekranda, ara sıra kafa çevirme.
+      // Kumanda paneli: sağ el göğüs hizasında dokunmatik ekranda, ara sıra kafa çevirme.
       const tap = Math.max(0, s(t * 5.5)) ** 4;
       return {
-        upperarmR: [-1.0, 0, -0.1], forearmR: [-0.9 - tap * 0.15, 0, 0],
-        upperarmL: [-0.15, 0, 0.12], forearmL: [-0.5, 0, 0],
-        head: [0.2, s(t * 0.7) * 0.3, 0], torso: [0.06, 0, 0],
+        thighL: [-0.03, 0, 0.03], thighR: [0.03, 0, -0.03], shinL: [0.05, 0, 0], shinR: [0.05, 0, 0],
+        bootL: flat(-0.03, 0.05), bootR: flat(0.03, 0.05),
+        upperarmR: [-0.75, 0, -0.12], forearmR: [-1.0 - tap * 0.12, 0, 0],
+        upperarmL: [-0.08, 0, 0.1], forearmL: [-0.4, 0, 0],
+        head: [0.08, s(t * 0.7) * 0.3, 0], torso: [0.07, 0, 0],
       };
     }
     case "repair": {
-      // Bakım: çömelip anahtarla çalışma.
+      // Bakım: tek diz yerde (sol ayak yerde, dizi 90°; sağ diz yerde), gövde öne eğik, anahtar çevirme.
       const w = t * 4.2;
       return {
-        thighL: [-1.3, 0, 0.1], thighR: [-0.6, 0, -0.1], shinL: [1.9, 0, 0], shinR: [1.4, 0, 0],
-        torso: [0.45, 0, 0], head: [0.25, 0, 0],
-        upperarmR: [-1.2 + s(w) * 0.3, 0, -0.1], forearmR: [-0.6 + s(w) * 0.4, 0, 0],
-        upperarmL: [-0.9, 0, 0.2], forearmL: [-0.6, 0, 0], lift: -0.42,
+        thighL: [-1.5, 0, 0.1], shinL: [1.5, 0, 0], bootL: flat(-1.5, 1.5),
+        thighR: [0.3, 0, -0.08], shinR: [1.3, 0, 0], bootR: [0.8, 0, 0],
+        torso: [0.4, 0, 0], head: [0.15, 0, 0],
+        upperarmR: [-0.95 + s(w) * 0.2, 0, -0.12], forearmR: [-0.95 + s(w) * 0.3, 0, 0],
+        upperarmL: [-0.8, 0, 0.15], forearmL: [-0.8, 0, 0], lift: -0.4,
       };
     }
     case "lift": {
-      // Depo: eğilip koli kaldırma döngüsü.
+      // Depo: dizleri ve kalçayı bükerek eğilip koli kaldırma döngüsü (ayak yerde, sırt dik kalmaya yakın).
       const k = (s(t * 2.2) + 1) / 2;
+      const th = -k * 1.0, sh = k * 1.7;
       return {
-        torso: [0.2 + k * 0.6, 0, 0], thighL: [-k * 0.5, 0, 0], thighR: [-k * 0.5, 0, 0],
-        shinL: [k * 0.8, 0, 0], shinR: [k * 0.8, 0, 0],
-        upperarmL: [-0.6 - k * 0.5, 0, 0.1], upperarmR: [-0.6 - k * 0.5, 0, -0.1],
-        forearmL: [-0.5, 0, 0], forearmR: [-0.5, 0, 0], lift: -k * 0.16,
+        torso: [0.2 + k * 0.45, 0, 0], head: [-k * 0.2, 0, 0],
+        thighL: [th, 0, 0.04], thighR: [th, 0, -0.04], shinL: [sh, 0, 0], shinR: [sh, 0, 0],
+        bootL: flat(th, sh), bootR: flat(th, sh),
+        upperarmL: [-0.45 - k * 0.75, 0, 0.08], upperarmR: [-0.45 - k * 0.75, 0, -0.08],
+        forearmL: [-1.0 + k * 0.9, 0, 0], forearmR: [-1.0 + k * 0.9, 0, 0], lift: -k * 0.29,
       };
     }
     case "inspect":
       return {
-        upperarmL: [-0.5, 0, 0.1], forearmL: [-1.4, 0, 0], upperarmR: [-0.4, 0, -0.1], forearmR: [-1.2, 0, 0],
-        head: [0.3 + s(t * 0.9) * 0.1, s(t * 0.4) * 0.4, 0], torso: [0.08, 0, 0],
+        thighL: [-0.03, 0, 0.03], thighR: [0.03, 0, -0.03], shinL: [0.05, 0, 0], shinR: [0.05, 0, 0],
+        bootL: flat(-0.03, 0.05), bootR: flat(0.03, 0.05),
+        upperarmL: [-0.25, 0, 0.08], forearmL: [-1.3, 0, 0], upperarmR: [-0.2, 0, -0.08], forearmR: [-1.2, 0, 0],
+        head: [0.2 + s(t * 0.9) * 0.08, s(t * 0.4) * 0.4, 0], torso: [0.08, 0, 0],
       };
     default: {
-      const b = s(t * 1.6) * 0.015;
-      return { torso: [b, 0, 0], head: [0, s(t * 0.3) * 0.25, 0], upperarmL: [0, 0, 0.06], upperarmR: [0, 0, -0.06] };
+      // Bekleme: rahat duruş, kollar gövdeden hafif açık ve dirsekler hafif bükük; nefes ve ağırlık aktarımı.
+      const b = s(t * 1.6) * 0.012;
+      const sh = s(t * 0.5) * 0.02;
+      return {
+        pelvis: [0, 0, sh],
+        thighL: [-0.02, 0, 0.02 - sh * 0.5], thighR: [0.03, 0, -0.02 - sh * 0.5],
+        shinL: [0.05, 0, 0], shinR: [0.08, 0, 0], bootL: flat(-0.02, 0.05), bootR: flat(0.03, 0.08),
+        torso: [b, 0, -sh], head: [0.03, s(t * 0.3) * 0.25, 0],
+        upperarmL: [-0.03, 0, 0.1], upperarmR: [0.02, 0, -0.1],
+        forearmL: [-0.15, 0, 0.02], forearmR: [-0.17, 0, -0.02],
+      };
     }
   }
 }
@@ -293,7 +332,7 @@ export class Crowd {
         const rest = this.rest.get(seg);
         if (!rest) continue;
         const r = p[seg] ?? ZERO;
-        this.e.set(-r[0], r[1], r[2], "YXZ");
+        this.e.set(r[0], r[1], r[2], "YXZ");
         this.q.setFromEuler(this.e);
         const w = this.world.get(seg) ?? this.world.set(seg, new Matrix4()).get(seg)!;
         if (parent) {

@@ -49,6 +49,9 @@
 5. **[2026-12-06] Product models: visual QA is the acceptance test**
    Do instead: per-id models in `src/engine/models/products/<branch>.ts` (stage base automatic, ≤1 m, ≤60 parts, ≤4000 verts); `npm run build:scene` then `PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright/index.mjs node scripts/render-catalog.mjs [branch]` and LOOK at qa/model-catalog; thumbnails `scripts/render-thumbs.mjs net`. Stage detection uses part tags, never colours (catalog colours collide).
 
+6. **[2026-12-06] Worker FK sign convention: character faces +z, X angles used as-is**
+   Do instead: in `pose()` thigh/upperarm negative = forward, forearm negative = elbow flex, shin positive = knee bend, torso/head positive = lean forward; verify every clip in a SIDE view (iso hides reversed knees). Local catalog = untracked `scene-harness/workers.*` page.
+
 ## Shell & Command Reliability
 1. **[2026-12-02] Python string surgery: `s.index(x)` finds the first match anywhere**
    Do instead: `s.index(x, start)` after the anchor; assert `old in s` before replace (empty old_str inserts everywhere).

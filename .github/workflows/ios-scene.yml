@@ -23,7 +23,7 @@ concurrency:
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 120  # Release derleme 55–71 dk + Maestro ~12 dk; 90 dk sınırı 2026-12-06 koşusunu kesti
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'

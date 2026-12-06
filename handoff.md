@@ -5,7 +5,7 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 
 ## Proje durumu
 - Yalnız iOS/Android mobil oyun (Expo 58, RN 0.88, expo-sqlite). Web oyun sürümü geliştirilmez; Pages yalnız gizlilik/destek.
-- main: v1.1.0 (gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
+- main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
 ## Aktif görev: Ürün 3B modelleri (docs/PRODUCT_MODELS.md bağlayıcı sözleşme)
@@ -26,6 +26,13 @@ Yapılanlar:
 - [ ] PR #52 → main (kullanıcı onaylı birleştirme; CI bekleniyor).
 Açık noktalar: en zayıf görseller far-grubu, bugday/kakao başak-kakao detayları, kaucuk (koyu); çuval arketipi örnek başına ~700 köşe (önce ~180) — cihazda performans izlenmeli; fiziksel cihaz doğrulaması yok. Render için `PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright/index.mjs`.
 Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonnet 5.5 medium `uygulayici` (altyapı, 4 sektör, NEXUS, düzeltme); istenen = gerçek.
+
+## Son görev: işçi anatomisi ve pozları (2026-12-06, dal `claude/modest-maxwell-dvgo4x`)
+- Kök neden: `crowd.ts` FK'da X açısı ters işaretliydi (`-r[0]`): "öne" kollar arkaya gidiyor, dizler ters bükülüyordu. Düzeltildi; bütün klipler (idle, walk, operate, panel, carry, repair, lift, inspect) yeniden ayarlandı, bot yere paralel (`flat`).
+- Model `scripts/blender/assets/characters.py` parametrik (`WORKER_VARIANT=A|B|C`, varsayılan **B dengeli stilize**): baş x1,11, el x1,15, yassı gövde (derinlik 0,7), deltoid/dirsek/diz kapakları, kollar gövdeden açık, boy ~1,80 m. 17 parça ve çizim çağrısı aynı; 3.520 → 3.456 üçgen.
+- Görsel doğrulama yerel katalog sayfası + sahne görüntüleriyle (önce/A/B/C); katalog araçları commit edilmedi. Ölçek bant/tezgâh/ürünlerle uyumlu.
+- Testler: `npm test` 477/477, tsc temiz, eslint 0 hata, `expo export --platform ios` derlendi.
+- Kalan: iOS simülatör/Maestro CI ve TestFlight build'inde cihaz üstü görsel kontrol; submit kullanıcıda.
 
 ## Önceki görev özeti (üretim ağı, main'de)
 - Üretim ağı: `src/production/*`, 8 kol, 128 tarif, denge `qa/economy-simulation.json`, ayrıntı `docs/PRODUCTION.md`.
@@ -57,3 +64,4 @@ Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonne
 
 ## Devam noktası
 Ürün 3B modelleri PR #52 ile main'e birleştiriliyor; TestFlight 1.2.1 (18) gönderildi. Sonraki: build'i fiziksel cihazda dene (çuval köşe sayısı, far/buğday/kakao/kauçuk görselleri).
+İşçi anatomisi PR #53 → main → `sign-and-build` (testflight); submit kullanıcıda.
