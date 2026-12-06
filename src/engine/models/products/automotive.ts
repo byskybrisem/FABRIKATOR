@@ -1,5 +1,5 @@
 // automotive kolu ürün modelleri (docs/PRODUCT_MODELS.md). Birim metre, taban y=0, ön yüz +z.
-import { box, COL, cone, cyl, shade, tor, type ModelFn, type PartSpec } from "./kit.ts";
+import { box, COL, cone, cyl, footprint, shade, tor, type ModelFn, type PartSpec } from "./kit.ts";
 
 const PI = Math.PI;
 const X90: [number, number, number] = [0, 0, PI / 2]; // silindir ekseni x
@@ -32,16 +32,15 @@ const jant: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const R = 0.4,
     cy = R;
-  parts.push(cyl([0.7, 0.22, 0.7], [0, cy, -0.01], shade(c.main, 0.45), { rot: Z90, tile: "steel" }));
+  parts.push(cyl([0.7, 0.14, 0.7], [0, cy, -0.05], shade(c.main, 0.4), { rot: Z90, tile: "steel" }));
   parts.push(tor([0.8, 0.8, 0.14], [0, cy, 0.06], c.main, { tube: 0.12, tile: "steel" }));
   parts.push(tor([0.8, 0.8, 0.14], [0, cy, -0.08], shade(c.main, 0.85), { tube: 0.12, tile: "steel" }));
-  parts.push(cyl([0.72, 0.1, 0.72], [0, cy, 0.0], shade(c.main, 0.9), { rot: Z90, tile: "steel" }));
   // Göbek diski + kollar.
-  parts.push(cyl([0.3, 0.07, 0.3], [0, cy, 0.04], c.main, { rot: Z90, tile: "steel" }));
+  parts.push(cyl([0.26, 0.07, 0.26], [0, cy, 0.04], c.main, { rot: Z90, tile: "steel" }));
   for (let k = 0; k < 5; k++) {
     const a = PI / 2 + (k * 2 * PI) / 5;
     const r = 0.22;
-    parts.push(box([0.12, 0.32, 0.045], [Math.cos(a) * r, cy + Math.sin(a) * r, 0.06], c.main, { rot: [0, 0, a - PI / 2], tile: "steel" }));
+    parts.push(box([0.14, 0.32, 0.05], [Math.cos(a) * r, cy + Math.sin(a) * r, 0.06], c.main, { rot: [0, 0, a - PI / 2], tile: "steel" }));
     const r2 = 0.34;
     parts.push(box([0.17, 0.08, 0.045], [Math.cos(a) * r2, cy + Math.sin(a) * r2, 0.06], c.main, { rot: [0, 0, a - PI / 2], tile: "steel" }));
     parts.push(box([0.03, 0.2, 0.012], [Math.cos(a) * 0.22, cy + Math.sin(a) * 0.22, 0.09], shade(c.main, 1.12), { rot: [0, 0, a - PI / 2], tile: "steel" }));
@@ -104,19 +103,17 @@ const motorBlogu: ModelFn = (c) => {
     parts.push(cyl([0.14, 0.014, 0.14], [x, 0.5, 0], COL.steel, { tile: "steel" }));
     parts.push(cyl([0.115, 0.016, 0.115], [x, 0.504, 0], COL.rubber, { tile: "concrete" }));
     parts.push(cyl([0.07, 0.018, 0.07], [x, 0.51, 0], "#303539", { tile: "steel" }));
-    for (const sz of [-1, 1]) parts.push(cyl([0.024, 0.03, 0.024], [x + 0.0, 0.51, sz * 0.15], COL.steelDark, { tile: "steel" }));
+    for (const sz of [-1, 1]) parts.push(box([0.024, 0.03, 0.024], [x, 0.51, sz * 0.15], COL.steelDark, { tile: "steel" }));
   }
-  for (const x of [-0.34, 0.34]) for (const sz of [-1, 1]) parts.push(cyl([0.026, 0.03, 0.026], [x, 0.51, sz * 0.15], COL.steelDark, { tile: "steel" }));
   // Nervürler ve su kanalı delikleri (+z yüzü).
   for (let i = 0; i < 5; i++) parts.push(box([0.035, 0.26, 0.04], [-0.3 + i * 0.15, 0.34, 0.2], shade(c.main, 0.92), { tile: "steel" }));
-  for (let i = 0; i < 4; i++) parts.push(cyl([0.05, 0.012, 0.05], [-0.225 + i * 0.15, 0.37, 0.222], "#2e3336", { rot: Z90, tile: "steel" }));
+  for (let i = 0; i < 4; i++) parts.push(box([0.05, 0.05, 0.012], [-0.225 + i * 0.15, 0.37, 0.222], "#2e3336", { tile: "steel" }));
   // Karter flanşı ve cıvata başları.
   parts.push(box([0.78, 0.03, 0.48], [0, 0.015, 0], shade(c.main, 0.65), { tile: "steel" }));
-  for (let i = 0; i < 6; i++) parts.push(cyl([0.03, 0.012, 0.03], [-0.34 + i * 0.136, 0.036, 0.23], COL.steelDark, { tile: "steel" }));
+  for (let i = 0; i < 6; i++) parts.push(box([0.03, 0.012, 0.03], [-0.34 + i * 0.136, 0.036, 0.23], COL.steelDark, { tile: "steel" }));
   // Ayak bosları.
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     parts.push(cyl([0.1, 0.1, 0.1], [x * 0.34, 0.2, z * 0.2], shade(c.main, 0.9), { tile: "steel" }));
-    parts.push(cyl([0.04, 0.102, 0.04], [x * 0.34, 0.2, z * 0.2], "#2e3336", { tile: "steel" }));
   }
   // Ön kapak (+x) ve krank mili çıkışı.
   parts.push(box([0.02, 0.2, 0.3], [0.39, 0.22, 0], shade(c.main, 0.7), { tile: "steel" }));
@@ -127,29 +124,28 @@ const motorBlogu: ModelFn = (c) => {
 /** Aks mili: uzun mil, iki uçta lastik körüklü CV mafsal (koni yığınları), dişli (spline) uçlar. */
 const aksMili: ModelFn = (c) => {
   const parts: PartSpec[] = [];
-  const cy = 0.1;
+  const cy = 0.12;
   parts.push(cyl([0.05, 0.9, 0.05], [0, cy, 0], c.main, { rot: X90, tile: "steel" }));
   // Sol (dış) CV: bilye gövdesi + körük.
   parts.push(cyl([0.18, 0.1, 0.18], [-0.36, cy, 0], COL.steelDark, { rot: X90, tile: "steel" }));
   parts.push(cyl([0.2, 0.012, 0.2], [-0.4, cy, 0], COL.steel, { rot: X90, tile: "steel" }));
-  for (let i = 0; i < 5; i++) {
-    const x = -0.28 + i * 0.045;
-    parts.push(cone([0.19 - i * 0.02, 0.05, 0.19 - i * 0.02], [x, cy, 0], COL.rubber, { taper: 0.62, rot: [0, 0, -PI / 2], tile: "concrete" }));
-    parts.push(cyl([0.2 - i * 0.02 + 0.01, 0.01, 0.2 - i * 0.02 + 0.01], [x - 0.02, cy, 0], shade(COL.rubber, 1.5), { rot: X90, tile: "concrete" }));
+  for (let i = 0; i < 4; i++) {
+    const x = -0.29 + i * 0.055;
+    parts.push(cone([0.19 - i * 0.025, 0.06, 0.19 - i * 0.025], [x, cy, 0], COL.rubber, { taper: 0.62, rot: [0, 0, -PI / 2], tile: "concrete" }));
   }
   parts.push(cyl([0.06, 0.012, 0.06], [-0.07, cy, 0], COL.steel, { rot: X90, tile: "steel" }));
   // Sağ (iç) CV: daha büyük tripod gövdesi.
   parts.push(cyl([0.2, 0.14, 0.2], [0.33, cy, 0], COL.steelDark, { rot: X90, tile: "steel" }));
-  for (let i = 0; i < 4; i++) {
-    const x = 0.12 + i * 0.05;
+  for (let i = 0; i < 3; i++) {
+    const x = 0.12 + i * 0.065;
     parts.push(cone([0.21 - i * 0.025, 0.055, 0.21 - i * 0.025], [x, cy, 0], COL.rubber, { taper: 0.6, rot: [0, 0, PI / 2], tile: "concrete" }));
   }
   parts.push(cyl([0.235, 0.02, 0.235], [0.4, cy, 0], COL.steel, { rot: X90, tile: "steel" }));
   // Dişli uç: sol uçta mil, sağda flanş.
   parts.push(cyl([0.045, 0.1, 0.045], [-0.46, cy, 0], COL.chrome, { rot: X90, tile: "steel" }));
-  for (let i = 0; i < 4; i++) parts.push(cyl([0.056, 0.01, 0.056], [-0.49 + i * 0.022, cy, 0], COL.steel, { rot: X90, tile: "steel" }));
+  for (let i = 0; i < 2; i++) parts.push(cyl([0.056, 0.01, 0.056], [-0.49 + i * 0.03, cy, 0], COL.steel, { rot: X90, tile: "steel" }));
   parts.push(cyl([0.06, 0.05, 0.06], [0.465, cy, 0], COL.chrome, { rot: X90, tile: "steel" }));
-  for (let i = 0; i < 3; i++) parts.push(cyl([0.07, 0.01, 0.07], [0.455 + i * 0.015, cy, 0], COL.steel, { rot: X90, tile: "steel" }));
+  for (let i = 0; i < 2; i++) parts.push(cyl([0.07, 0.01, 0.07], [0.455 + i * 0.02, cy, 0], COL.steel, { rot: X90, tile: "steel" }));
   parts.push(box([0.016, 0.02, 0.2], [0.07, cy - 0.095, 0], COL.steelDark, { tile: "steel" }));
   return parts;
 };
@@ -160,16 +156,14 @@ const piston: ModelFn = (c) => {
   const rod = "#6c767b";
   for (const x of [-0.27, 0, 0.27]) {
     parts.push(cyl([0.19, 0.14, 0.19], [x, 0.46, 0], c.main, { tile: "steel" }));
-    parts.push(cyl([0.2, 0.1, 0.2], [x, 0.58, 0], shade(c.main, 0.92), { tile: "steel" }));
-    for (const y of [0.56, 0.585, 0.61]) parts.push(cyl([0.206, 0.01, 0.206], [x, y, 0], COL.steelDark, { tile: "steel" }));
-    parts.push(cyl([0.18, 0.008, 0.18], [x, 0.634, 0], COL.chrome, { tile: "steel" }));
-    parts.push(cyl([0.05, 0.01, 0.05], [x, 0.46, 0.093], COL.rubber, { rot: Z90, tile: "steel" }));
-    parts.push(cyl([0.04, 0.2, 0.04], [x, 0.46, 0], COL.steelDark, { rot: Z90, tile: "steel" }));
+    parts.push(cyl([0.2, 0.11, 0.2], [x, 0.585, 0], shade(c.main, 0.92), { tile: "steel" }));
+    for (const y of [0.565, 0.6]) parts.push(cyl([0.208, 0.012, 0.208], [x, y, 0], COL.steelDark, { tile: "steel" }));
+    parts.push(box([0.05, 0.05, 0.012], [x, 0.46, 0.096], COL.rubber, { tile: "steel" }));
     parts.push(box([0.05, 0.3, 0.03], [x, 0.23, 0], rod, { tile: "steel" }));
     parts.push(box([0.07, 0.26, 0.012], [x, 0.23, 0], shade(rod, 0.8), { tile: "steel" }));
     parts.push(cyl([0.13, 0.08, 0.13], [x, 0.065, 0], rod, { rot: Z90, tile: "steel" }));
-    parts.push(cyl([0.08, 0.084, 0.08], [x, 0.065, 0], COL.rubber, { rot: Z90, tile: "steel" }));
-    for (const s of [-1, 1]) parts.push(cyl([0.02, 0.04, 0.02], [x + s * 0.09, 0.05, 0], COL.steelDark, { tile: "steel" }));
+    parts.push(box([0.07, 0.07, 0.084], [x, 0.065, 0], COL.rubber, { tile: "steel" }));
+    for (const s of [-1, 1]) parts.push(box([0.02, 0.04, 0.02], [x + s * 0.09, 0.05, 0], COL.steelDark, { tile: "steel" }));
   }
   return parts;
 };
@@ -234,16 +228,16 @@ const frenBalatasi: ModelFn = (c) => {
 /** Oto lastik: dik duran tekerlek (sırt blokları, yan duvar yazısı) + önünde yatık ikinci lastik. */
 const otoLastik: ModelFn = (c) => {
   const parts: PartSpec[] = [];
-  const D = 0.76,
-    cy = D / 2 + 0.0;
-  const zs = 0.34;
+  const D = 0.72,
+    cy = D / 2 + 0.035;
+  const zs = 0.32;
   parts.push(tor([D, D, 0.22], [0, cy, zs], c.main, { tube: 0.34, tile: "concrete" }));
   parts.push(cyl([D - 0.02, 0.2, D - 0.02], [0, cy, zs], shade(c.main, 1.1), { rot: Z90, tile: "concrete" }));
-  parts.push(cyl([0.24, 0.2, 0.24], [0, cy, zs - 0.01], "#101214", { rot: Z90, tile: "concrete" }));
+  parts.push(cyl([0.24, 0.2, 0.24], [0, cy, zs - 0.01], "#3a3f43", { rot: Z90, tile: "concrete" }));
   for (let k = 0; k < 18; k++) {
     const a = (k * 2 * PI) / 18;
     const r = D / 2;
-    parts.push(box([0.05, 0.034, 0.2], [Math.cos(a) * r, cy + Math.sin(a) * r, zs], shade(c.main, 0.8), { rot: [0, 0, a - PI / 2 + (k % 2 ? 0.0 : 0.0)], tile: "concrete" }));
+    parts.push(box([0.05, 0.022, 0.2], [Math.cos(a) * r, cy + Math.sin(a) * r, zs], shade(c.main, 0.8), { rot: [0, 0, a - PI / 2], tile: "concrete" }));
   }
   for (let k = 0; k < 6; k++) {
     const a = 0.5 + k * 0.17;
@@ -253,14 +247,14 @@ const otoLastik: ModelFn = (c) => {
   parts.push(box([0.01, 0.06, 0.006], [-0.2, cy - 0.12, zs + 0.112], COL.paper, { rot: [0, 0, 0.9], tile: "concrete" }));
   parts.push(box([0.07, 0.03, 0.14], [0, 0.015, zs + 0.0], COL.woodDark, { tile: "wood" }));
   // Yatık lastik.
-  const zl = -0.16;
-  parts.push(tor([D, D, 0.22], [0, 0.11, zl], c.main, { rot: [PI / 2, 0, 0], tube: 0.34, tile: "concrete" }));
-  parts.push(cyl([D - 0.02, 0.2, D - 0.02], [0, 0.11, zl], shade(c.main, 1.1), { tile: "concrete" }));
-  parts.push(cyl([0.24, 0.222, 0.24], [0, 0.11, zl], "#101214", { tile: "concrete" }));
+  const zl = -0.15;
+  parts.push(tor([D, D, 0.22], [0, 0.115, zl], c.main, { rot: [PI / 2, 0, 0], tube: 0.34, tile: "concrete" }));
+  parts.push(cyl([D - 0.02, 0.2, D - 0.02], [0, 0.115, zl], shade(c.main, 1.1), { tile: "concrete" }));
+  parts.push(cyl([0.24, 0.222, 0.24], [0, 0.115, zl], "#101214", { tile: "concrete" }));
   for (let k = 0; k < 16; k++) {
     const a = (k * 2 * PI) / 16;
     const r = D / 2;
-    parts.push(box([0.05, 0.2, 0.034], [Math.cos(a) * r, 0.11, zl + Math.sin(a) * r], shade(c.main, 0.8), { rot: [0, -a + PI / 2, 0], tile: "concrete" }));
+    parts.push(box([0.05, 0.2, 0.022], [Math.cos(a) * r, 0.11, zl + Math.sin(a) * r], shade(c.main, 0.8), { rot: [0, -a + PI / 2, 0], tile: "concrete" }));
   }
   return parts;
 };
@@ -311,7 +305,7 @@ const amortisor: ModelFn = (c) => {
   parts.push(cyl([0.22, 0.016, 0.22], [0, 0.69, 0], COL.steelDark, { tile: "steel" }));
   // Sarı yay: eğik halkalar.
   for (let i = 0; i < 4; i++)
-    parts.push(tor([0.21, 0.21, 0.04], [0, 0.22 + i * 0.14, 0], c.main, { rot: [PI / 2 + (i % 2 ? 0.1 : -0.1), 0, 0.0], tube: 0.1, tile: "steel" }));
+    parts.push(tor([0.21, 0.21, 0.04], [0, 0.22 + i * 0.14, 0], shade(c.main, 1.06), { rot: [PI / 2 + (i % 2 ? 0.1 : -0.1), 0, 0.0], tube: 0.1, tile: "steel" }));
   // Piston kolu, tampon, toz körüğü.
   parts.push(cyl([0.026, 0.36, 0.026], [0, 0.68, 0], COL.chrome, { tile: "steel" }));
   parts.push(cone([0.06, 0.11, 0.06], [0, 0.46, 0], COL.rubber, { taper: 0.7, tile: "concrete" }));
@@ -330,32 +324,29 @@ const egzoz: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const y = 0.11;
   const pipe = c.main;
-  parts.push(cyl([0.06, 0.2, 0.06], [-0.4, y, -0.0], pipe, { rot: X90, tile: "steel" }));
-  parts.push(cyl([0.1, 0.012, 0.1], [-0.31, y, 0], COL.steel, { rot: X90, tile: "steel" }));
-  parts.push(cyl([0.17, 0.2, 0.15], [-0.18, y, 0], shade(pipe, 0.85), { rot: X90, tile: "steel" }));
-  parts.push(cyl([0.17, 0.24, 0.15], [-0.18, y + 0.04, 0.0], "#8a5a3c", { rot: X90, tile: "steel" }));
-  parts.push(cone([0.12, 0.05, 0.12], [-0.3, y, 0], pipe, { taper: 0.5, rot: [0, 0, PI / 2], tile: "steel" }));
-  parts.push(cone([0.12, 0.05, 0.12], [-0.06, y, 0], pipe, { taper: 0.5, rot: [0, 0, -PI / 2], tile: "steel" }));
-  parts.push(cyl([0.1, 0.012, 0.1], [-0.02, y, 0], COL.steel, { rot: X90, tile: "steel" }));
-  parts.push(cyl([0.06, 0.16, 0.06], [0.06, y, 0], pipe, { rot: X90, tile: "steel" }));
+  parts.push(cyl([0.06, 0.06, 0.06], [-0.38, y, 0], pipe, { rot: X90, tile: "steel" }));
+  parts.push(cyl([0.1, 0.012, 0.1], [-0.34, y, 0], COL.steel, { rot: X90, tile: "steel" }));
+  parts.push(cyl([0.17, 0.2, 0.15], [-0.21, y, 0], shade(pipe, 0.85), { rot: X90, tile: "steel" }));
+  parts.push(box([0.2, 0.014, 0.17], [-0.21, 0.205, 0], COL.steel, { tile: "steel" }));
+  parts.push(cone([0.12, 0.05, 0.12], [-0.315, y, 0], pipe, { taper: 0.5, rot: [0, 0, PI / 2], tile: "steel" }));
+  parts.push(cone([0.12, 0.05, 0.12], [-0.095, y, 0], pipe, { taper: 0.5, rot: [0, 0, -PI / 2], tile: "steel" }));
+  parts.push(cyl([0.1, 0.012, 0.1], [-0.06, y, 0], COL.steel, { rot: X90, tile: "steel" }));
+  parts.push(cyl([0.06, 0.15, 0.06], [0.02, y, 0], pipe, { rot: X90, tile: "steel" }));
   // Susturucu: oval.
-  parts.push(cyl([0.22, 0.42, 0.32], [0.26, 0.11, 0], pipe, { rot: X90, tile: "steel" }));
-  for (const x of [0.07, 0.45]) parts.push(cone([0.22, 0.06, 0.3], [x, 0.11, 0], shade(pipe, 0.85), { taper: 0.7, rot: [0, 0, x < 0.2 ? PI / 2 : -PI / 2], tile: "steel" }));
-  parts.push(box([0.42, 0.012, 0.012], [0.26, 0.11, 0.161], COL.steelDark, { tile: "steel" }));
-  for (const x of [0.12, 0.4]) parts.push(cyl([0.225, 0.014, 0.325], [x, 0.11, 0], COL.steelDark, { rot: X90, tile: "steel" }));
+  parts.push(cyl([0.22, 0.36, 0.32], [0.27, 0.11, 0], pipe, { rot: X90, tile: "steel" }));
+  for (const x of [0.12, 0.42]) parts.push(cyl([0.225, 0.014, 0.325], [x, 0.11, 0], COL.steelDark, { rot: X90, tile: "steel" }));
+  parts.push(box([0.36, 0.012, 0.012], [0.27, 0.11, 0.161], COL.steelDark, { tile: "steel" }));
   // Çift kuyruk borusu + krom uç.
   for (const z of [-0.07, 0.07]) {
-    parts.push(cyl([0.05, 0.14, 0.05], [0.5, y, z], pipe, { rot: X90, tile: "steel" }));
-    parts.push(cyl([0.065, 0.07, 0.065], [0.56, y, z], COL.chrome, { rot: X90, tile: "steel" }));
-    parts.push(cyl([0.04, 0.01, 0.04], [0.595, y, z], COL.rubber, { rot: X90, tile: "steel" }));
+    parts.push(cyl([0.05, 0.08, 0.05], [0.49, y, z], pipe, { rot: X90, tile: "steel" }));
+    parts.push(cyl([0.065, 0.06, 0.065], [0.55, y, z], COL.chrome, { rot: X90, tile: "steel" }));
+    parts.push(cyl([0.04, 0.01, 0.04], [0.584, y, z], COL.rubber, { rot: X90, tile: "steel" }));
   }
   // Askılar.
-  for (const x of [-0.4, 0.06]) {
+  for (const x of [-0.37, 0.02]) {
     parts.push(cyl([0.026, 0.06, 0.026], [x, 0.19, 0], COL.rubber, { tile: "concrete" }));
     parts.push(box([0.08, 0.012, 0.03], [x, 0.225, 0], COL.steelDark, { tile: "steel" }));
   }
-  // Isı kalkanı.
-  parts.push(box([0.2, 0.012, 0.19], [-0.18, 0.272, 0], COL.steel, { tile: "steel" }));
   return parts;
 };
 
@@ -411,15 +402,15 @@ const otoKoltuk: ModelFn = (c) => {
   // Sırtlık.
   const tilt = -0.2;
   parts.push(box([0.5, 0.06, 0.1], [0, 0.22, -0.26], COL.plasticBlack, { tile: "concrete" }));
-  parts.push(box([0.44, 0.58, 0.1], [0, 0.55, -0.31], seat, { rot: [tilt, 0, 0], tile: "concrete" }));
-  for (const x of [-1, 1]) parts.push(box([0.09, 0.5, 0.15], [x * 0.255, 0.53, -0.29], side, { rot: [tilt, 0, -x * 0.12], tile: "concrete" }));
+  parts.push(box([0.44, 0.56, 0.1], [0, 0.52, -0.31], seat, { rot: [tilt, 0, 0], tile: "concrete" }));
+  for (const x of [-1, 1]) parts.push(box([0.09, 0.5, 0.15], [x * 0.255, 0.5, -0.29], side, { rot: [tilt, 0, -x * 0.12], tile: "concrete" }));
   parts.push(box([0.28, 0.2, 0.02], [0, 0.5, -0.255], shade(seat, 1.25), { rot: [tilt, 0, 0], tile: "concrete" }));
   for (const y of [0.42, 0.5, 0.58]) parts.push(box([0.28, 0.006, 0.022], [0, y, -0.254 - (y - 0.5) * 0.2], side, { rot: [tilt, 0, 0], tile: "concrete" }));
-  parts.push(box([0.4, 0.07, 0.07], [0, 0.835, -0.36], COL.plasticBlack, { rot: [tilt, 0, 0], tile: "concrete" }));
+  parts.push(box([0.4, 0.07, 0.07], [0, 0.8, -0.35], COL.plasticBlack, { rot: [tilt, 0, 0], tile: "concrete" }));
   // Başlık.
   for (const x of [-0.07, 0.07]) parts.push(cyl([0.02, 0.1, 0.02], [x, 0.89, -0.375], COL.chrome, { tile: "steel" }));
-  parts.push(box([0.28, 0.17, 0.1], [0, 0.96, -0.385], seat, { rot: [tilt, 0, 0], tile: "concrete" }));
-  parts.push(box([0.2, 0.1, 0.02], [0, 0.96, -0.33], shade(seat, 1.25), { rot: [tilt, 0, 0], tile: "concrete" }));
+  parts.push(box([0.28, 0.17, 0.1], [0, 0.92, -0.375], seat, { rot: [tilt, 0, 0], tile: "concrete" }));
+  parts.push(box([0.2, 0.1, 0.02], [0, 0.92, -0.32], shade(seat, 1.25), { rot: [tilt, 0, 0], tile: "concrete" }));
   // Ayar kolu.
   parts.push(box([0.03, 0.03, 0.14], [0.285, 0.08, 0.1], COL.plasticBlack, { tile: "concrete" }));
   parts.push(cyl([0.03, 0.05, 0.03], [0.285, 0.1, -0.26], COL.plasticBlack, { rot: X90, tile: "concrete" }));
@@ -432,11 +423,11 @@ const farGrubu: ModelFn = (c) => {
   parts.push(box([0.82, 0.34, 0.2], [0, 0.17, -0.06], COL.plasticBlack, { tile: "concrete" }));
   parts.push(box([0.72, 0.26, 0.02], [0, 0.17, 0.045], shade(c.main, 0.6), { tile: "steel" }));
   for (const x of [-0.2, 0.2]) {
-    parts.push(cyl([0.2, 0.06, 0.2], [x, 0.18, 0.08], COL.chrome, { rot: Z90, tile: "steel" }));
+    parts.push(cyl([0.2, 0.06, 0.2], [x, 0.18, 0.08], COL.steelDark, { rot: Z90, tile: "steel" }));
     parts.push(cyl([0.17, 0.07, 0.17], [x, 0.18, 0.09], COL.plasticBlack, { rot: Z90, tile: "concrete" }));
-    parts.push(cone([0.14, 0.05, 0.14], [x, 0.18, 0.13], "#9ed0e8", { taper: 0.6, rot: [PI / 2, 0, 0], tile: "steel" }));
+    parts.push(cone([0.14, 0.05, 0.14], [x, 0.18, 0.13], "#5f9fcf", { taper: 0.6, rot: [PI / 2, 0, 0], tile: "steel" }));
     parts.push(cyl([0.07, 0.012, 0.07], [x, 0.18, 0.158], "#1b2d3a", { rot: Z90, tile: "steel" }));
-    parts.push(cyl([0.026, 0.008, 0.026], [x - 0.012, 0.19, 0.166], COL.paper, { rot: Z90, tile: "steel" }));
+    parts.push(cyl([0.2, 0.01, 0.2], [x, 0.18, 0.112], COL.chrome, { rot: Z90, tile: "steel" }));
   }
   // LED DRL çizgisi ve sinyal.
   parts.push(box([0.66, 0.02, 0.016], [0, 0.305, 0.07], "#f4fbff", { tile: "concrete" }));
@@ -467,15 +458,15 @@ const motorKontrol: ModelFn = (c) => {
   // Büyük konnektörler (+z).
   parts.push(box([0.34, 0.1, 0.08], [-0.06, 0.07, 0.24], COL.plasticBlack, { tile: "concrete" }));
   parts.push(box([0.3, 0.07, 0.01], [-0.06, 0.07, 0.285], shade(COL.plasticBlack, 0.6), { tile: "concrete" }));
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) parts.push(cyl([0.012, 0.012, 0.012], [-0.18 + i * 0.03, 0.055 + r * 0.028, 0.292], GOLD, { rot: Z90, tile: "steel" }));
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) parts.push(box([0.014, 0.014, 0.012], [-0.18 + i * 0.03, 0.055 + r * 0.028, 0.292], GOLD, { tile: "steel" }));
   parts.push(box([0.1, 0.03, 0.05], [-0.06, 0.13, 0.25], COL.labelRed, { tile: "concrete" }));
   parts.push(box([0.16, 0.08, 0.07], [0.22, 0.06, 0.24], COL.plasticBlack, { tile: "concrete" }));
   parts.push(box([0.13, 0.05, 0.008], [0.22, 0.06, 0.279], shade(COL.plasticBlack, 0.6), { tile: "concrete" }));
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) parts.push(cyl([0.012, 0.012, 0.012], [0.17 + i * 0.03, 0.05 + r * 0.025, 0.285], GOLD, { rot: Z90, tile: "steel" }));
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) parts.push(box([0.014, 0.014, 0.012], [0.17 + i * 0.03, 0.05 + r * 0.025, 0.285], GOLD, { tile: "steel" }));
   // Montaj kulakları.
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     parts.push(box([0.07, 0.02, 0.07], [x * 0.33, 0.02, z * 0.15], COL.steel, { tile: "steel" }));
-    parts.push(cyl([0.03, 0.022, 0.03], [x * 0.33, 0.021, z * 0.15], COL.rubber, { tile: "steel" }));
+    parts.push(box([0.03, 0.024, 0.03], [x * 0.33, 0.021, z * 0.15], COL.rubber, { tile: "steel" }));
   }
   return parts;
 };
@@ -492,7 +483,7 @@ const camMekanizmasi: ModelFn = (c) => {
   parts.push(box([0.56, 0.032, 0.05], [0.0, 0.61, -0.02], COL.steel, { tile: "steel" }));
   // Makas kolları.
   const arm = (rz: number) => {
-    parts.push(box([0.034, 0.64, 0.016], [0, 0.37, 0.02], COL.steelDark, { rot: [0, 0, rz], tile: "steel" }));
+    parts.push(box([0.045, 0.64, 0.02], [0, 0.37, 0.02], COL.steel, { rot: [0, 0, rz], tile: "steel" }));
   };
   arm(0.62);
   arm(-0.62);
@@ -570,7 +561,13 @@ const kompleMotor: ModelFn = (c) => {
   return parts;
 };
 
-export const MODELS: Record<string, ModelFn> = {
+const centred = (fn: ModelFn): ModelFn => (c) => {
+  const p = fn(c);
+  const f = footprint(p);
+  return p.map((q) => ({ ...q, at: [q.at[0] - f.cx, q.at[1], q.at[2] - f.cz] }));
+};
+
+const RAW: Record<string, ModelFn> = {
   kaucuk,
   jant,
   "fren-diski": frenDiski,
@@ -590,3 +587,5 @@ export const MODELS: Record<string, ModelFn> = {
   "cam-mekanizmasi": camMekanizmasi,
   "komple-motor": kompleMotor,
 };
+
+export const MODELS: Record<string, ModelFn> = Object.fromEntries(Object.entries(RAW).map(([k, v]) => [k, centred(v)]));

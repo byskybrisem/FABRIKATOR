@@ -59,11 +59,6 @@ const alasimKutuk: ModelFn = (c) => {
     parts.push(cylX(d, L, [0, y, z], i % 2 ? shade(c.main, 0.93) : c.main));
     for (const s of [-1, 1]) parts.push(cylX(d * 0.92, 0.012, [s * (L / 2 + 0.002), y, z], COL.chrome));
   });
-  // Çelik çember bantlar (iki halka, kütük ucuna yakın).
-  for (const x of [-0.3, 0.3]) {
-    parts.push(box([0.025, 0.012, 0.64], [x, 0.552, 0], COL.steelDark, { tile: "steel" }));
-    for (const z of [-1, 1]) parts.push(box([0.025, 0.4, 0.01], [x, 0.36, z * 0.3], COL.steelDark, { tile: "steel" }));
-  }
   return parts;
 };
 
@@ -131,10 +126,6 @@ const metalBoru: ModelFn = (c) => {
     parts.push(cylX(d * 0.74, 0.01, [L / 2 + 0.002, y, z], DARK));
     parts.push(cylX(d * 0.98, 0.008, [L / 2 - 0.02, y, z], shade(c.main, 0.8)));
   });
-  for (const x of [-0.28, 0.28]) {
-    parts.push(box([0.02, 0.012, 0.62], [x, 0.55, 0], COL.rubber, { tile: "concrete" }));
-    for (const z of [-1, 1]) parts.push(box([0.02, 0.45, 0.01], [x, 0.3, z * 0.31], COL.rubber, { tile: "concrete" }));
-  }
   return parts;
 };
 
@@ -272,19 +263,19 @@ const tenekeKutu: ModelFn = (c) => {
 const yaySeti: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const spring = (cx: number, cz: number, R: number, wire: number, coils: number, h: number, col: string) => {
-    const seg = 6,
+    const seg = 8,
       n = coils * seg;
-    const slope = Math.atan(h / (coils * 2 * PI * R));
-    const chord = 2 * R * Math.sin(PI / seg) + wire * 1.1;
+    const slope = Math.atan((h - wire) / (coils * 2 * PI * R));
+    const chord = 2 * R * Math.sin(PI / seg) + wire * 1.05;
     for (let i = 0; i < n; i++) {
       const th = (2 * PI * (i + 0.5)) / seg;
       const y = wire / 2 + (h - wire) * ((i + 0.5) / n);
       parts.push(box([chord, wire, wire], [cx + Math.cos(th) * R, y, cz + Math.sin(th) * R], col, { rot: [0, -th - PI / 2, slope], tile: "steel" }));
     }
   };
-  spring(-0.27, 0, 0.15, 0.04, 3, 0.44, c.main);
-  spring(0.07, -0.02, 0.1, 0.03, 3, 0.34, shade(c.main, 1.2));
-  spring(0.31, 0.04, 0.065, 0.024, 2, 0.26, shade(c.main, 0.85));
+  spring(-0.26, 0, 0.15, 0.032, 2.5, 0.42, c.main);
+  spring(0.08, -0.02, 0.1, 0.026, 2, 0.32, shade(c.main, 1.25));
+  spring(0.32, 0.04, 0.065, 0.02, 1.5, 0.22, shade(c.main, 0.85));
   return parts;
 };
 
@@ -293,8 +284,8 @@ const kaportaSaci: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const crown = (cx: number, y: number, cz: number, w: number, d: number, col: string) => {
     const t = 0.016,
-      phi = 0.2,
-      ww = w * 0.26;
+      phi = 0.3,
+      ww = w * 0.3;
     parts.push(box([w * 0.5, t, d], [cx, y, cz], col, { tile: "steel" }));
     for (const s of [-1, 1])
       parts.push(
@@ -331,11 +322,11 @@ const tencereSeti: ModelFn = (c) => {
       for (const s of [-1, 1]) {
         parts.push(box([0.08, 0.022, 0.04], [cx + s * (R + 0.04), H - 0.05, cz], COL.plasticBlack, { tile: "concrete" }));
       }
-    else parts.push(box([0.2, 0.025, 0.04], [cx + R + 0.1, H - 0.03, cz], COL.plasticBlack, { tile: "concrete" }));
+    else parts.push(box([0.04, 0.025, 0.2], [cx, H - 0.03, cz + R + 0.1], COL.plasticBlack, { tile: "concrete" }));
   };
   pot(-0.22, -0.14 + Z0, 0.2, 0.3, true);
-  pot(0.2, -0.2 + Z0, 0.16, 0.24, true);
-  pot(0.3, 0.12 + Z0, 0.11, 0.15, false);
+  pot(0.2, -0.17 + Z0, 0.16, 0.24, true);
+  pot(0.2, 0.2 + Z0, 0.11, 0.15, false);
   // Tava: koyu iç, uzun sap, perçinli.
   const px = -0.2,
     pz = 0.26 + Z0;
