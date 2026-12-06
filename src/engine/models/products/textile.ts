@@ -153,16 +153,16 @@ const kemerSeridi: ModelFn = (c) => {
     parts.push(cyl([0.3, 0.01, 0.3], [x, 0.005, z], COL.steelDark, { tile: "steel", tag: "reel" }));
     parts.push(cyl([0.3, 0.01, 0.3], [x, h - 0.005, z], COL.steelDark, { tile: "steel", tag: "reel" }));
     parts.push(cyl([0.25, h - 0.02, 0.25], [x, h / 2, z], c.main, { tile: "concrete", tag: "webbing" }));
-    for (const f of [0.3, 0.55, 0.8]) parts.push(cyl([0.252, 0.008, 0.252], [x, h * f, z], shade(c.main, 1.9), { tile: "concrete", tag: "webbing" }));
+    for (const f of [0.3, 0.55, 0.8]) parts.push(cyl([0.252, 0.008, 0.252], [x, h * f, z], shade(c.main, 2.6), { tile: "concrete", tag: "webbing" }));
     parts.push(cyl([0.07, h + 0.01, 0.07], [x, h / 2, z], COL.steel, { tile: "steel", tag: "hub" }));
   };
   reel(-0.25, -0.25, 0.17);
   reel(0.25, -0.25, 0.17);
   reel(0.0, 0.05, 0.17);
-  // Öne sarkan şerit uçları.
-  parts.push(box([0.05, 0.004, 0.2], [0.0, 0.002, 0.4], shade(c.main, 1.4), { tile: "concrete", tag: "tail" }));
-  parts.push(box([0.006, 0.006, 0.2], [-0.015, 0.003, 0.4], COL.labelRed, { tile: "concrete", tag: "tail" }));
-  parts.push(box([0.006, 0.006, 0.2], [0.015, 0.003, 0.4], COL.labelRed, { tile: "concrete", tag: "tail" }));
+  // Öne uzanan şerit ucu (açık gri dokuma, kırmızı dikiş çizgileri).
+  parts.push(box([0.07, 0.006, 0.3], [0.0, 0.003, 0.35], "#565c61", { tile: "concrete", tag: "tail" }));
+  parts.push(box([0.07, 0.04, 0.006], [0.0, 0.02, 0.2], shade(c.main, 1.4), { tile: "concrete", tag: "tail" }));
+  for (const x of [-0.022, 0.022]) parts.push(box([0.005, 0.007, 0.3], [x, 0.004, 0.35], COL.labelRed, { tile: "concrete", tag: "tail" }));
   return parts;
 };
 
@@ -235,7 +235,7 @@ const nevresim: ModelFn = (c) => {
   parts.push(box([0.62, 0.2, 0.44], [0, 0.1, 0], COL.paper, { tile: "concrete", tag: "duvet" }));
   for (let i = 0; i < 7; i++) {
     const x = -0.27 + i * 0.09;
-    parts.push(box([0.045, 0.202, 0.442], [x, 0.1, 0], i % 2 ? c.main : shade(c.main, 0.8), { tile: "concrete", tag: "stripe" }));
+    parts.push(box([0.045, 0.2, 0.442], [x, 0.1, 0], i % 2 ? c.main : shade(c.main, 0.8), { tile: "concrete", tag: "stripe" }));
   }
   parts.push(box([0.4, 0.09, 0.3], [0.04, 0.245, 0.02], shade(c.main, 1.2), { tile: "concrete", tag: "pillow" }));
   for (let i = 0; i < 4; i++)
@@ -297,9 +297,9 @@ const kotPantolon: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const stitch = "#e0922b";
   for (const s of [-1, 1]) {
-    parts.push(box([0.19, 0.64, 0.07], [s * 0.1, 0.34, 0], s > 0 ? c.main : shade(c.main, 0.95), { rot: [0, 0, s * -0.01], tile: "concrete", tag: "leg" }));
-    parts.push(box([0.2, 0.05, 0.074], [s * 0.1, 0.045, 0], shade(c.main, 1.3), { tile: "concrete", tag: "cuff" }));
-    parts.push(box([0.004, 0.55, 0.074], [s * 0.19, 0.31, 0], stitch, { tile: "concrete", tag: "seam" }));
+    parts.push(box([0.18, 0.64, 0.07], [s * 0.105, 0.34, 0], s > 0 ? c.main : shade(c.main, 0.95), { rot: [0, 0, s * -0.01], tile: "concrete", tag: "leg" }));
+    parts.push(box([0.19, 0.05, 0.074], [s * 0.105, 0.045, 0], shade(c.main, 1.3), { tile: "concrete", tag: "cuff" }));
+    parts.push(box([0.004, 0.55, 0.074], [s * 0.192, 0.31, 0], stitch, { tile: "concrete", tag: "seam" }));
     // Ön cep ve dikişi.
     parts.push(box([0.12, 0.012, 0.074], [s * 0.1, 0.57, 0.0], shade(c.main, 0.7), { rot: [0, 0, s * 0.5], tile: "concrete", tag: "pocket" }));
     parts.push(box([0.1, 0.008, 0.008], [s * 0.135, 0.57, 0.037], stitch, { rot: [0, 0, s * -0.5], tile: "concrete", tag: "pocket" }));
@@ -309,7 +309,7 @@ const kotPantolon: ModelFn = (c) => {
   for (const x of [-0.17, -0.09, 0.09, 0.17]) parts.push(box([0.016, 0.07, 0.08], [x, 0.69, 0], shade(c.main, 1.2), { tile: "concrete", tag: "loop" }));
   parts.push(box([0.012, 0.15, 0.004], [-0.02, 0.58, 0.038], stitch, { rot: [0, 0, -0.1], tile: "concrete", tag: "fly" }));
   parts.push(cyl([0.036, 0.008, 0.036], [0.0, 0.69, 0.04], COL.copper, { rot: [PI / 2, 0, 0], tile: "steel", tag: "button" }));
-  parts.push(box([0.04, 0.03, 0.076], [0, 0.605, 0.0], shade(c.main, 0.82), { tile: "concrete", tag: "crotch" }));
+  parts.push(box([0.05, 0.12, 0.074], [0, 0.55, 0.0], shade(c.main, 0.82), { tile: "concrete", tag: "crotch" }));
   return parts;
 };
 

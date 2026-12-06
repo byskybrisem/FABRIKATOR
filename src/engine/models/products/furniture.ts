@@ -181,7 +181,7 @@ const vernik: ModelFn = (c) => {
     parts.push(cyl([d + 0.006, 0.17, d + 0.006], [x, h * 0.5, z], c.main, { tile: "concrete", tag: "can" }));
     parts.push(cyl([d + 0.01, 0.07, d + 0.01], [x, h * 0.5, z], COL.paper, { tile: "concrete", tag: "can" }));
     if (open) {
-      parts.push(cyl([d - 0.04, 0.01, d - 0.04], [x, h - 0.012, z], "#d79a3a", { tile: "concrete", tag: "can" }));
+      parts.push(cyl([d - 0.03, 0.01, d - 0.03], [x, h + 0.008, z], "#d79a3a", { tile: "concrete", tag: "can" }));
     } else {
       parts.push(cyl([d - 0.04, 0.014, d - 0.04], [x, h + 0.002, z], COL.steelDark, { tile: "steel", tag: "can" }));
       parts.push(tor([0.3, 0.26, 0.012], [x, h, z], COL.steelDark, { tube: 0.07, tile: "steel", tag: "can" }));
@@ -344,11 +344,6 @@ const kitaplik: ModelFn = (c) => {
     for (let k = 0; x < limit; k++) {
       const w = widths[(k + row * 3) % widths.length];
       const h = 0.15 + ((k * 7 + row * 5) % 5) * 0.012;
-      if ((k + row) % 6 === 5) {
-        parts.push(box([0.17, 0.03, 0.17], [x + 0.085, y0 + 0.015, 0.0], COL.paper, { tile: "concrete", tag: "book" }));
-        x += 0.18;
-        continue;
-      }
       parts.push(box([w, h, 0.19], [x + w / 2, y0 + h / 2, 0.01], BOOKS[(k * 3 + row) % BOOKS.length], { tile: "concrete", tag: "book" }));
       x += w + 0.002;
     }
@@ -358,8 +353,6 @@ const kitaplik: ModelFn = (c) => {
   parts.push(box([0.18, 0.026, 0.15], [-0.14, 0.811, 0.0], BOOKS[2], { tile: "concrete", tag: "book" }));
   parts.push(cyl([0.07, 0.07, 0.07], [0.12, 0.79, 0.0], COL.copper, { tile: "steel", tag: "decor" }));
   parts.push(cone([0.1, 0.08, 0.1], [0.12, 0.865, 0.0], COL.labelGreen, { taper: 0.5, tile: "concrete", tag: "decor" }));
-  // Alt bölme: dolu kutu.
-  parts.push(box([0.22, 0.15, 0.2], [0.12, 0.1, 0.0], COL.cardboard, { tile: "concrete", tag: "decor" }));
   return parts;
 };
 

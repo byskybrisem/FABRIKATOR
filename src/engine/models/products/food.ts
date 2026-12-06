@@ -1,5 +1,5 @@
 // food kolu ürün modelleri (docs/PRODUCT_MODELS.md). Birim metre, taban y=0, ön yüz +z.
-import { box, COL, cone, cyl, shade, sph, type ModelFn, type PartSpec } from "./kit.ts";
+import { box, COL, cone, cyl, footprint, shade, sph, type ModelFn, type PartSpec } from "./kit.ts";
 
 const PI = Math.PI;
 const rnd = (i: number) => Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1;
@@ -20,8 +20,8 @@ const bugday: ModelFn = (c) => {
   for (let i = 0; i < 6; i++) {
     const x = -0.3 + i * 0.1,
       tilt = (i - 2.5) * 0.09;
-    p.push(cyl([0.012, 0.42, 0.012], [x, 0.76, -0.12 + (i % 2) * 0.08], shade(c.main, 1.1), { rot: [0, 0, -tilt], tile: "concrete" }));
-    p.push(cone([0.04, 0.14, 0.04], [x - tilt * 0.22, 0.99 + (i % 3) * 0.0, -0.12 + (i % 2) * 0.08], shade(c.main, 0.9), { taper: 0.15, rot: [0, 0, -tilt], tile: "concrete" }));
+    p.push(cyl([0.012, 0.3, 0.012], [x, 0.7, -0.12 + (i % 2) * 0.08], shade(c.main, 1.1), { rot: [0, 0, -tilt], tile: "concrete" }));
+    p.push(cone([0.04, 0.1, 0.04], [x - tilt * 0.22, 0.9, -0.12 + (i % 2) * 0.08], shade(c.main, 0.9), { taper: 0.15, rot: [0, 0, -tilt], tile: "concrete" }));
   }
   // Yatan çuval.
   p.push(box([0.46, 0.2, 0.3], [0.26, 0.1, 0.26], JUTE, { rot: [0, 0.35, 0], tile: "concrete" }));
@@ -93,9 +93,8 @@ const meyve: ModelFn = (c) => {
   p.push(sph([0.14, 0.14, 0.14], [0.2, 0.3, Z + 0.06], c.main, { tile: "concrete" }));
   p.push(sph([0.14, 0.13, 0.14], [-0.1, 0.3, Z + 0.09], COL.labelRed, { tile: "concrete" }));
   // Önde dağınık.
-  p.push(sph([0.13, 0.13, 0.13], [-0.12, 0.065, 0.28], c.main, { tile: "concrete" }));
   p.push(sph([0.13, 0.12, 0.13], [0.16, 0.06, 0.3], COL.labelRed, { tile: "concrete" }));
-  p.push(box([0.03, 0.02, 0.01], [-0.12, 0.14, 0.28], COL.labelGreen, { rot: [0, 0.6, 0.3], tile: "concrete" }));
+  p.push(box([0.03, 0.02, 0.01], [0.16, 0.13, 0.3], COL.labelGreen, { rot: [0, 0.6, 0.3], tile: "concrete" }));
   return p;
 };
 
@@ -258,7 +257,7 @@ const ekmek: ModelFn = (c) => {
   loaf(0.2, 0.12, -0.2, 0.4, 0.17, 0.22, 3);
   loaf(-0.3, 0.26, 0.5, 0.2, 0.17, 0.2, 2);
   // Baget.
-  p.push(cyl([0.085, 0.62, 0.085], [0.12, 0.045, -0.37], crust, { rot: [0, 0, PI / 2 - 0.05], tile: "concrete" }));
+  p.push(cyl([0.085, 0.62, 0.085], [0.12, 0.06, -0.37], crust, { rot: [0, 0, PI / 2 - 0.05], tile: "concrete" }));
   for (let i = 0; i < 5; i++) p.push(box([0.012, 0.012, 0.05], [-0.07 + i * 0.1, 0.092, -0.37 - i * 0.002], cut, { rot: [0, 0.8, 0], tile: "concrete" }));
   return p;
 };
@@ -343,7 +342,7 @@ const cikolata: ModelFn = (c) => {
   // Ambalajlı tablet (iki adet üst üste).
   for (let i = 0; i < 2; i++) {
     p.push(box([0.52, 0.03, 0.24], [-0.05, 0.015 + i * 0.032, -0.2 + i * 0.01], i ? shade(c.main, 1.2) : c.main, { rot: [0, -0.08 + i * 0.12, 0], tile: "concrete" }));
-    p.push(box([0.22, 0.032, 0.242], [-0.05, 0.015 + i * 0.032, -0.2 + i * 0.01], COL.gold, { rot: [0, -0.08 + i * 0.12, 0], tile: "steel" }));
+    p.push(box([0.22, 0.032, 0.242], [-0.05, 0.016 + i * 0.032, -0.2 + i * 0.01], COL.gold, { rot: [0, -0.08 + i * 0.12, 0], tile: "steel" }));
     p.push(box([0.2, 0.005, 0.06], [-0.05, 0.034 + i * 0.032, -0.2 + i * 0.01], COL.paper, { rot: [0, -0.08 + i * 0.12, 0], tile: "concrete" }));
   }
   // Açılmış kareli tablet.
@@ -351,8 +350,8 @@ const cikolata: ModelFn = (c) => {
     for (let j = 0; j < 2; j++) p.push(box([0.11, 0.028, 0.1], [-0.16 + i * 0.115, 0.016, 0.1 + j * 0.105], i % 2 === j % 2 ? bar : shade(c.main, 1.12), { tile: "concrete" }));
   p.push(box([0.46, 0.006, 0.005], [0.0, 0.032, 0.151], shade(c.main, 0.6), { tile: "concrete" }));
   // Yırtık folyo.
-  p.push(box([0.2, 0.012, 0.24], [0.33, 0.008, 0.15], COL.gold, { rot: [0, 0.25, 0.08], tile: "steel" }));
-  p.push(box([0.12, 0.012, 0.1], [0.36, 0.012, 0.0], COL.gold, { rot: [0, -0.5, 0.2], tile: "steel" }));
+  p.push(box([0.2, 0.012, 0.24], [0.33, 0.03, 0.15], COL.gold, { rot: [0, 0.25, 0.08], tile: "steel" }));
+  p.push(box([0.12, 0.012, 0.1], [0.36, 0.03, 0.0], COL.gold, { rot: [0, -0.5, 0.2], tile: "steel" }));
   // Kırık parça.
   p.push(box([0.07, 0.025, 0.06], [0.28, 0.0125, 0.33], bar, { rot: [0, 0.6, 0], tile: "concrete" }));
   return p;
@@ -398,7 +397,7 @@ const tereyagi: ModelFn = (c) => {
   const p: PartSpec[] = [];
   const pack = (x: number, y: number, z: number, yaw: number) => {
     p.push(box([0.3, 0.1, 0.16], [x, y + 0.05, z], COL.gold, { rot: [0, yaw, 0], tile: "steel" }));
-    p.push(box([0.302, 0.102, 0.05], [x, y + 0.05, z], COL.labelRed, { rot: [0, yaw, 0], tile: "concrete" }));
+    p.push(box([0.302, 0.102, 0.05], [x, y + 0.051, z], COL.labelRed, { rot: [0, yaw, 0], tile: "concrete" }));
     p.push(box([0.2, 0.004, 0.1], [x, y + 0.102, z], shade(COL.gold, 1.15), { rot: [0, yaw, 0], tile: "steel" }));
   };
   pack(-0.22, 0, -0.15, 0.1);
@@ -407,9 +406,9 @@ const tereyagi: ModelFn = (c) => {
   // Açık paket.
   p.push(box([0.3, 0.095, 0.15], [0.12, 0.0475, 0.17], c.main, { rot: [0, -0.15, 0], tile: "concrete" }));
   p.push(box([0.3, 0.012, 0.16], [0.12, 0.095, 0.17], shade(c.main, 1.1), { rot: [0, -0.15, 0], tile: "concrete" }));
-  p.push(box([0.3, 0.012, 0.18], [0.13, 0.008, 0.25], COL.gold, { rot: [0.0, -0.15, 0.0], tile: "steel" }));
-  p.push(box([0.12, 0.06, 0.012], [0.22, 0.035, 0.265], COL.gold, { rot: [-0.4, -0.15, 0.1], tile: "steel" }));
-  p.push(box([0.12, 0.06, 0.012], [0.0, 0.035, 0.25], COL.gold, { rot: [-0.6, 0.35, 0.0], tile: "steel" }));
+  p.push(box([0.3, 0.012, 0.18], [0.13, 0.02, 0.25], COL.gold, { rot: [0.0, -0.15, 0.0], tile: "steel" }));
+  p.push(box([0.12, 0.06, 0.012], [0.22, 0.05, 0.265], COL.gold, { rot: [-0.4, -0.15, 0.1], tile: "steel" }));
+  p.push(box([0.12, 0.06, 0.012], [0.0, 0.05, 0.25], COL.gold, { rot: [-0.6, 0.35, 0.0], tile: "steel" }));
   // Tereyağı bıçağı.
   p.push(box([0.15, 0.008, 0.026], [-0.2, 0.01, 0.25], COL.steel, { rot: [0, 0.4, 0], tile: "steel" }));
   p.push(box([0.08, 0.016, 0.022], [-0.3, 0.012, 0.29], COL.woodDark, { rot: [0, 0.4, 0], tile: "wood" }));
@@ -499,7 +498,14 @@ const hazirYemek: ModelFn = (c) => {
   return p;
 };
 
-export const MODELS: Record<string, ModelFn> = {
+/** Ayak izi merkezini x/z orijinine alır. */
+const centred = (fn: ModelFn): ModelFn => (c) => {
+  const parts = fn(c);
+  const f = footprint(parts);
+  return parts.map((q) => ({ ...q, at: [q.at[0] - f.cx, q.at[1], q.at[2] - f.cz] }));
+};
+
+const RAW: Record<string, ModelFn> = {
   bugday,
   "cig-sut": cigSut,
   seker,
@@ -523,3 +529,5 @@ export const MODELS: Record<string, ModelFn> = {
   konserve,
   "hazir-yemek": hazirYemek,
 };
+
+export const MODELS: Record<string, ModelFn> = Object.fromEntries(Object.entries(RAW).map(([k, v]) => [k, centred(v)]));
