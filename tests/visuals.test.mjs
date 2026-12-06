@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { ARCHETYPES, prefabFor, prefabGeometry, prefabSignature, PREFABS } from "../src/engine/prefabs.ts";
+import { PRODUCT_MODELS } from "../src/engine/models/products/index.ts";
 import { AssetManager } from "../src/engine/assets.ts";
 import { FactoryScene } from "../src/engine/factoryScene.ts";
 import { items, machines, recipeIds } from "../src/production/catalog.ts";
@@ -19,7 +20,11 @@ test("her katalog ürünü için prefabFor geçerli arketip döndürür", () => 
     const p = prefabFor(it.id);
     assert.ok(Object.hasOwn(ARCHETYPES, p.archetype), it.id);
     for (const key of ["main", "dark", "accent"]) assert.match(p.palette[key], /^#[0-9a-f]{6}$|^hsl\(/i, it.id + ":" + key);
-    if (it.store === "net") assert.equal(p.archetype, it.family, it.id + " ailesinin arketipi");
+    if (it.store === "net") {
+      // Özel modeli olanlar modele bağlanır; diğerleri ailesinin arketipiyle çizilir.
+      if (Object.hasOwn(PRODUCT_MODELS, it.id)) assert.equal(p.model, it.id, it.id + " özel modeli");
+      else assert.equal(p.archetype, it.family, it.id + " ailesinin arketipi");
+    }
   }
 });
 

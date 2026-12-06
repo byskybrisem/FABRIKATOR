@@ -33,6 +33,9 @@
 11. **[2026-12-05] iOS signing: EAS non-interactive uses only the bound cert; p12 must be macOS-readable**
    Do instead: never create certs per build (Apple 409). `scripts/ios_signing.py ensure` binds an existing EAS cert to FABRIKATOR only and re-packs OpenSSL 3 p12 (PBES2/SHA-256 MAC → "could not verify the PKCS#12 MAC" on the EAS Mac) as SHA-1 MAC + 3DES in memory. Diagnose a failed build with `inspect` + `build_id` (no rebuild). EAS GraphQL needs a non-default User-Agent (Cloudflare 1010). Repo is public: Actions logs must not print names/cert holders.
 
+12. **[2026-12-06] Sub-agent model must come from its own transcript, not meta.json**
+   Do instead: `python3 ~/ai-brain/nexus/tools/agent_models.py ~/.claude/projects/<proj>/<session>` (requested vs actual model/effort/tokens); after NEXUS changes re-sync `.claude/hooks/nexus-telemetry.py` and check with `--check-vendored`. meta.json `pickedEffortModel` is the parent's model.
+
 ## 3D Asset Pipeline
 1. **[2026-12-02] Blender is available as pip `bpy==5.3.0` (Python 3.13), headless**
    Do instead: venv in scratchpad, `pip install bpy==5.3.0`; build with `python scripts/blender/build.py <pack> --previews`, then `node scripts/assets/pack.mjs` and `node scripts/assets/manifest.mjs`. GLBs are local (gitignored); commit FBM1 `src/engine/models/data/*.ts`.
@@ -43,7 +46,10 @@
 4. **[2026-12-02] Scene must still sleep when idle**
    Do instead: idle workers use clip "idle" (doesn't wake loop); only running/done/broken phases return true from update.
 
-5. **[2026-12-06] Worker FK sign convention: character faces +z, X angles used as-is**
+5. **[2026-12-06] Product models: visual QA is the acceptance test**
+   Do instead: per-id models in `src/engine/models/products/<branch>.ts` (stage base automatic, ≤1 m, ≤60 parts, ≤4000 verts); `npm run build:scene` then `PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright/index.mjs node scripts/render-catalog.mjs [branch]` and LOOK at qa/model-catalog; thumbnails `scripts/render-thumbs.mjs net`. Stage detection uses part tags, never colours (catalog colours collide).
+
+6. **[2026-12-06] Worker FK sign convention: character faces +z, X angles used as-is**
    Do instead: in `pose()` thigh/upperarm negative = forward, forearm negative = elbow flex, shin positive = knee bend, torso/head positive = lean forward; verify every clip in a SIDE view (iso hides reversed knees). Local catalog = untracked `scene-harness/workers.*` page.
 
 ## Shell & Command Reliability
@@ -55,6 +61,9 @@
    Do instead: import from `/opt/node-tools/node_modules/playwright/index.mjs`; Python tests use `pip install playwright==1.62.0` + `CHROME_PATH`.
 4. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
    Do instead: `xcodebuild -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'`, then install on first available iPhone UDID.
+
+5. **[2026-12-06] Maestro: taps on live screens (countdown, 3D scene) wait for a settle that never comes**
+   Do instead: `waitToSettleTimeoutMs: 500` on taps whose next assertion races real-time game state (60 s batch → `stage-running`); slow macOS runners made `tapOn tab-index` take 52 s and the batch finished first.
 
 ## Domain Behavior Guardrails
 1. **[2026-12-01] expo-router 58: `href: null` makes a tab route unreachable (hidden: true)**
