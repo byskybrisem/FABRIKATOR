@@ -102,11 +102,16 @@ appId: com.fabrikator.oyun
     visibilityPercentage: 90
     waitToSettleTimeoutMs: 500
 - takeScreenshot: tani-3-baslat-gorunur
+# Üretim 60 sn'lik gerçek zamanlı partidir; geri sayım ve 3B sahne sürekli değiştiği için Maestro
+# dokunuştan sonra ekranın durulmasını boşuna bekler (yavaş koşucuda 52 sn, parti bitiyordu).
+# Durulma beklemesi sınırlanır; doğrulama yine aşağıdaki "stage-running" beklemesiyle yapılır.
 - tapOn:
     id: "start-production"
+    waitToSettleTimeoutMs: 500
 - takeScreenshot: uretim-basladi
 - tapOn:
     id: "tab-index"
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible:
       id: "stage-running"

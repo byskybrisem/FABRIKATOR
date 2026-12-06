@@ -18,6 +18,8 @@
   },
   "include": [
     "harness.ts",
-    "thumbs.ts"
+    "thumbs.ts",
+    "studio.ts",
+    "catalog.ts"
   ]
 }
