@@ -441,19 +441,24 @@ const meyveSuyu: ModelFn = (c) => {
 /** Reçel: üç cam kavanoz; kırmızı reçel, kâğıt etiket, ekose kumaş kapak ve sicim. */
 const recel: ModelFn = (c) => {
   const p: PartSpec[] = [];
-  const jar = (x: number, z: number, s: number) => {
-    p.push(cyl([0.2 * s, 0.03 * s, 0.2 * s], [x, 0.015 * s, z], COL.glass, { tile: "steel" }));
-    p.push(cyl([0.198 * s, 0.17 * s, 0.198 * s], [x, 0.115 * s, z], c.main, { tile: "concrete" }));
-    p.push(cyl([0.2 * s, 0.09 * s, 0.2 * s], [x, 0.1 * s, z], COL.paper, { tile: "concrete" }));
-    p.push(cyl([0.202 * s, 0.03 * s, 0.202 * s], [x, 0.108 * s, z], COL.labelRed, { tile: "concrete" }));
-    p.push(cyl([0.17 * s, 0.04 * s, 0.17 * s], [x, 0.22 * s, z], COL.glass, { tile: "steel" }));
-    p.push(cone([0.27 * s, 0.08 * s, 0.27 * s], [x, 0.275 * s, z], COL.labelRed, { taper: 0.6, tile: "concrete" }));
-    p.push(cyl([0.185 * s, 0.014 * s, 0.185 * s], [x, 0.248 * s, z], "#c9a76a", { tile: "concrete" }));
-    for (const [dx, dz] of [[-0.04, -0.03], [0.045, 0.01], [-0.005, 0.05]]) p.push(box([0.03 * s, 0.004, 0.03 * s], [x + dx * s, 0.317 * s, z + dz * s], COL.plasticWhite, { tile: "concrete" }));
+  const jar = (x: number, z: number, s: number, yaw: number) => {
+    const sn = Math.sin(yaw),
+      co = Math.cos(yaw);
+    const at = (dx: number, y: number, dz: number): [number, number, number] => [x + dx * s * co + dz * s * sn, y * s, z - dx * s * sn + dz * s * co];
+    p.push(cyl([0.2 * s, 0.03 * s, 0.2 * s], at(0, 0.015, 0), COL.glass, { tile: "steel" }));
+    p.push(cyl([0.196 * s, 0.17 * s, 0.196 * s], at(0, 0.115, 0), c.main, { tile: "concrete" }));
+    p.push(cone([0.2 * s, 0.05 * s, 0.2 * s], at(0, 0.225, 0), COL.glass, { taper: 0.8, tile: "steel" }));
+    p.push(cyl([0.15 * s, 0.03 * s, 0.15 * s], at(0, 0.265, 0), COL.glass, { tile: "steel" }));
+    p.push(box([0.13 * s, 0.1 * s, 0.01 * s], at(0, 0.115, 0.1), COL.paper, { rot: [0, yaw, 0], tile: "concrete" }));
+    p.push(box([0.09 * s, 0.03 * s, 0.012 * s], at(0, 0.13, 0.1), COL.labelRed, { rot: [0, yaw, 0], tile: "concrete" }));
+    // Ekose kumaş kapak: kırmızı koni + beyaz kareler + sicim.
+    p.push(cone([0.24 * s, 0.07 * s, 0.24 * s], at(0, 0.315, 0), COL.labelRed, { taper: 0.55, tile: "concrete" }));
+    p.push(cyl([0.155 * s, 0.012 * s, 0.155 * s], at(0, 0.292, 0), "#c9a76a", { tile: "concrete" }));
+    for (const [dx, dz] of [[-0.03, -0.02], [0.035, 0.01], [-0.005, 0.04]]) p.push(box([0.026 * s, 0.004, 0.026 * s], at(dx, 0.352, dz), COL.plasticWhite, { rot: [0, yaw, 0], tile: "concrete" }));
   };
-  jar(-0.22, -0.08, 1.15);
-  jar(0.22, -0.08, 1.0);
-  jar(0.0, 0.24, 0.85);
+  jar(-0.22, -0.08, 1.15, 0.3);
+  jar(0.22, -0.08, 1.0, -0.2);
+  jar(0.0, 0.24, 0.85, 0.1);
   return p;
 };
 

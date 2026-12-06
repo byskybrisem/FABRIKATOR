@@ -366,7 +366,7 @@ const metalRaf: ModelFn = (c) => {
   for (const x of [-1, 1]) for (let i = 0; i < 6; i++) parts.push(box([0.012, 0.012, 0.004], [x * (W / 2 - 0.0225), 0.14 + i * 0.14, D / 2 - 0.0005 + 0.0005 + 0.0005], DARK, { tile: "steel" }));
   parts.push(box([W - 0.06, 0.014, 0.008], [0, 0.45, -D / 2 + 0.004], shade(c.main, 0.8), { rot: [0, 0, 0.55], tile: "steel" }));
   // Raf yükleri.
-  const cb = (x: number, y: number, z: number, w: number, h: number, d: number, col = COL.cardboard) => {
+  const cb = (x: number, y: number, z: number, w: number, h: number, d: number, col: string = COL.cardboard) => {
     parts.push(box([w, h, d], [x, y + h / 2, z], col, { tile: "concrete" }));
     parts.push(box([0.04, 0.002, d + 0.002], [x, y + h + 0.001, z], shade(col, 1.25), { tile: "concrete" }));
   };
