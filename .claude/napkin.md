@@ -46,6 +46,9 @@
 4. **[2026-12-02] Scene must still sleep when idle**
    Do instead: idle workers use clip "idle" (doesn't wake loop); only running/done/broken phases return true from update.
 
+5. **[2026-12-06] Product models: visual QA is the acceptance test**
+   Do instead: per-id models in `src/engine/models/products/<branch>.ts` (stage base automatic, ≤1 m, ≤60 parts, ≤4000 verts); `npm run build:scene` then `PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright/index.mjs node scripts/render-catalog.mjs [branch]` and LOOK at qa/model-catalog; thumbnails `scripts/render-thumbs.mjs net`. Stage detection uses part tags, never colours (catalog colours collide).
+
 ## Shell & Command Reliability
 1. **[2026-12-02] Python string surgery: `s.index(x)` finds the first match anywhere**
    Do instead: `s.index(x, start)` after the anchor; assert `old in s` before replace (empty old_str inserts everywhere).
