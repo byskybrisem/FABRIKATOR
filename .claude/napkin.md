@@ -33,6 +33,9 @@
 11. **[2026-12-05] iOS signing: EAS non-interactive uses only the bound cert; p12 must be macOS-readable**
    Do instead: never create certs per build (Apple 409). `scripts/ios_signing.py ensure` binds an existing EAS cert to FABRIKATOR only and re-packs OpenSSL 3 p12 (PBES2/SHA-256 MAC → "could not verify the PKCS#12 MAC" on the EAS Mac) as SHA-1 MAC + 3DES in memory. Diagnose a failed build with `inspect` + `build_id` (no rebuild). EAS GraphQL needs a non-default User-Agent (Cloudflare 1010). Repo is public: Actions logs must not print names/cert holders.
 
+12. **[2026-12-06] Sub-agent model must come from its own transcript, not meta.json**
+   Do instead: `python3 ~/ai-brain/nexus/tools/agent_models.py ~/.claude/projects/<proj>/<session>` (requested vs actual model/effort/tokens); after NEXUS changes re-sync `.claude/hooks/nexus-telemetry.py` and check with `--check-vendored`. meta.json `pickedEffortModel` is the parent's model.
+
 ## 3D Asset Pipeline
 1. **[2026-12-02] Blender is available as pip `bpy==5.3.0` (Python 3.13), headless**
    Do instead: venv in scratchpad, `pip install bpy==5.3.0`; build with `python scripts/blender/build.py <pack> --previews`, then `node scripts/assets/pack.mjs` and `node scripts/assets/manifest.mjs`. GLBs are local (gitignored); commit FBM1 `src/engine/models/data/*.ts`.
