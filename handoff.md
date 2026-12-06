@@ -22,7 +22,8 @@ Yapılanlar:
 - [x] Önizleme kataloğu: `node scripts/render-catalog.mjs` → `qa/model-catalog/*.png` (gitignore'lu, yerel). Opus bütün sayfaları gözle denetledi; 16 maddelik düzeltme turu yapıldı.
 - [x] Eski prefablardan çuval arketipi ve `kit` yenilendi (yalnız 3B dünya; arayüz WebP görselleri değişmedi).
 - [x] Doğrulama: `npm test` 487/487, tsc temiz, eslint 0 hata, `test:balance` geçti, `expo export --platform ios` derlendi. Ekonomi, üretim ve kayıt şeması değişmedi.
-- [ ] TestFlight 1.2.1: EAS iOS `sign-and-build` / `testflight` run 47653029310 (ccec873) başlatıldı → sonra `submit` (build_id ile). App Store inceleme başvurusuna dokunulmaz.
+- [x] TestFlight 1.2.1 (18): EAS `sign-and-build`/`testflight` run 47653029310 (ccec873) başarılı; `submit` run 47654566565 başarılı (App Store Connect'e yüklendi). App Store incelemesindeki 1.2.0'a dokunulmadı.
+- [ ] PR #52 → main (kullanıcı onaylı birleştirme; CI bekleniyor).
 Açık noktalar: en zayıf görseller far-grubu, bugday/kakao başak-kakao detayları, kaucuk (koyu); çuval arketipi örnek başına ~700 köşe (önce ~180) — cihazda performans izlenmeli; fiziksel cihaz doğrulaması yok. Render için `PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright/index.mjs`.
 Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonnet 5.5 medium `uygulayici` (altyapı, 4 sektör, NEXUS, düzeltme); istenen = gerçek.
 
@@ -55,4 +56,4 @@ Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonne
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Ürün 3B modelleri dalda; TestFlight 1.2.1 derleme/gönderim sonucu ve PR kararı bekleniyor.
+Ürün 3B modelleri PR #52 ile main'e birleştiriliyor; TestFlight 1.2.1 (18) gönderildi. Sonraki: build'i fiziksel cihazda dene (çuval köşe sayısı, far/buğday/kakao/kauçuk görselleri).
