@@ -274,8 +274,8 @@ const yaySeti: ModelFn = (c) => {
     }
   };
   spring(-0.26, 0, 0.15, 0.032, 2.5, 0.42, c.main);
-  spring(0.08, -0.02, 0.1, 0.026, 2, 0.32, shade(c.main, 1.25));
-  spring(0.32, 0.04, 0.065, 0.02, 1.5, 0.22, shade(c.main, 0.85));
+  spring(0.08, -0.02, 0.1, 0.034, 2, 0.32, shade(c.main, 1.25));
+  spring(0.32, 0.04, 0.065, 0.028, 2, 0.24, shade(c.main, 0.85));
   return parts;
 };
 
@@ -296,14 +296,14 @@ const kaportaSaci: ModelFn = (c) => {
       );
   };
   // Kaput yığını (sol).
-  for (let i = 0; i < 4; i++) crown(-0.23 + (i % 2) * 0.01, 0.03 + i * 0.03, -0.02 + ((i * 3) % 3) * 0.008, 0.52, 0.82, i % 2 ? shade(c.main, 0.95) : shade(c.main, 1.05));
-  parts.push(box([0.18, 0.006, 0.4], [-0.23, 0.03 + 3 * 0.03 + 0.011, -0.05], shade(c.main, 1.2), { tile: "steel" }));
-  parts.push(box([0.3, 0.005, 0.1], [-0.23, 0.03 + 3 * 0.03 + 0.0105, 0.26], DARK, { tile: "steel" }));
+  for (let i = 0; i < 4; i++) crown(-0.22 + (i % 2) * 0.01, 0.07 + i * 0.03, -0.02 + ((i * 3) % 3) * 0.008, 0.48, 0.82, i % 2 ? shade(c.main, 0.95) : shade(c.main, 1.05));
+  parts.push(box([0.18, 0.006, 0.4], [-0.23, 0.07 + 3 * 0.03 + 0.011, -0.05], shade(c.main, 1.2), { tile: "steel" }));
+  parts.push(box([0.3, 0.005, 0.1], [-0.23, 0.07 + 3 * 0.03 + 0.0105, 0.26], DARK, { tile: "steel" }));
   // Kapı kaplaması yığını (sağ).
-  for (let i = 0; i < 3; i++) crown(0.3, 0.03 + i * 0.03, 0.0 + (i % 2) * 0.008, 0.36, 0.78, i % 2 ? shade(c.main, 1.04) : shade(c.main, 0.94));
-  parts.push(box([0.2, 0.006, 0.26], [0.3, 0.03 + 2 * 0.03 + 0.011, -0.2], DARK, { tile: "steel" }));
-  parts.push(box([0.05, 0.006, 0.014], [0.3, 0.03 + 2 * 0.03 + 0.011, 0.22], COL.steelDark, { tile: "steel" }));
-  parts.push(box([0.02, 0.006, 0.78], [0.3, 0.03 + 2 * 0.03 + 0.011, 0], shade(c.main, 1.2), { tile: "steel" }));
+  for (let i = 0; i < 3; i++) crown(0.28, 0.07 + i * 0.03, 0.0 + (i % 2) * 0.008, 0.34, 0.78, i % 2 ? shade(c.main, 1.04) : shade(c.main, 0.94));
+  parts.push(box([0.2, 0.006, 0.26], [0.28, 0.07 + 2 * 0.03 + 0.011, -0.2], DARK, { tile: "steel" }));
+  parts.push(box([0.05, 0.006, 0.014], [0.28, 0.07 + 2 * 0.03 + 0.011, 0.22], COL.steelDark, { tile: "steel" }));
+  parts.push(box([0.02, 0.006, 0.78], [0.28, 0.07 + 2 * 0.03 + 0.011, 0], shade(c.main, 1.2), { tile: "steel" }));
   return parts;
 };
 

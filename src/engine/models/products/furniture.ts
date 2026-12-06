@@ -395,26 +395,27 @@ const mutfakDolabi: ModelFn = (c) => {
   return parts;
 };
 
-/** Gardırop: kornişli üç kapaklı, ortada aynalı, uzun krom kollu, süpürgelikli. */
+/** Gardırop: uzun, dar, üç tam boy kapaklı (ortada aynalı), kornişli, süpürgelikli, dikey bar kollu. */
 const gardirop: ModelFn = (c) => {
   const parts: PartSpec[] = [];
-  parts.push(box([0.9, 0.07, 0.46], [0, 0.035, 0], shade(c.main, 0.6), { tile: "wood", tag: "plinth" }));
-  parts.push(box([0.92, 0.86, 0.48], [0, 0.5, 0], shade(c.main, 0.85), { tile: "wood", tag: "body" }));
-  parts.push(box([0.98, 0.04, 0.52], [0, 0.95, 0.0], c.main, { tile: "wood", tag: "cornice" }));
-  parts.push(box([0.95, 0.03, 0.5], [0, 0.915, 0.0], shade(c.main, 1.12), { tile: "wood", tag: "cornice" }));
-  [-0.3, 0, 0.3].forEach((x, i) => {
-    const mirror = i === 1;
-    parts.push(box([0.29, 0.8, 0.02], [x, 0.49, 0.245], c.main, { tile: "wood", tag: "door" }));
-    if (mirror) {
-      parts.push(box([0.22, 0.68, 0.01], [x, 0.49, 0.257], COL.glass, { tile: "steel", tag: "mirror" }));
-      parts.push(box([0.02, 0.5, 0.004], [x - 0.05, 0.55, 0.263], COL.chrome, { rot: [0, 0, 0.35], tile: "steel", tag: "mirror" }));
+  parts.push(box([0.58, 0.06, 0.32], [0, 0.03, 0], shade(c.main, 0.55), { tile: "wood", tag: "plinth" }));
+  parts.push(box([0.6, 0.88, 0.34], [0, 0.5, 0], shade(c.main, 0.7), { tile: "wood", tag: "body" }));
+  parts.push(box([0.66, 0.04, 0.38], [0, 0.95, 0], c.main, { tile: "wood", tag: "cornice" }));
+  parts.push(box([0.64, 0.03, 0.36], [0, 0.985, 0], shade(c.main, 1.12), { tile: "wood", tag: "cornice" }));
+  parts.push(box([0.62, 0.02, 0.35], [0, 0.925, 0.0], shade(c.main, 0.9), { tile: "wood", tag: "cornice" }));
+  [-0.2, 0, 0.2].forEach((x, i) => {
+    parts.push(box([0.19, 0.84, 0.022], [x, 0.49, 0.18], c.main, { tile: "wood", tag: "door" }));
+    if (i === 1) {
+      parts.push(box([0.15, 0.72, 0.008], [x, 0.49, 0.194], COL.chrome, { tile: "steel", tag: "mirror" }));
+      parts.push(box([0.13, 0.7, 0.01], [x, 0.49, 0.197], COL.glass, { tile: "steel", tag: "mirror" }));
+      parts.push(box([0.02, 0.5, 0.004], [x - 0.03, 0.55, 0.203], COL.paper, { rot: [0, 0, 0.3], tile: "steel", tag: "mirror" }));
     } else {
-      parts.push(box([0.2, 0.34, 0.01], [x, 0.7, 0.257], shade(c.main, 1.18), { tile: "wood", tag: "door" }));
-      parts.push(box([0.2, 0.34, 0.01], [x, 0.3, 0.257], shade(c.main, 1.18), { tile: "wood", tag: "door" }));
+      parts.push(box([0.14, 0.72, 0.008], [x, 0.49, 0.193], shade(c.main, 1.18), { tile: "wood", tag: "door" }));
+      parts.push(box([0.11, 0.69, 0.006], [x, 0.49, 0.198], shade(c.main, 0.96), { tile: "wood", tag: "door" }));
     }
-    const hx = x + (i === 0 ? 0.11 : i === 2 ? -0.11 : 0.115);
-    parts.push(cyl([0.016, 0.42, 0.016], [hx, 0.5, 0.286], COL.chrome, { tile: "steel", tag: "handle" }));
-    for (const y of [0.32, 0.68]) parts.push(box([0.012, 0.012, 0.03], [hx, y, 0.265], COL.chrome, { tile: "steel", tag: "handle" }));
+    const hx = i === 0 ? -0.115 : i === 1 ? 0.065 : 0.115;
+    parts.push(cyl([0.016, 0.42, 0.016], [hx, 0.5, 0.222], COL.chrome, { tile: "steel", tag: "handle" }));
+    for (const y of [0.32, 0.68]) parts.push(box([0.012, 0.012, 0.03], [hx, y, 0.205], COL.steel, { tile: "steel", tag: "handle" }));
   });
   return parts;
 };

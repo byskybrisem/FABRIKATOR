@@ -94,22 +94,37 @@ const hamBez: ModelFn = (c) => {
   return parts;
 };
 
-/** Denim: dik duran indigo kumaş rulosu, kenarda kırmızı-beyaz selvedge, ön yüzde sarkan uç. */
+/** Denim: yatan indigo kumaş rulosu (uçlarda kat katlı sargı, kenarda beyaz-kırmızı selvedge), kâğıt bant, önde sarkan uç ve katlı numuneler. */
 const denim: ModelFn = (c) => {
   const parts: PartSpec[] = [];
-  parts.push(cyl([0.46, 0.7, 0.46], [0, 0.35, 0], c.main, { tile: "concrete", tag: "roll" }));
-  for (const y of [0.1, 0.22, 0.35, 0.48, 0.6]) parts.push(cyl([0.464, 0.012, 0.464], [0, y, 0], shade(c.main, y > 0.3 ? 1.22 : 0.88), { tile: "concrete", tag: "roll" }));
-  parts.push(cyl([0.4, 0.01, 0.4], [0, 0.705, 0], shade(c.main, 0.8), { tile: "concrete", tag: "roll" }));
-  parts.push(cyl([0.12, 0.02, 0.12], [0, 0.71, 0], COL.cardboard, { tile: "concrete", tag: "core" }));
-  parts.push(cyl([0.466, 0.012, 0.466], [0, 0.692, 0], COL.paper, { tile: "concrete", tag: "selvedge" }));
-  parts.push(cyl([0.468, 0.006, 0.468], [0, 0.684, 0], COL.labelRed, { tile: "concrete", tag: "selvedge" }));
-  parts.push(cyl([0.466, 0.012, 0.466], [0, 0.008, 0], COL.paper, { tile: "concrete", tag: "selvedge" }));
-  parts.push(cyl([0.468, 0.006, 0.468], [0, 0.016, 0], COL.labelRed, { tile: "concrete", tag: "selvedge" }));
-  // Sarkan uç.
-  parts.push(box([0.34, 0.46, 0.014], [0, 0.4, 0.236], shade(c.main, 1.2), { tile: "concrete", tag: "flap" }));
-  parts.push(box([0.012, 0.46, 0.016], [-0.16, 0.4, 0.237], COL.paper, { tile: "concrete", tag: "selvedge" }));
-  parts.push(box([0.006, 0.46, 0.018], [-0.16, 0.4, 0.238], COL.labelRed, { tile: "concrete", tag: "selvedge" }));
-  parts.push(box([0.34, 0.012, 0.1], [0, 0.17, 0.28], shade(c.main, 1.1), { tile: "concrete", tag: "flap" }));
+  const r = 0.36,
+    y = r / 2 + 0.02,
+    z0 = -0.14;
+  parts.push(cyl([r, 0.8, r], [0, y, z0], c.main, { rot: RX, tile: "concrete", tag: "roll" }));
+  // Çapraz dimi izleri (yüzeyde hafif açık şeritler).
+  for (const x of [-0.3, -0.1, 0.1, 0.3])
+    parts.push(box([0.05, 0.004, 0.2], [x, y + r / 2 - 0.004, z0 + 0.03], shade(c.main, 1.3), { rot: [0, 0.6, 0], tile: "concrete", tag: "twill" }));
+  for (const s of [-1, 1]) {
+    // Uç yüzde kat kat sargı halkaları, selvedge kenarı.
+    parts.push(cyl([r + 0.006, 0.014, r + 0.006], [s * 0.404, y, z0], COL.paper, { rot: RX, tile: "concrete", tag: "selvedge" }));
+    parts.push(cyl([r * 0.82, 0.012, r * 0.82], [s * 0.41, y, z0], shade(c.main, 0.85), { rot: RX, tile: "concrete", tag: "roll" }));
+    parts.push(cyl([r * 0.62, 0.012, r * 0.62], [s * 0.414, y, z0], shade(c.main, 1.25), { rot: RX, tile: "concrete", tag: "roll" }));
+    parts.push(cyl([r * 0.44, 0.012, r * 0.44], [s * 0.418, y, z0], shade(c.main, 0.8), { rot: RX, tile: "concrete", tag: "roll" }));
+    parts.push(cyl([0.09, 0.02, 0.09], [s * 0.42, y, z0], COL.cardboard, { rot: RX, tile: "concrete", tag: "core" }));
+  }
+  parts.push(cyl([0.08, 0.86, 0.08], [0, y, z0], COL.cardboard, { rot: RX, tile: "concrete", tag: "core" }));
+  // Kâğıt bant + etiket.
+  parts.push(cyl([r + 0.012, 0.1, r + 0.012], [-0.15, y, z0], COL.paper, { rot: RX, tile: "concrete", tag: "band" }));
+  parts.push(box([0.07, 0.05, 0.004], [-0.15, y, z0 + r / 2 + 0.008], COL.labelRed, { tile: "concrete", tag: "label" }));
+  // Ruloda sarkan uç: üstten ön tarafa inen, kenarı beyaz-kırmızı dokuma.
+  parts.push(box([0.76, 0.012, 0.12], [0, y + r / 2 - 0.01, z0 + 0.2], shade(c.main, 1.15), { rot: [0.3, 0, 0], tile: "concrete", tag: "flap" }));
+  parts.push(box([0.76, 0.17, 0.012], [0, y - 0.07, z0 + r / 2 + 0.036], shade(c.main, 1.15), { tile: "concrete", tag: "flap" }));
+  parts.push(box([0.012, 0.19, 0.014], [-0.37, y - 0.07, z0 + r / 2 + 0.038], COL.paper, { tile: "concrete", tag: "selvedge" }));
+  parts.push(box([0.006, 0.19, 0.016], [-0.37, y - 0.07, z0 + r / 2 + 0.04], COL.labelRed, { tile: "concrete", tag: "selvedge" }));
+  // Önde katlı denim numuneleri.
+  [0.9, 1.25, 1.05].forEach((k, i) =>
+    parts.push(box([0.5, 0.03, 0.26], [0.1 + i * 0.01, 0.015 + i * 0.03, 0.3], shade(c.main, k), { rot: [0, 0.05 * i, 0], tile: "concrete", tag: "swatch" })),
+  );
   return parts;
 };
 
@@ -292,24 +307,37 @@ const gomlek: ModelFn = (c) => {
   return parts;
 };
 
-/** Kot pantolon: iki paça, kemer, kemer biriti, turuncu dikişli cep ve fermuar, perçinli düğme. */
+/** Kot pantolon: ayakta, ön +z; kasıktan paçaya açık aralıkla ayrılmış iki konik paça, katlı paça ağzı, kemerli bel, turuncu dikiş, cepler. */
 const kotPantolon: ModelFn = (c) => {
   const parts: PartSpec[] = [];
   const stitch = "#e0922b";
+  const light = shade(c.main, 1.3);
   for (const s of [-1, 1]) {
-    parts.push(box([0.18, 0.64, 0.07], [s * 0.105, 0.34, 0], s > 0 ? c.main : shade(c.main, 0.95), { rot: [0, 0, s * -0.01], tile: "concrete", tag: "leg" }));
-    parts.push(box([0.19, 0.05, 0.074], [s * 0.105, 0.045, 0], shade(c.main, 1.3), { tile: "concrete", tag: "cuff" }));
-    parts.push(box([0.004, 0.55, 0.074], [s * 0.192, 0.31, 0], stitch, { tile: "concrete", tag: "seam" }));
-    // Ön cep ve dikişi.
-    parts.push(box([0.12, 0.012, 0.074], [s * 0.1, 0.57, 0.0], shade(c.main, 0.7), { rot: [0, 0, s * 0.5], tile: "concrete", tag: "pocket" }));
-    parts.push(box([0.1, 0.008, 0.008], [s * 0.135, 0.57, 0.037], stitch, { rot: [0, 0, s * -0.5], tile: "concrete", tag: "pocket" }));
+    const m = s > 0 ? c.main : shade(c.main, 0.94);
+    // Uyluk (bitişik), baldır ve paça: x'te daralır, ortada açık aralık oluşur.
+    parts.push(box([0.2, 0.24, 0.082], [s * 0.1, 0.52, 0], m, { tile: "concrete", tag: "leg" }));
+    parts.push(box([0.17, 0.2, 0.078], [s * 0.108, 0.3, 0], m, { tile: "concrete", tag: "leg" }));
+    parts.push(box([0.15, 0.2, 0.076], [s * 0.115, 0.14, 0], m, { tile: "concrete", tag: "leg" }));
+    // Katlı paça ağzı + dikişi.
+    parts.push(box([0.158, 0.045, 0.084], [s * 0.115, 0.035, 0], light, { tile: "concrete", tag: "cuff" }));
+    parts.push(box([0.15, 0.005, 0.088], [s * 0.115, 0.06, 0], stitch, { tile: "concrete", tag: "cuff" }));
+    // Dış dikiş (turuncu) ve iç dikiş.
+    parts.push(box([0.005, 0.5, 0.084], [s * 0.2, 0.33, 0], stitch, { tile: "concrete", tag: "seam" }));
+    // Ön cep: koyu ağız ve turuncu dikişi.
+    parts.push(box([0.09, 0.07, 0.006], [s * 0.125, 0.605, 0.043], shade(c.main, 0.62), { rot: [0, 0, s * 0.45], tile: "concrete", tag: "pocket" }));
+    parts.push(box([0.1, 0.006, 0.006], [s * 0.15, 0.58, 0.047], stitch, { rot: [0, 0, s * -0.55], tile: "concrete", tag: "pocket" }));
+    // Arka cep (arka yüzde, dikişli).
+    parts.push(box([0.09, 0.09, 0.006], [s * 0.1, 0.55, -0.043], shade(c.main, 1.12), { tile: "concrete", tag: "pocket" }));
+    parts.push(box([0.07, 0.006, 0.008], [s * 0.1, 0.52, -0.047], stitch, { tile: "concrete", tag: "pocket" }));
   }
-  parts.push(box([0.4, 0.07, 0.076], [0, 0.69, 0], shade(c.main, 0.9), { tile: "concrete", tag: "waist" }));
-  parts.push(box([0.4, 0.06, 0.072], [0, 0.625, 0], c.main, { tile: "concrete", tag: "yoke" }));
-  for (const x of [-0.17, -0.09, 0.09, 0.17]) parts.push(box([0.016, 0.07, 0.08], [x, 0.69, 0], shade(c.main, 1.2), { tile: "concrete", tag: "loop" }));
-  parts.push(box([0.012, 0.15, 0.004], [-0.02, 0.58, 0.038], stitch, { rot: [0, 0, -0.1], tile: "concrete", tag: "fly" }));
-  parts.push(cyl([0.036, 0.008, 0.036], [0.0, 0.69, 0.04], COL.copper, { rot: [PI / 2, 0, 0], tile: "steel", tag: "button" }));
-  parts.push(box([0.05, 0.12, 0.074], [0, 0.55, 0.0], shade(c.main, 0.82), { tile: "concrete", tag: "crotch" }));
+  // Kasık bağlantısı ve sepet.
+  parts.push(box([0.02, 0.1, 0.08], [0, 0.46, 0], shade(c.main, 0.7), { tile: "concrete", tag: "crotch" }));
+  parts.push(box([0.4, 0.07, 0.086], [0, 0.69, 0], shade(c.main, 0.88), { tile: "concrete", tag: "waist" }));
+  parts.push(box([0.4, 0.004, 0.09], [0, 0.66, 0], stitch, { tile: "concrete", tag: "waist" }));
+  for (const x of [-0.17, -0.09, 0.09, 0.17]) parts.push(box([0.018, 0.075, 0.092], [x, 0.69, 0], light, { tile: "concrete", tag: "loop" }));
+  parts.push(box([0.012, 0.14, 0.006], [-0.01, 0.58, 0.043], stitch, { rot: [0, 0, 0.05], tile: "concrete", tag: "fly" }));
+  parts.push(box([0.07, 0.006, 0.006], [0.025, 0.51, 0.043], stitch, { tile: "concrete", tag: "fly" }));
+  parts.push(cyl([0.036, 0.012, 0.036], [0.0, 0.69, 0.046], COL.copper, { rot: [PI / 2, 0, 0], tile: "steel", tag: "button" }));
   return parts;
 };
 

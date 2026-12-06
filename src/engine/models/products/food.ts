@@ -1,32 +1,50 @@
 // food kolu ürün modelleri (docs/PRODUCT_MODELS.md). Birim metre, taban y=0, ön yüz +z.
-import { box, COL, cone, cyl, footprint, shade, sph, type ModelFn, type PartSpec } from "./kit.ts";
+import { box, COL, cone, cyl, footprint, shade, sph, tor, type ModelFn, type PartSpec } from "./kit.ts";
 
 const PI = Math.PI;
 const rnd = (i: number) => Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1;
 const JUTE = "#a98a58";
 const KRAFT = COL.cardboard;
 
-/** Buğday: ağzı açık jüt çuval, altın tane yığını, dışarı uzanan başaklar + yatan ikinci çuval. */
+/** Yumuşak, şişkin jüt çuval: yuvarlak karın, omuza daralan üst, devrilmiş kıvrık ağız ve içinde tane (merkez x,z; taban y). */
+const juteSack = (p: PartSpec[], x: number, z: number, y: number, s: number, grain: string, grainCol: string, band: string) => {
+  const o = (dx: number, yy: number, dz: number): [number, number, number] => [x + dx * s, y + yy * s, z + dz * s];
+  const z3 = (w: number, h: number, d: number): [number, number, number] => [w * s, h * s, d * s];
+  p.push(cyl(z3(0.34, 0.04, 0.26), o(0, 0.02, 0), shade(JUTE, 0.8), { tile: "concrete" }));
+  p.push(sph(z3(0.46, 0.34, 0.36), o(0, 0.19, 0), JUTE, { tile: "concrete" }));
+  p.push(sph(z3(0.4, 0.3, 0.32), o(0.01, 0.31, 0), shade(JUTE, 1.06), { tile: "concrete" }));
+  p.push(sph(z3(0.16, 0.2, 0.2), o(0.2, 0.2, 0.08), shade(JUTE, 0.92), { tile: "concrete" }));
+  p.push(cone(z3(0.34, 0.14, 0.28), o(0, 0.44, 0), shade(JUTE, 0.95), { taper: 0.75, tile: "concrete" }));
+  p.push(tor(z3(0.32, 0.32, 0.09), o(0, 0.52, 0), shade(JUTE, 1.1), { rot: [PI / 2, 0, 0], tube: 0.3, tile: "concrete" }));
+  p.push(cyl(z3(0.24, 0.03, 0.24), o(0, 0.53, 0), shade(JUTE, 0.5), { tile: "concrete" }));
+  p.push(sph(z3(0.24, 0.1, 0.24), o(0, 0.545, 0), grain, { tile: "concrete" }));
+  for (let i = 0; i < 7; i++) p.push(sph(z3(0.04, 0.03, 0.03), o((rnd(i + 3) - 0.5) * 0.2, 0.585, (rnd(i + 7) - 0.5) * 0.18), grainCol, { rot: [rnd(i), rnd(i + 4), 0], tile: "concrete" }));
+  p.push(tor(z3(0.34, 0.34, 0.05), o(0, 0.4, 0), COL.woodDark, { rot: [PI / 2, 0, 0], tube: 0.22, tile: "concrete" }));
+  p.push(box(z3(0.01, 0.34, 0.01), o(-0.14, 0.2, 0.15), shade(JUTE, 0.7), { rot: [0, 0, 0.2], tile: "concrete" }));
+  p.push(box(z3(0.2, 0.12, 0.012), o(0, 0.22, 0.176), band, { tile: "concrete" }));
+  p.push(box(z3(0.12, 0.014, 0.014), o(0, 0.22, 0.18), COL.paper, { tile: "concrete" }));
+};
+
+/** Buğday: şişkin, ağzı kıvrık jüt çuval (altın tane dolu), çuvaldan uzanan başaklar + yatan ikinci çuval. */
 const bugday: ModelFn = (c) => {
   const p: PartSpec[] = [];
-  p.push(box([0.46, 0.5, 0.32], [-0.1, 0.25, -0.1], JUTE, { tile: "concrete" }));
-  p.push(box([0.5, 0.05, 0.36], [-0.1, 0.52, -0.1], shade(JUTE, 0.85), { tile: "concrete" }));
-  p.push(box([0.4, 0.04, 0.26], [-0.1, 0.54, -0.1], c.main, { tile: "concrete" }));
-  for (let i = 0; i < 9; i++) p.push(box([0.05, 0.03, 0.05], [-0.1 + (rnd(i) - 0.5) * 0.34, 0.57, -0.1 + (rnd(i + 9) - 0.5) * 0.2], shade(c.main, 0.9 + rnd(i + 3) * 0.25), { rot: [rnd(i), rnd(i + 4), 0], tile: "concrete" }));
-  for (const y of [0.1, 0.38]) p.push(box([0.47, 0.012, 0.33], [-0.1, y, -0.1], shade(JUTE, 0.75), { tile: "concrete" }));
-  p.push(box([0.2, 0.12, 0.004], [-0.1, 0.25, 0.062], COL.labelRed, { tile: "concrete" }));
-  p.push(box([0.12, 0.012, 0.006], [-0.1, 0.25, 0.065], COL.paper, { tile: "concrete" }));
-  // Başaklar.
+  juteSack(p, -0.14, -0.1, 0, 1.0, "#d8b04a", c.main, COL.labelRed);
+  // Buğday başakları: ince sap, taneli başak, sakal.
   for (let i = 0; i < 6; i++) {
-    const x = -0.3 + i * 0.1,
-      tilt = (i - 2.5) * 0.09;
-    p.push(cyl([0.012, 0.3, 0.012], [x, 0.7, -0.12 + (i % 2) * 0.08], shade(c.main, 1.1), { rot: [0, 0, -tilt], tile: "concrete" }));
-    p.push(cone([0.04, 0.1, 0.04], [x - tilt * 0.22, 0.9, -0.12 + (i % 2) * 0.08], shade(c.main, 0.9), { taper: 0.15, rot: [0, 0, -tilt], tile: "concrete" }));
+    const tilt = (i - 2.5) * 0.11,
+      x = -0.14 + (i - 2.5) * 0.055,
+      z = -0.1 + (i % 2 ? 0.05 : -0.04);
+    p.push(cyl([0.012, 0.3, 0.012], [x + tilt * 0.12, 0.7, z], shade(c.main, 1.1), { rot: [0, 0, -tilt], tile: "concrete" }));
+    p.push(sph([0.05, 0.16, 0.04], [x + tilt * 0.3, 0.88 + (i % 3) * 0.02, z], shade(c.main, 0.95), { rot: [0, 0, -tilt], tile: "concrete" }));
+    for (const [dx, dr] of [[-0.02, 0.12], [0.02, -0.12]] as [number, number][])
+      p.push(cyl([0.006, 0.12, 0.006], [x + tilt * 0.3 + dx, 0.99 + (i % 3) * 0.015, z], shade(c.main, 1.2), { rot: [0, 0, -tilt + dr], tile: "concrete" }));
   }
-  // Yatan çuval.
-  p.push(box([0.46, 0.2, 0.3], [0.26, 0.1, 0.26], JUTE, { rot: [0, 0.35, 0], tile: "concrete" }));
-  p.push(box([0.1, 0.1, 0.28], [0.03, 0.1, 0.24], shade(JUTE, 0.8), { rot: [0, 0.35, 0], tile: "concrete" }));
-  p.push(box([0.2, 0.05, 0.004], [0.3, 0.12, 0.42], COL.labelRed, { rot: [0, 0.35, 0], tile: "concrete" }));
+  // Yatan çuval (ağzı sağa doğru bağlı).
+  p.push(sph([0.5, 0.26, 0.34], [0.26, 0.15, 0.27], JUTE, { rot: [0, 0.35, 0], tile: "concrete" }));
+  p.push(sph([0.3, 0.2, 0.3], [0.2, 0.22, 0.24], shade(JUTE, 1.08), { rot: [0, 0.35, 0], tile: "concrete" }));
+  p.push(cone([0.14, 0.14, 0.14], [0.5, 0.14, 0.18], shade(JUTE, 0.9), { taper: 0.4, rot: [0, 0.35, -PI / 2], tile: "concrete" }));
+  p.push(cyl([0.07, 0.03, 0.07], [0.56, 0.14, 0.17], COL.woodDark, { rot: [0, 0.35, -PI / 2], tile: "concrete" }));
+  p.push(box([0.2, 0.1, 0.012], [0.23, 0.15, 0.435], COL.labelRed, { rot: [0, 0.35, 0], tile: "concrete" }));
   return p;
 };
 
@@ -98,26 +116,27 @@ const meyve: ModelFn = (c) => {
   return p;
 };
 
-/** Kakao: jüt çuval + kakao çekirdeği yığını, önde nervürlü kakao meyveleri ve taneler. */
+/** Kakao: şişkin, ağzı kıvrık jüt çuval (kakao çekirdeği dolu) + önde nervürlü kakao meyveleri ve çekirdekler. */
 const kakao: ModelFn = (c) => {
   const p: PartSpec[] = [];
-  p.push(box([0.46, 0.52, 0.32], [-0.12, 0.26, -0.12], JUTE, { tile: "concrete" }));
-  p.push(box([0.5, 0.05, 0.36], [-0.12, 0.54, -0.12], shade(JUTE, 0.85), { tile: "concrete" }));
-  p.push(box([0.4, 0.04, 0.26], [-0.12, 0.56, -0.12], c.main, { tile: "concrete" }));
-  for (let i = 0; i < 10; i++) p.push(box([0.04, 0.025, 0.028], [-0.12 + (rnd(i) - 0.5) * 0.34, 0.59, -0.12 + (rnd(i + 9) - 0.5) * 0.2], shade(c.main, 0.8 + rnd(i + 3) * 0.5), { rot: [rnd(i), rnd(i + 4), rnd(i + 8)], tile: "concrete" }));
-  p.push(box([0.2, 0.12, 0.004], [-0.12, 0.26, 0.042], COL.labelGreen, { tile: "concrete" }));
-  p.push(box([0.12, 0.012, 0.006], [-0.12, 0.26, 0.045], COL.gold, { tile: "concrete" }));
-  // Kakao meyveleri: sarı-turuncu, uzun, çizgili.
+  const bean = shade(c.main, 0.8);
+  juteSack(p, -0.17, -0.12, 0, 1.0, bean, shade(c.main, 0.65), COL.labelGreen);
+  // Kakao meyveleri: sarı-turuncu, uzun, sivri uçlu, boyuna nervürlü.
   const pods: [number, number, number][] = [
-    [0.27, 0.07, 0.15],
-    [0.12, 0.07, 0.3],
-    [0.36, 0.08, -0.1],
+    [0.25, 0.09, 0.18],
+    [0.08, 0.09, 0.34],
+    [0.36, 0.09, -0.08],
   ];
   pods.forEach(([x, y, z], i) => {
-    p.push(sph([0.12, 0.2, 0.12], [x, y + 0.04, z], i === 1 ? "#d98a2a" : "#c9722a", { rot: [PI / 2 - 0.2, 0.5 * i, 0.3], tile: "concrete" }));
-    p.push(box([0.006, 0.006, 0.18], [x, y + 0.095, z], shade("#c9722a", 0.6), { rot: [0, 0.5 * i, 0], tile: "concrete" }));
+    const col = i === 1 ? "#d98a2a" : "#c9722a";
+    const yaw = 0.5 * i + 0.3;
+    const ax: [number, number, number] = [Math.sin(yaw), 0, Math.cos(yaw)];
+    p.push(sph([0.15, 0.17, 0.3], [x, y, z], col, { rot: [0, yaw, 0], tile: "concrete" }));
+    p.push(cone([0.07, 0.1, 0.07], [x + ax[0] * 0.17, y, z + ax[2] * 0.17], shade(col, 0.85), { taper: 0.2, rot: [PI / 2, yaw, 0], tile: "concrete" }));
+    for (const dx of [-0.045, 0, 0.045])
+      p.push(box([0.008, 0.008, 0.24], [x + Math.cos(yaw) * dx, y + 0.075 - Math.abs(dx) * 0.4, z - Math.sin(yaw) * dx], shade(col, 0.62), { rot: [0, yaw, 0], tile: "concrete" }));
   });
-  for (let i = 0; i < 6; i++) p.push(box([0.035, 0.02, 0.022], [0.0 + rnd(i + 20) * 0.35, 0.012, 0.3 + rnd(i + 25) * 0.15 - 0.1], c.main, { rot: [0, rnd(i), 0], tile: "concrete" }));
+  for (let i = 0; i < 6; i++) p.push(sph([0.04, 0.025, 0.028], [0.0 + rnd(i + 20) * 0.3, 0.014, 0.12 + rnd(i + 25) * 0.1], bean, { rot: [0, rnd(i), 0], tile: "concrete" }));
   return p;
 };
 
