@@ -30,6 +30,13 @@ Sürüm 1.2.0 (PR #43). TestFlight imzalama kalıcı düzeltildi (ayrıntı `TES
 Sonraki adım: App Store Connect işlemeyi bitirince TestFlight'ta iç test grubuna ata, cihazda dene (export compliance sorusu: `ITSAppUsesNonExemptEncryption` app.json'da yok). İncelemeye gidecek nihai yapı: `sign-and-build` / `appstore` → submit.
 Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar fiziksel cihazda doğrulanmadı; `grant` MONEY_MAX taşması erişilemez ama korumasız.
 
+## Son görev: işçi anatomisi ve pozları (2026-12-06, dal `claude/modest-maxwell-dvgo4x`)
+- Kök neden: `crowd.ts` FK'da X açısı ters işaretliydi (`-r[0]`): "öne" kollar arkaya gidiyor, dizler ters bükülüyordu. Düzeltildi; bütün klipler (idle, walk, operate, panel, carry, repair, lift, inspect) yeniden ayarlandı, bot yere paralel (`flat`).
+- Model `scripts/blender/assets/characters.py` parametrik (`WORKER_VARIANT=A|B|C`, varsayılan **B dengeli stilize**): baş x1,11, el x1,15, yassı gövde (derinlik 0,7), deltoid/dirsek/diz kapakları, kollar gövdeden açık, boy ~1,80 m. 17 parça ve çizim çağrısı aynı; 3.520 → 3.456 üçgen.
+- Görsel doğrulama yerel katalog sayfası + sahne görüntüleriyle (önce/A/B/C); katalog araçları commit edilmedi. Ölçek bant/tezgâh/ürünlerle uyumlu.
+- Testler: `npm test` 477/477, tsc temiz, eslint 0 hata, `expo export --platform ios` derlendi.
+- Kalan: iOS simülatör/Maestro CI ve TestFlight build'inde cihaz üstü görsel kontrol; submit kullanıcıda.
+
 ## Önceki görev özeti (üretim ağı, main'de)
 - Üretim ağı: `src/production/*`, 8 kol, 128 tarif, denge `qa/economy-simulation.json`, ayrıntı `docs/PRODUCTION.md`.
 
@@ -59,4 +66,5 @@ Açık noktalar: ihale kaybı olayı kayıt farkından sezgisel; ekranlar fiziks
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
+İşçi anatomisi PR'ı → main → `sign-and-build` (testflight). Submit kullanıcıda.
 Kurumsal imparatorluk main'de (PR #41). Sürüm 1.2.0; sıradaki: TestFlight build (EAS iOS iş akışı).
