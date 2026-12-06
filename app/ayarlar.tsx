@@ -19,6 +19,7 @@ import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
 import { buildInfoText } from "../src/buildInfo";
 import { useAds } from "../src/monetization/contracts";
+import { liveConfigured } from "../src/monetization/analytics/LiveAnalytics";
 import { adText } from "../src/monetization/ads/strings";
 
 /** Seviye değişince yeni ayarla örnek ses (karıştırıcı bir sonraki karede güncellenir). */
@@ -137,7 +138,8 @@ export default function Settings() {
       <Panel overline="Çevrimdışı kayıt ve gizlilik" icon="shield">
         <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
         <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
-        <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Oyun sayaçların yalnız bu cihazda tutulur; neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
+        <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Bu cihazın oyun sayaçlarını ve neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
+        {liveConfigured ? <ToggleRow icon="shield" label="Oyun analizi paylaşımı" hint="İsteğe bağlı: son 90 günlük sayaçlar, uygulama sürümü ve açık ekran rastgele bir kurulum belirteciyle gönderilir. Kapatınca gönderim durur ve önceki verilerin silinmesi bağlantı sağlandığında denenir." value={prefs.analyticsShare} onChange={(v) => update({ analyticsShare: v })} /> : null}
         {ads.privacyOptionsRequired ? (
           <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
         ) : null}

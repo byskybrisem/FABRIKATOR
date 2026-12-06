@@ -36,6 +36,8 @@ export type Prefs = {
   audioV: number;
   /** Üretim bitince yerel bildirim; açık onayla açılır, varsayılan kapalı. */
   notifyProduction: boolean;
+  /** Explicit first-party analytics opt-in; off by default. */
+  analyticsShare: boolean;
   /** Fabrika ekranındaki günlük ödül kartının kapatıldığı yerel gün (0 = hiç). */
   dailyHintDay: number;
   /** Kalıcı olarak kapatılan premium teklifler. */
@@ -64,6 +66,7 @@ export const DEFAULT_PREFS: Prefs = {
   volAmbience: 0.7,
   audioV: AUDIO_V,
   notifyProduction: false,
+  analyticsShare: false,
   dailyHintDay: 0,
   offerDismissed: [],
   offerDay: 0,
@@ -130,6 +133,7 @@ export function parsePrefs(raw: string | null): Prefs {
     volAmbience: cleanVolume(v.volAmbience, DEFAULT_PREFS.volAmbience),
     audioV: AUDIO_V,
     notifyProduction: bool("notifyProduction"),
+    analyticsShare: bool("analyticsShare"),
     dailyHintDay: day(v.dailyHintDay),
     offerDismissed: ids(v.offerDismissed),
     offerDay: day(v.offerDay),

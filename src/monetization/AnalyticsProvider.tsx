@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { openDatabaseAsync } from "expo-sqlite";
 import { useAtolye } from "../session";
+import { LiveAnalytics } from "./analytics/LiveAnalytics";
 import { attachAnalytics, detachAnalytics, flushAnalytics, track } from "./analytics";
 
 export const ANALYTICS_DB = "fabrikator-analytics.db";
@@ -66,5 +67,5 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     if (sold) track("first_sale");
   }, [started, sold]);
 
-  return <>{children}</>;
+  return <><LiveAnalytics />{children}</>;
 }

@@ -55,7 +55,7 @@ export default function Revenue() {
     <Screen title="Gelir özeti" overline="Yönetici" back={ROUTES.settings} testID="screen-revenue">
       <Panel overline="Bu cihaz" title="Yalnız yerel sayaçlar" icon="shield">
         <Note>
-          Veriler cihazdan çıkmaz; kimlik, reklam kimliği ya da cihaz bilgisi tutulmaz. Tüm oyuncuların toplamı için App Store Connect
+          Bu ekran yalnız cihazdaki sayaçları gösterir. İsteğe bağlı analiz paylaşımı ayrı bir tercihtir. Tüm oyuncuların toplamı için App Store Connect
           ve AdMob raporlarına bak.
         </Note>
         <StatGrid>
