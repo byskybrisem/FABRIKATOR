@@ -70,32 +70,32 @@ export function renderSheet(spec: SheetSpec) {
   c.width = W;
   c.height = H;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#0f1517";
+  ctx.fillStyle = "#b5b9bc";
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#e8eef0";
+  ctx.fillStyle = "#1a2327";
   ctx.font = `bold ${small ? 18 : 24}px sans-serif`;
   ctx.fillText(spec.title, pad + 4, titleH / 2 + 2);
   const fs = small ? 11 : 15;
   for (const row of rows) {
     if (row.group) {
-      ctx.fillStyle = "#9fb3ba";
+      ctx.fillStyle = "#2f3b40";
       ctx.font = `bold ${small ? 14 : 18}px sans-serif`;
       ctx.fillText(row.group, pad + 4, row.y + headH / 2);
       continue;
     }
     row.items!.forEach((id, i) => {
       const x = pad + i * (cell + pad);
-      ctx.fillStyle = "#1a2327";
+      ctx.fillStyle = "#c9ccce";
       roundRect(ctx, x, row.y, cell, cellH, 8);
       ctx.fill();
       ctx.drawImage(renderCell(id, cell), x, row.y);
       const it = items[id] as (typeof items)[string] | undefined;
       const name = it?.name ?? id;
-      ctx.fillStyle = "#f2f6f7";
+      ctx.fillStyle = "#12191c";
       ctx.font = `bold ${fs + 1}px sans-serif`;
       ctx.fillText(name, x + 6, row.y + cell + labelH * 0.32, cell - 12);
-      ctx.fillStyle = "#8fa3aa";
+      ctx.fillStyle = "#3c4a50";
       ctx.font = `${fs - 1}px sans-serif`;
       ctx.fillText(id, x + 6, row.y + cell + labelH * 0.74, cell - 12);
       if (it && it.store === "net") {
