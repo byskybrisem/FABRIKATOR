@@ -115,7 +115,7 @@ test("ilkeller: cone/sph/tor birim sınır kutusu, önbellek anahtarı ve parça
   assert.equal(a.cone(0.31), a.cone(0.3));
   assert.notEqual(a.cone(0.3), a.cone(0.5));
   assert.equal(a.torus(0.26), a.torus(0.25));
-  // Atlas: steel parça sağ-alt (u>0.5, v<0.5 değil: indeks 2 -> sol-üst), wood indeks 1 (sağ-alt satır 0).
+  // Atlas: steel = indeks 2 (sol-üst), wood = indeks 1 (sağ-alt); parça döşemesi yoksa prefab döşemesi (wood).
   const geo = partsToGeometry(a, [
     { shape: "box", size: [1, 1, 1], at: [0, 0, 0], color: "#ffffff", tile: "steel" },
     { shape: "sph", size: [1, 1, 1], at: [2, 0, 0], color: "#ffffff" },
