@@ -59,6 +59,9 @@
 4. **[2026-12-01] iOS simulator destination by model name fails on CI runners**
    Do instead: `xcodebuild -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'`, then install on first available iPhone UDID.
 
+5. **[2026-12-06] Maestro: taps on live screens (countdown, 3D scene) wait for a settle that never comes**
+   Do instead: `waitToSettleTimeoutMs: 500` on taps whose next assertion races real-time game state (60 s batch → `stage-running`); slow macOS runners made `tapOn tab-index` take 52 s and the batch finished first.
+
 ## Domain Behavior Guardrails
 1. **[2026-12-01] expo-router 58: `href: null` makes a tab route unreachable (hidden: true)**
    Do instead: register sub-screens as plain `Tabs.Screen`; custom `GameTabBar` draws only the 5 main tabs; map parents in `TabBar.PARENT`.
