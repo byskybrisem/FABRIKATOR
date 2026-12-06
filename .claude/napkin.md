@@ -43,6 +43,9 @@
 4. **[2026-12-02] Scene must still sleep when idle**
    Do instead: idle workers use clip "idle" (doesn't wake loop); only running/done/broken phases return true from update.
 
+5. **[2026-12-06] Worker FK sign convention: character faces +z, X angles used as-is**
+   Do instead: in `pose()` thigh/upperarm negative = forward, forearm negative = elbow flex, shin positive = knee bend, torso/head positive = lean forward; verify every clip in a SIDE view (iso hides reversed knees). Local catalog = untracked `scene-harness/workers.*` page.
+
 ## Shell & Command Reliability
 1. **[2026-12-02] Python string surgery: `s.index(x)` finds the first match anywhere**
    Do instead: `s.index(x, start)` after the anchor; assert `old in s` before replace (empty old_str inserts everywhere).

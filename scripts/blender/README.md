@@ -54,7 +54,7 @@ Gerçekte olmayan durum gösterilmez: her hareket oyun kaydından okunur.
 
 ## Bütçe
 
-Hol <= 9.000 üçgen, hat <= 8.000, teknoloji modülü <= 4.000, araç <= 2.500, işçi parçaları toplam <= 2.000.
+Hol <= 9.000 üçgen, hat <= 8.000, teknoloji modülü <= 4.000, araç <= 2.500, işçi parçaları toplam <= 3.500 (17 parça, ~17 çizim çağrısı; 2026-12-06 anatomi düzeltmesinde 3.456).
 Doku yok (renk köşe renginde); çalışma zamanı sınıf başına paylaşılan materyal + prosedürel ayrıntı dokusu kullanır.
 
 ## Lisans
