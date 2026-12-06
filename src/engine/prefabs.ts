@@ -3,23 +3,16 @@
 // Yeni ürün = PRODUCT_PREFABS içine bir satır. Blender'da üretilen GLB modeller
 // aynı kimlikle `assets/3d/manifest.json` üzerinden bu tanımların yerini alabilir.
 import { Euler, Matrix4, Quaternion, Vector3, type BufferGeometry } from "three";
-import { mergeParts, toAtlas, type AssetManager, type Part } from "./assets.ts";
+import { mergeParts, type AssetManager, type AtlasTile, type Part } from "./assets.ts";
 // Salt okunur katalog verisi (ürün ailesi ve rengi); ekonomi fonksiyonu çağrılmaz.
 import { items } from "../production/catalog.ts";
+import { fnv, paletteFromColor, type Palette, type PartSpec, type Shape } from "./models/products/kit.ts";
+import { PRODUCT_MODELS, productParts } from "./models/products/index.ts";
 
-export type Shape = "box" | "cyl";
-export type PartSpec = {
-  shape: Shape;
-  /** Genişlik (x), yükseklik (y), derinlik (z). */
-  size: [number, number, number];
-  /** Parçanın merkezi. */
-  at: [number, number, number];
-  rot?: [number, number, number];
-  color: string;
-};
+export { paletteFromColor };
+export type { Palette, PartSpec, Shape };
 
 type Params = Record<string, number>;
-export type Palette = { main: string; dark: string; accent: string };
 
 const box = (
   size: PartSpec["size"],
@@ -298,7 +291,14 @@ export const ARCHETYPES = {
 } satisfies Record<string, (p: Params, c: Palette) => PartSpec[]>;
 
 export type Archetype = keyof typeof ARCHETYPES;
-export type Prefab = { archetype: Archetype; params?: Params; palette: Palette; tile?: "wood" | "steel" | "concrete" };
+export type Prefab = {
+  archetype: Archetype;
+  params?: Params;
+  palette: Palette;
+  tile?: "wood" | "steel" | "concrete";
+  /** Elle tasarlanmış ürün modeli kimliği (models/products); varsa arketip yalnız uyumluluk içindir. */
+  model?: string;
+};
 
 const WOOD: Palette = { main: "#c8925a", dark: "#8d5d36", accent: "#a87346" };
 
@@ -398,11 +398,6 @@ export const NET_RANGES: Record<Archetype, Record<string, [number, number]>> = {
 const INT_PARAMS = new Set(["levels", "n", "v", "k"]);
 const WOOD_ARCHETYPES = new Set<string>(["plank", "pallet", "table", "shelf", "crate", "chair", "kitBox"]);
 
-const fnv = (id: string) => {
-  let h = 2166136261;
-  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-  return h;
-};
 /** Aynı kimlikten bağımsız 0–1 değerler: her parametre kendi karışımını alır. */
 const unit = (h: number, k: number) => {
   let x = Math.imul(h ^ Math.imul(k + 1, 0x9e3779b1), 0x85ebca6b) >>> 0;
@@ -411,43 +406,6 @@ const unit = (h: number, k: number) => {
   x ^= x >>> 16;
   return (x >>> 0) / 4294967295;
 };
-
-const hex2 = (n: number) => Math.round(Math.max(0, Math.min(255, n * 255))).toString(16).padStart(2, "0");
-function hslToHex(h: number, s: number, l: number) {
-  const a = s * Math.min(l, 1 - l);
-  const f = (n: number) => {
-    const k = (n + h / 30) % 12;
-    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-  };
-  return "#" + hex2(f(0)) + hex2(f(8)) + hex2(f(4));
-}
-function hexToHsl(hex: string): [number, number, number] {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-  const n = m ? parseInt(m[1], 16) : 0xb48a5a;
-  const r = ((n >> 16) & 255) / 255,
-    g = ((n >> 8) & 255) / 255,
-    b = (n & 255) / 255;
-  const mx = Math.max(r, g, b),
-    mn = Math.min(r, g, b),
-    l = (mx + mn) / 2,
-    d = mx - mn;
-  if (!d) return [0, 0, l];
-  const s = d / (1 - Math.abs(2 * l - 1));
-  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [(h * 60 + 360) % 360, s, l];
-}
-
-/** Ana renkten palet: ana = katalog rengi, koyu = aynı tonun koyusu, vurgu = kimliğe göre kayan ton. */
-export function paletteFromColor(color: string, id: string): Palette {
-  const [h, s, l] = hexToHsl(color);
-  const hh = fnv(id + ":accent");
-  const accentHue = (h + 40 + (hh % 140)) % 360;
-  return {
-    main: /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : hslToHex(h, s, l),
-    dark: hslToHex(h, Math.min(1, s * 0.9), Math.max(0.08, l * 0.58)),
-    accent: hslToHex(accentHue, 0.55, l > 0.75 || l < 0.2 ? 0.5 : Math.min(0.62, Math.max(0.38, l))),
-  };
-}
 
 const NET_CACHE = new Map<string, Prefab | null>();
 /** Katalogdaki ağ ürünü/ham maddesi için ailesinden, rengi ve kimliğinden türetilen model. */
@@ -466,6 +424,7 @@ function netPrefab(id: string): Prefab | null {
     }
     const tile = it.branch === "building" && archetype === "block" ? "concrete" : WOOD_ARCHETYPES.has(archetype) ? "wood" : "steel";
     out = { archetype, params, tile, palette: paletteFromColor(it.color, id) };
+    if (Object.hasOwn(PRODUCT_MODELS, id)) out.model = id;
   }
   NET_CACHE.set(id, out);
   return out;
@@ -474,6 +433,7 @@ function netPrefab(id: string): Prefab | null {
 /** Ayırt edici imza: arketip + parametreler + palet (testler ve katalog denetimi). */
 export const prefabSignature = (id: string) => {
   const p = prefabFor(id);
+  if (p.model) return JSON.stringify(productParts(p.model));
   return JSON.stringify([p.archetype, p.params ?? {}, p.palette]);
 };
 
@@ -497,23 +457,36 @@ const q = new Quaternion(),
   v = new Vector3(),
   s = new Vector3();
 
-export function partsToGeometry(assets: AssetManager, specs: PartSpec[], tile: "wood" | "steel" | "concrete" = "wood"): BufferGeometry {
+export function partsToGeometry(assets: AssetManager, specs: PartSpec[], tile: AtlasTile = "wood"): BufferGeometry {
   const parts: Part[] = specs.map((p) => {
     e.set(...(p.rot ?? [0, 0, 0]));
     q.setFromEuler(e);
+    const geometry =
+      p.shape === "box"
+        ? assets.box
+        : p.shape === "cyl"
+          ? assets.cylinder(10)
+          : p.shape === "cone"
+            ? assets.cone(p.taper ?? 0)
+            : p.shape === "sph"
+              ? assets.sphere()
+              : assets.torus(p.tube ?? 0.25);
     return {
-      geometry: p.shape === "box" ? assets.box : assets.cylinder(10),
+      geometry,
       matrix: new Matrix4().compose(v.set(...p.at), q, s.set(...p.size)),
       color: p.color,
+      tile: p.tile ?? tile,
     };
   });
-  return toAtlas(mergeParts(parts), tile);
+  // Her parça kendi döşemesine eşlenir (mergeParts); toplu toAtlas gerekmez.
+  return mergeParts(parts);
 }
 
 /** Önbellekli prefab geometrisi: aynı ürünün bütün kopyaları bu tek geometriyi paylaşır. */
 export function prefabGeometry(assets: AssetManager, id: string) {
   return assets.geometry("prefab:" + id, () => {
     const p = prefabFor(id);
+    if (p.model) return partsToGeometry(assets, productParts(p.model), p.tile ?? "wood");
     return partsToGeometry(assets, ARCHETYPES[p.archetype](p.params ?? {}, p.palette), p.tile ?? "wood");
   });
 }

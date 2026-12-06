@@ -6,6 +6,8 @@ import {
   BoxGeometry,
   Color,
   CylinderGeometry,
+  SphereGeometry,
+  TorusGeometry,
   DataTexture,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -59,6 +61,25 @@ export class AssetManager {
   }
   cylinder(segments = 12) {
     return this.geometry("cyl" + segments, () => new CylinderGeometry(0.5, 0.5, 1, segments));
+  }
+  /** Kesik koni: üst yarıçap = taper * alt yarıçap; sınır kutusu 1x1x1 (taper 0.05 adımla önbelleklenir). */
+  cone(taper = 0) {
+    const t = Math.min(1, Math.max(0, Math.round(taper * 20) / 20));
+    return this.geometry("cone" + t.toFixed(2), () => new CylinderGeometry(0.5 * t, 0.5, 1, 12));
+  }
+  /** Küre/elipsoid birimi (çap 1). */
+  sphere() {
+    return this.geometry("sph", () => new SphereGeometry(0.5, 12, 8));
+  }
+  /** XY düzleminde halka: dış çap 1, derinlik z ekseninde 1'e ölçeklenir; tube = kalınlık / dış çap (0.1–0.5, 0.05 adımlı). */
+  torus(tube = 0.25) {
+    const t = Math.min(0.5, Math.max(0.1, Math.round(tube * 20) / 20));
+    return this.geometry("tor" + t.toFixed(2), () => {
+      const g = new TorusGeometry(0.5 - t / 2, t / 2, 6, 14);
+      // Halka kalınlığı t: z sınırı ±t/2, birim derinliğe ölçekle.
+      g.scale(1, 1, 1 / t);
+      return g;
+    });
   }
 
   /** Paletteki adlı yüzey. Renk ve pürüzlülük tek yerde tanımlıdır. */
@@ -223,15 +244,18 @@ export function floorTexture(assets: AssetManager, repeat: number) {
   });
 }
 
+/** Atlas döşemesinin UV kaydırma ve aralığı. */
+function tileRect(tile: AtlasTile) {
+  const i = ATLAS_TILES[tile],
+    pad = 2 / ATLAS_SIZE;
+  return { ox: (i % 2) * 0.5 + pad, oy: Math.floor(i / 2) * 0.5 + pad, span: 0.5 - pad * 2 };
+}
+
 /** Geometrinin UV'lerini atlas döşemesine sıkıştırır (yerinde). */
 export function toAtlas(g: BufferGeometry, tile: AtlasTile) {
   const uv = g.getAttribute("uv") as BufferAttribute | undefined;
   if (!uv) return g;
-  const i = ATLAS_TILES[tile],
-    pad = 2 / ATLAS_SIZE;
-  const ox = (i % 2) * 0.5 + pad,
-    oy = Math.floor(i / 2) * 0.5 + pad,
-    span = 0.5 - pad * 2;
+  const { ox, oy, span } = tileRect(tile);
   for (let k = 0; k < uv.count; k++)
     uv.setXY(k, ox + uv.getX(k) * span, oy + uv.getY(k) * span);
   uv.needsUpdate = true;
@@ -244,6 +268,8 @@ export type Part = {
   geometry: BufferGeometry;
   matrix: Matrix4;
   color: string;
+  /** Verilirse bu parçanın UV'leri doğrudan atlas döşemesine sıkıştırılır (toAtlas gerekmez). */
+  tile?: AtlasTile;
 };
 
 /**
@@ -264,6 +290,7 @@ export function mergeParts(parts: Part[]): BufferGeometry {
       U = g.getAttribute("uv");
     normalMatrix.copy(p.matrix).invert().transpose();
     c.set(p.color);
+    const rect = p.tile ? tileRect(p.tile) : null;
     const e = p.matrix.elements,
       n = normalMatrix.elements;
     for (let i = 0; i < P.count; i++) {
@@ -284,7 +311,10 @@ export function mergeParts(parts: Part[]): BufferGeometry {
       const l = Math.hypot(nx, ny, nz) || 1;
       nor.push(nx / l, ny / l, nz / l);
       col.push(c.r, c.g, c.b);
-      uvs.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0);
+      const u = U ? U.getX(i) : 0,
+        w = U ? U.getY(i) : 0;
+      if (rect) uvs.push(rect.ox + u * rect.span, rect.oy + w * rect.span);
+      else uvs.push(u, w);
     }
     if (g !== p.geometry) g.dispose();
   }
