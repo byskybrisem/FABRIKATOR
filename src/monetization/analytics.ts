@@ -1,6 +1,6 @@
 // Cihaz içi, gizlilik uyumlu analitik: ortak giriş noktası (`track` sözleşmesi).
 //
-// - Ağ çağrısı YOK. Yalnız toplu sayaç: (olay, UTC gün, varyant, sayaç).
+// - Bu kayıt katmanı ağ çağrısı yapmaz. Ayrı, açık onaylı canlı analiz yalnız günlük toplu sayıları iletir.
 // - `track` senkron-güvenlidir: kuyruğa yazar, asla fırlatmaz; yazma toplu ve sessizdir.
 // - SQLite bağlanmadan (AnalyticsProvider) yapılan çağrılar kuyrukta bekler (en fazla 200).
 // Tasarım ve KPI kaynak eşlemesi: docs/monetization/ANALYTICS.md

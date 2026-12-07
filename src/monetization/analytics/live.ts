@@ -31,6 +31,8 @@ export class LiveAnalytics {
  constructor(private readonly opts:Options){this.now=opts.now??Date.now;this.fetcher=opts.fetcher??fetch;this.url=opts.url??LIVE_URL;}
  subscribe=(f:()=>void)=>{this.listeners.add(f);return()=>{this.listeners.delete(f);};};
  getConsent=()=>this.state.consent;
+ getAvailable=()=>this.db!==null;
+ getNeedsChoice=()=>this.db!==null&&this.state.consent===null;
  private notify(){for(const f of this.listeners)f();}
  attach(db:AnalyticsDB):boolean{
   try{

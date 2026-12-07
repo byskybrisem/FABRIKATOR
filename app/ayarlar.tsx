@@ -32,6 +32,7 @@ export default function Settings() {
   const { reset } = useAtolye();
   const ads = useAds();
   const analyticsConsent = useSyncExternalStore(liveAnalytics.subscribe, liveAnalytics.getConsent, liveAnalytics.getConsent);
+  const analyticsAvailable = useSyncExternalStore(liveAnalytics.subscribe, liveAnalytics.getAvailable, liveAnalytics.getAvailable);
   /** Sıfırlama yalnız açık onayla (geri alınamaz). */
   const confirmReset = () => {
     Alert.alert(
@@ -140,7 +141,7 @@ export default function Settings() {
         <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
         <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
         <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Cihazdaki oyun sayaçlarını ve neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
-        <ToggleRow icon="shield" label="İsteğe bağlı oyun analizi" hint="Günlük oyun sayaçları ve oynama süresi paylaşılır. Günlük rastgele kimlik 30 gün içinde silinir. Oyun bu izne bağlı değildir." value={analyticsConsent===true} onChange={setLiveConsent} />
+        {analyticsAvailable ? <ToggleRow icon="shield" label="İsteğe bağlı oyun analizi" hint="Günlük oyun sayaçları ve oynama süresi paylaşılır. Günlük rastgele kimlik 30 gün içinde silinir. Oyun bu izne bağlı değildir." value={analyticsConsent===true} onChange={setLiveConsent} /> : null}
         {ads.privacyOptionsRequired ? (
           <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
         ) : null}
