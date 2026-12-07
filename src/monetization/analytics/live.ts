@@ -28,7 +28,8 @@ export class LiveAnalytics {
  private readonly now:()=>number;
  private readonly fetcher:typeof fetch;
  private readonly url:string;
- constructor(private readonly opts:Options){this.now=opts.now??Date.now;this.fetcher=opts.fetcher??fetch;this.url=opts.url??LIVE_URL;}
+ private readonly opts:Options;
+ constructor(opts:Options){this.opts=opts;this.now=opts.now??Date.now;this.fetcher=opts.fetcher??fetch;this.url=opts.url??LIVE_URL;}
  subscribe=(f:()=>void)=>{this.listeners.add(f);return()=>{this.listeners.delete(f);};};
  getConsent=()=>this.state.consent;
  getAvailable=()=>this.db!==null;
