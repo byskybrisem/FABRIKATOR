@@ -1,0 +1,81 @@
+name: iOS App Store (local macOS)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-ios
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 150
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_ADMOB_FORCE_TEST: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Select production configuration
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          jq -e '.cli.appVersionSource == "remote" and .build.production.ios.autoIncrement == true and (.build.production.env.EXPO_PUBLIC_ADMOB_FORCE_TEST // "0") == "0" and (.build.production.env.ADMOB_IOS_APP_ID | test("^ca-app-pub-[0-9]{16}~[0-9]{10}$")) and (.build.production.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED | test("^ca-app-pub-[0-9]{16}/[0-9]{10}$"))' eas.json >/dev/null
+          printf 'ADMOB_IOS_APP_ID=%s\nEXPO_PUBLIC_ADMOB_IOS_REWARDED=%s\n' "$(jq -r '.build.production.env.ADMOB_IOS_APP_ID' eas.json)" "$(jq -r '.build.production.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED' eas.json)" >> "$GITHUB_ENV"
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > build-info.stamp.json
+      - name: Build App Store IPA locally with existing signing credentials
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN" || { echo "::error::Missing EXPO_TOKEN"; exit 1; }
+          npx --yes eas-cli@28.1.1 build --local --platform ios --profile production --non-interactive --output "$RUNNER_TEMP/FABRIKATOR.ipa" 2>&1 | tee "$RUNNER_TEMP/local-ios-build.log"
+      - name: Verify the signed production package
+        run: |
+          set -euo pipefail
+          export EXPECTED_BUILD
+          EXPECTED_BUILD="$(sed -nE 's/.*Incremented buildNumber from [0-9]+ to ([0-9]+).*/\1/p' "$RUNNER_TEMP/local-ios-build.log" | tail -1)"
+          [[ "$EXPECTED_BUILD" =~ ^[0-9]+$ ]] || { echo "::error::Could not verify the allocated build number"; exit 1; }
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          ipa = root / "FABRIKATOR.ipa"
+          if not ipa.is_file():
+              raise SystemExit("Missing local IPA")
+          metadata = [{
+              "appBuildVersion": os.environ["EXPECTED_BUILD"],
+              "artifacts": {"buildUrl": ipa.as_uri()},
+          }]
+          (root / "local-build.json").write_text(json.dumps(metadata))
+          PY
+          python3 scripts/verify_ipa.py "$RUNNER_TEMP/local-build.json" "$GITHUB_SHA"
+          ditto -x -k "$RUNNER_TEMP/FABRIKATOR.ipa" "$RUNNER_TEMP/signed-ios"
+          apps=("$RUNNER_TEMP/signed-ios/Payload/"*.app)
+          test "${#apps[@]}" = 1
+          codesign --verify --strict "${apps[0]}"
+          printf '### Verified production IPA\n\nBuild: %s · forced test ads: off\n' "$EXPECTED_BUILD" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload verified IPA to App Store Connect (not App Review)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_API_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$ASC_KEY" && test -n "$EXPO_ASC_API_KEY_ID" && test -n "$EXPO_ASC_ISSUER_ID" || { echo "::error::Missing existing App Store Connect submission credentials"; exit 1; }
+          umask 077
+          export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/local-submit-key.p8"
+          trap 'rm -f "$EXPO_ASC_API_KEY_PATH"' EXIT
+          printf '%s\n' "$ASC_KEY" > "$EXPO_ASC_API_KEY_PATH"
+          unset ASC_KEY
+          npx --yes eas-cli@28.1.1 submit --platform ios --profile production --path "$RUNNER_TEMP/FABRIKATOR.ipa" --non-interactive --wait
