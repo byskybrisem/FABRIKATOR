@@ -149,6 +149,17 @@ export function eventSounds(e: GameEvent): AudioEvent[] {
       return ["NOTIFICATION"];
     case "CRISIS_WARNING":
       return ["CRITICAL_ALERT"];
+    // Etkinlikler: mevcut ses kataloğundan.
+    case "AUCTION_WON":
+      return ["TENDER_WON"];
+    case "AUCTION_LOST":
+      return ["TENDER_LOST"];
+    case "FAIR_RESULT":
+      return num(d.rank) >= 1 && num(d.rank) <= 3 ? ["RESEARCH_COMPLETED"] : ["NOTIFICATION"];
+    case "AUDIT_FIXED":
+      return ["MACHINE_REPAIRED"];
+    case "AUDIT_CLOSED":
+      return ["NOTIFICATION"];
     default:
       return [];
   }
@@ -180,7 +191,11 @@ export function commandSound(cmd: Command, ok: boolean): AudioEvent | null {
     case "plantResearch":
       return "RESEARCH_STARTED";
     case "tenderBid":
+    case "actBid":
+    case "actWait":
       return "TENDER_SUBMITTED";
+    case "actMarketBuy":
+      return "MACHINE_PURCHASED";
     case "offerAccept":
       return "OFFER_ACCEPTED";
     case "offerCounter":

@@ -39,8 +39,8 @@ export const FAIR_BUDGET_TL = [15_000, 30_000, 60_000, 100_000];
 export const FAIR_LEVEL_MULT = [1, 5, 25];
 export const FAIR_RIVALS = 4;
 export const FAIR_SALVAGE_PCT = 20;
-/** Ödül çarpanı (x10): 1. sıra 2,2 x ikinci kademe bütçe, 2. 1,0, 3. 0,5. */
-export const FAIR_PRIZE_X10 = [0, 22, 10, 5];
+/** Ödül çarpanı (x10): 1. sıra 3,0 x ikinci kademe bütçe, 2. 1,0, 3. 0,5. */
+export const FAIR_PRIZE_X10 = [0, 30, 10, 5];
 export const FAIR_REP = [0, 6, 4, 2];
 export const FAIR_RIVAL_NAMES = ["Kuzey Tasarım", "Demirhan Atölye", "Anadolu Ar-Ge", "Yıldız Üretim", "Boğaz Endüstri", "Ege Mühendislik"];
 

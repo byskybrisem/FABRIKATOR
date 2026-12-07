@@ -1,13 +1,16 @@
 // Fabrika ekranının üst alanı: canlı 3B sahne (veya 2B yedek), durum şeridi, seçim kartı.
 // Grafik kalitesi Ayarlar'dan seçilir; sahne ekonomiyi yalnızca okur.
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { FactoryYard } from "../FactoryYard";
 import { describe, statusText } from "../game/selection";
 import { snapshot } from "../game/factoryState";
 import type { PickHit } from "../engine/interaction";
 import type { QualityTier } from "../engine/quality";
+import { router, useLocalSearchParams } from "expo-router";
 import { useAtolye } from "../session";
+import { AuditOverlay, AuditStartButton } from "./AuditOverlay";
+import { auditOverlay } from "../screens/activities";
 import { FactoryView3D, SceneBoundary } from "./FactoryView3D";
 import { graphicsStore, resolveTier } from "./graphicsSettings";
 import { sceneGate } from "./sceneGate";
@@ -19,7 +22,16 @@ const HOME: PickHit = { kind: "home", id: "home", x: 0, z: 0 };
 const STATUS_TONE = { running: color.good, idle: color.muted, blocked: color.accent, broken: color.bad } as const;
 
 export function FactoryStage({ height: wanted }: { height?: number }) {
-  const { g, now } = useAtolye();
+  const { g, now, execute } = useAtolye();
+  const params = useLocalSearchParams<{ audit?: string }>();
+  const auditing = auditOverlay(g, now);
+  // Etkinlik merkezinden gelen "denetimi başlat" isteği (bir kez).
+  useEffect(() => {
+    if (params.audit !== "1") return;
+    if (auditing.available) execute("actAuditStart");
+    router.setParams({ audit: "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.audit]);
   const { height: screen } = useWindowDimensions();
   const mode = useSyncExternalStore(graphicsStore.subscribe, graphicsStore.get, graphicsStore.get);
   const [auto, setAuto] = useState<QualityTier | null>(null);
@@ -80,7 +92,7 @@ export function FactoryStage({ height: wanted }: { height?: number }) {
             </Pressable>
           ) : null}
         </View>
-        {info ? (
+        {info && !auditing.ongoing ? (
           <View style={styles.info} accessibilityLiveRegion="polite">
             <Txt variant="h3" numberOfLines={1}>
               {info.title}
@@ -97,6 +109,8 @@ export function FactoryStage({ height: wanted }: { height?: number }) {
             ))}
           </View>
         ) : null}
+        <AuditStartButton />
+        <AuditOverlay hit={hit} />
       </View>
     </View>
   );

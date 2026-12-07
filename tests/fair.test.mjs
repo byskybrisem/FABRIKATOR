@@ -29,7 +29,7 @@ test("takvim deterministik: F0 gün 1-3, F1 gün 4; tema ağırlıkları toplam�
   assert.equal(fairInfo(g, T0 + 3 * DAY).current.id, "F1");
   assert.equal(a.current.level, 1);
   assert.deepEqual(a.current.budgets, [1_500_000, 3_000_000, 6_000_000, 10_000_000]);
-  assert.deepEqual(a.current.prizes, [6_600_000, 3_000_000, 1_500_000]);
+  assert.deepEqual(a.current.prizes, [9_000_000, 3_000_000, 1_500_000]);
   for (const t of FAIR_THEMES) assert.equal(Object.values(FAIR_WEIGHTS[t]).reduce((s, v) => s + v, 0), 100);
   const themes = new Set();
   for (let s = 0; s < 40; s++) themes.add(fairInfo(rich(T0 + s * 977), T0 + s * 977).current.theme);
@@ -92,7 +92,7 @@ test("yalnız kapanıştan sonra ve bir kez sonuçlanır; ödül ve itibar işle
   const r = g.act.fair.entries[0].result;
   assert.ok(r && r.rank >= 1 && r.rank <= 5 && r.field === 5);
   for (const k of ["p_total", "w_total", "p_quality", "w_cost"]) assert.ok(k in r.scores);
-  assert.ok(r.prize > 0 && r.prize <= 6_600_000);
+  assert.ok(r.prize > 0 && r.prize <= 9_000_000);
   assert.equal(g.act.prizes, r.prize);
   const once = structuredClone(g);
   g = advance(g, "actTick", T0 + 9 * DAY);
@@ -113,11 +113,12 @@ test("beklenen getiri: genel tam bütçe zararlı; tema uyumlu 2. kademe kârlı
       g = enter(g, g.born + 1000, d);
       g = advance(g, "actTick", g.born + 3 * DAY);
       const r = g.act.fair.entries[0].result;
-      assert.ok(r.prize <= 6_600_000);
+      assert.ok(r.prize <= 9_000_000);
       total += g.cash - before;
     }
     return total / N;
   };
   assert.ok(sum(4, false) < 0);
   assert.ok(sum(2, true) > 0);
+  assert.ok(sum(3, true) > 0, "tema uyumlu 3. kademe kârlı");
 });

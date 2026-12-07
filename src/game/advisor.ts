@@ -17,6 +17,7 @@ import {
   type ProductId,
 } from "../workshop.ts";
 import { duration as fmtDuration, money } from "../design/format.ts";
+import { activities as ac } from "../i18n/activities.ts";
 import { items } from "../production/catalog.ts";
 import { netOf, ROUTE, WEAR_STOP } from "../production/engine.ts";
 import { t } from "../i18n/index.ts";
@@ -55,6 +56,9 @@ export const ROUTES = {
   megas: "/megaprojeler",
   reports: "/raporlar",
   growth: "/gelisim",
+  events: "/etkinlikler",
+  usedMarket: "/pazar",
+  fair: "/fuar",
 } as const;
 
 export type ProductStatus = "ready" | "busy" | "noCrew" | "noMaterial" | "noCash" | "locked";
@@ -197,7 +201,7 @@ export function recommend(g: Game, now: number): { id: ProductId; reason: string
 }
 
 export type NextStep = {
-  key: keyof typeof t.next | keyof typeof cg.next;
+  key: keyof typeof t.next | keyof typeof cg.next | keyof typeof ac.next;
   title: string;
   text: string;
   action: string;
@@ -237,6 +241,9 @@ export function nextStep(g: Game, now: number): NextStep {
   if (net.lines.some((l) => l.jobs.length === 0 && l.wear < WEAR_STOP)) return step("netIdle", ROUTE.lines);
   const corp = corpStep(g, false);
   if (corp) return corp;
+  const run = g.act?.audit.run;
+  if (run && !run.closed) return { key: "auditOngoing", ...ac.next.auditOngoing, route: ROUTES.factory };
+  if (g.act && g.net.lines.length && g.act.audit.day !== day(g, now) && g.job) return { key: "auditReady", ...ac.next.auditReady, route: ROUTES.events };
   if (g.job) return step("running", ROUTES.factory);
   if (products.some((p) => available(g, p) > 0)) return step("sell", ROUTES.market);
   if (!g.staff) return step("hire", ROUTES.staff);

@@ -48,6 +48,12 @@ export const EVENT_TYPES = [
   "MEGA_COMPLETED",
   "ECONOMY_EVENT_STARTED",
   "CRISIS_WARNING",
+  // Etkinlikler (kayıt farkından): ihale sonucu, fuar sonucu, denetim.
+  "AUCTION_WON",
+  "AUCTION_LOST",
+  "FAIR_RESULT",
+  "AUDIT_FIXED",
+  "AUDIT_CLOSED",
 ] as const;
 export type GameEventType = (typeof EVENT_TYPES)[number];
 
@@ -173,6 +179,7 @@ export function deriveEvents(
   if (r1 && r1 !== r0) push("RESEARCH_STARTED", r1, { topic: r1 });
   if (r0 && r1 !== r0) push("RESEARCH_COMPLETED", r0, { topic: r0 });
   corpEvents(prev, next, push);
+  actEvents(prev, next, push);
   return out;
 }
 
@@ -318,4 +325,35 @@ export class GameEventBus {
   clear() {
     this.listeners.clear();
   }
+}
+
+/** Etkinlik olayları: `g.act` farkı (ihale bitişi, fuar sonucu, denetim kararı ve kapanışı). Ekonomiye dokunmaz. */
+function actEvents(
+  prev: Game,
+  next: Game,
+  push: (type: GameEventType, key: string, data?: GameEvent["data"]) => void,
+) {
+  const a = prev.act;
+  const b = next.act;
+  if (!a || !b) return;
+  const au = b.market.auction;
+  if (au && au.done && !(a.market.auction && a.market.auction.id === au.id && a.market.auction.done)) {
+    const machine = au.machine;
+    push(au.won ? "AUCTION_WON" : "AUCTION_LOST", au.id, { machine });
+  }
+  for (const e of b.fair.entries) {
+    if (!e.result) continue;
+    const old = a.fair.entries.find((x) => x.id === e.id);
+    if (old && !old.result) push("FAIR_RESULT", e.id, { rank: e.result.rank, field: e.result.field, prize: e.result.prize });
+  }
+  const r0 = a.audit.run;
+  const r1 = b.audit.run;
+  if (r1 && !r1.closed) {
+    const was = r0 && r0.day === r1.day ? r0.decisions : {};
+    for (const [id, d] of Object.entries(r1.decisions)) if (d === "fix" && was[id] !== "fix") push("AUDIT_FIXED", id);
+  }
+  const h0 = a.audit.history[a.audit.history.length - 1];
+  const h1 = b.audit.history[b.audit.history.length - 1];
+  if (h1 && (!h0 || h0.day !== h1.day || a.audit.history.length !== b.audit.history.length))
+    push("AUDIT_CLOSED", String(h1.day), { score: h1.score, fixed: h1.fixed, deferred: h1.deferred, missed: h1.missed });
 }

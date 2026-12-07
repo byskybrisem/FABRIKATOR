@@ -37,7 +37,7 @@ export function fairLevel(g: Game): number {
   return 1;
 }
 const kOf = (g: Game, now: number) => Math.floor((day(g, now) - 1) / FAIR_DAYS);
-const themeOf = (g: Game, k: number): FairTheme => FAIR_THEMES[hash32(g.born, k, 501) % FAIR_THEMES.length];
+export const themeOf = (g: Game, k: number): FairTheme => FAIR_THEMES[hash32(g.born, k, 501) % FAIR_THEMES.length];
 const budgetsOf = (lv: number, pres: boolean) => FAIR_BUDGET_TL.map((tl) => tl * 100 * FAIR_LEVEL_MULT[lv - 1] * (pres ? 2 : 1));
 const prizesOf = (lv: number, pres: boolean) =>
   [1, 2, 3].map((r) => Math.round((FAIR_PRIZE_X10[r] * FAIR_BUDGET_TL[1] * 100 * FAIR_LEVEL_MULT[lv - 1] * (pres ? 2 : 1)) / 10));

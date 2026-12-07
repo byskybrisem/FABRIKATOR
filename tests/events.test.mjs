@@ -35,6 +35,10 @@ const types = (events) => events.map((e) => e.type);
 
 test("olay listesi: oyun olayları ve kurumsal olaylar", () => {
   assert.deepEqual([...EVENT_TYPES].sort(), [
+    "AUCTION_LOST",
+    "AUCTION_WON",
+    "AUDIT_CLOSED",
+    "AUDIT_FIXED",
     "BUILD_COMPLETED",
     "COMPANY_ACQUIRED",
     "CONTRACT_COMPLETED",
@@ -42,6 +46,7 @@ test("olay listesi: oyun olayları ve kurumsal olaylar", () => {
     "CRISIS_WARNING",
     "ECONOMY_EVENT_STARTED",
     "FACTORY_UNLOCKED",
+    "FAIR_RESULT",
     "LEVEL_UP",
     "MACHINE_BREAKDOWN",
     "MACHINE_REPAIRED",

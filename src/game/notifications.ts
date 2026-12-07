@@ -1,12 +1,13 @@
 // Oyun içi bildirim merkezi: yalnızca gerçekleşmiş oyun olaylarından (GameEventBus) ve
 // kayıtlı durumdan türetilen uyarılardan beslenir. Sahte olay veya ödül üretmez.
-import { items } from "../production/catalog.ts";
+import { items, machines } from "../production/catalog.ts";
 import { catalog, customers, day, available, materials, products, WAGE, type Game, type ProductId } from "../workshop.ts";
 import type { GameEvent } from "./events.ts";
 import { duration, money, moneyDelta } from "../design/format.ts";
 import { t } from "../i18n/index.ts";
 import { ROUTES } from "./advisor.ts";
 import { corpGroup as cg } from "../i18n/corpGroup.ts";
+import { activities as act } from "../i18n/activities.ts";
 
 export type NoticeTone = "good" | "accent" | "bad" | "tech" | "gold" | "neutral";
 /** Ses ve titreşim türü; katmanlar bu anahtara göre çalar. */
@@ -193,6 +194,14 @@ export function noticeFor(e: GameEvent): Notice | null {
       return { ...base, title: cg.notice.economy, parts: [String(d.label ?? "")].filter(Boolean), tone: "accent", icon: "money", route: ROUTES.economy, cue: "start" };
     case "CRISIS_WARNING":
       return { ...base, critical: true, title: cg.notice.crisis, parts: [cg.notice.crisisBody(num(d.cover) >= 0 ? num(d.cover) : null)], tone: "bad", icon: "loan", route: ROUTES.reports, cue: "warning" };
+    case "AUCTION_WON":
+      return { ...base, title: act.notice.auctionWon, parts: [act.notice.auctionWonBody(machines[String(d.machine)]?.name ?? "Makine")], tone: "gold", icon: "machine", route: "/pazar", cue: "levelUp" };
+    case "AUCTION_LOST":
+      return { ...base, title: act.notice.auctionLost, parts: [act.notice.auctionLostBody], tone: "neutral", icon: "time", route: "/pazar", cue: "error" };
+    case "FAIR_RESULT":
+      return { ...base, title: act.notice.fairResult, parts: [act.notice.fairResultBody(num(d.rank), num(d.field), num(d.prize) > 0 ? money(num(d.prize)) : "")], tone: num(d.rank) <= 3 ? "gold" : "neutral", icon: "level", route: "/fuar", cue: num(d.rank) <= 3 ? "levelUp" : "success" };
+    case "AUDIT_CLOSED":
+      return { ...base, title: act.notice.auditClosed, parts: [act.notice.auditClosedBody(num(d.score))], tone: num(d.score) >= 70 ? "good" : "accent", icon: "maintenance", route: ROUTES.events, cue: "success" };
     default:
       return null;
   }

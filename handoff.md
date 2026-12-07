@@ -8,7 +8,18 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
-## Aktif görev: Ürün 3B modelleri (docs/PRODUCT_MODELS.md bağlayıcı sözleşme)
+## Aktif görev: Oynanış çeşitliliği — Pazar · Fuar · Denetim (2026-12-07)
+Dal `claude/lucid-davinci-xgp6ft`. Plan onaylı (Opus); uygulama Sonnet `uygulayici` (A1, A2+B, C+D, E+F). Merge/EAS/TestFlight yok.
+- Motor `src/activities/` (types, state, data, commands, market, fair, audit). Kayıt: yeni tablo yok; `g.act` (v1) `upgradeAct` ile eski kayıtlara boş eklenir; `Line.used?` (grade, risk, life, defect) yalnız 2. el hatlarda. `operatingProfit` act.costs/prizes içerir.
+- Pazar: günlük deterministik 3 ilan + 1 tur tabanlı ihale (+ prestij), ekspertiz, kupon, geri satış yok. 2. el hat: ömür, kusur, arıza riski `netTick`'te; bakım bedeli riskle artar.
+- Fuar: 3 günlük takvim, 5 tema ağırlığı, tasarım puan tavanı, 4 rakip, sonuç kapanışta; ödül 1./2./3. = 3,0/1,0/0,5 × bütçe[L][1]; tema ödülleri (modül, takviye, kupon, itibar). EV testi: tema uyumlu 2–3. kademe > 0, genel maksimum < 0.
+- Denetim: ana 3B sahnede `AuditOverlay` (tek GLView); bulgular yalnız sahip olunan varlıklardan; 6 gözlem, 3 eylem, bütçe; kapanışta düzeltilmeyenlerin deterministik sonuçları.
+- Arayüz: `app/{etkinlikler,pazar,fuar}.tsx`, `src/screens/activities.ts`, `src/i18n/activities.ts`, bildirim/ses/danışman bağlandı.
+- Doğrulama: `npm test` 539/539, typecheck temiz, lint 0 hata, `test:balance` geçti, `expo export --platform ios` derlendi.
+- Doğrulanamayan: simülatör/cihaz/Maestro (konteynerde yok); ekranlar yalnız derleme + seçici testleriyle. Alan çipleri kamerayı odaklamıyor (sahnede alan koordinatı yok); 3B dokunma→alan eşlemesi en iyi çaba.
+- Sonraki: cihazda oynanış turu, Maestro akışı (pazar/fuar/denetim), denge ince ayarı; PR kullanıcı onayıyla.
+
+## Önceki görev: Ürün 3B modelleri (docs/PRODUCT_MODELS.md bağlayıcı sözleşme)
 Dal `claude/fabrikator-3d-model-fixes-9vohk7`, sürüm 1.2.1 (TestFlight; 1.2.0 App Store incelemesindeki yapıya dokunulmadı).
 
 Tespit edilen sorunlar:
