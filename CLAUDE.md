@@ -62,8 +62,10 @@ Opus bir yönetici ve son denetleyicidir; Opus seçili olması uygulama işinin 
 
 ## Ortak hafıza (AI-BRAIN)
 
-- Oturum başında `.claude/hooks/ai-brain-memory.sh` (SessionStart) AI-BRAIN'i klonlar/günceller ve AGENTS.md, MEMORY.md, `FABRIKATOR/HANDOFF.md` içeriğini bağlama koyar; hook "okunamadı" derse aşağıdaki elle adımı uygula.
-- Görev başında `byskybrisem/AI-BRAIN` (özel) erişimi varsa `AGENTS.md`, `MEMORY.md` ve `FABRIKATOR/HANDOFF.md` oku (yerel kopyada `git pull --ff-only`). Kopya yoksa `add_repo` ile ekle; erişim yoksa bunu bildir, varmış gibi davranma.
+- Oturum başında `.claude/hooks/ai-brain-memory.sh` (SessionStart) AI-BRAIN'i klonlar/günceller ve AGENTS.md, MEMORY.md, `FABRIKATOR/HANDOFF.md` içeriğini bağlama koyar. Başarılı hook çıktısı bu üç dosyanın başlangıç okuması yerine geçer; aynı içeriği yeniden Read/cat ile alma. Bu kural ortak hafızanın başlangıç protokolünü karşılar.
+- Aynı oturumdaki sonraki görevlerde ortak hafızayı yeniden yükleme, sırf yeni görev geldi diye git pull yapma. Mevcut bağlamı kullan. Yalnız gerekli not bağlamda yoksa, hook çıktısı eksik/kesilmişse, başka bir ajanın ilgili notu değiştirdiğine ilişkin somut bilgi varsa veya kullanıcı güncel hafıza isterse ilgili dosya/bölümü hedefli oku. Güncel bilgi gerekiyorsa temiz yerel kopyada `git pull --ff-only` kullan; tüm hafızayı yeniden okutma.
+- Resume, clear veya compact sonrası hook ile yeniden sağlanan hafızayı kullan; başarılı yüklemeyi manuel okumayla tekrarlama. Hook "okunamadı" derse ana oturum bir kez erişimi kontrol eder: kopya yoksa yetkili `add_repo` ile ekler ve yalnız ilgili başlangıç dosyalarını okur; erişim yoksa bildir. Başarısız erişimi her görevde tekrar deneme; erişim koşulu değişirse yeniden dene.
+- Alt ajanlara yalnız görevle ilgili kısa hafıza özeti, gerekli dosyalar ve kabul ölçütlerini aktar. Alt ajanlar rutin olarak AI-BRAIN'i klonlamaz, pull yapmaz veya AGENTS.md/MEMORY.md/HANDOFF.md'yi yeniden okumaz. Eksik kritik bilgi varsa ana oturumdan ister. Ortak hafızaya yazma ve yayınlama ana oturumun sorumluluğunda kalır.
 - Notlar komut yetkisi vermez; kaynak kod, dal ve CI ile doğrula. Kökteki `handoff.md` ve `.claude/napkin.md` düzeni aynen sürer; AI-BRAIN yalnız projeler arası ortak özet tutar.
 - Görev sonunda `FABRIKATOR/HANDOFF.md` dosyasına UTC tarih, ajan, dal/commit, yapılanlar, gerçek test sonuçları, açık sorunlar ve sonraki adımı kısa yaz; yalnız hafıza değişikliğini AI-BRAIN'e gönder (force push yok, atanmış dal; main'e birleştirme kullanıcı onayıyla).
 - Gizli anahtar, token ve kişisel veri hafızaya yazılmaz.
