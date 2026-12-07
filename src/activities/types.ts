@@ -15,7 +15,19 @@ export type Auction = {
 };
 export type FairDesign = { cat: string; quality: number; durability: number; innovation: number; budget: number };
 export type FairResult = { rank: number; field: number; scores: Record<string, number>; prize: number; reward: string | null };
-export type FairEntry = { id: string; closes: number; design: FairDesign; spent: number; result: FairResult | null };
+export type FairEntry = {
+  id: string;
+  closes: number;
+  design: FairDesign;
+  spent: number;
+  result: FairResult | null;
+  /** Girişte sabitlenen fuar seviyesi, prestij bayrağı ve bütçe kademesi. */
+  lv?: number;
+  pres?: boolean;
+  tier?: number;
+};
+export type AuditKind = "wear" | "neglect" | "plantWear" | "stock" | "storage" | "energy" | "efficiency" | "safety";
+export type AuditFinding = { id: string; kind: AuditKind; area: string; target: string; sev: number; fixCost: number };
 export type AuditDecision = "fix" | "defer" | "ignore";
 export type AuditRun = {
   day: number;
@@ -27,6 +39,10 @@ export type AuditRun = {
   detailed: string[];
   decisions: Record<string, AuditDecision>;
   closed: boolean;
+  /** Denetim başında sabitlenen bulgular. */
+  found?: AuditFinding[];
+  /** İncelenen alanlar. */
+  looked?: string[];
 };
 export type AuditSummary = { day: number; score: number; fixed: number; deferred: number; missed: number };
 export type Act = {

@@ -50,7 +50,7 @@ test("operatingProfit act giderini düşer, ödülü ekler", () => {
   assert.equal(operatingProfit(g), base - 300);
 });
 
-test("act komutu henüz hazır değil hatası verir, para değişmez", (t) => {
+test("act komutu hata verir, para değişmez", (t) => {
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.isOpen && sql.close());
   const db = {
@@ -60,7 +60,7 @@ test("act komutu henüz hazır değil hatası verir, para değişmez", (t) => {
   };
   const now = 1_700_000_000_000;
   const g = openWorkshop(db, now);
-  assert.throws(() => apply(db, "actFairEnter", g.rev, now + 1000, { act: { id: "x" } }), /Henüz hazır değil/);
+  assert.throws(() => apply(db, "actFairEnter", g.rev, now + 1000, { act: { id: "x" } }), /Bu fuar kapandı/);
   const g2 = openWorkshop(db, now + 1000);
   assert.equal(g2.cash, g.cash);
 });

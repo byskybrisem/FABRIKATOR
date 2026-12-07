@@ -1,7 +1,7 @@
 import type { Game, Arg } from "../workshop.ts";
 import { marketCommand, marketTick, marketDue } from "./market.ts";
-import { fairCommand, fairTick } from "./fair.ts";
-import { auditCommand, auditTick } from "./audit.ts";
+import { fairCommand, fairTick, fairDue } from "./fair.ts";
+import { auditCommand, auditTick, auditDue } from "./audit.ts";
 
 export type ActCommand =
   | "actMarketInspect" | "actMarketBuy" | "actBid" | "actWait" | "actWithdraw"
@@ -25,8 +25,6 @@ export function actTick(g: Game, now: number): void {
 export function actDue(g: Game, now: number): boolean {
   return marketDue(g, now) || fairDue(g, now) || auditDue(g, now);
 }
-const fairDue = (_g: Game, _now: number) => false;
-const auditDue = (_g: Game, _now: number) => false;
 /** Komutu ilgili modüle yönlendirir; boş olmayan ileti hata olarak fırlatılır. */
 export function actCommand(g: Game, cmd: ActCommand, now: number, arg: Arg): string {
   let msg = "";

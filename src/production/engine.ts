@@ -188,6 +188,9 @@ export const jobTime = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lots
 };
 export const jobEnergy = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lots: number) =>
   Math.round((r.energy * lots * lineStats(l).energyBps) / 10_000);
+/** Denetim takviyesi (energyUntil) etkinken enerji gideri %10 düşer. */
+export const boostEnergy = (g: Game, energy: number, now: number) =>
+  now < g.act.boosts.energyUntil ? Math.round((energy * 90) / 100) : energy;
 export const jobLabor = (r: Recipe, lots: number) => r.labor * lots;
 /** Bakım bedeli: aşınma × makine enerjisi; bakım sistemi seviye başına %20 indirir. */
 export const serviceCost = (l: Line) => {
@@ -425,7 +428,7 @@ export function planJob(g: Game, lineId: string | undefined, id: string, lots: n
   const s = lineStats(l);
   const material = inputs.reduce((sum, i) => sum + Math.round(unitCostOf(g, i.item) * i.need), 0);
   const time = jobTime(l, r, lots),
-    energy = jobEnergy(l, r, lots),
+    energy = boostEnergy(g, jobEnergy(l, r, lots), Math.max(now, g.last)),
     labor = jobLabor(r, lots);
   const start = lineFreeAt(l, Math.max(now, g.last));
   const plan: Plan = { ...empty, time, energy, labor, material, units: r.out * lots, start, ready: start + time, inputs };
@@ -488,7 +491,7 @@ export function estimate(g: Game, id: string, today: number, line?: Line | null)
   const l = line ?? { tier: r.tier, mods: noMods(), wear: 0 };
   const lots = 1;
   const material = r.inputs.reduce((s, i) => s + Math.round(unitCostOf(g, i.item) * i.qty), 0);
-  const energy = jobEnergy(l, r, lots),
+  const energy = boostEnergy(g, jobEnergy(l, r, lots), g.last),
     labor = jobLabor(r, lots),
     time = jobTime(l, r, lots);
   const m = netMarket(g, id, today);
@@ -546,7 +549,8 @@ export function netTick(g: G) {
       const lost = Math.min(units, Math.floor(total / 10_000));
       l.frac = total % 10_000;
       const good = units - lost;
-      const quality = Math.round(lineStats(l).quality * 0.7 + j.q * 0.3);
+      let quality = Math.round(lineStats(l).quality * 0.7 + j.q * 0.3);
+      if (now < g.act.boosts.qualityUntil) quality = Math.max(quality, Math.min(100, quality + 3));
       if (good > 0) put(g, j.item, good, j.wip, good * quality);
       else g.writeoffs += j.wip;
       const u = l.used;
