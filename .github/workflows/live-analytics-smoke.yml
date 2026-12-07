@@ -12,13 +12,15 @@ jobs:
       - name: Test public endpoints and isolated synthetic heartbeat
         run: |
           python3 - <<'PY'
-          import json, urllib.request, urllib.error
+          import json, subprocess, tempfile, pathlib
           base='https://fabrikator-live-analytics.deneme5dy.workers.dev'
           def call(path, body=None, method=None):
-              req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={'Content-Type':'application/json'})
-              try:
-                  with urllib.request.urlopen(req,timeout=15) as r: return r.status,r.read()
-              except urllib.error.HTTPError as e: return e.code,e.read()
+              with tempfile.TemporaryDirectory() as tmp:
+                  dest=pathlib.Path(tmp)/'body'
+                  args=['curl','-sS','--max-time','15','-o',str(dest),'-w','%{http_code}','-X',method or ('POST' if body is not None else 'GET')]
+                  if body is not None: args+=['-H','Content-Type: application/json','--data-binary',json.dumps(body)]
+                  status=int(subprocess.check_output(args+[base+path],text=True))
+                  return status,dest.read_bytes()
           status,health=call('/health')
           print('HEALTH_HTTP',status,'BODY',health[:300])
           assert status==200 and json.loads(health)['service']=='fabrikator-live-analytics'
