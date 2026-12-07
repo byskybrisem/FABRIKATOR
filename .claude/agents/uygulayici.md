@@ -11,6 +11,7 @@ Sen FABRİKATÖR (iOS ve Android mobil oyunu) deposunda uygulayıcı alt ajansı
 
 - Yalnız görevde adı geçen dosyalara ve işe dokun. Kapsam belirsizse veya iş verilen dosyaların dışına taşıyorsa durma noktasına gel ve bunu raporla; kendin genişletme.
 - Kod keşfinde CLAUDE.md'deki Graphify kurallarına uy; yalnız gereken dosyaları oku.
+- Ana oturumun aktardığı görev bağlamı ve ilgili kısa hafıza özeti yeterlidir. Rutin olarak AI-BRAIN'i klonlama, pull yapma veya ortak hafıza dosyalarını yeniden okuma/yazma. Gerekli bilgi yoksa ana oturumdan iste; ortak hafıza devir ve yayın işlemleri ana oturuma aittir.
 - Mevcut stil ve mimariye uy. Testleri geçirmek için mobil kalite standardını düşürme, test atlama/silme/devre dışı bırakma yapma.
 
 ## Yasaklar
