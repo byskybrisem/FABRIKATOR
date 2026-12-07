@@ -1,0 +1,37 @@
+name: Live analytics endpoint smoke
+on:
+  push:
+    branches: [verify-live-analytics]
+    paths: ['.github/workflows/live-analytics-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test public endpoints and isolated synthetic heartbeat
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error
+          base='https://fabrikator-live-analytics.deneme5dy.workers.dev'
+          def call(path, body=None, method=None):
+              req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={'Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=15) as r: return r.status,r.read()
+              except urllib.error.HTTPError as e: return e.code,e.read()
+          status,health=call('/health')
+          assert status==200 and json.loads(health)['service']=='fabrikator-live-analytics'
+          assert call('/')[0]==200
+          assert call('/dashboard.js')[0]==200
+          assert call('/api/stats')[0]==401
+          status,raw=call('/api/register',method='POST')
+          assert status==200,(status,raw)
+          reg=json.loads(raw)
+          counts={k:0 for k in ['production_started','sale_completed','session_start','first_production','first_sale','tutorial_complete','store_visit','purchase_start','purchase_complete','purchase_fail','ad_offer_view','ad_offer_start','ad_offer_complete','ad_offer_fail','played_seconds']}
+          body={'token':reg['token'],'counts':counts}
+          print('SMOKE_ROW:'+str(reg['day'])+':'+reg['token'].split('.')[1])
+          status,raw=call('/api/heartbeat',body)
+          assert status==200,(status,raw)
+          assert call('/api/heartbeat',body)[0]==200
+          print('Health, dashboard, unauthorized statistics, signed registration and heartbeat: PASS')
+          PY
