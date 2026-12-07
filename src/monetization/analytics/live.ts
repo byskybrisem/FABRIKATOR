@@ -58,7 +58,7 @@ export class LiveAnalytics {
  setActive(active:boolean){
   if(this.active===active)return;
   this.active=active;
-  if(!active){this.accrue();this.controller?.abort();this.lastTick=0;}
+  if(!active){try{this.accrue();}catch{/* Storage failure never affects play. */}this.controller?.abort();this.lastTick=0;}
   else this.lastTick=this.now();
  }
  private accrue(){

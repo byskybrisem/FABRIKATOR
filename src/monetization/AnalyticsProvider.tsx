@@ -21,6 +21,18 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     let prompt: ReturnType<typeof setTimeout> | undefined;
     const mobile=Platform.OS==="ios"||Platform.OS==="android";
     let foreground=AppState.currentState==="active";
+    const maybePrompt=()=>{
+      if(!mobile||!alive||!foreground||prompt||liveAnalytics.getConsent()!==null)return;
+      prompt=setTimeout(()=>{
+        prompt=undefined;
+        if(!alive||!foreground||liveAnalytics.getConsent()!==null)return;
+        Alert.alert("Oyun analizi / Game analytics",
+          "İstersen yalnız günlük oyun sayaçlarını ve oynama süreni paylaş. Hesap, reklam kimliği veya kayıt dosyası gönderilmez. İstediğin zaman Ayarlar'dan kapatabilirsin. / Optional daily gameplay counts and play time. No account, ad ID or saved game is sent. You can opt out in Settings.",
+          [{text:"Hayır / No",style:"cancel",onPress:()=>setLiveConsent(false)},{text:"Paylaş / Share",onPress:()=>setLiveConsent(true)}],
+          {cancelable:false});
+      },1500);
+    };
+
     let handle: Awaited<ReturnType<typeof openDatabaseAsync>> | undefined;
     // Kuyruğa yazılır; DB bağlanınca toplu işlenir (first_open tek seferliktir).
     track("first_open");
@@ -33,15 +45,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         if(mobile&&liveAnalytics.attach(h)){
           liveAnalytics.setActive(foreground);
           if(liveAnalytics.getConsent()===true){track("session_start");void liveAnalytics.sync();}
-          else if(liveAnalytics.getConsent()===null){
-            prompt=setTimeout(()=>{
-              if(!alive||!foreground||liveAnalytics.getConsent()!==null)return;
-              Alert.alert("Oyun analizi / Game analytics",
-                "İstersen yalnız günlük oyun sayaçlarını ve oynama süreni paylaş. Hesap, reklam kimliği veya kayıt dosyası gönderilmez. İstediğin zaman Ayarlar'dan kapatabilirsin. / Optional daily gameplay counts and play time. No account, ad ID or saved game is sent. You can opt out in Settings.",
-                [{text:"Hayır / No",style:"cancel",onPress:()=>setLiveConsent(false)},{text:"Paylaş / Share",onPress:()=>setLiveConsent(true)}],
-                {cancelable:false});
-            },1500);
-          }
+          else maybePrompt();
         }
       })
       .catch(() => {});
@@ -50,7 +54,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       if(next){track("daily_login");if(!foreground&&liveAnalytics.getConsent()===true)track("session_start");}
       else flushAnalytics();
       foreground=next;
-      if(mobile){liveAnalytics.setActive(next);if(next)void liveAnalytics.sync();}
+      if(mobile){liveAnalytics.setActive(next);if(next){void liveAnalytics.sync();if(handle)maybePrompt();}}
     });
     const heartbeat=setInterval(()=>{if(mobile&&foreground)void liveAnalytics.sync();},120000);
     return () => {
