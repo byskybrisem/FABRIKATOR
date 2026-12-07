@@ -22,6 +22,9 @@ export const EVENTS = [
   "ad_offer_fail",
   "daily_login",
   "offer_view",
+  "production_started",
+  "sale_completed",
+  "session_start",
 ] as const;
 export type AnalyticsEvent = (typeof EVENTS)[number];
 
@@ -48,6 +51,9 @@ export const EVENT_KIND: Record<AnalyticsEvent, EventKind> = {
   ad_offer_complete: "counter",
   ad_offer_fail: "counter",
   offer_view: "counter",
+  production_started: "counter",
+  sale_completed: "counter",
+  session_start: "counter",
 };
 export const ONCE_EVENTS = EVENTS.filter((e) => EVENT_KIND[e] === "once");
 

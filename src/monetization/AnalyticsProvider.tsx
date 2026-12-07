@@ -3,10 +3,12 @@
 // hatası oyunu etkilemez. Ayrı SQLite dosyası kullanır: oyun kaydı kilidiyle çakışmaz,
 // "Yeni oyuna başla" analitik sayaçlarını silmez.
 import { useEffect, type ReactNode } from "react";
-import { AppState } from "react-native";
+import { Alert, AppState, Platform } from "react-native";
 import { openDatabaseAsync } from "expo-sqlite";
 import { useAtolye } from "../session";
 import { attachAnalytics, detachAnalytics, flushAnalytics, track } from "./analytics";
+
+import { liveAnalytics, setLiveConsent } from "./analytics/live-singleton";
 
 export const ANALYTICS_DB = "fabrikator-analytics.db";
 
@@ -16,6 +18,9 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   // Veritabanı + açılış olayları (soğuk açılışta bir kez).
   useEffect(() => {
     let alive = true;
+    let prompt: ReturnType<typeof setTimeout> | undefined;
+    const mobile=Platform.OS==="ios"||Platform.OS==="android";
+    let foreground=AppState.currentState==="active";
     let handle: Awaited<ReturnType<typeof openDatabaseAsync>> | undefined;
     // Kuyruğa yazılır; DB bağlanınca toplu işlenir (first_open tek seferliktir).
     track("first_open");
@@ -25,14 +30,34 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         if (!alive) return h.closeSync();
         handle = h;
         attachAnalytics(h);
+        if(mobile&&liveAnalytics.attach(h)){
+          liveAnalytics.setActive(foreground);
+          if(liveAnalytics.getConsent()===true){track("session_start");void liveAnalytics.sync();}
+          else if(liveAnalytics.getConsent()===null){
+            prompt=setTimeout(()=>{
+              if(!alive||!foreground||liveAnalytics.getConsent()!==null)return;
+              Alert.alert("Oyun analizi / Game analytics",
+                "İstersen yalnız günlük oyun sayaçlarını ve oynama süreni paylaş. Hesap, reklam kimliği veya kayıt dosyası gönderilmez. İstediğin zaman Ayarlar'dan kapatabilirsin. / Optional daily gameplay counts and play time. No account, ad ID or saved game is sent. You can opt out in Settings.",
+                [{text:"Hayır / No",style:"cancel",onPress:()=>setLiveConsent(false)},{text:"Paylaş / Share",onPress:()=>setLiveConsent(true)}],
+                {cancelable:false});
+            },1500);
+          }
+        }
       })
       .catch(() => {});
     const sub = AppState.addEventListener("change", (s) => {
-      if (s === "active") track("daily_login");
+      const next=s==="active";
+      if(next){track("daily_login");if(!foreground&&liveAnalytics.getConsent()===true)track("session_start");}
       else flushAnalytics();
+      foreground=next;
+      if(mobile){liveAnalytics.setActive(next);if(next)void liveAnalytics.sync();}
     });
+    const heartbeat=setInterval(()=>{if(mobile&&foreground)void liveAnalytics.sync();},120000);
     return () => {
       alive = false;
+      clearInterval(heartbeat);
+      if(prompt)clearTimeout(prompt);
+      liveAnalytics.detach();
       sub.remove();
       try {
         detachAnalytics();
@@ -48,10 +73,12 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     const off = [
       events.on("PRODUCTION_STARTED", () => {
         track("first_production");
+        track("production_started");
         track("daily_login");
       }),
       events.on("PRODUCT_DELIVERED", () => {
         track("first_sale");
+        track("sale_completed");
         track("daily_login");
       }),
     ];

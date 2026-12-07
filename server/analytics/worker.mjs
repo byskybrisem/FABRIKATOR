@@ -1,0 +1,49 @@
+// First-party, consent-only daily telemetry. No advertising IDs, device model, or IP stored.
+export const METRICS = ["production_started","sale_completed","session_start","first_production","first_sale","tutorial_complete","store_visit","purchase_start","purchase_complete","purchase_fail","ad_offer_view","ad_offer_start","ad_offer_complete","ad_offer_fail","played_seconds"];
+export const SCHEMA = "CREATE TABLE IF NOT EXISTS daily_activity (day INTEGER NOT NULL, id TEXT NOT NULL, last_seen INTEGER NOT NULL, production_started INTEGER NOT NULL DEFAULT 0, sale_completed INTEGER NOT NULL DEFAULT 0, session_start INTEGER NOT NULL DEFAULT 0, first_production INTEGER NOT NULL DEFAULT 0, first_sale INTEGER NOT NULL DEFAULT 0, tutorial_complete INTEGER NOT NULL DEFAULT 0, store_visit INTEGER NOT NULL DEFAULT 0, purchase_start INTEGER NOT NULL DEFAULT 0, purchase_complete INTEGER NOT NULL DEFAULT 0, purchase_fail INTEGER NOT NULL DEFAULT 0, ad_offer_view INTEGER NOT NULL DEFAULT 0, ad_offer_start INTEGER NOT NULL DEFAULT 0, ad_offer_complete INTEGER NOT NULL DEFAULT 0, ad_offer_fail INTEGER NOT NULL DEFAULT 0, played_seconds INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,id)) WITHOUT ROWID;";
+const DAY=86400000, ONLINE=300000, MIN_INTERVAL=60000;
+const encoder=new TextEncoder();
+const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,"0")).join("");
+const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
+const same=(a,b)=>{if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0;};
+async function signature(secret,text){const k=await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return hex(await crypto.subtle.sign("HMAC",k,encoder.encode(text)));}
+async function tokenFor(secret,day){const body=day+"."+hex(crypto.getRandomValues(new Uint8Array(16)));return body+"."+await signature(secret,body);}
+async function tokenId(secret,token,day){if(typeof token!=="string"||!/^\d{5}\.[a-f0-9]{32}\.[a-f0-9]{64}$/.test(token))return null;const [d,id,sig]=token.split(".");if(Number(d)!==day||!same(sig,await signature(secret,d+"."+id)))return null;return id;}
+async function boundedJSON(req){if(!req.body)throw Error("body");const reader=req.body.getReader();const parts=[];let n=0;try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>4096){await reader.cancel();throw Error("body too large");}parts.push(value);}const bytes=new Uint8Array(n);let i=0;for(const p of parts){bytes.set(p,i);i+=p.length;}return JSON.parse(new TextDecoder().decode(bytes));}finally{reader.releaseLock();}}
+function validCounts(v){return v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===METRICS.length&&METRICS.every(k=>Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=(k==="played_seconds"?86400:1000000));}
+const upsert="INSERT INTO daily_activity(day,id,last_seen,"+METRICS.join(",")+") VALUES ("+Array(3+METRICS.length).fill("?").join(",")+") ON CONFLICT(day,id) DO UPDATE SET last_seen=excluded.last_seen,"+METRICS.map(k=>k+"=MAX(daily_activity."+k+",excluded."+k+")").join(",")+" WHERE daily_activity.last_seen<=?";
+const sums=METRICS.map(k=>"COALESCE(SUM("+k+"),0) AS "+k).join(",");
+const HTML='<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FABRİKATÖR · Canlı Analiz</title><style>body{font:16px system-ui;background:#111827;color:#f3f4f6;margin:0;padding:22px;max-width:800px;margin:auto}h1{font-size:25px}p{color:#9ca3af}form{display:flex;gap:8px}input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #4b5563}input{width:60%;background:#1f2937;color:white}button{background:#34d399;color:#064e3b;font-weight:700}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.tile{background:#1f2937;padding:16px;border-radius:13px}.tile b{display:block;font-size:28px;color:#6ee7b7;margin-top:5px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #374151}small{color:#9ca3af}</style><h1>FABRİKATÖR · Canlı analiz</h1><p>Yalnız izin veren kurulumlar · 2 dakikalık kalp atışı · UTC gün</p><form id="login"><input id="key" type="password" autocomplete="off" placeholder="Yönetici anahtarı" required><button>Aç</button></form><p id="status">Giriş bekleniyor.</p><main id="tiles"></main><h2>Son 7 gün</h2><div id="days"></div><small>Çevrimiçi: son 5 dakikada veri gönderen kurulumlar. Sayaçlar tahminidir; indirme ve parasal gelir değildir. Günlük kimlikler günler arasında eşleştirilmez. TestFlight trafiği dahil olabilir.</small><script src="/dashboard.js" defer></script></html>';
+const JS='const $=id=>document.getElementById(id);let key="",timer=null,busy=false;const labels={online:"Çevrimiçi (5 dk)",installations:"Bugün aktif kurulum",session_start:"Oturum",played_seconds:"Toplam oyun süresi (dk)",production_started:"Üretim başlangıcı",sale_completed:"Satış / teslimat",first_production:"İlk üretim",first_sale:"İlk satış",tutorial_complete:"İlk adımlar tamam",store_visit:"Mağaza ziyareti",ad_offer_start:"Reklam başlangıcı",ad_offer_complete:"Ödüllü reklam tamam",ad_offer_fail:"Reklam hatası",purchase_start:"Satın alma başlangıcı",purchase_complete:"Satın alma tamam",purchase_fail:"Satın alma hatası"};const fmt=n=>Number(n||0).toLocaleString("tr-TR");async function refresh(){if(!key||busy||document.hidden)return;busy=true;try{const r=await fetch("/api/stats",{headers:{Authorization:"Bearer "+key}});if(!r.ok){if(r.status===401){key="";clearInterval(timer)}throw Error("HTTP "+r.status)}const d=await r.json();$("tiles").replaceChildren();const today={...d.today,online:d.online,played_seconds:Math.round((d.today.played_seconds||0)/60)};for(const [k,label] of Object.entries(labels)){const box=document.createElement("div");box.className="tile";box.textContent=label;const b=document.createElement("b");b.textContent=fmt(today[k]);box.append(b);$("tiles").append(box)}const table=document.createElement("table");const head=document.createElement("tr");for(const v of ["UTC gün","Aktif","Üretim","Reklam"]){const c=document.createElement("th");c.textContent=v;head.append(c)}table.append(head);for(const row of d.days){const tr=document.createElement("tr");for(const v of [new Date(row.day*86400000).toISOString().slice(0,10),row.installations,row.production_started,row.ad_offer_complete]){const td=document.createElement("td");td.textContent=String(v);tr.append(td)}table.append(tr)}$("days").replaceChildren(table);$("status").textContent="Son güncelleme: "+new Date(d.now).toLocaleTimeString("tr-TR");}catch(e){$("status").textContent="Veri alınamadı: "+e.message}finally{busy=false}}$("login").addEventListener("submit",e=>{e.preventDefault();key=$("key").value;$("key").value="";clearInterval(timer);refresh();timer=setInterval(refresh,60000)});document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});';
+export default {
+ async fetch(req,env){
+  try{
+   const p=new URL(req.url).pathname, method=req.method, now=Date.now(),day=Math.floor(now/DAY);
+   if(method==="GET"&&p==="/health")return json({ok:true,service:"fabrikator-live-analytics",schema:1});
+   if(method==="GET"&&p==="/")return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'","x-frame-options":"DENY","referrer-policy":"no-referrer"}});
+   if(method==="GET"&&p==="/dashboard.js")return new Response(JS,{headers:{"content-type":"application/javascript; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
+   if(method==="GET"&&p==="/api/stats"){
+    if(!env.ADMIN_KEY||!same(req.headers.get("authorization"),"Bearer "+env.ADMIN_KEY))return json({error:"unauthorized"},401);
+    const rows=await env.DB.prepare("SELECT day,COUNT(*) AS installations,"+sums+",SUM(CASE WHEN last_seen>=? THEN 1 ELSE 0 END) AS recent FROM daily_activity WHERE day BETWEEN ? AND ? GROUP BY day ORDER BY day DESC").bind(now-ONLINE,day-6,day).all();
+    const today=rows.results.find(r=>r.day===day)||{day,installations:0,...Object.fromEntries(METRICS.map(k=>[k,0]))};
+    const online=rows.results.reduce((n,r)=>n+(r.recent||0),0);
+    return json({now,today,online,days:rows.results});
+   }
+   if(method==="POST"&&(p==="/api/register"||p==="/api/heartbeat")){
+    if(!env.TOKEN_KEY||!env.DB||!env.RATE)return json({error:"unavailable"},503);
+    // Edge rate limiter uses IP transiently; IP is not written into analytics storage.
+    const ip=req.headers.get("CF-Connecting-IP")||"unknown";
+    if(!(await env.RATE.limit({key:ip})).success)return json({error:"rate_limited"},429);
+    if(p==="/api/register")return json({day,token:await tokenFor(env.TOKEN_KEY,day)});
+    let body;try{body=await boundedJSON(req);}catch{return json({error:"invalid_body"},400);}
+    const id=await tokenId(env.TOKEN_KEY,body?.token,day);
+    if(!id)return json({error:"invalid_or_expired_token"},409);
+    if(!validCounts(body?.counts))return json({error:"invalid_counts"},400);
+    await env.DB.prepare(upsert).bind(day,id,now,...METRICS.map(k=>body.counts[k]),now-MIN_INTERVAL).run();
+    return json({ok:true,day});
+   }
+   return json({error:"not_found"},404);
+  }catch{return json({error:"unavailable"},503);}
+ },
+ async scheduled(_controller,env){await env.DB.prepare("DELETE FROM daily_activity WHERE day < ?").bind(Math.floor(Date.now()/DAY)-29).run();}
+};

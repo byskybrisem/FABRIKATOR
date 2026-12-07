@@ -1,3 +1,13 @@
+# Canlı FABRİKATÖR analitiği
+
+Yeni mobil sürümde cihaz içi sayaçlar korunur. Açık onay verilirse yalnız günlük toplu olay sayıları ve yaklaşık ön plan süresi, iki dakikada bir HTTPS ile ayrı Cloudflare Worker/D1 veritabanına gönderilir. Rastgele, imzalı günlük belirteç UTC gününde yenilenir. Önceden oluşan sayaçlar onay anında baz alınır, gönderilmez. Kapalıyken ağ çağrısı yoktur; arka plana geçince gönderim durur. Gerçek kullanıcı kimliği, IP kaydı, reklam kimliği, dosya veya ödeme kimliği saklanmaz. Son 5 dakikada kalp atışı alınan kurulumlar çevrimiçi sayılır; bu bir tahmindir. Günlük aktif kurulum sayısı indirme sayısı değildir. TestFlight verileri dahil olabilir. Günlük kimlikler birleştirilmediği için D1/D7/D30 kohort tutma hesabı yapılmaz. Gerçek gelir App Store Connect ve AdMob'dan okunur. Sunucuda 30 günlük saklama, günlük silme görevi, IP hız sınırı ve yönetici anahtarı vardır. Public ingest App Attest ile doğrulanmadığı için sayılar sahte istemcilerce etkilenebilir; mali kota aşılırsa gönderim başarısız olur, oyun etkilenmez.
+
+Panel: https://fabrikator-live-analytics.deneme5dy.workers.dev — anahtar yalnız sunucuda ve geliştiricide tutulur. Yeni build öncesi App Privacy beyanı güncellenmelidir. Eski sürümlerde yalnız cihaz içi sayaçlar bulunur.
+
+---
+
+## Önceki cihaz içi tasarım (tarihsel)
+
 # FABRİKATÖR gizlilik uyumlu analitik
 
 Durum: cihaz içi sayaç altyapısı hazır; ağ gönderimi yok, hiçbir servis açık değil.
