@@ -574,6 +574,11 @@ test("oyun olayları → sesler: her olay türü kontrol edildi, ilerleme sessiz
     MEGA_COMPLETED: ["LEVEL_UP"],
     ECONOMY_EVENT_STARTED: ["NOTIFICATION"],
     CRISIS_WARNING: ["CRITICAL_ALERT"],
+    AUCTION_WON: ["TENDER_WON"],
+    AUCTION_LOST: ["TENDER_LOST"],
+    FAIR_RESULT: ["NOTIFICATION"],
+    AUDIT_FIXED: ["MACHINE_REPAIRED"],
+    AUDIT_CLOSED: ["NOTIFICATION"],
   };
   assert.deepEqual(Object.keys(expected).sort(), [...EVENT_TYPES].sort());
   for (const type of EVENT_TYPES) assert.deepEqual(eventSounds(mk(type)), expected[type], type);
@@ -593,6 +598,10 @@ test("komut ve ödül sesleri: başarısız işlem, teklif, teslimat, görev, g�
   assert.equal(commandSound("offerCounter", true), "OFFER_COUNTERED");
   assert.equal(commandSound("offerDecline", true), "OFFER_DECLINED");
   assert.equal(commandSound("tenderBid", false), "ACTION_FAILED");
+  assert.equal(commandSound("actBid", true), "TENDER_SUBMITTED");
+  assert.equal(commandSound("actWait", true), "TENDER_SUBMITTED");
+  assert.equal(commandSound("actMarketBuy", true), "MACHINE_PURCHASED");
+  assert.deepEqual(eventSounds({ id: "1:F", type: "FAIR_RESULT", rev: 1, at: 0, data: { rank: 1 } }), ["RESEARCH_COMPLETED"]);
   assert.equal(commandSound("buy", true), null, "malzeme alımı olay hattından gelir (çift ses yok)");
   for (const cmd of ["buy", "start", "accept", "sell", "upgrade"]) assert.equal(commandSound(cmd, false), "ACTION_FAILED");
   assert.equal(grantSound("daily"), "DAILY_REWARD");

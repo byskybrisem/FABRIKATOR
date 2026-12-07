@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
+import { usedBadge } from "../src/screens/activities";
 import { Empty, GameButton, Meter, Note, Panel, Pill, Row, Section, Sheet, Txt } from "../src/design/components";
 import { clock, duration, money, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
@@ -116,6 +117,7 @@ function LineCard({ line: l, now, onUpgrade, onRecipes }: { line: Line; now: num
   const stop = wear >= WEAR_STOP;
   return (
     <Panel testID={"line-" + l.id} overline={t.common.level(l.tier)} title={m.name} right={<Pill text={t.net.lines.queue(l.jobs.length, QUEUE_MAX)} tone={l.jobs.length >= QUEUE_MAX ? "accent" : "neutral"} icon="time" />}>
+      {l.used ? <View style={{ flexDirection: "row" }}><Pill text={usedBadge(l.used)} tone="tech" icon="market" /></View> : null}
       <Meter value={wear / WEAR_MAX} tone={stop ? "bad" : wear > 500 ? "accent" : "good"} label={t.net.lines.wear} />
       <Txt variant="small" color={color.muted}>{t.net.lines.wearText(Math.round(l.wear / 10), Math.round(wear / 10))}</Txt>
       {stop ? <Note icon="alert" tone="bad">{t.net.lines.wearStop(WEAR_STOP / 10)}</Note> : null}

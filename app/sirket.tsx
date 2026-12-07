@@ -15,11 +15,13 @@ import { t } from "../src/i18n";
 import { corpOps as o } from "../src/i18n/corpOps";
 import { tierLadder } from "../src/screens/empireOps";
 import { sectorIds } from "../src/industry";
+import { hubRows } from "../src/screens/activities";
+import { activities as ac } from "../src/i18n/activities";
 
 type Hub = { key: string; icon: IconName; art?: ImageSourcePropType; title: string; hint: string; path: string; badge?: string; tone?: "bad" | "accent" };
 
 export default function Company() {
-  const { g } = useAtolye();
+  const { g, now } = useAtolye();
   const { critical } = useFeedback();
   const net = profit(g);
   const orderAlert = critical.some((n) => n.route === ROUTES.orders);
@@ -98,6 +100,22 @@ export default function Company() {
           </Txt>
         </View>
         <Pill text={String(ladder.tier)} tone="gold" icon="level" />
+      </Pressable>
+      <Pressable
+        testID="company-etkinlikler"
+        accessibilityRole="button"
+        accessibilityLabel={ac.hub.linkTitle + ", " + ac.hub.linkHint}
+        onPress={() => router.navigate(ROUTES.events as never)}
+        style={({ pressed }) => [styles.corpCard, pressed && { backgroundColor: color.surfaceHi }]}
+      >
+        <View style={styles.hubIcon}>
+          <Icon name="trophy" size={26} color={color.accent} accent={color.text} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Txt variant="h3" numberOfLines={1}>{ac.hub.linkTitle}</Txt>
+          <Txt variant="small" color={color.muted} numberOfLines={2}>{ac.hub.linkHint}</Txt>
+        </View>
+        {hubRows(g, now).some((r) => r.badge) ? <Pill text="!" tone="accent" /> : null}
       </Pressable>
       {g.corp.on ? (
         <View style={styles.grid}>

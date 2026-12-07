@@ -30,6 +30,9 @@ import { cloneCorp, corpAssets, corpOf, corpProfit, corpSeed, emptyCorp, setLedg
 import { corpDue } from "./empire/tick.ts";
 import { corpCommand } from "./empire/commands.ts";
 import { macro } from "./empire/macro.ts";
+import type { Act } from "./activities/types.ts";
+import { cloneAct, emptyAct, upgradeAct, validateAct } from "./activities/state.ts";
+import { ACT_COMMANDS, actCommand, actDue, type ActCommand } from "./activities/commands.ts";
 import { mulDiv } from "./empire/money.ts";
 import {
   catalog,
@@ -106,7 +109,8 @@ export type Command =
   | "repay"
   | "bank"
   | NetCommand
-  | CorpCommand;
+  | CorpCommand
+  | ActCommand;
 /** İşlem bağımsız değişkeni: miktar (parti veya adet), ürün ve teklif/sipariş kimliği. */
 export type Arg = NetArg & CorpArg & {
   symbol?: SymbolId;
@@ -120,6 +124,8 @@ export type Arg = NetArg & CorpArg & {
   quote?: number;
   /** "grant" komutu: cihazın saat dilimi (dakika). Yerel gün sınırı için. */
   tz?: number;
+  /** Etkinlik komutları (src/activities) bağımsız değişkenleri. */
+  act?: Record<string, string | number>;
 };
 export type Loan = {
   id: string;
@@ -161,6 +167,8 @@ export type Game = {
   net: Net;
   /** Kurumsal katman (src/empire): tesisler, arazi, rakipler, holding. `on` olmadan dönem işlemez. */
   corp: Corp;
+  /** Etkinlikler: ikinci el pazar, fuar, denetim (src/activities). */
+  act: Act;
   /** Satın alma, günlük ve reklam ödülleriyle eklenen toplam sanal para (kuruş). Kâr sayılmaz. */
   grants: number;
   /** Kalıcı satın alma avantajları (premium üretim, lüks fabrika, imparatorluk). */
@@ -240,6 +248,7 @@ export function initial(now: number): Game {
   const g: Game = {
     net: emptyNet(),
     corp: emptyCorp(),
+    act: emptyAct(),
     grants: 0,
     owned: [],
     rewards: initialRewards(),
@@ -298,7 +307,7 @@ export function initial(now: number): Game {
 export const salesProfit = (g: Game) => g.income - g.cogs - g.tax - g.freight;
 /** Faaliyet kârı: işçilik, sözleşme cezaları ve stok değer kaybı düşülür. */
 export const operatingProfit = (g: Game) =>
-  salesProfit(g) - g.wages - g.penalties - g.writeoffs - g.maintenance;
+  salesProfit(g) - g.wages - g.penalties - g.writeoffs - g.maintenance - g.act.costs + g.act.prizes;
 /**
  * Net kâr: faaliyet kârı − faiz − gecikme bedeli + mevduat faizi. Kredi anaparası ve
  * kasa–banka transferi kâr değildir; makine yatırımı gider değildir.
@@ -546,6 +555,7 @@ export function upgradeGame(raw: unknown): Game {
   if (g.net === undefined) g.net = emptyNet();
   // Kurumsal katman öncesi kayıt: kurumsal yapı kapalı başlar; eski ekonomi aynen sürer.
   g.corp = g.corp === undefined ? emptyCorp() : upgradeCorp(g.corp);
+  g.act = upgradeAct(g.act);
   return g as Game;
 }
 
@@ -663,6 +673,7 @@ export function validate(g: Game) {
   }
   validateNet(g, netReserved);
   validateCorp(g);
+  validateAct(g.act);
   const job = g.jobProduct ? catalog[g.jobProduct] : undefined;
   if (
     g.level < 1 ||
@@ -922,6 +933,7 @@ export function due(g: Game, now: number): Command | undefined {
   if (Object.values(g.plants).some(p => p.ready && p.ready <= Math.max(now, g.last))) return "plantFinish";
   if (netDue(g, now)) return "netTick";
   if (corpDue(g, now)) return "corpTick";
+  if (actDue(g, now)) return "actTick";
   return undefined;
 }
 function need(ok: unknown, message: string): asserts ok {
@@ -974,6 +986,7 @@ export function advance(
     pace: { ...previous.pace },
     net: cloneNet(previous.net),
     corp: cloneCorp(corpOf(previous)),
+    act: cloneAct(previous.act),
     last: Math.max(now, previous.last),
     rev: previous.rev + 1,
   };
@@ -1002,6 +1015,11 @@ export function advance(
   const q = market(g, g.last, product);
   if ((CORP_COMMANDS as string[]).includes(cmd)) {
     corpCommand(g, cmd as CorpCommand, typeof arg === "number" ? { qty: arg } : arg);
+    validate(g);
+    return g;
+  }
+  if ((ACT_COMMANDS as string[]).includes(cmd)) {
+    actCommand(g, cmd as ActCommand, g.last, typeof arg === "number" ? { qty: arg } : arg);
     validate(g);
     return g;
   }

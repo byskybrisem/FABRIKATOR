@@ -5,6 +5,9 @@
 // ödenmiş varlıktır. Hat, geliştirme ve depo bedeli makine yatırımıdır. Böylece
 // varlıklar − borçlar = özkaynak eşitliği her adımda korunur (workshop.ts validate).
 import type { Game } from "../workshop.ts";
+import type { UsedInfo } from "../activities/types.ts";
+import { USED_SERVICE_DIV, BOOST_WEAR_PCT } from "../activities/data.ts";
+import { hash32, unit } from "../empire/macro.ts";
 import type { Plant, Sector } from "../industry.ts";
 import { items, machines, machineIds, branchIds, branchNames, type Branch, type Item, type Recipe } from "./catalog.ts";
 
@@ -96,6 +99,8 @@ export type Line = {
   /** Son üretilen ürün (görsel ve geri dönüş tahmini). */
   item: string;
   jobs: Job[];
+  /** İkinci el hat bilgisi (yeni hatlarda yok). */
+  used?: UsedInfo;
 };
 export type Delivery = { id: string; item: string; qty: number; cost: number; at: number; supplier: SupplierId };
 export type Net = {
@@ -117,12 +122,21 @@ export function cloneNet(n: Net): Net {
   return {
     ...n,
     stock: Object.fromEntries(Object.entries(n.stock).map(([k, v]) => [k, { ...v }])),
-    lines: n.lines.map((l) => ({ ...l, mods: { ...l.mods }, jobs: l.jobs.map((j) => ({ ...j, parts: j.parts.map((p) => [...p] as Job["parts"][number]) })) })),
+    lines: n.lines.map((l) => ({ ...l, ...(l.used ? { used: { ...l.used } } : {}), mods: { ...l.mods }, jobs: l.jobs.map((j) => ({ ...j, parts: j.parts.map((p) => [...p] as Job["parts"][number]) })) })),
     deliveries: n.deliveries.map((d) => ({ ...d })),
     sales: { ...n.sales },
   };
 }
 const noMods = (): Record<ModuleId, number> => ({ speed: 0, size: 0, power: 0, yield: 0, quality: 0, care: 0 });
+export type LineOpts = { wear?: number; tier?: number; mods?: Partial<Record<ModuleId, number>>; used?: UsedInfo };
+/** Yeni hat kurar (`lineBuy` ve ikinci el pazarı aynı yolu kullanır); `n.seq` artar ve hat eklenir. */
+export function makeLine(n: Net, machine: string, opts: LineOpts = {}): Line {
+  n.seq++;
+  const l: Line = { id: "L" + n.seq, machine, tier: opts.tier ?? 1, mods: { ...noMods(), ...opts.mods }, wear: opts.wear ?? 0, frac: 0, runs: 0, item: "", jobs: [] };
+  if (opts.used) l.used = { ...opts.used };
+  n.lines.push(l);
+  return l;
+}
 
 // ── Durum yardımcıları ───────────────────────────────────────────────────────────
 
@@ -174,9 +188,17 @@ export const jobTime = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lots
 };
 export const jobEnergy = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lots: number) =>
   Math.round((r.energy * lots * lineStats(l).energyBps) / 10_000);
+/** Denetim takviyesi (energyUntil) etkinken enerji gideri %10 düşer. */
+export const boostEnergy = (g: Game, energy: number, now: number) =>
+  now < g.act.boosts.energyUntil ? Math.round((energy * 90) / 100) : energy;
 export const jobLabor = (r: Recipe, lots: number) => r.labor * lots;
 /** Bakım bedeli: aşınma × makine enerjisi; bakım sistemi seviye başına %20 indirir. */
-export const serviceCost = (l: Line) => Math.round((l.wear * machines[l.machine].power * 2 * (5 - l.mods.care)) / 5);
+export const serviceCost = (l: Line) => {
+  const base = Math.round((l.wear * machines[l.machine].power * 2 * (5 - l.mods.care)) / 5);
+  if (!l.used) return base;
+  const extra = l.used.defect === "hydraulic" ? 150 : 100;
+  return Math.round((base * (1 + l.used.risk / USED_SERVICE_DIV) * extra) / 100);
+};
 /** Üretim deneyimi: bütün hatlarda tamamlanan parti sayısı (azalmaz; hat satılamaz). */
 export const experience = (n: Net) => n.lines.reduce((s, l) => s + l.runs, 0);
 /** Bu koldaki sıradaki hattın bedeli. */
@@ -406,7 +428,7 @@ export function planJob(g: Game, lineId: string | undefined, id: string, lots: n
   const s = lineStats(l);
   const material = inputs.reduce((sum, i) => sum + Math.round(unitCostOf(g, i.item) * i.need), 0);
   const time = jobTime(l, r, lots),
-    energy = jobEnergy(l, r, lots),
+    energy = boostEnergy(g, jobEnergy(l, r, lots), Math.max(now, g.last)),
     labor = jobLabor(r, lots);
   const start = lineFreeAt(l, Math.max(now, g.last));
   const plan: Plan = { ...empty, time, energy, labor, material, units: r.out * lots, start, ready: start + time, inputs };
@@ -469,7 +491,7 @@ export function estimate(g: Game, id: string, today: number, line?: Line | null)
   const l = line ?? { tier: r.tier, mods: noMods(), wear: 0 };
   const lots = 1;
   const material = r.inputs.reduce((s, i) => s + Math.round(unitCostOf(g, i.item) * i.qty), 0);
-  const energy = jobEnergy(l, r, lots),
+  const energy = boostEnergy(g, jobEnergy(l, r, lots), g.last),
     labor = jobLabor(r, lots),
     time = jobTime(l, r, lots);
   const m = netMarket(g, id, today);
@@ -527,10 +549,31 @@ export function netTick(g: G) {
       const lost = Math.min(units, Math.floor(total / 10_000));
       l.frac = total % 10_000;
       const good = units - lost;
-      const quality = Math.round(lineStats(l).quality * 0.7 + j.q * 0.3);
+      let quality = Math.round(lineStats(l).quality * 0.7 + j.q * 0.3);
+      if (now < g.act.boosts.qualityUntil) quality = Math.max(quality, Math.min(100, quality + 3));
       if (good > 0) put(g, j.item, good, j.wip, good * quality);
       else g.writeoffs += j.wip;
-      l.wear = Math.min(WEAR_MAX, l.wear + wearPerLot(l, r) * j.lots);
+      const u = l.used;
+      const boost = now < g.act.boosts.wearUntil;
+      let add = 0, fault = false;
+      if (!u && !boost) add = wearPerLot(l, r) * j.lots;
+      else {
+        const lotId = hash32(...[...l.id].map((c) => c.charCodeAt(0)));
+        const risk = u ? Math.min(10_000, u.risk + (u.defect === "electric" ? 150 : 0)) : 0;
+        for (let i = 0; i < j.lots; i++) {
+          let w = wearPerLot(l, r);
+          if (u) {
+            if (u.life <= 0) w *= 2;
+            if (u.defect === "bearing") w = Math.round(w * 1.5);
+            u.life = Math.max(0, u.life - 1);
+          }
+          if (boost) w = Math.round((w * BOOST_WEAR_PCT) / 100);
+          add += w;
+          if (u && unit(g.born, lotId, l.runs + i) * 10_000 < risk) fault = true;
+        }
+      }
+      l.wear = Math.min(WEAR_MAX, l.wear + add);
+      if (fault) l.wear = Math.max(l.wear, WEAR_STOP);
       l.runs += j.lots;
       l.item = j.item;
       n.made += good;
@@ -567,8 +610,7 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
       const price = linePrice(n, m.id);
       g.cash -= price;
       g.investment += price;
-      n.seq++;
-      n.lines.push({ id: "L" + n.seq, machine: m.id, tier: 1, mods: noMods(), wear: 0, frac: 0, runs: 0, item: "", jobs: [] });
+      makeLine(n, m.id);
       return;
     }
     case "lineUpgrade": {
@@ -730,6 +772,7 @@ export function validateNet(g: Game, reserved: Record<string, number>) {
     if (!branchOwned(g, b) || perBranch[b] > MAX_LINES_PER_BRANCH) bad();
     if (![l.tier, l.wear, l.frac, l.runs].every(int) || l.tier < 1 || l.tier > MAX_TIER || l.wear > WEAR_MAX || l.frac >= 10_000) bad();
     if (!l.mods || MODULES.some((m) => !int(l.mods[m]) || l.mods[m] > MAX_MODULE)) bad();
+    if (l.used !== undefined && (!l.used || !["A", "B", "C", "D"].includes(l.used.grade) || ![l.used.risk, l.used.life].every(int) || l.used.risk > 10_000 || (l.used.defect !== undefined && !["bearing", "hydraulic", "electric"].includes(l.used.defect)))) bad();
     if (typeof l.item !== "string" || (l.item && !items[l.item]?.recipe)) bad();
     if (!Array.isArray(l.jobs) || l.jobs.length > QUEUE_MAX) bad();
     let prev = 0;
