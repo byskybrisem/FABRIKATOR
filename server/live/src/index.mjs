@@ -1,11 +1,12 @@
 // FABRİKATÖR LIVE CONTROL CENTER Worker girişi. Dağıtım: server/live/README.md.
-import { HttpError, SECURITY_HEADERS, clock, json, readJSON } from "./http.mjs";
+import { HttpError, SECURITY_HEADERS, clock, conditional, json, readJSON } from "./http.mjs";
 import { authenticate, clientIp, requireAdmin } from "./auth.mjs";
 import { forget, heartbeat, register } from "./ingest.mjs";
 import { eventsEndpoint, health, statsEndpoint } from "./stats.mjs";
 import * as liveops from "./liveops.mjs";
 import { listOta, recordOta } from "./ota.mjs";
 import { runScheduled } from "./scheduler.mjs";
+import { instrumentEnv, measureNow, measuring, withRowsHeader } from "./measure.mjs";
 
 const DRAFT = /^\/api\/admin\/liveops\/drafts\/([^/]+)(?:\/(approve|cancel))?$/;
 
@@ -33,12 +34,12 @@ async function route(req, env, now) {
     };
     if (m === "GET") {
       if (p === "/api/admin/me") return json({ role });
-      if (p === "/api/stats") return statsEndpoint(req, env, now);
-      if (p === "/api/events") return eventsEndpoint(req, env, now);
-      if (p === "/api/admin/liveops") return json(await liveops.overview(env, now));
-      if (p === "/api/admin/audit") return liveops.auditList(env, url);
-      if (p === "/api/admin/publish-runs") return liveops.runsList(env, url);
-      if (p === "/api/admin/ota") return listOta(env, now);
+      if (p === "/api/stats") return conditional(req, await statsEndpoint(req, env, now));
+      if (p === "/api/events") return conditional(req, await eventsEndpoint(req, env, now));
+      if (p === "/api/admin/liveops") return conditional(req, json(await liveops.overview(env, now)));
+      if (p === "/api/admin/audit") return conditional(req, await liveops.auditList(env, url));
+      if (p === "/api/admin/publish-runs") return conditional(req, await liveops.runsList(env, url));
+      if (p === "/api/admin/ota") return conditional(req, await listOta(env, now));
     }
     if (m === "POST" || m === "PUT") {
       if (p === "/api/admin/liveops/drafts" && m === "POST") return liveops.saveDraft(env, role, now, await write());
@@ -66,15 +67,22 @@ async function route(req, env, now) {
   throw new HttpError(404, "not_found");
 }
 
+async function handle(req, env, now) {
+  try {
+    return await route(req, env, now);
+  } catch (e) {
+    if (e instanceof HttpError) return json({ error: e.code }, e.status);
+    console.error("live-worker", String(e?.message ?? e).slice(0, 200));
+    return json({ error: "unavailable" }, 503);
+  }
+}
+
 export default {
   async fetch(req, env) {
-    try {
-      return await route(req, env, clock(env));
-    } catch (e) {
-      if (e instanceof HttpError) return json({ error: e.code }, e.status);
-      console.error("live-worker", String(e?.message ?? e).slice(0, 200));
-      return json({ error: "unavailable" }, 503);
-    }
+    if (!measuring(env)) return handle(req, env, clock(env));
+    // Yalnız ölçüm modu: D1 satır sayaçları + isteğe bağlı sahte saat başlığı (bkz. measure.mjs).
+    const acc = { read: 0, written: 0, stmts: 0 };
+    return withRowsHeader(await handle(req, instrumentEnv(env, acc), measureNow(req) ?? clock(env)), acc);
   },
   async scheduled(_controller, env, ctx) {
     const job = runScheduled(env);

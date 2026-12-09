@@ -16,7 +16,8 @@ API sözleşmesi: `docs/liveops/API.md`. Yapılandırma şeması ve güvenli sı
 | `src/liveops.mjs`, `src/sim.mjs`, `src/time.mjs` | taslak/onay/yayın/geri alma, simülasyon, Europe/Istanbul slotları |
 | `src/scheduler.mjs`, `src/admob.mjs`, `src/ota.mjs` | cron akışı, AdMob özeti, OTA kayıtları |
 | `src/econ-ref.json` / `.mjs` | oyun kataloğu referansı (`node ../../scripts/export-econ-ref.mjs` ile üretilir; katalog değişince yenileyin, test uyarır) |
-| `migrations/` | D1 göçleri (0001 analitik v2, 0002 LiveOps) |
+| `migrations/` | D1 göçleri (0001 analitik v2, 0002 LiveOps, 0003 özetler, 0004 indeks düzeni) |
+| `src/measure.mjs`, `dev/measure.mjs` | yalnız ölçüm modu (`MEASURE=1`) ve maliyet ölçüm betiği; üretimde çalışmaz (aşağıdaki "Ölçüm" bölümü) |
 | `public/` | panel (statik varlıklar, ayrı sahip) |
 | `legacy-schema.sql` | eski (PR #57) tek tablo; canlı veritabanında zaten vardır, 0001 onu bozmadan genişletir |
 
@@ -83,17 +84,55 @@ Not: AdMob akışı yalnız sahte `fetch` ile test edildi; gerçek hesapla ilk �
 
 Panel yalnız gerçek ölçülen alanları gösterir. "Şu an aktif" = son 5 dakikada ön planda sinyal gönderen, onay vermiş kurulum. Haftalık/aylık değerler "günlük aktif kurulumların toplamı (kişi-gün) ve günlük ortalama"dır; günler arası kimlik eşleştirmesi olmadığından benzersiz haftalık/aylık oyuncu ve **retention ölçülmez**. Reklam ödülü oyunun sanal parasıdır; gerçek gelir yalnız AdMob bağlıysa görünür.
 
-## Ücretsiz plan maliyet tahmini
+## Ücretsiz plan maliyeti (ÖLÇÜLDÜ: yerel workerd + yerel D1, gerçek Cloudflare DEĞİL)
 
-Cloudflare ücretsiz plan sınırları (günlük): Worker 100.000 istek, D1 100.000 satır yazma, 5.000.000 satır okuma; istek başına ≤ 10 ms CPU. Varsayım: oyuncu günde ~30 dk ön planda, 120 sn'de bir heartbeat → ~15 heartbeat + 1 register + 1 config = **~17 istek/oyuncu/gün**.
+Sınırlar (günlük): Worker 100.000 istek, D1 5.000.000 satır okuma, 100.000 satır yazma; istek başına 10 ms CPU. Rakamlar `dev/measure.mjs` ile `wrangler dev --local` üzerinde, D1'in `meta.rows_read/rows_written` değerlerinden toplandı (`MEASURE=1` iken Worker `X-D1-Rows: read=…;written=…;stmts=…` ve ifade dökümü başlığı ekler; üretimde `env.MEASURE` yoktur, ek maliyet sıfırdır). Satır sayacı yerel D1'inkidir: `GROUP BY` sıralaması ve dizin+tablo okumalarını Cloudflare faturası ile birebir aynı saymayabilir, bu yüzden sonuçlar **göreli karşılaştırma ve büyüklük mertebesi** içindir. CPU/süre yerel makine ölçümüdür (kesin değil; workerd işleminin /proc CPU süresi ÷ istek ≈ 4,5–5,5 ms/istek, limit 10 ms). Hesaba hiçbir şey yazılmaz.
 
-| Kalem | Oyuncu başına/gün | Not |
+```bash
+cd server/live && npm install
+node dev/measure.mjs --label after --sizes 50,300,1000      # ~8 dk; dev/measure-report.json'a yazar (runs[label])
+node dev/measure.mjs --label after@hb300 --hb 300 --sizes 300   # duyarlılık: heartbeat aralığı (sn), --churn 0.3: dims değişim oranı
+```
+
+Model: N sanal oyuncu, günde ~30 dk ön plan (1–2 oturum, 120 sn heartbeat v2 → 15 heartbeat), yalnız değişen dims (anahtarlar zamanla büyür, ~22 dims satırı/oyuncu), ~5 olay/oyuncu, oturum başı `/v1/config` (ETag 304), %4 forget; gün sahte saat başlığıyla (`x-measure-now`, yalnız ölçüm modunda) sıkıştırılır. 29 kapanmış gün önceden üretilmiş `rollup_*` satırlarıyla simüle edilir (oyuncu sayısından bağımsız şekil). Panel: her sekme bir kez + 30 sn otomatik yenileme × 1 saat (aralık 1/7/30); saatlik senaryo gerçek zamanda koşturulmaz, ölçülen birim maliyetlerden hesaplanır.
+
+### İstek başına ve oyuncu/gün başına (ingest; N'den bağımsız)
+
+| Kalem | Önce | Sonra |
 |---|---|---|
-| İstek | ~17 | 100.000 / 17 ≈ **5.800 günlük aktif oyuncu** |
-| D1 yazma | ~30–45 satır | 1 etkinlik satırı (+1 saatlik) × 15, dims yalnız değişince (`MAX`, değişmezse yazılmaz), olaylar tekrar yok sayılır; **sınırlayıcı kalem** |
-| D1 okuma | ~0 | ingest okumaz (koşullu yazım tek ifadede); `/v1/config` 60 sn Cache API; panel kapanmış günleri `rollup_*` özet tablolarından okur (oyuncu sayısından bağımsız); yalnız bugün canlı tablolardan hesaplanır; yanıt 15–120 sn önbelleğe alınır |
+| İstek / oyuncu / gün | 16,9 | 16,9 |
+| Yazma / oyuncu / gün (satır) | **141,5** | **119,5** (N=300; N=50/1000: 118,1 / 118,2) |
+| Okuma / oyuncu / gün | 168 (157–199) | 155 (154 / 155 / 153) |
+| `/api/heartbeat` (ort.) | 10,7 okuma, 9,8 yazma | 10,7 okuma, 8,2 yazma |
+| `/api/register`, `/v1/config` | 0 / ~0 okuma | 0 / 0 |
+| `/api/forget` (ort., N=50 / 300 / 1000) | 103 / 489 / 1.523 okuma (tüm günün `hourly_presence`'ı taranıyordu) | 53 / 56 / 58 (24 anahtar araması, N'den bağımsız) |
 
-Sonuç: ücretsiz planda **~2.000–3.000 günlük aktif oyuncuya** kadar rahat (yazma kalemi bağlar); panel okuması artık oyuncu sayısıyla büyümez. Kapanmış günler (UTC `day < bugün`) cron'da (`*/15`, her çalışmada en fazla 3 gün, en yeni önce; gün kapandıktan 10 dk sonra, idempotent `INSERT OR REPLACE`) bir kez `rollup_day` / `rollup_dim` / `rollup_hour` tablolarına özetlenir; 30 gün temizliği özetleri de siler. `/api/stats` kapanmış günleri özetten, bugünü (ve henüz özetlenmemiş günleri) canlı tablolardan okur; yanıt iki yolda birebir aynıdır. Maliyet: 30 günlük yükleme ≈ özet satırları (≈ 1–3 bin, oyuncu sayısından bağımsız; testle doğrulanır) + **yalnız bugünün** `daily_activity`/`daily_dims`/`hourly_presence` taraması (≈ bugünkü aktif × ~10–15 satır; gün sonunda 1.000 DAU'da ≈ 10–15 bin, gün ortalaması ≈ 7 bin satır). Özet öncesi aynı yükleme 30 gün için ≈ 100–200 bin satırdı (≈ 15–30 kat fazla). Önbellekli (120 sn) 30 günlük panel gün boyu sürekli yenilense ≈ 720 yükleme × ≈ 7 bin ≈ **5 milyon** satır: 1.000 DAU'da sınıra yakın, ~500 DAU'ya kadar rahat; panel yalnız gerektiğinde açılırsa çok altındadır. Özet yazma maliyeti: gün başına 1 `rollup_day` + birkaç yüz `rollup_dim`/`rollup_hour` satırı (yazma kalemine ihmal edilebilir). Aşılırsa: istemci heartbeat aralığını 300 sn'ye çıkarın (yazma ~%60 düşer) veya Workers Paid ($5/ay) planına geçin. Depolama: ~30 gün × oyuncu başına birkaç KB; ücretsiz 5 GB'ın çok altında.
+Yazma kalemi `daily_dims` baskındır (değişen her anahtar değeri 1 satır): model ≈ 14 (`daily_activity`) + ~100 (dims: ~22 yeni satır + güncellemeler) + ~5 (olay; olay indeksi dahil ~2 satır/olay). `idx_daily_dims_kind` kaldırıldı (0004): her yeni dims satırında fazladan yazıyordu (−22/oyuncu/gün). Cron temizliği (30 gün öncesi) silinen satırları da yazma sayar: bugünkü tablo satırlarından türetilen tahmin **+~35 satır/oyuncu/gün** (ölçülmedi). Duyarlılık (N=300): dims değişim oranı ×0,3 → 73 yazma/oyuncu/gün; **heartbeat 300 sn → 39 yazma, 8,2 istek/oyuncu/gün** (hedef ≤ 40 yalnız bu durumda tutuyor, temizlik hariç).
+
+### Panel (okuma; N=50 / 300 / 1000, gün sonu = en kötü durum)
+
+| Kalem | Önce | Sonra |
+|---|---|---|
+| `/api/health` (her yenilemede) | 301 satır (publish_runs taraması) | 2 satır; istemci 4 yenilemede bir sorar |
+| Bugünkü `range=1` soğuk yükleme | 2.414 / 14.554 / 47.934 (≈ 48 × günlük aktif) | aynı (soğuk hesap), ama nadiren yapılır |
+| Bugünkü sekme yenilemesi, 30 sn aralık, ort./yenileme | 45,5 / 47,0 / 46,3 × günlük aktif | **8,9 / 8,8 / 8,6 × günlük aktif** (hedef ≤ 10) |
+| 30 günlük yükleme (`range=30`) | 11.403 / 23.543 / 56.923 | aynı; **özet kısmı 8.989 satır, N=50/300/1000'de aynı** (+ bugün) |
+| Her sekme bir kez (11 sekme, aralık 7), gün sonu | 35.097 / 120.582 / 355.642 | 5.137 / 17.782 / 52.562 |
+| 1 saat otomatik yenileme `range=1`, N=1000 (workers.dev: Cache API yok) | 5,79 M okuma | 1,03 M |
+| aynı, `range=7` / `range=30`, N=1000 | 6,03 M / 6,87 M | 0,29 M / 0,24 M |
+| `/api/audit`, `/api/publish-runs` (limit 100) | 201 satır | 100 satır |
+
+Önbellek notu: Cache API Cloudflare belgelerine göre `workers.dev` alan adında çalışmaz (işlem yapmaz; bu ortamda doğrulanmadı), bu yüzden eski "yanıt 15–120 sn önbellekte" varsayımı bu dağıtımda geçerli olmayabilir. Artık iki bellek içi (isolate) katman vardır: yanıt (15/60/120 sn) ve yavaş değişen pahalı okumalar (bugünün dims taraması ve kapanmış gün özetleri, 300 sn; `STATS_SLOW_TTL_S`). Sayaçlar (aktif/bugün/online) her hesapta canlıdır, üst/ekonomi listeleri ≤ 5 dk eski olabilir. `STATS_TTL_S=0` hepsini kapatır. Isolate yeniden başlarsa/başka isolate'a düşerse önbellek boştur (en iyi çaba). Panelde sunucu `ETag`/`If-None-Match` (304) ile değişmeyen yanıtlar yeniden indirilmez; 304 D1 okumasını azaltmaz (onu önbellek azaltır).
+
+### Ücretsiz plan kapasitesi (ölçüme dayalı tahmin)
+
+- **İstek:** 16,9/oyuncu/gün → 100.000 / 16,9 ≈ **5.900 günlük aktif oyuncu** (panel yüzlerce istek).
+- **Yazma (sınırlayıcı):** 119,5 (ingest) + ~35 (temizlik, tahmin) ≈ 155 satır/oyuncu/gün → **≈ 650 günlük aktif oyuncu** (yalnız ingest sayılırsa ≈ 840). Hedef ≤ 40 **tutmuyor**. Kaldıraçlar: heartbeat 300 sn (ölçülen 39 + ~25–35 temizlik ≈ 1.500 DAU) veya dims'i ayrı/seyrek göndermek (istemci tarafı, bu görevin kapsamı dışı). Aşılırsa Workers Paid.
+- **Okuma:** ingest ≈ 155 satır/oyuncu/gün (1.000 DAU'da ≈ 0,16 M). Panel `range=1` otomatik yenileme açıkken 1.000 DAU'da ≈ 1,0 M/saat → günde ≈ 4 saat; `range=7` ≈ 0,29 M/saat (≈ 15 saat); 300 DAU'da `range=1` ≈ 0,32 M/saat. Önceki kodda 1.000 DAU'da tek saatlik `range=1` yenileme (5,6–5,8 M) günlük 5 M sınırını aşıyordu.
+- **CPU:** ortalama ≈ 4,5–5,5 ms/istek (yerel, kesin değil); stats hesabı yerelde 17–44 ms duvar saati (D1 gecikmesi dahil; CPU değil).
+- Panel kapalıyken maliyet yalnız ingest + cron (cron `*/15`: günde 96 çalışma, kapanmış günün özeti ≈ 48 × aktif okuma, günde bir kez; ölçülmedi).
+
+Ulaşılamayan / açık: oyuncu/gün yazma ≤ 40 (yukarıda); bugünkü soğuk hesap hâlâ ≈ 48 × aktif okuma (canlı kesinlik için günün dims satırları taranmalı; önbellek sıklığı düşürür, maliyeti değil).
 
 ## Bilinen sınırlar
 

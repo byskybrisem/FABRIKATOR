@@ -30,6 +30,24 @@ export function json(data, status = 200, headers = {}) {
   });
 }
 
+/**
+ * Panel okumaları için ETag/If-None-Match: gövdenin SHA-256 özeti; eşleşirse 304 (gövde yok). D1 okumasını azaltmaz
+ * (onu önbellekler azaltır), yalnız değişmeyen yanıtın indirme/ayrıştırma maliyetini düşürür. Yanıt gövdesi/biçimi değişmez.
+ */
+export async function conditional(req, res) {
+  if (res.status !== 200) return res;
+  const body = await res.text();
+  const etag = '"' + (await sha256Hex(body)).slice(0, 32) + '"';
+  const headers = new Headers(res.headers);
+  headers.set("etag", etag);
+  const inm = req.headers.get("if-none-match");
+  if (inm && inm.split(",").some((t) => t.trim().replace(/^W\//, "") === etag)) {
+    headers.delete("content-type");
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(body, { status: 200, headers });
+}
+
 export const noContent = (status = 204, headers = {}) => new Response(null, { status, headers: { "cache-control": "no-store", ...SECURITY_HEADERS, ...headers } });
 
 /** Gövdeyi en fazla `max` bayt okur; aşarsa 413, ayrıştırılamazsa 400. */

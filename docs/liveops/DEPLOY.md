@@ -40,7 +40,7 @@ etkisi yalnız panele ve TestFlight denemelerine sınırlıdır.
 
 1. [ ] D1 geri dönüş noktası: `npx wrangler d1 time-travel info fabrikator-live-analytics` (zaman damgasını not et).
 2. [ ] Migrations: `npx wrangler d1 migrations apply fabrikator-live-analytics --remote`
-       (0001 mevcut `daily_activity`'yi korur, yalnız `ALTER`/yeni tablo; 0002–0003+ yeni tablolar).
+       (0001 mevcut `daily_activity`'yi korur, yalnız `ALTER`/yeni tablo; 0002–0003 yeni tablolar, 0004 yalnız indeks değişikliği).
 3. [ ] Secrets: mevcut `TOKEN_KEY` ve `ADMIN_KEY` korunur (dönmek gerekirse aynı); yeni `VIEWER_KEY` eklenir.
        Önerilen: dağıtımdan sonra `ADMIN_KEY` yenilenir (eski anahtar sohbet/not geçmişinde paylaşılmış olabilir).
 4. [ ] `npx wrangler deploy` (production). Hemen: `/api/health` 200, panel girişi, `/v1/config` 204 (henüz yayın yok).

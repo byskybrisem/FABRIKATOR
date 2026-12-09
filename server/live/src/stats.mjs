@@ -88,7 +88,31 @@ export async function rollupClosedDays(env, now, minDay, limit = ROLLUP_PER_RUN)
   return done;
 }
 
-export async function computeStats(env, now, range) {
+// Isolate içi (bellek) önbellek. Cache API workers.dev alan adında çalışmaz (işlem yapmaz) ve veri merkezi başınadır; D1 okumasını
+// asıl koruyan katman budur. Anahtar D1 bağlaması (testlerde her `makeLive` ayrı), süre `now` ile (testte sahte saat) ölçülür.
+const memory = new WeakMap();
+const slowMem = new WeakMap();
+const rawDb = (env) => env.DB?.[Symbol.for("live.rawDb")] ?? env.DB;
+const bucket = (store, env) => {
+  const owner = rawDb(env);
+  return owner && typeof owner === "object" ? (store.get(owner) ?? store.set(owner, new Map()).get(owner)) : null;
+};
+export const SLOW_TTL_S = 300;
+/** Yavaş değişen ama pahalı okumalar (bugünün dims taraması ≈ oyuncu başına ~40 satır; kapanmış gün özetleri): payload önbelleğinden daha uzun tutulur. */
+async function slow(env, now, slowMs, key, fn) {
+  const m = slowMs > 0 ? bucket(slowMem, env) : null;
+  const hit = m?.get(key);
+  if (hit && hit.exp > now && hit.at <= now) return hit.value;
+  const value = await fn();
+  if (m) {
+    m.set(key, { value, at: now, exp: now + slowMs });
+    if (m.size > 8) m.delete(m.keys().next().value);
+  }
+  return value;
+}
+
+/** `slowMs` > 0 yalnız önbellek açıkken (STATS_TTL_S ≠ 0) verilir: üst/ekonomi listeleri (dims) en çok o kadar eski olabilir; sayaçlar her hesapta canlıdır. */
+export async function computeStats(env, now, range, slowMs = 0) {
   const db = env.DB;
   const day = Math.floor(now / DAY);
   const from = day - (range - 1);
@@ -99,16 +123,18 @@ export async function computeStats(env, now, range) {
   const rolled = new Map();
   let rDims = [], rHours = [];
   if (from <= hi) {
-    const rd = await db.prepare("SELECT * FROM rollup_day WHERE day BETWEEN ? AND ?").bind(from, hi).all();
-    for (const r of rd.results) rolled.set(r.day, r);
-    if (rolled.size) {
+    const r = await slow(env, now, slowMs, "roll:" + from + ":" + hi + ":" + hfrom, async () => {
+      const rd = await db.prepare("SELECT * FROM rollup_day WHERE day BETWEEN ? AND ?").bind(from, hi).all();
+      if (!rd.results.length) return { days: rd.results, dm: [], hr: [] };
       const [dm, hr] = await Promise.all([
         db.prepare("SELECT kind,key,SUM(value) AS value FROM rollup_dim WHERE day BETWEEN ? AND ? GROUP BY kind,key").bind(from, hi).all(),
         hfrom <= hi ? db.prepare("SELECT day,hour,players FROM rollup_hour WHERE day BETWEEN ? AND ?").bind(hfrom, hi).all() : { results: [] },
       ]);
-      rDims = dm.results;
-      rHours = hr.results;
-    }
+      return { days: rd.results, dm: dm.results, hr: hr.results };
+    });
+    for (const x of r.days) rolled.set(x.day, x);
+    rDims = r.dm;
+    rHours = r.hr;
   }
   // Canlı günler: bugün + özeti olmayan geçmiş günler.
   const liveDays = [day];
@@ -118,7 +144,7 @@ export async function computeStats(env, now, range) {
   const [act, ctxRows, dimRows, hourRows, admobRows] = await Promise.all([
     db.prepare("SELECT day,COUNT(*) AS installations," + sums + ",SUM(CASE WHEN last_seen>=? THEN 1 ELSE 0 END) AS recent FROM daily_activity WHERE day IN (" + L + ") GROUP BY day").bind(now - ONLINE_WINDOW, ...liveDays).all(),
     db.prepare(CTX_SQL.replace("%", L)).bind(...liveDays).all(),
-    db.prepare("SELECT kind,key,SUM(value) AS value FROM daily_dims WHERE day IN (" + L + ") GROUP BY kind,key").bind(...liveDays).all(),
+    slow(env, now, slowMs, "dims:" + liveDays.join(","), () => db.prepare("SELECT kind,key,SUM(value) AS value FROM daily_dims WHERE day IN (" + L + ") GROUP BY kind,key").bind(...liveDays).all()),
     db.prepare("SELECT day,hour,COUNT(*) AS players FROM hourly_presence WHERE day IN (" + qs(liveHours.length) + ") GROUP BY day,hour").bind(...liveHours).all(),
     db.prepare("SELECT day,earnings_micros,impressions,requests,matched FROM admob_daily ORDER BY day DESC LIMIT 30").all(),
   ]);
@@ -174,12 +200,21 @@ export async function statsEndpoint(req, env, now) {
   const range = RANGES.includes(r) ? r : 7;
   const ttl = env.STATS_TTL_S !== undefined ? Number(env.STATS_TTL_S) : DEFAULT_TTL[range];
   const cache = ttl > 0 ? getCache(env) : null;
+  const mem = ttl > 0 ? bucket(memory, env) : null;
+  const slowMs = ttl > 0 ? (env.STATS_SLOW_TTL_S !== undefined ? Number(env.STATS_SLOW_TTL_S) : env.STATS_TTL_S !== undefined ? ttl : SLOW_TTL_S) * 1000 : 0;
+  const m = mem?.get(range);
+  if (m && m.exp > now && m.at <= now) return json(m.payload);
   const key = "https://liveops.cache.internal/stats?range=" + range;
   if (cache) {
     const hit = await cache.match(key);
-    if (hit) return json(await hit.json());
+    if (hit) {
+      const payload = await hit.json();
+      mem?.set(range, { payload, at: now, exp: now + ttl * 1000 });
+      return json(payload);
+    }
   }
-  const payload = await computeStats(env, now, range);
+  const payload = await computeStats(env, now, range, slowMs);
+  mem?.set(range, { payload, at: now, exp: now + ttl * 1000 });
   if (cache) await cache.put(key, new Response(JSON.stringify(payload), { headers: { "cache-control": "max-age=" + ttl } }));
   return json(payload);
 }

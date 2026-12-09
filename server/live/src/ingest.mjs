@@ -126,6 +126,7 @@ export async function heartbeat(req, env, now) {
   return json({ ok: true, day });
 }
 
+const HOURS_SQL = Array.from({ length: 24 }, (_, h) => h).join(",");
 const FORGET_TABLES = ["daily_activity", "daily_dims", "hourly_presence", "events"];
 export async function forget(req, env, now) {
   await guardClient(req, env);
@@ -133,6 +134,8 @@ export async function forget(req, env, now) {
   const body = await readJSON(req, 1024);
   const id = await tokenId(env.TOKEN_KEY, body?.token, day);
   if (!id) throw new HttpError(409, "invalid_or_expired_token");
-  await env.DB.batch(FORGET_TABLES.map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE day=? AND id=?").bind(day, id)));
+  // hourly_presence anahtarı (day,hour,id): id önek değildir; saatleri açıkça vermek tüm günü taramak yerine 24 nokta araması yapar.
+  const where = (t) => (t === "hourly_presence" ? " WHERE day=? AND hour IN (" + HOURS_SQL + ") AND id=?" : " WHERE day=? AND id=?");
+  await env.DB.batch(FORGET_TABLES.map((t) => env.DB.prepare("DELETE FROM " + t + where(t)).bind(day, id)));
   return json({ ok: true });
 }

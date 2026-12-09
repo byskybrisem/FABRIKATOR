@@ -21,7 +21,8 @@ const URLS = (range) => ({
   runs: "/api/admin/publish-runs", ota: "/api/admin/ota",
 });
 
-const S = { key: "", role: null, tab: "overview", range: 7, D: {}, errs: {}, lastOk: 0, busy: false, health: null, timer: null, gen: 0 };
+const FRESH_MS = 15000, HEALTH_MS = 120000;
+const S = { key: "", role: null, tab: "overview", range: 7, D: {}, errs: {}, lastOk: 0, busy: false, health: null, timer: null, gen: 0, tags: {}, hAt: 0 };
 const compact = new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 });
 const compactTl = (kurus) => compact.format(Number(kurus) / 100) + " TL";
 const isAdmin = () => S.role === "admin";
@@ -32,9 +33,14 @@ async function api(method, path, body) {
   const init = { method, cache: "no-store", headers: { Accept: "application/json" } };
   if (S.key) init.headers.Authorization = "Bearer " + S.key;
   if (body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(body); }
+  // GET'lerde ETag/If-None-Match: değişmeyen yanıt 304 döner ve bellekteki gövde kullanılır (indirme + ayrıştırma yok).
+  const tag = method === "GET" ? S.tags[path] : null;
+  if (tag) init.headers["If-None-Match"] = tag.etag;
   const r = await fetch(path, init);
+  if (r.status === 304 && tag) { tag.at = Date.now(); return tag.data; }
   let j = null;
   try { j = await r.json(); } catch { /* gövde yok */ }
+  if (method === "GET" && r.ok && j !== null) { const et = r.headers.get("etag"); if (et) S.tags[path] = { etag: et, data: j, at: Date.now() }; else delete S.tags[path]; }
   if (r.status === 401 || (r.status === 403 && method === "GET")) { lock("Oturum geçersiz veya yetkisiz. Anahtarı yeniden girin."); throw new HttpError(r.status, "yetkisiz"); }
   if (!r.ok) throw new HttpError(r.status, (j && (j.error || j.message)) || "HTTP " + r.status);
   return j;
@@ -284,16 +290,26 @@ function render() {
 }
 
 // ---- yenileme ----------------------------------------------------------------------------------
-async function refresh(force) {
+// `soft` (sekme/aralık değişimi): son FRESH_MS içinde alınmış /api/stats (en pahalı uç nokta) yeniden istenmez (Genel Bakış → Oyuncular → … hep aynı yanıt); diğerleri ucuzdur, hep istenir.
+// Elle yenile düğmesi ve otomatik yenileme `soft` değildir. Sağlık nokta isteği yalnız elle yenilemede, Sistem Sağlığı sekmesinde veya HEALTH_MS'de bir.
+async function refresh(force, soft) {
   if (!S.key || (S.busy && !force)) return;
   S.busy = true;
-  const gen = S.gen, urls = URLS(S.range);
-  const keys = [...new Set(NEEDS[S.tab])];
+  const gen = S.gen, urls = URLS(S.range), now = Date.now();
+  const all = [...new Set(NEEDS[S.tab])];
+  const keys = soft ? all.filter((k) => k !== "stats" || !(S.tags[urls[k]] && now - S.tags[urls[k]].at < FRESH_MS)) : all;
+  const wantHealth = (force && !soft) || S.tab === "health" || now - S.hAt >= HEALTH_MS || (soft && !S.health);
   try {
-    const [health, ...res] = await Promise.allSettled([fetch("/api/health", { cache: "no-store" }).then((r) => r.json()), ...keys.map((k) => get(urls[k]))]);
+    if (soft && !keys.length && !wantHealth) {
+      all.forEach((k) => { if (S.tags[urls[k]]) { S.D[k] = S.tags[urls[k]].data; delete S.errs[k]; } });
+      S.lastOk = now; $("refresh").dataset.state = "ok"; render();
+      return;
+    }
+    const [health, ...res] = await Promise.allSettled([wantHealth ? fetch("/api/health", { cache: "no-store" }).then((r) => r.json()) : Promise.resolve(S.health), ...keys.map((k) => get(urls[k]))]);
     if (gen !== S.gen) return;
-    S.health = health.status === "fulfilled" ? health.value : null;
+    if (wantHealth) { S.hAt = Date.now(); S.health = health.status === "fulfilled" ? health.value : null; }
     let okAll = true;
+    all.forEach((k) => { if (!keys.includes(k) && S.tags[urls[k]]) { S.D[k] = S.tags[urls[k]].data; delete S.errs[k]; } });
     keys.forEach((k, i) => { if (res[i].status === "fulfilled") { S.D[k] = res[i].value; delete S.errs[k]; } else { okAll = false; S.errs[k] = res[i].reason && res[i].reason.message; } });
     if (res.some((r) => r.status === "fulfilled") || !keys.length) { S.lastOk = Date.now(); }
     $("refresh").dataset.state = okAll ? "ok" : "err";
@@ -323,13 +339,13 @@ function go(id, silent) {
   if (!silent) history.replaceState(null, "", "#" + id);
   for (const b of $("tabs").children) { const on = b.id === "tab-" + id; b.setAttribute("aria-selected", String(on)); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); }
   render();
-  refresh(true);
+  refresh(true, true);
   if (!silent) window.scrollTo(0, 0);
 }
 
 // ---- giriş ------------------------------------------------------------------------------------------------
 function lock(msg) {
-  S.gen++; S.key = ""; S.role = null; S.D = {}; S.lastOk = 0;
+  S.gen++; S.key = ""; S.role = null; S.D = {}; S.tags = {}; S.hAt = 0; S.lastOk = 0;
   sessionStorage.removeItem(SKEY);
   $("login").hidden = false; $("app").hidden = true; $("login-status").textContent = msg || "";
   clearInterval(S.timer); clearInterval(S.poll); S.timer = null; indicator();
@@ -366,7 +382,7 @@ function init() {
   });
   $("refresh").addEventListener("click", () => refresh(true));
   $("logout").addEventListener("click", () => lock(""));
-  for (const b of $("range").children) b.addEventListener("click", () => { S.range = Number(b.dataset.r); for (const x of $("range").children) x.setAttribute("aria-pressed", String(x === b)); refresh(true); });
+  for (const b of $("range").children) b.addEventListener("click", () => { S.range = Number(b.dataset.r); for (const x of $("range").children) x.setAttribute("aria-pressed", String(x === b)); refresh(true, true); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.key && Date.now() - S.lastOk > REFRESH_MS) refresh(); });
   addEventListener("hashchange", () => { const id = location.hash.slice(1); if (S.key && TABS.some((t) => t[0] === id) && id !== S.tab) go(id, true); });
   fetch("/api/health", { cache: "no-store" }).then((r) => r.json()).then((j) => { S.health = j; renderHealthDot(); }).catch(() => renderHealthDot());
