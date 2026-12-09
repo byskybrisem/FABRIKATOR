@@ -13,6 +13,7 @@ import { progress, snapshot } from "../src/game/factoryState";
 import { catalog, lotsOf, materials, products, type ProductId } from "../src/workshop";
 import { LockSheet, STATUS_TONE } from "../src/screens/production";
 import { t } from "../src/i18n";
+import { intlLocale } from "../src/i18n/core.ts";
 
 /** ok: sağlandı · wait: süren iş bitince (sonraki parti) · fail: eksik. */
 type Check = { ok: boolean; wait?: boolean; label: string; detail: string; fix?: { label: string; route: string } };
@@ -90,7 +91,7 @@ export default function ProductDetail() {
           </Panel>
 
           <Panel overline="Tahmini sonuç" title={moneyShort(q.profit, { sign: true }) + " kâr"} icon="finance" kind={q.profit >= 0 ? "plate" : "danger"}>
-            <Row icon="raw" label={"Ham madde (" + r.boards * lots + " " + materials.board.name.toLocaleLowerCase("tr-TR") + ", " + r.kits * lots + " set)"} value={money(q.material)} />
+            <Row icon="raw" label={"Ham madde (" + r.boards * lots + " " + materials.board.name.toLocaleLowerCase(intlLocale()) + ", " + r.kits * lots + " set)"} value={money(q.material)} />
             <Row icon="energy" label="Enerji ve paketleme" value={money(q.running)} />
             <Row icon="truck" label="Nakliye ve %5 vergi" value={money(q.freight + q.tax)} />
             <Row icon="money" label={"Satış geliri (" + q.units + " × " + money(q.price) + ")"} value={money(q.gross)} />

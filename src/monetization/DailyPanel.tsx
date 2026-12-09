@@ -13,6 +13,7 @@ import { RewardAdRow } from "./RewardAdRow";
 import { adKinds, LOGIN_REWARDS, localDay } from "./rewards";
 import { adTotalLeft, claimTxId, dailyView, deviceTz, type LoginCell } from "./retention/model";
 import { R } from "./retention/strings";
+import { intlLocale } from "../i18n/core.ts";
 
 /** Günlük ödül talebi: her dokunuşta benzersiz işlem kimliği; asıl tekrar koruması motorun gün kuralıdır. */
 function useClaim() {
@@ -108,7 +109,7 @@ export function DailyPanel() {
         </View>
 
         <View style={styles.block}>
-          <Txt variant="overline" color={color.gold}>{R.daily.tasks.toLocaleUpperCase("tr-TR")}</Txt>
+          <Txt variant="overline" color={color.gold}>{R.daily.tasks.toLocaleUpperCase(intlLocale())}</Txt>
           {v.tasks.map((x) => (
             <View key={x.id} style={styles.task} testID={"daily-task-" + x.id}>
               <View style={styles.rowBetween}>

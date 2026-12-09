@@ -14,6 +14,7 @@ import { ROUTES } from "../src/game/advisor";
 import { foundState, tierLadder, valueItems, type ReqRow, type TierRow, type TierState } from "../src/screens/empireOps";
 import { corpOps as o } from "../src/i18n/corpOps";
 import { corpGroup as cgp } from "../src/i18n/corpGroup";
+import { intlLocale } from "../src/i18n/core.ts";
 
 const STATE_TEXT: Record<TierState, string> = { done: o.corp.stateDone, current: o.corp.stateCurrent, next: o.corp.stateNext, future: o.corp.stateFuture };
 const STATE_TONE: Record<TierState, Tone> = { done: "good", current: "accent", next: "tech", future: "neutral" };
@@ -64,7 +65,7 @@ export default function Corporate() {
           ) : null}
           <View style={{ flex: 1, gap: space.xs }}>
             <Row label={o.corp.repLabel} value={String(Math.round(ladder.metrics.rep))} />
-            <Row label={o.req.employees} value={ladder.metrics.employees.toLocaleString("tr-TR")} />
+            <Row label={o.req.employees} value={ladder.metrics.employees.toLocaleString(intlLocale())} />
             <Row label={o.req.factories} value={String(ladder.metrics.factories)} last />
           </View>
         </View>
@@ -167,7 +168,7 @@ function TierCard({ row, open, onToggle }: { row: TierRow; open: boolean; onTogg
       {row.state !== "done" && row.state !== "current" ? <Meter value={row.ratio} tone={STATE_TONE[row.state]} ticks={0} height={6} label={row.name} /> : null}
       {open && row.reqs.length ? (
         <View style={{ gap: space.sm }}>
-          <Txt variant="overline" color={color.muted}>{o.corp.reqTitle.toLocaleUpperCase("tr-TR")}</Txt>
+          <Txt variant="overline" color={color.muted}>{o.corp.reqTitle.toLocaleUpperCase(intlLocale())}</Txt>
           {row.reqs.map((q) => <Req key={q.key} tier={row.id} q={q} />)}
           {row.perks.map((p) => <Note key={p} icon={row.state === "done" || row.state === "current" ? "check" : "lock"} tone={row.state === "done" || row.state === "current" ? "good" : "neutral"}>{p}</Note>)}
         </View>

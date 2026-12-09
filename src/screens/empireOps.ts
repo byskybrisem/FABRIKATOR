@@ -44,14 +44,15 @@ import type { Build, FacMode } from "../empire/types.ts";
 import { count, moneyShort } from "../design/format.ts";
 import type { Tone } from "../design/tokens.ts";
 import { corpOps as o } from "../i18n/corpOps.ts";
+import { intlLocale } from "../i18n/core.ts";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const tr = (v: number, d = 1) => v.toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: d });
+const tr = (v: number, d = 1) => v.toLocaleString(intlLocale(), { minimumFractionDigits: 0, maximumFractionDigits: d });
 
 /** Baz puan → "%12,5". */
 export const bpsPct = (bps: number, digits = 1) => "%" + tr(bps / 100, digits);
 /** Endeks (10000 = 1,0) → "1,05". */
-export const idx = (bps: number) => (bps / 10_000).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const idx = (bps: number) => (bps / 10_000).toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** Endeksin 1,0'dan farkı → "+%5,0" / "−%3,2". */
 export const idxDelta = (bps: number) => {
   const d = (bps - 10_000) / 100;
@@ -662,7 +663,7 @@ export function forecastChart(g: Game, now: number, metric: ForecastMetric, n = 
   }
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const f = (v: number) => (metric === "demand" ? "%" + Math.round(v * 100) : "×" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const f = (v: number) => (metric === "demand" ? "%" + Math.round(v * 100) : "×" + v.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   return {
     metric,
     values,
@@ -676,7 +677,7 @@ export function forecastChart(g: Game, now: number, metric: ForecastMetric, n = 
   };
 }
 export const forecastFormat = (metric: ForecastMetric) => (v: number) =>
-  metric === "demand" ? "%" + Math.round(v * 100) : "×" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  metric === "demand" ? "%" + Math.round(v * 100) : "×" + v.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export type EventRow = {
   key: string;

@@ -13,6 +13,7 @@ import { branchNames, type Branch } from "../src/production/data";
 import { megaBlockFor, megaBranches, megaRows, type MegaRow, type PhaseRow } from "../src/screens/empireGroup";
 import { Gate, HeaderPanel } from "../src/screens/groupParts";
 import { corpGroup as o } from "../src/i18n/corpGroup";
+import { intlLocale } from "../src/i18n/core.ts";
 
 export default function Megas() {
   const { g, now } = useAtolye();
@@ -57,7 +58,7 @@ function MegaCard({ r, owned, branch, onBranch, block }: { r: MegaRow; owned: Br
       ) : null}
       {pick ? (
         <View testID={"mega-branch-" + r.id}>
-          <Txt variant="overline" color={color.muted}>{o.megas.pickBranch.toLocaleUpperCase("tr-TR")}</Txt>
+          <Txt variant="overline" color={color.muted}>{o.megas.pickBranch.toLocaleUpperCase(intlLocale())}</Txt>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {owned.length ? owned.map((b) => <View key={b} testID={"mega-branch-" + r.id + "-" + b}><Chip label={branchNames[b]} active={branch === b} onPress={() => onBranch(b)} icon="factory" /></View>) : <Note icon="info">{o.megas.noFactory}</Note>}
           </ScrollView>

@@ -17,6 +17,7 @@ import { tierLadder } from "../src/screens/empireOps";
 import { sectorIds } from "../src/industry";
 import { hubRows } from "../src/screens/activities";
 import { activities as ac } from "../src/i18n/activities";
+import { intlLocale } from "../src/i18n/core.ts";
 
 type Hub = { key: string; icon: IconName; art?: ImageSourcePropType; title: string; hint: string; path: string; badge?: string; tone?: "bad" | "accent" };
 
@@ -144,7 +145,7 @@ export default function Company() {
 function Kpi({ label, value, tone = color.text }: { label: string; value: string; tone?: string }) {
   return (
     <View style={{ flex: 1, gap: 2 }} accessible accessibilityLabel={label + ": " + value}>
-      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase(intlLocale())}</Txt>
       <Txt variant="h3" color={tone} numberOfLines={1} adjustsFontSizeToFit style={{ fontVariant: ["tabular-nums"] }}>{value}</Txt>
     </View>
   );

@@ -1,3 +1,4 @@
+import { intlLocale } from "../i18n/core.ts";
 // Gerçek uygulama içi ürünlerin tek kaynağı. Tutarlar kuruştur (1 TL = 100).
 // Fiyat burada YOKTUR: gerçek yerelleştirilmiş fiyat her zaman App Store'dan (StoreKit) çekilir.
 // `targetTRY` yalnız App Store Connect'te girilecek başlangıç fiyat hedefidir (docs/monetization).
@@ -37,7 +38,7 @@ const cash = (id: IapId, tl: number, name: string, target: number): IapProduct =
   sku: SKU_PREFIX + id.replace("_", "."),
   kind: "consumable",
   name,
-  description: tl.toLocaleString("tr-TR") + " sanal TL kasaya eklenir. Süresi dolmaz.",
+  description: tl.toLocaleString(intlLocale()) + " sanal TL kasaya eklenir. Süresi dolmaz.",
   cash: tl * TL,
   entitlements: [],
   targetTRY: target,

@@ -13,6 +13,7 @@ import { depotCapacity, depotUsed, netOf } from "../src/production/engine";
 import { stockRows } from "../src/screens/network";
 import { t } from "../src/i18n";
 import { available, catalog, lotsOf, materials, products, unlocked, SALVAGE_PERCENT, type MaterialId, type ProductId } from "../src/workshop";
+import { intlLocale } from "../src/i18n/core.ts";
 
 const QTY = [1, 2, 5];
 
@@ -23,7 +24,7 @@ function MaterialTile({ id }: { id: MaterialId }) {
     <View style={styles.tile} accessible accessibilityLabel={materials[id].name + ": " + s.qty + " " + materials[id].unit}>
       <ProductArt id={id} size={64} />
       <View style={{ flex: 1 }}>
-        <Txt variant="micro" color={color.muted}>{materials[id].name.toLocaleUpperCase("tr-TR")}</Txt>
+        <Txt variant="micro" color={color.muted}>{materials[id].name.toLocaleUpperCase(intlLocale())}</Txt>
         <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{count(s.qty)}</Txt>
         <Txt variant="small" color={color.muted}>
           {s.qty ? "ort. " + money(Math.round(s.cost / s.qty)) + " / " + materials[id].unit : "liste " + money(materials[id].price)}

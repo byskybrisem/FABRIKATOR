@@ -12,6 +12,7 @@ import { assets, debt, operatingProfit, profit, salesProfit, stockValue } from "
 import { rewardTotal } from "../src/milestones";
 import { industrialValue } from "../src/industry";
 import { bookValue } from "../src/exchange";
+import { intlLocale } from "../src/i18n/core.ts";
 
 const KIND: Record<string, [string, IconName]> = {
   opening: ["Açılış sermayesi", "office"],
@@ -159,7 +160,7 @@ export default function Finance() {
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ gap: 2 }}>
-      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase(intlLocale())}</Txt>
       <Txt variant="bodyStrong" style={{ fontVariant: ["tabular-nums"] }}>{value}</Txt>
     </View>
   );

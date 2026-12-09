@@ -18,6 +18,7 @@ import {
   type SupplierId,
 } from "../production/engine.ts";
 import type { Tone } from "../design/tokens.ts";
+import { intlLocale } from "../i18n/core.ts";
 
 export const PAGE_SIZE = 25;
 export const CATEGORIES = ["all", "ready", "part", "product", "raw", "locked", "ordered", "materials"] as const;
@@ -122,7 +123,7 @@ const inCategory = (r: CatalogRow, c: Category) => {
   }
 };
 
-const byName = (a: CatalogRow, b: CatalogRow) => a.name.localeCompare(b.name, "tr-TR");
+const byName = (a: CatalogRow, b: CatalogRow) => a.name.localeCompare(b.name, intlLocale());
 /** Kâr sıralaması: önce erişilebilir ürünler, sonra kilitliler, en sonda ham maddeler (kâr yok). */
 const rateGroup = (r: CatalogRow) => (r.kind === "raw" ? 2 : r.status === "locked" ? 1 : 0);
 const byRate = (key: "perMinute" | "profit") => (a: CatalogRow, b: CatalogRow) => rateGroup(a) - rateGroup(b) || b[key] - a[key] || byName(a, b);
@@ -216,7 +217,7 @@ export function stockRows(g: Game): StockRow[] {
       quality: s.qty ? Math.round(s.qp / s.qty) : BASE_QUALITY,
       value: s.cost,
     }))
-    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "tr-TR"));
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, intlLocale()));
 }
 
 /** Ham madde listesi (tedarik ekranı), isteğe bağlı kolla süzülür. */

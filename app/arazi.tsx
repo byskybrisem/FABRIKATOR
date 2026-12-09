@@ -13,6 +13,7 @@ import { branchNames, type Branch } from "../src/production/data";
 import { MAX_PARCELS } from "../src/empire/data";
 import { bpsPct, buildRows, landTotals, ownedBranches, parcelRows, regionRows, usesOf, type ParcelRow, type RegionRow } from "../src/screens/empireOps";
 import { corpOps as o } from "../src/i18n/corpOps";
+import { intlLocale } from "../src/i18n/core.ts";
 
 type SheetState = { kind: "build" | "sell"; id: string } | null;
 
@@ -66,7 +67,7 @@ export default function Land() {
             <Txt variant="small" color={color.muted}>{sheetParcel.regionName} · {sheetParcel.own === "buy" ? o.land.owned : o.land.leased2}</Txt>
             {!sheetParcel.use ? (
               <>
-                <Txt variant="overline" color={color.muted}>{o.land.buildBranch.toLocaleUpperCase("tr-TR")}</Txt>
+                <Txt variant="overline" color={color.muted}>{o.land.buildBranch.toLocaleUpperCase(intlLocale())}</Txt>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                   {branches.map((b) => (
                     <View key={b} testID={"build-branch-" + b}>

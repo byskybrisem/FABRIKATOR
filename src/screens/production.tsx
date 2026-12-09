@@ -9,6 +9,7 @@ import type { ProductStatus } from "../game/advisor";
 import { unlockOf } from "../game/progression";
 import { materials, type ProductId } from "../workshop";
 import { t } from "../i18n";
+import { intlLocale } from "../i18n/core.ts";
 
 export const STATUS_TONE: Record<ProductStatus, Tone> = {
   ready: "good",
@@ -28,7 +29,7 @@ export function Need({ id, have, need }: { id: "board" | "kit"; have: number; ne
         {have}/{need}
       </Txt>
       <Txt variant="small" color={color.textDim} numberOfLines={1} style={{ flexShrink: 1 }}>
-        {materials[id].name.toLocaleLowerCase("tr-TR")}
+        {materials[id].name.toLocaleLowerCase(intlLocale())}
       </Txt>
     </View>
   );
@@ -44,7 +45,7 @@ export function LockSheet({ id, onClose }: { id: ProductId | null; onClose: () =
           <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
             <ProductArt id={u.id} size={88} locked />
             <View style={{ flex: 1, gap: 4 }}>
-              <Txt variant="overline" color={color.accent}>{t.progression.lockedWhy.toLocaleUpperCase("tr-TR")}</Txt>
+              <Txt variant="overline" color={color.accent}>{t.progression.lockedWhy.toLocaleUpperCase(intlLocale())}</Txt>
               <Txt variant="small" color={color.textDim}>Bu ürün hattı aşağıdaki koşullar sağlanınca kendiliğinden açılır.</Txt>
             </View>
           </View>

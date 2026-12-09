@@ -17,6 +17,7 @@ import { DailyPanel } from "../src/monetization/DailyPanel";
 import { PremiumOffer } from "../src/monetization/PremiumOffer";
 import { FirstSteps } from "../src/monetization/retention/FirstSteps";
 import { t } from "../src/i18n";
+import { intlLocale } from "../src/i18n/core.ts";
 
 export default function Tasks() {
   const { g } = useAtolye();
@@ -34,7 +35,7 @@ export default function Tasks() {
             <Txt variant="h1" color={color.gold}>{lv.level}</Txt>
           </View>
           <View style={{ flex: 1, gap: 6 }}>
-            <Txt variant="overline" color={color.gold}>{t.progression.companyLevel.toLocaleUpperCase("tr-TR")}</Txt>
+            <Txt variant="overline" color={color.gold}>{t.progression.companyLevel.toLocaleUpperCase(intlLocale())}</Txt>
             <Meter value={lv.progress} tone="gold" ticks={10} label={t.progression.companyLevel} />
             <Txt variant="small" color={color.muted}>
               {lv.maxed ? t.progression.maxed : "İtibar " + g.rep + " / " + lv.nextAt + " · " + t.progression.repToNext(lv.toNext)}

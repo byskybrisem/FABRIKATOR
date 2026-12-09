@@ -14,6 +14,7 @@ import { Icon } from "./icons";
 import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
 import { t } from "../i18n";
+import { intlLocale } from "../i18n/core.ts";
 
 const BG = require("../../assets/brand/hero-factory.jpg");
 
@@ -31,7 +32,7 @@ export function Wordmark({ size = 52 }: { size?: number }) {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <View style={styles.rule} />
         <Txt variant="overline" color={color.accent} style={{ letterSpacing: 4 }}>
-          {t.tagline.toLocaleUpperCase("tr-TR")}
+          {t.tagline.toLocaleUpperCase(intlLocale())}
         </Txt>
         <View style={styles.rule} />
       </View>
@@ -122,7 +123,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
             <View style={styles.panel} testID="menu-form">
               <Txt variant="h2">{t.menu.newCompany}</Txt>
               <Txt variant="overline" color={color.muted}>
-                {t.menu.nameLabel.toLocaleUpperCase("tr-TR")}
+                {t.menu.nameLabel.toLocaleUpperCase(intlLocale())}
               </Txt>
               <TextInput
                 testID="menu-name"
@@ -138,7 +139,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
                 style={styles.input}
               />
               <Txt variant="overline" color={color.muted}>
-                {t.menu.emblemLabel.toLocaleUpperCase("tr-TR")}
+                {t.menu.emblemLabel.toLocaleUpperCase(intlLocale())}
               </Txt>
               <View style={styles.pickRow}>
                 {EMBLEMS.map((e) => (

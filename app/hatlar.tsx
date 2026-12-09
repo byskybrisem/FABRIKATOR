@@ -38,6 +38,7 @@ import {
 import { useClock } from "../src/screens/networkUi";
 import { ROUTES } from "../src/game/advisor";
 import { t } from "../src/i18n";
+import { intlLocale } from "../src/i18n/core.ts";
 
 type SheetState = { kind: "upgrade" | "recipes"; line: string } | { kind: "buy"; branch: string } | null;
 
@@ -167,7 +168,7 @@ function LineCard({ line: l, now, onUpgrade, onRecipes }: { line: Line; now: num
   );
 }
 
-const pct = (v: number) => "×" + (Math.round(v * 100) / 100).toLocaleString("tr-TR");
+const pct = (v: number) => "×" + (Math.round(v * 100) / 100).toLocaleString(intlLocale());
 
 function UpgradeList({ line, now }: { line: Line; now: number }) {
   const { g, execute } = useAtolye();

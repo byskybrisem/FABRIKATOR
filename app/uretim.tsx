@@ -16,6 +16,7 @@ import { producibleIds } from "../src/production/catalog";
 import { activeJob, netOf } from "../src/production/engine";
 import { t } from "../src/i18n";
 import { LockSheet, Need, STATUS_TONE } from "../src/screens/production";
+import { intlLocale } from "../src/i18n/core.ts";
 
 export default function Production() {
   const { g, now } = useAtolye();
@@ -112,7 +113,7 @@ export default function Production() {
 function Metric({ label, value, tone = color.text }: { label: string; value: string; tone?: string }) {
   return (
     <View style={styles.metric} accessible accessibilityLabel={label + ": " + value}>
-      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase(intlLocale())}</Txt>
       <Txt variant="bodyStrong" color={tone} numberOfLines={1} adjustsFontSizeToFit style={{ fontVariant: ["tabular-nums"] }}>{value}</Txt>
     </View>
   );

@@ -12,6 +12,7 @@ import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { capacity, industryMarket, researchCost, sectorIds, sectors, serviceCost, shiftCost, shiftTime, type Sector } from "../src/industry";
 import { day } from "../src/workshop";
+import { intlLocale } from "../src/i18n/core.ts";
 
 const WEAR_MAX = 10;
 
@@ -54,7 +55,7 @@ export default function Industry() {
           <View style={styles.stageTag}>
             <Icon name={plant ? "factory" : g.sold >= spec.unlockSales ? "sector" : "lock"} size={14} color={plant ? color.good : g.sold >= spec.unlockSales ? color.accentHi : color.muted} />
             <Txt variant="micro" color={plant ? color.good : g.sold >= spec.unlockSales ? color.accentHi : color.muted}>
-              {(plant ? "FABRİKA ÇALIŞIYOR" : g.sold >= spec.unlockSales ? "KURULABİLİR" : "KİLİTLİ").toLocaleUpperCase("tr-TR")}
+              {(plant ? "FABRİKA ÇALIŞIYOR" : g.sold >= spec.unlockSales ? "KURULABİLİR" : "KİLİTLİ").toLocaleUpperCase(intlLocale())}
             </Txt>
           </View>
         </ArtStage>
@@ -121,7 +122,7 @@ export default function Industry() {
                     <GameButton
                       key={qty}
                       label={qty + " parti üret"}
-                      sub={money(cost) + " · " + qty * spec.batch + " " + spec.product.toLocaleLowerCase("tr-TR")}
+                      sub={money(cost) + " · " + qty * spec.batch + " " + spec.product.toLocaleLowerCase(intlLocale())}
                       icon="production"
                       size="md"
                       successLabel="Vardiya başladı"

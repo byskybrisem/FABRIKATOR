@@ -16,6 +16,7 @@ import { ArtIcon, FINANCE } from "./art";
 import { moneyShort } from "./format";
 import { color, radius, space, tone as tones } from "./tokens";
 import { t } from "../i18n";
+import { intlLocale } from "../i18n/core.ts";
 
 /** Bildirim zili + bildirim merkezi penceresi. */
 export function NoticeBell() {
@@ -32,7 +33,7 @@ export function NoticeBell() {
         {critical.length ? (
           <>
             <Txt variant="overline" color={color.bad}>
-              {t.notice.critical.toLocaleUpperCase("tr-TR")}
+              {t.notice.critical.toLocaleUpperCase(intlLocale())}
             </Txt>
             {critical.map((n) => (
               <NoticeRow key={n.id} n={n} onPress={() => go(n)} />
@@ -41,7 +42,7 @@ export function NoticeBell() {
         ) : null}
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Txt variant="overline" color={color.muted} style={{ flex: 1 }}>
-            {t.notice.recent.toLocaleUpperCase("tr-TR")}
+            {t.notice.recent.toLocaleUpperCase(intlLocale())}
           </Txt>
           {log.unread ? (
             <Pressable accessibilityRole="button" onPress={readAll} hitSlop={8}>
@@ -232,11 +233,11 @@ export function Screen({
           <View style={{ flex: 1, minWidth: 0 }}>
             {overline ? (
               <Txt variant="overline" color={color.accent} numberOfLines={1}>
-                {overline.toLocaleUpperCase("tr-TR")}
+                {overline.toLocaleUpperCase(intlLocale())}
               </Txt>
             ) : null}
             <Txt variant={back ? "h2" : "h1"} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
-              {back ? title : title?.toLocaleUpperCase("tr-TR")}
+              {back ? title : title?.toLocaleUpperCase(intlLocale())}
             </Txt>
           </View>
           {right ?? (

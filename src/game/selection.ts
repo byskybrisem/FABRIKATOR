@@ -2,6 +2,7 @@
 import { catalog, materials, products, type Game } from "../workshop.ts";
 import { plantProgress, progress, snapshot, WEAR_LIMIT } from "./factoryState.ts";
 import { sectors, type Sector } from "../industry.ts";
+import { intlLocale } from "../i18n/core.ts";
 
 export type Selected = { kind: string; id: string };
 export type Description = { title: string; lines: [string, string][] };
@@ -99,7 +100,7 @@ export function describe(hit: Selected, g: Game, now: number): Description {
               ["Durum", state],
               ["Aşınma", p.wear + " / " + WEAR_LIMIT],
               ["Teknoloji", String(p.technology)],
-              ["Depo", p.qty + " " + (sec ? sec.product.toLocaleLowerCase("tr") : "adet")],
+              ["Depo", p.qty + " " + (sec ? sec.product.toLocaleLowerCase(intlLocale()) : "adet")],
             ]
           : [["Durum", state]],
       };

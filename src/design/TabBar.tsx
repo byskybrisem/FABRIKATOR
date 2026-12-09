@@ -11,6 +11,7 @@ import { usePrefs } from "../prefs";
 import { hapticFor, playSound } from "../feedback/cues";
 import { useFeedback } from "../feedback/FeedbackProvider";
 import { t } from "../i18n";
+import { intlLocale } from "../i18n/core.ts";
 
 export const TABS: { name: string; label: string; icon: IconName }[] = [
   { name: "index", label: t.tabs.factory, icon: "factory" },
@@ -105,7 +106,7 @@ export function GameTabBar({ state, navigateToTab }: BottomTabBarProps) {
               {alert ? <View style={styles.alert} /> : null}
             </View>
             <Txt variant="micro" color={focused ? color.text : color.muted} numberOfLines={1}>
-              {tab.label.toLocaleUpperCase("tr-TR")}
+              {tab.label.toLocaleUpperCase(intlLocale())}
             </Txt>
           </Pressable>
         );

@@ -2,6 +2,7 @@ import { milestones, rewardTotal, type Milestone } from "./milestones.ts";
 import { applyGrant, rollRewards, scaleSpan, speedBps, validateRewards } from "./monetization/grant.ts";
 import { initialRewards, type Rewards } from "./monetization/rewards.ts";
 import type { Entitlement } from "./monetization/catalog.ts";
+import { intlLocale } from "./i18n/core.ts";
 import { issuers, symbols, shareQuote, bookValue, floatShares, validateHoldings, type Portfolio, type SymbolId } from "./exchange.ts";
 import { sectors, sectorIds, emptyPlant, capacity, industryMarket, shiftCost, shiftTime, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
 import {
@@ -383,7 +384,7 @@ export function itemInfo(id: string) {
     return { name: r.name, short: r.short, acc: r.acc, batch: r.batch, basePrice: r.basePrice, shippingPerUnit: r.shippingPerUnit, unit: "adet" };
   }
   const it = items[id];
-  const lower = (it?.name ?? id).toLocaleLowerCase("tr-TR");
+  const lower = (it?.name ?? id).toLocaleLowerCase(intlLocale());
   return {
     name: it?.name ?? id,
     short: lower,

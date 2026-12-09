@@ -55,6 +55,7 @@ import {
 } from "../empire/commands.ts";
 import { exportDemand, exportNet, contractRisk, quotaOf, type ContractRisk } from "../empire/contracts.ts";
 import { megaDone } from "../empire/facility.ts";
+import { intlLocale } from "../i18n/core.ts";
 import {
   balanceSheet,
   cashFlow,
@@ -84,7 +85,7 @@ import { corpGroup as cg } from "../i18n/corpGroup.ts";
 const asG = (g: Game) => g as G;
 const liquidOf = (g: Game) => g.cash + g.bank;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const tr = (v: number, d = 1) => v.toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: d });
+const tr = (v: number, d = 1) => v.toLocaleString(intlLocale(), { minimumFractionDigits: 0, maximumFractionDigits: d });
 
 // ── Ortak üst bilgi ──────────────────────────────────────────────────────────
 

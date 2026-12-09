@@ -5,6 +5,7 @@ import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 import { Txt } from "./components";
 import { color, radius, space } from "./tokens";
+import { intlLocale } from "../i18n/core.ts";
 
 export const BANNERS = {
   bank: require("../../assets/art/banners/bank.jpg"),
@@ -100,7 +101,7 @@ export function ScreenBanner({ art, overline, value, caption, tone = color.accen
       <View style={[styles.bannerEdge, { backgroundColor: tone }]} />
       <View style={styles.bannerText}>
         <Txt variant="overline" color={tone} numberOfLines={1}>
-          {overline.toLocaleUpperCase("tr-TR")}
+          {overline.toLocaleUpperCase(intlLocale())}
         </Txt>
         <Txt variant="numberLg" color={color.text} numberOfLines={1} adjustsFontSizeToFit style={{ fontVariant: ["tabular-nums"] }}>
           {value}

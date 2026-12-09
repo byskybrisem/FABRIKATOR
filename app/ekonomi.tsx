@@ -22,6 +22,7 @@ import {
   type ForecastMetric,
 } from "../src/screens/empireOps";
 import { corpOps as o } from "../src/i18n/corpOps";
+import { intlLocale } from "../src/i18n/core.ts";
 
 const METRIC_COLOR: Record<ForecastMetric, string> = { demand: chartColor.demand, energy: chartColor.energy, fx: chartColor.fx, rate: chartColor.rate };
 
@@ -75,14 +76,14 @@ export default function Economy() {
         <View style={styles.tRow}>
           <Txt variant="micro" color={color.muted} style={styles.tName}>{""}</Txt>
           {[o.eco.branchDemand, o.eco.branchInfl, o.eco.branchPrice].map((h) => (
-            <Txt key={h} variant="micro" color={color.muted} style={styles.tCell} numberOfLines={1}>{h.toLocaleUpperCase("tr-TR")}</Txt>
+            <Txt key={h} variant="micro" color={color.muted} style={styles.tCell} numberOfLines={1}>{h.toLocaleUpperCase(intlLocale())}</Txt>
           ))}
         </View>
         {sectors.map((s) => (
           <View key={s.branch} testID={"sector-" + s.branch} style={styles.tRow} accessible accessibilityLabel={s.name + (s.mine ? ", " + o.eco.mine : "") + ", " + o.eco.branchDemand + " " + s.demand + ", " + o.eco.branchInfl + " " + s.infl + ", " + o.eco.branchPrice + " " + s.price}>
             <View style={styles.tName}>
               <Txt variant="small" color={s.mine ? color.text : color.muted} numberOfLines={1}>{s.name}</Txt>
-              {s.mine ? <Txt variant="micro" color={color.accent}>{o.eco.mine.toLocaleUpperCase("tr-TR")}</Txt> : null}
+              {s.mine ? <Txt variant="micro" color={color.accent}>{o.eco.mine.toLocaleUpperCase(intlLocale())}</Txt> : null}
             </View>
             <Txt variant="small" color={s.demandTone === "good" ? color.good : s.demandTone === "bad" ? color.bad : color.text} style={styles.tCell}>{s.demand}</Txt>
             <Txt variant="small" style={styles.tCell}>{s.infl}</Txt>
@@ -101,7 +102,7 @@ function EventCard({ e }: { e: EventRow }) {
   return (
     <Panel kind={e.state === "active" ? (e.tone === "good" ? "gold" : "danger") : "inset"} testID={"event-" + e.key} title={e.label} overline={e.scopeText} right={<Pill text={e.state === "active" ? o.eco.eventActive : o.eco.eventUpcoming} tone={e.state === "active" ? e.tone : "accent"} icon="time" />}>
       <Txt variant="small" color={color.muted}>{e.timeText}</Txt>
-      <Txt variant="overline" color={color.muted}>{o.eco.eventImpact.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="overline" color={color.muted}>{o.eco.eventImpact.toLocaleUpperCase(intlLocale())}</Txt>
       <Txt variant="small" color={color.textDim}>{e.impact}</Txt>
       <Note icon="info" tone="accent">{o.eco.eventAdvice + ": " + e.advice}</Note>
     </Panel>

@@ -12,6 +12,7 @@ import { applyFilter, buildRows, CATEGORIES, DEFAULT_FILTER, paginate, SORTS, ST
 import { Thumb } from "../src/screens/networkUi";
 import { ROUTES } from "../src/game/advisor";
 import { t } from "../src/i18n";
+import { intlLocale } from "../src/i18n/core.ts";
 
 export default function Catalog() {
   const { g, now } = useAtolye();
@@ -54,7 +55,7 @@ export default function Catalog() {
         ))}
       </ChipRow>
       <ChipRow>
-        <Txt variant="micro" color={color.muted} style={{ alignSelf: "center" }}>{t.net.catalog.sortBy.toLocaleUpperCase("tr-TR")}</Txt>
+        <Txt variant="micro" color={color.muted} style={{ alignSelf: "center" }}>{t.net.catalog.sortBy.toLocaleUpperCase(intlLocale())}</Txt>
         {SORTS.map((s) => (
           <Chip key={s} label={t.net.catalog.sorts[s]} active={filter.sort === s} onPress={() => change({ sort: s })} />
         ))}

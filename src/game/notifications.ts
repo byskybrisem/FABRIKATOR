@@ -8,6 +8,7 @@ import { t } from "../i18n/index.ts";
 import { ROUTES } from "./advisor.ts";
 import { corpGroup as cg } from "../i18n/corpGroup.ts";
 import { activities as act } from "../i18n/activities.ts";
+import { intlLocale } from "../i18n/core.ts";
 
 export type NoticeTone = "good" | "accent" | "bad" | "tech" | "gold" | "neutral";
 /** Ses ve titreşim türü; katmanlar bu anahtara göre çalar. */
@@ -46,7 +47,7 @@ const name = (p: unknown) =>
   typeof p === "string" && p in catalog
     ? catalog[p as ProductId].short
     : typeof p === "string" && Object.hasOwn(items, p)
-      ? items[p].name.toLocaleLowerCase("tr-TR")
+      ? items[p].name.toLocaleLowerCase(intlLocale())
       : "ürün";
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
@@ -80,7 +81,7 @@ export function noticeFor(e: GameEvent): Notice | null {
         ...base,
         group: e.rev + ":MATERIAL_PURCHASED",
         title: t.notice.materialPurchased,
-        parts: ["+" + num(d.qty) + " " + materials[d.material === "kit" ? "kit" : "board"].name.toLocaleLowerCase("tr-TR")],
+        parts: ["+" + num(d.qty) + " " + materials[d.material === "kit" ? "kit" : "board"].name.toLocaleLowerCase(intlLocale())],
         tone: "neutral",
         icon: "raw",
         route: ROUTES.supply,
