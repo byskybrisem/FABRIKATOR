@@ -18,6 +18,7 @@ import { PremiumOffer } from "../src/monetization/PremiumOffer";
 import { FirstSteps } from "../src/monetization/retention/FirstSteps";
 import { t } from "../src/i18n";
 import { intlLocale } from "../src/i18n/core.ts";
+import { screensB as sb } from "../src/i18n/screensB";
 
 export default function Tasks() {
   const { g } = useAtolye();
@@ -27,7 +28,7 @@ export default function Tasks() {
   const list = goals(g);
   const done = list.filter((x) => x.done).length;
   return (
-    <Screen title={t.tabs.tasks} overline="İlerleme ve hedefler" testID="screen-tasks">
+    <Screen title={t.tabs.tasks} overline={sb.gorevler.overline} testID="screen-tasks">
       <Panel kind="gold" testID="company-level">
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
           <View style={styles.level} accessible accessibilityLabel={t.progression.companyLevel + " " + lv.level}>
@@ -38,7 +39,7 @@ export default function Tasks() {
             <Txt variant="overline" color={color.gold}>{t.progression.companyLevel.toLocaleUpperCase(intlLocale())}</Txt>
             <Meter value={lv.progress} tone="gold" ticks={10} label={t.progression.companyLevel} />
             <Txt variant="small" color={color.muted}>
-              {lv.maxed ? t.progression.maxed : "İtibar " + g.rep + " / " + lv.nextAt + " · " + t.progression.repToNext(lv.toNext)}
+              {lv.maxed ? t.progression.maxed : sb.gorevler.reputation(g.rep, lv.nextAt, t.progression.repToNext(lv.toNext))}
             </Txt>
           </View>
         </View>
@@ -55,8 +56,8 @@ export default function Tasks() {
           <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
             <ProductArt id={next.id} size={96} locked />
             <View style={{ flex: 1, gap: 6 }}>
-              <Txt variant="numberLg" color={color.accent}>%{Math.round(next.progress * 100)}</Txt>
-              <Meter value={next.progress} tone="accent" label="Açılma ilerlemesi" />
+              <Txt variant="numberLg" color={color.accent}>{sb.gorevler.unlockPct(Math.round(next.progress * 100))}</Txt>
+              <Meter value={next.progress} tone="accent" label={sb.gorevler.unlockProgress} />
             </View>
           </View>
           {next.requirements.map((r) => (
@@ -68,7 +69,7 @@ export default function Tasks() {
                 </Txt>
                 <Txt variant="small" color={color.muted}>{r.hint}</Txt>
               </View>
-              {!r.met ? <GameButton label="Git" size="sm" variant="secondary" icon="chevronRight" onPress={() => router.navigate(r.route as never)} /> : null}
+              {!r.met ? <GameButton label={sb.gorevler.go} size="sm" variant="secondary" icon="chevronRight" onPress={() => router.navigate(r.route as never)} /> : null}
             </View>
           ))}
           {next.benefits.map((b) => (
@@ -82,7 +83,7 @@ export default function Tasks() {
         <Panel kind="plate" overline={t.progression.next} title={t.progression.allOpen} icon="done" />
       )}
 
-      <Panel overline="Sektör" title={t.progression.sector} icon="sector">
+      <Panel overline={sb.gorevler.sector} title={t.progression.sector} icon="sector">
         <View style={styles.lines}>
           {products.map((id) => {
             const u = unlockOf(g, id);
@@ -90,20 +91,20 @@ export default function Tasks() {
               <Pressable
                 key={id}
                 accessibilityRole="button"
-                accessibilityLabel={u.name + (u.open ? ", açık" : ", kilitli")}
+                accessibilityLabel={u.name + (u.open ? sb.gorevler.openA11y : sb.gorevler.lockedA11y)}
                 onPress={() => (u.open ? router.navigate(("/urun?id=" + id) as never) : setWhy(id))}
                 style={({ pressed }) => [styles.line, !u.open && { borderStyle: "dashed" }, pressed && { transform: [{ scale: 0.97 }] }]}
               >
                 <ProductArt id={id} size={68} locked={!u.open} plate={false} />
                 <Txt variant="label" numberOfLines={2} color={u.open ? color.text : color.muted} style={{ textAlign: "center" }}>{u.name}</Txt>
-                <Pill text={u.open ? "Açık" : "%" + Math.round(u.progress * 100)} tone={u.open ? "good" : "accent"} icon={u.open ? "check" : "lock"} />
+                <Pill text={u.open ? sb.gorevler.open : sb.gorevler.unlockPct(Math.round(u.progress * 100))} tone={u.open ? "good" : "accent"} icon={u.open ? "check" : "lock"} />
               </Pressable>
             );
           })}
         </View>
       </Panel>
 
-      <Panel overline="Sanayi bölgesi" title={Object.keys(g.plants).length + " / " + sectorIds.length + " sektör"} icon="factory">
+      <Panel overline={sb.gorevler.industry.overline} title={sb.gorevler.industry.title(Object.keys(g.plants).length, sectorIds.length)} icon="factory">
         {sectorIds.map((id) => {
           const mine = !!g.plants[id];
           const need = sectors[id].unlockSales;
@@ -111,7 +112,7 @@ export default function Tasks() {
             <Pressable
               key={id}
               accessibilityRole="button"
-              accessibilityLabel={sectors[id].name + (mine ? ", fabrika var" : ", " + Math.min(g.sold, need) + " / " + need + " satış")}
+              accessibilityLabel={sectors[id].name + (mine ? sb.gorevler.industry.hasPlant : sb.gorevler.industry.sales(Math.min(g.sold, need), need))}
               onPress={() => router.navigate("/sanayi" as never)}
               style={styles.sectorRow}
             >
@@ -121,7 +122,7 @@ export default function Tasks() {
                 {!mine ? <Meter value={g.sold / need} tone={g.sold >= need ? "good" : "neutral"} height={5} ticks={0} /> : null}
               </View>
               <Txt variant="label" color={mine ? color.good : color.muted} style={{ fontVariant: ["tabular-nums"] }}>
-                {mine ? "Kuruldu" : Math.min(g.sold, need) + "/" + need}
+                {mine ? sb.gorevler.industry.built : Math.min(g.sold, need) + "/" + need}
               </Txt>
             </Pressable>
           );
@@ -131,14 +132,14 @@ export default function Tasks() {
 
       <MilestonePanel />
 
-      <Panel overline={t.goals.title} title={done + " / " + list.length + " tamamlandı"} icon="task">
+      <Panel overline={t.goals.title} title={sb.gorevler.goals.title(done, list.length)} icon="task">
         {list.map((x, i) => {
           const active = !x.done && list.findIndex((y) => !y.done) === i;
           return (
             <Pressable
               key={x.key}
               accessibilityRole="button"
-              accessibilityLabel={x.label + ", " + x.current + " / " + x.target + (x.done ? ", tamamlandı" : "")}
+              accessibilityLabel={x.label + ", " + x.current + " / " + x.target + (x.done ? sb.gorevler.goals.doneA11y : "")}
               onPress={() => router.navigate(x.route as never)}
               style={[styles.goal, active && styles.goalActive]}
             >
@@ -153,7 +154,7 @@ export default function Tasks() {
             </Pressable>
           );
         })}
-        <Note>Hedefler yol göstericidir; ödül vermez.</Note>
+        <Note>{sb.gorevler.goals.note}</Note>
       </Panel>
       <LockSheet id={why} onClose={() => setWhy(null)} />
     </Screen>

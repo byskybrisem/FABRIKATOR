@@ -10,6 +10,7 @@ import { unlockOf } from "../game/progression";
 import { materials, type ProductId } from "../workshop";
 import { t } from "../i18n";
 import { intlLocale } from "../i18n/core.ts";
+import { screensB as sb } from "../i18n/screensB";
 
 export const STATUS_TONE: Record<ProductStatus, Tone> = {
   ready: "good",
@@ -23,7 +24,7 @@ export const STATUS_TONE: Record<ProductStatus, Tone> = {
 export function Need({ id, have, need }: { id: "board" | "kit"; have: number; need: number }) {
   const ok = have >= need;
   return (
-    <View style={styles.need} accessible accessibilityLabel={materials[id].name + ": " + need + " gerekli, stokta " + have}>
+    <View style={styles.need} accessible accessibilityLabel={sb.lockSheet.need(materials[id].name, need, have)}>
       <ProductArt id={id} size={26} plate={false} />
       <Txt variant="bodyStrong" color={ok ? color.good : color.bad} style={{ fontVariant: ["tabular-nums"] }}>
         {have}/{need}
@@ -46,7 +47,7 @@ export function LockSheet({ id, onClose }: { id: ProductId | null; onClose: () =
             <ProductArt id={u.id} size={88} locked />
             <View style={{ flex: 1, gap: 4 }}>
               <Txt variant="overline" color={color.accent}>{t.progression.lockedWhy.toLocaleUpperCase(intlLocale())}</Txt>
-              <Txt variant="small" color={color.textDim}>Bu ürün hattı aşağıdaki koşullar sağlanınca kendiliğinden açılır.</Txt>
+              <Txt variant="small" color={color.textDim}>{sb.lockSheet.autoOpen}</Txt>
             </View>
           </View>
           {u.requirements.map((r) => (
@@ -62,7 +63,7 @@ export function LockSheet({ id, onClose }: { id: ProductId | null; onClose: () =
               <Txt variant="small" color={color.muted}>{r.hint}</Txt>
               {!r.met ? (
                 <GameButton
-                  label={r.key === "rep" ? "Siparişlere git" : "Makineyi geliştir"}
+                  label={r.key === "rep" ? sb.lockSheet.goOrders : sb.lockSheet.upgradeMachine}
                   size="sm"
                   variant="secondary"
                   icon="chevronRight"
@@ -74,7 +75,7 @@ export function LockSheet({ id, onClose }: { id: ProductId | null; onClose: () =
               ) : null}
             </View>
           ))}
-          <Txt variant="overline" color={color.gold}>AÇILINCA</Txt>
+          <Txt variant="overline" color={color.gold}>{sb.lockSheet.onUnlock}</Txt>
           {u.benefits.map((b) => (
             <View key={b} style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>
               <Icon name="star" size={14} color={color.gold} />

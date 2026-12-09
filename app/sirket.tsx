@@ -18,6 +18,7 @@ import { sectorIds } from "../src/industry";
 import { hubRows } from "../src/screens/activities";
 import { activities as ac } from "../src/i18n/activities";
 import { intlLocale } from "../src/i18n/core.ts";
+import { screensB as sb } from "../src/i18n/screensB";
 
 type Hub = { key: string; icon: IconName; art?: ImageSourcePropType; title: string; hint: string; path: string; badge?: string; tone?: "bad" | "accent" };
 
@@ -28,15 +29,15 @@ export default function Company() {
   const orderAlert = critical.some((n) => n.route === ROUTES.orders);
   const bankAlert = critical.some((n) => n.route === ROUTES.bank);
   const hubs: Hub[] = [
-    { key: "siparisler", art: BANNERS.office, icon: "orders", title: "Siparişler", hint: (g.offers.length ? g.offers.length + " yeni teklif · " : "") + g.orders.length + " açık sipariş", path: ROUTES.orders, badge: orderAlert ? "!" : g.offers.length ? String(g.offers.length) : undefined, tone: orderAlert ? "bad" : "accent" },
-    { key: "piyasa", art: FINANCE.crate, icon: "market", title: "Satış", hint: "Toptancı fiyatı ve talep", path: ROUTES.market },
-    { key: "depo", art: BANNERS.supply, icon: "warehouse", title: "Tedarik ve depo", hint: g.materials.board.qty + " tahta · " + g.materials.kit.qty + " set", path: ROUTES.supply },
-    { key: "fabrikam", art: BUILDINGS.furniture, icon: "worker", title: "Personel ve makine", hint: g.staff + " çalışan · makine seviye " + g.level, path: ROUTES.staff },
-    { key: "sanayi", art: BUILDINGS.metal, icon: "factory", title: "Sanayi bölgesi", hint: Object.keys(g.plants).length + " / " + sectorIds.length + " fabrika", path: "/sanayi" },
-    { key: "borsa", art: BANNERS.exchange, icon: "exchange", title: "Borsa", hint: "Sanal paylar ve portföy", path: "/borsa" },
-    { key: "finans", art: FINANCE.gold, icon: "finance", title: "Finans", hint: "Kâr, zarar, hareketler", path: ROUTES.finance },
-    { key: "banka", art: FINANCE.vault, icon: "bank", title: "Banka ve kredi", hint: "Not " + credit(g).score + " · borç " + moneyShort(debt(g)), path: ROUTES.bank, badge: bankAlert ? "!" : undefined, tone: "bad" },
-    { key: "ayarlar", icon: "settings", title: t.settings.title, hint: "Ses, titreşim, grafik, profil", path: ROUTES.settings },
+    { key: "siparisler", art: BANNERS.office, icon: "orders", title: sb.sirket.hub.orders, hint: (g.offers.length ? sb.sirket.hub.ordersHintNew(g.offers.length) : "") + sb.sirket.hub.ordersHint(g.orders.length), path: ROUTES.orders, badge: orderAlert ? "!" : g.offers.length ? String(g.offers.length) : undefined, tone: orderAlert ? "bad" : "accent" },
+    { key: "piyasa", art: FINANCE.crate, icon: "market", title: sb.sirket.hub.sales, hint: sb.sirket.hub.salesHint, path: ROUTES.market },
+    { key: "depo", art: BANNERS.supply, icon: "warehouse", title: sb.sirket.hub.supply, hint: sb.sirket.hub.supplyHint(g.materials.board.qty, g.materials.kit.qty), path: ROUTES.supply },
+    { key: "fabrikam", art: BUILDINGS.furniture, icon: "worker", title: sb.sirket.hub.staff, hint: sb.sirket.hub.staffHint(g.staff, g.level), path: ROUTES.staff },
+    { key: "sanayi", art: BUILDINGS.metal, icon: "factory", title: sb.sirket.hub.industry, hint: sb.sirket.hub.industryHint(Object.keys(g.plants).length, sectorIds.length), path: "/sanayi" },
+    { key: "borsa", art: BANNERS.exchange, icon: "exchange", title: sb.sirket.hub.exchange, hint: sb.sirket.hub.exchangeHint, path: "/borsa" },
+    { key: "finans", art: FINANCE.gold, icon: "finance", title: sb.sirket.hub.finance, hint: sb.sirket.hub.financeHint, path: ROUTES.finance },
+    { key: "banka", art: FINANCE.vault, icon: "bank", title: sb.sirket.hub.bank, hint: sb.sirket.hub.bankHint(credit(g).score, moneyShort(debt(g))), path: ROUTES.bank, badge: bankAlert ? "!" : undefined, tone: "bad" },
+    { key: "ayarlar", icon: "settings", title: t.settings.title, hint: sb.sirket.hub.settingsHint, path: ROUTES.settings },
   ];
   const ladder = tierLadder(g);
   const tierName = ladder.rows.find((r) => r.state === "current")?.name ?? "";
@@ -49,11 +50,11 @@ export default function Company() {
   ];
   return (
     <Screen title={t.company.title} overline={t.company.hubHint} testID="screen-company">
-      <Panel kind="hero" overline="Şirket değeri" title={moneyShort(assets(g) - debt(g))} icon="office">
+      <Panel kind="hero" overline={sb.sirket.value.overline} title={moneyShort(assets(g) - debt(g))} icon="office">
         <View style={styles.kpis}>
-          <Kpi label="Net kâr" value={moneyShort(net, { sign: true })} tone={net > 0 ? color.good : net < 0 ? color.bad : color.text} />
-          <Kpi label="Kasa + banka" value={moneyShort(g.cash + g.bank)} />
-          <Kpi label="Borç" value={moneyShort(debt(g))} tone={debt(g) ? color.bad : color.text} />
+          <Kpi label={sb.sirket.value.netProfit} value={moneyShort(net, { sign: true })} tone={net > 0 ? color.good : net < 0 ? color.bad : color.text} />
+          <Kpi label={sb.sirket.value.cashBank} value={moneyShort(g.cash + g.bank)} />
+          <Kpi label={sb.sirket.value.debt} value={moneyShort(debt(g))} tone={debt(g) ? color.bad : color.text} />
         </View>
       </Panel>
       <View style={styles.grid}>

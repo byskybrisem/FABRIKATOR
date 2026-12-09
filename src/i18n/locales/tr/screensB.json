@@ -1,1 +1,419 @@
-{}
+{
+  "gelir": {
+    "events": {
+      "first_open": "İlk açılış",
+      "tutorial_complete": "İlk-oyun yolu tamam",
+      "first_production": "İlk üretim",
+      "first_sale": "İlk satış/teslim",
+      "store_visit": "Mağaza ziyareti",
+      "purchase_start": "Satın alma başladı",
+      "purchase_complete": "Satın alma tamam",
+      "purchase_fail": "Satın alma başarısız",
+      "restore_start": "Geri yükleme başladı",
+      "restore_complete": "Geri yükleme tamam",
+      "ad_offer_view": "Reklam teklifi görüldü",
+      "ad_offer_start": "Reklam başladı",
+      "ad_offer_complete": "Reklam tamamlandı",
+      "ad_offer_fail": "Reklam başarısız",
+      "daily_login": "Aktif gün",
+      "offer_view": "Teklif görüldü"
+    },
+    "ret": {
+      "tooEarly": "Henüz erken",
+      "returned": "Döndü",
+      "notReturned": "Dönmedi"
+    },
+    "title": "Gelir özeti",
+    "overline": "Yönetici",
+    "device": {
+      "overline": "Bu cihaz",
+      "title": "Yalnız yerel sayaçlar",
+      "note": "Veriler cihazdan çıkmaz; kimlik, reklam kimliği ya da cihaz bilgisi tutulmaz. Tüm oyuncuların toplamı için App Store Connect ve AdMob raporlarına bak.",
+      "daysAgo": "{{n}} gün önce (UTC)",
+      "activeToday": "Bugün aktif",
+      "yes": "Evet",
+      "no": "Hayır",
+      "activeHint": "Son 7 gün: {{d7}} · 30 gün: {{d30}}"
+    },
+    "retention": {
+      "overline": "Tutma (bu cihaz)",
+      "note": "İlk açılıştan tam N gün sonraki UTC günü aktif olunduysa “Döndü” sayılır."
+    },
+    "pay": {
+      "overline": "Ödeme (olay sayısı)",
+      "title": "Para değil, sayaç",
+      "payer": "Ödeme yapan (bu cihaz)",
+      "purchaseRate": "Satın alma tamamlama oranı",
+      "adRate": "Reklam tamamlama oranı",
+      "purchaseVariant": "Satın alma · {{variant}}"
+    },
+    "table": {
+      "title": "Olay tablosu",
+      "hint": "Bugün · 7 gün · 30 gün · toplam (en fazla 400 gün)",
+      "empty": "Henüz kayıt yok"
+    },
+    "refresh": "Yenile"
+  },
+  "sirket": {
+    "hub": {
+      "orders": "Siparişler",
+      "ordersHintNew": "{{n}} yeni teklif · ",
+      "ordersHint": "{{open}} açık sipariş",
+      "sales": "Satış",
+      "salesHint": "Toptancı fiyatı ve talep",
+      "supply": "Tedarik ve depo",
+      "supplyHint": "{{boards}} tahta · {{kits}} set",
+      "staff": "Personel ve makine",
+      "staffHint": "{{staff}} çalışan · makine seviye {{level}}",
+      "industry": "Sanayi bölgesi",
+      "industryHint": "{{owned}} / {{total}} fabrika",
+      "exchange": "Borsa",
+      "exchangeHint": "Sanal paylar ve portföy",
+      "finance": "Finans",
+      "financeHint": "Kâr, zarar, hareketler",
+      "bank": "Banka ve kredi",
+      "bankHint": "Not {{score}} · borç {{debt}}",
+      "settingsHint": "Ses, titreşim, grafik, profil"
+    },
+    "value": {
+      "overline": "Şirket değeri",
+      "netProfit": "Net kâr",
+      "cashBank": "Kasa + banka",
+      "debt": "Borç"
+    }
+  },
+  "ayarlar": {
+    "linkFail": {
+      "title": "Bağlantı açılamadı",
+      "body": "Adres: {{url}}"
+    },
+    "reset": {
+      "title": "Yeni atölye başlatılsın mı?",
+      "body": "Bu cihazdaki ilerleme ve hareket defteri silinecek. Yeni oyuna 150.000 TL ile başlayacaksın. Bu işlem geri alınamaz.",
+      "cancel": "Vazgeç",
+      "confirm": "Kaydı sıfırla"
+    },
+    "overline": "Oyun tercihleri",
+    "colorN": "Renk {{n}}",
+    "saved": "Kaydedildi",
+    "feedback": "Geri bildirim",
+    "graphicsHint": "Otomatik, cihaza göre seçer ve kare hızı düşerse kaliteyi azaltır. Kapalı: 2B çizim, en az pil.",
+    "guide": {
+      "overline": "Oyun rehberi",
+      "title": "İlk üretim",
+      "body": "Tedarik ekranından bir sandalye partisi için malzeme al. Personel ekranında çalışanı hatta ata. Üretimden ilk partiyi başlat. Hazır ürünleri Satış ekranında sat ve Görevlerden ödülünü al."
+    },
+    "privacy": {
+      "overline": "Çevrimdışı kayıt ve gizlilik",
+      "note": "Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.",
+      "policy": "Gizlilik politikası (uygulama içi)",
+      "counters": "Cihaz içi sayaçlar",
+      "countersHint": "Oyun sayaçların yalnız bu cihazda tutulur; neyin sayıldığını gör."
+    },
+    "newGame": "Yeni oyuna başla",
+    "info": "Bilgi",
+    "font": "Barlow yazı tipi SIL OFL 1.1"
+  },
+  "index": {
+    "panel": {
+      "overline": "Üretim hattı",
+      "idle": "Hat boşta",
+      "running": "Çalışıyor",
+      "waiting": "Bekliyor",
+      "ready": "Hazır",
+      "units": "{{n}} adet",
+      "progress": "Üretim ilerlemesi",
+      "progressLine": "%{{value}} · Bitince depoya girer · Kuyruk 1/1 parti",
+      "recommended": "Önerilen",
+      "profitPerBatch": "Parti başına tahmini kâr {{amount}}",
+      "pickProduct": "Üretim ekranından bir ürün seç.",
+      "inStorage": "Depoda",
+      "sellable": "{{n}} satılabilir",
+      "crew": "Hat ekibi",
+      "idleCount": "{{n}} boşta",
+      "blockers": "Üretimi engelleyenler",
+      "produce": "{{product}} üret",
+      "productionScreen": "Üretim ekranı"
+    },
+    "nextStep": "Sıradaki adım",
+    "quick": {
+      "supply": "Tedarik",
+      "supplyValue": "{{n}} tahta",
+      "sales": "Satış",
+      "salesValue": "{{n}} hazır",
+      "orders": "Siparişler",
+      "ordersValue": "{{n}} açık",
+      "staff": "Personel",
+      "staffValue": "{{n}} kişi"
+    },
+    "nextGoal": "SIRADAKİ HEDEF"
+  },
+  "gorevler": {
+    "overline": "İlerleme ve hedefler",
+    "reputation": "İtibar {{rep}} / {{next}} · {{rest}}",
+    "unlockPct": "%{{value}}",
+    "unlockProgress": "Açılma ilerlemesi",
+    "go": "Git",
+    "sector": "Sektör",
+    "open": "Açık",
+    "openA11y": ", açık",
+    "lockedA11y": ", kilitli",
+    "industry": {
+      "overline": "Sanayi bölgesi",
+      "title": "{{owned}} / {{total}} sektör",
+      "hasPlant": ", fabrika var",
+      "sales": ", {{sold}} / {{need}} satış",
+      "built": "Kuruldu"
+    },
+    "goals": {
+      "title": "{{done}} / {{total}} tamamlandı",
+      "doneA11y": ", tamamlandı",
+      "note": "Hedefler yol göstericidir; ödül vermez."
+    }
+  },
+  "gizlilik": {
+    "title": "Gizlilik politikası",
+    "overline": "Özet",
+    "data": {
+      "overline": "Oyun verilerin",
+      "body": "Üretim, para, portföy, görev ve ses tercihlerin cihazında tutulur. Oyunu oynamak için kimlik, e-posta veya hesap gerekmez. Uygulama bu kayıtları geliştiriciye göndermez. Oyun içi sayaçlar (ör. günlük aktiflik) yalnız cihazda kalır, ağa gönderilmez."
+    },
+    "ads": {
+      "overline": "Reklamlar",
+      "body": "Ödüllü reklamlar tamamen isteğe bağlıdır ve yalnız sen istediğinde gösterilir. Reklamları Google AdMob sunar; Google reklam için cihaz ve reklam tanımlayıcılarını işleyebilir. Bölgene göre onay formu (UMP) ve iOS izleme izni (ATT) sorulur; reddedersen oyun aynı şekilde çalışır. Onayını Ayarlar ekranındaki reklam gizliliği seçeneğinden değiştirebilirsin."
+    },
+    "purchases": {
+      "overline": "Satın almalar",
+      "body": "Satın almalar Apple App Store (veya Google Play) tarafından işlenir; kart veya ödeme bilgilerini geliştirici görmez. Satın alma kayıtları işlem kimliğiyle yalnız cihazında tutulur. Kalıcı avantajlar “Satın alımları geri yükle” ile yeni cihazda geri alınabilir."
+    },
+    "manage": {
+      "overline": "Verilerini yönet",
+      "body": "Ayarlar ekranındaki “Yeni oyuna başla” seçeneği ilerlemeyi açık onayından sonra sıfırlar. Cihazın uygulama verilerini kaldırdığında yerel kayıtlar ve tercihler de kaldırılır. İşletim sistemi yedekleri cihazının ayarlarına bağlıdır."
+    },
+    "support": {
+      "overline": "Destek ve bağlantılar",
+      "body": "Destek ve gizlilik sayfaları tarayıcıda açılır. Harici hizmetlerin kendi gizlilik koşulları geçerlidir. Destek talebinde kişisel bilgi paylaşma."
+    }
+  },
+  "uretim": {
+    "onLine": "Hatta",
+    "progress": "Üretim ilerlemesi",
+    "a11yProfit": ", tahmini kâr {{amount}}",
+    "recommended": "Önerilen",
+    "orderN": "Sipariş {{n}}",
+    "why": "Neden?",
+    "cost": "Maliyet",
+    "netRevenue": "Net gelir",
+    "profit": "Kâr",
+    "time": "Süre",
+    "capacity": "Kapasite: çevrimde {{cap}} adet · Şu an en çok {{max}} parti",
+    "footnote": "Gelir bugünkü toptan fiyatından vergi (%5) ve nakliye düşülerek hesaplanır. Fiyat gün içinde sabit, günden güne değişir."
+  },
+  "fuar": {
+    "cashShort": "Fuar bütçesi için kasa yetersiz."
+  },
+  "hedefler": {
+    "title": "Hedefler",
+    "overline": "Ödüllü görevler"
+  },
+  "magaza": {
+    "entitlement": {
+      "production": "Premium Üretim",
+      "luxury": "Lüks Fabrika",
+      "empire": "Premium İmparatorluk"
+    }
+  },
+  "milestones": {
+    "overline": "Ödüllü görevler",
+    "title": "{{done}} / {{total}} ödül alındı",
+    "claimed": "Alındı",
+    "claim": "Ödülü al",
+    "toCash": "{{amount}} kasaya",
+    "rewardClaimed": "Ödül alındı",
+    "lockedDetail": "{{detail}} İlerleme: {{value}} / {{goal}}."
+  },
+  "lockSheet": {
+    "need": "{{name}}: {{need}} gerekli, stokta {{have}}",
+    "autoOpen": "Bu ürün hattı aşağıdaki koşullar sağlanınca kendiliğinden açılır.",
+    "goOrders": "Siparişlere git",
+    "upgradeMachine": "Makineyi geliştir",
+    "onUnlock": "AÇILINCA"
+  },
+  "activities": {
+    "usedBadge": "2. el · {{grade}} · ömür {{life}}",
+    "ownsHighest": "En yüksek teklif zaten sizde."
+  },
+  "sanayi": {
+    "title": "Sanayi bölgesi",
+    "overline": "{{owned}} / {{total}} fabrika",
+    "a11y": {
+      "hasPlant": ", fabrika var",
+      "canBuild": ", kurulabilir",
+      "locked": ", kilitli"
+    },
+    "stage": {
+      "running": "FABRİKA ÇALIŞIYOR",
+      "canBuild": "KURULABİLİR",
+      "locked": "KİLİTLİ"
+    },
+    "listPrice": "Liste fiyatı",
+    "perUnit": "adet başı",
+    "shiftCost": "Vardiya maliyeti",
+    "crewIncluded": "{{n}} kişilik vardiya dahil",
+    "invest": {
+      "overline": "Fabrika yatırımı",
+      "threshold": "Satış eşiği (atölye satışları)",
+      "thresholdShort": "Satış eşiği",
+      "buy": "Fabrikayı satın al",
+      "built": "Fabrika kuruldu",
+      "unlockAt": "{{n}} ürün satınca açılır (şu an {{sold}})."
+    },
+    "cashNeeded": "Kasada {{amount}} gerekli.",
+    "line": {
+      "overline": "Üretim hattı",
+      "inProduction": "{{n}} parti üretimde",
+      "ready": "Hat hazır",
+      "technology": "Teknoloji {{n}}",
+      "storage": "Depo",
+      "batchTime": "Parti süresi",
+      "needService": "Bakım gerekli: bu partiyle aşınma {{max}} sınırını aşar.",
+      "storageFull": "Depo dolu. Önce ürün sat.",
+      "produce": "{{n}} parti üret",
+      "started": "Vardiya başladı"
+    },
+    "wholesale": {
+      "overline": "Toptancı",
+      "perUnit": "{{price}} / adet",
+      "demand": "Bugünkü talep",
+      "sell": "{{n}} adet sat",
+      "nothing": "Satılabilir ürün yok",
+      "done": "Satış tamamlandı",
+      "demandFilled": "Bugünkü talep doldu.",
+      "noStock": "Depoda ürün yok."
+    },
+    "tech": {
+      "overline": "Bakım ve teknoloji",
+      "wearTitle": "Aşınma {{n}} / {{max}}",
+      "wear": "Aşınma",
+      "note": "8. partiden itibaren her partide bir ürün kalite kontrolden elenir. 10. partiden sonra bakım gerekir.",
+      "service": "Bakım yap",
+      "serviceDone": "Bakım tamamlandı",
+      "noServiceWhileRunning": "Üretim sürerken bakım yapılamaz.",
+      "freshlyServiced": "Hat yeni bakımlı.",
+      "upgrade": "Teknolojiyi geliştir",
+      "upgradeSub": "Hız, depo ve parti sırası · {{cost}}",
+      "upgradeDone": "Teknoloji geliştirildi",
+      "noUpgradeWhileRunning": "Üretim sürerken geliştirme yapılamaz.",
+      "max": "En yüksek teknoloji"
+    }
+  },
+  "common": {
+    "cashNeeded": "Kasada {{amount}} gerekli.",
+    "maxLevel": "En yüksek seviye"
+  },
+  "urun": {
+    "overline": "Montaj hattı",
+    "wholesalePrice": "Bugünkü toptan fiyat {{price}} / adet",
+    "openOrder": "Açık sipariş için {{n}} adet",
+    "why": "Neden kilitli?",
+    "check": {
+      "lineBusy": "Hat dolu · {{time}}",
+      "lineFree": "Hat boş",
+      "lineBusyDetail": "Süren parti bitince yeni parti başlatılabilir",
+      "lineFreeDetail": "Hat yeni iş bekliyor",
+      "watch": "Fabrikada izle",
+      "machine": "Makine kapasitesi",
+      "machineDetail": "Seviye {{level}} · çevrimde en çok {{max}} parti",
+      "crew": "Hat ekibi",
+      "crewDetail": "{{workers}} çalışan hatta · {{lots}} parti için {{need}} gerekli",
+      "staff": "Personel",
+      "material": "Ham madde",
+      "materialOk": "Depoda {{n}} partilik malzeme var",
+      "materialMissing": "Eksik: {{list}}",
+      "buyMaterial": "Ham madde al",
+      "energy": "Enerji ve paketleme",
+      "energyDetail": "{{amount}} kasadan ödenir",
+      "sell": "Satış yap"
+    },
+    "batch": {
+      "overline": "Parti miktarı",
+      "label": "Parti",
+      "format": "{{n}} parti",
+      "info": "1 parti = {{size}} adet · Makine seviyesi {{level}}: çevrimde en çok {{max}} parti"
+    },
+    "result": {
+      "overline": "Tahmini sonuç",
+      "profit": "{{amount}} kâr",
+      "material": "Ham madde ({{boards}} {{board}}, {{kits}} set)",
+      "energy": "Enerji ve paketleme",
+      "freight": "Nakliye ve %5 vergi",
+      "revenue": "Satış geliri ({{units}} × {{price}})",
+      "time": "Üretim süresi",
+      "perUnit": "Adet başına kâr"
+    },
+    "conditions": {
+      "next": "Sonraki parti için",
+      "title": "Koşullar",
+      "ready": "Üretime hazır",
+      "running": "Hat şu an çalışıyor",
+      "missing": "Eksik koşul var"
+    },
+    "queue": {
+      "overline": "Üretim kuyruğu",
+      "title": "{{n}} {{product}} hatta",
+      "progress": "Üretim ilerlemesi",
+      "note": "Atölyede tek hat var; yeni parti bu iş bitince başlar."
+    },
+    "start": "{{units}} {{product}} üret",
+    "started": "Üretim başladı"
+  },
+  "fabrikam": {
+    "title": "Personel ve makine",
+    "line": {
+      "overline": "Montaj hattı",
+      "seatsFull": "{{workers}} / {{n}} koltuk dolu",
+      "seat": "Koltuk {{n}}",
+      "seatOn": "{{seat}}, çalışan var",
+      "seatOff": "{{seat}}, boş",
+      "onLine": "HATTA",
+      "empty": "BOŞ",
+      "note": "Hattaki her çalışan çevrimi hızlandırır; makine seviyesi koltuk sayısını belirler.",
+      "busy": "Üretim sürerken hat ekibi ve makine değişmez.",
+      "assign": "Hatta ata",
+      "noIdle": "Boşta çalışan yok. Önce çalışan al.",
+      "seatsAllFull": "Hattaki bütün koltuklar dolu.",
+      "unassign": "Hattan çek",
+      "noWorkers": "Hatta çalışan yok."
+    },
+    "staff": {
+      "overline": "Personel",
+      "title": "{{n}} / {{max}} çalışan",
+      "idle": "Boşta",
+      "dailyWage": "Günlük maaş",
+      "perPerson": "kişi başı {{amount}}",
+      "hire": "Montaj çalışanı al",
+      "hireSub": "İlk gün maaşı peşin · {{amount}}",
+      "hired": "Çalışan alındı",
+      "maxStaff": "Atölyede en fazla {{max}} çalışan olabilir.",
+      "firstWage": "İlk gün maaşı için {{amount}} gerekli.",
+      "fire": "Boştaki çalışanı çıkar",
+      "fireLocked": "Yalnız boştaki çalışan ayrılabilir; önce hattan çek.",
+      "wageNote": "Her çalışan hatta olmasa da günlük {{amount}} maaş alır."
+    },
+    "machine": {
+      "overline": "Makine",
+      "title": "Panel ebatlama · Seviye {{level}}",
+      "levelOf": "Seviye {{level}} / {{max}}",
+      "seats": "Hat koltuğu",
+      "batches": "Çevrimde en çok parti",
+      "batchTime": "Tek parti süresi (mevcut ekip)",
+      "noCrew": "ekip yok",
+      "savings": "Yatırıma ayrılabilir kazanç",
+      "upgrade": "Makineyi geliştir",
+      "upgraded": "Makine geliştirildi",
+      "needSavings": "Birikmiş kazanç {{price}} olmalı (şu an {{saved}}). Finansman seçeneğini kullanabilirsin.",
+      "finance": "Makine finansmanıyla geliştir",
+      "financeSub": "Toplam geri ödeme {{amount}}"
+    }
+  }
+}

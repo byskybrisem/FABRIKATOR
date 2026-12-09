@@ -18,6 +18,7 @@ import { available, catalog, products, seats } from "../src/workshop";
 import { DailyHint } from "../src/monetization/DailyPanel";
 import { ProductionNotifier } from "../src/monetization/ProductionNotifier";
 import { RewardAdRow } from "../src/monetization/RewardAdRow";
+import { screensB as sb } from "../src/i18n/screensB";
 
 const go = (path: string) => router.navigate(path as never);
 
@@ -70,9 +71,9 @@ export default function FactoryHome() {
 
       <Panel
         kind={g.job ? "accent" : "plate"}
-        overline="Üretim hattı"
-        title={g.job ? catalog[job].name : "Hat boşta"}
-        right={<Pill text={g.job ? "Çalışıyor" : snap.status === "blocked" ? "Bekliyor" : "Hazır"} tone={g.job ? "good" : snap.status === "blocked" ? "accent" : "neutral"} />}
+        overline={sb.index.panel.overline}
+        title={g.job ? catalog[job].name : sb.index.panel.idle}
+        right={<Pill text={g.job ? sb.index.panel.running : snap.status === "blocked" ? sb.index.panel.waiting : sb.index.panel.ready} tone={g.job ? "good" : snap.status === "blocked" ? "accent" : "neutral"} />}
         testID="production-panel"
       >
         {g.job ? (
@@ -80,12 +81,12 @@ export default function FactoryHome() {
             <ProductArt id={job} size={76} pulse />
             <View style={{ flex: 1, gap: 6 }}>
               <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
-                <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{count(g.job)} adet</Txt>
+                <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{sb.index.panel.units(count(g.job))}</Txt>
                 <Txt variant="h3" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(g.ready - now)}</Txt>
               </View>
-              <Meter value={ratio} tone="good" active label="Üretim ilerlemesi" />
+              <Meter value={ratio} tone="good" active label={sb.index.panel.progress} />
               <Txt variant="small" color={color.muted}>
-                %{Math.round(ratio * 100)} · Bitince depoya girer · Kuyruk 1/1 parti
+                {sb.index.panel.progressLine(Math.round(ratio * 100))}
               </Txt>
             </View>
           </View>
@@ -93,24 +94,24 @@ export default function FactoryHome() {
           <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
             <ProductArt id={rec.id} size={76} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Pill text="Önerilen" tone="gold" icon="star" />
+              <Pill text={sb.index.panel.recommended} tone="gold" icon="star" />
               <Txt variant="h3">{catalog[rec.id].name}</Txt>
               <Txt variant="small" color={color.muted}>{rec.reason}</Txt>
               <Txt variant="small" color={recPlan.one.profit >= 0 ? color.good : color.bad} style={{ fontVariant: ["tabular-nums"] }}>
-                Parti başına tahmini kâr {moneyShort(recPlan.one.profit, { sign: true })}
+                {sb.index.panel.profitPerBatch(moneyShort(recPlan.one.profit, { sign: true }))}
               </Txt>
             </View>
           </View>
         ) : (
-          <Txt variant="small" color={color.muted}>Üretim ekranından bir ürün seç.</Txt>
+          <Txt variant="small" color={color.muted}>{sb.index.panel.pickProduct}</Txt>
         )}
         <StatGrid>
-          <Stat icon="crate" label="Depoda" value={count(stock)} hint={count(sellable) + " satılabilir"} />
-          <Stat icon="worker" label="Hat ekibi" value={g.workers + " / " + seats(g.level)} hint={g.staff - g.workers + " boşta"} />
+          <Stat icon="crate" label={sb.index.panel.inStorage} value={count(stock)} hint={sb.index.panel.sellable(count(sellable))} />
+          <Stat icon="worker" label={sb.index.panel.crew} value={g.workers + " / " + seats(g.level)} hint={sb.index.panel.idleCount(g.staff - g.workers)} />
         </StatGrid>
         {g.job ? <RewardAdRow kind="speedup" compact /> : null}
         {!g.job && recPlan?.blockers.length ? (
-          <View style={styles.blockers} accessibilityLabel="Üretimi engelleyenler">
+          <View style={styles.blockers} accessibilityLabel={sb.index.panel.blockers}>
             {recPlan.blockers.map((b) => (
               <View key={b.status} style={{ flexDirection: "row", gap: 6, alignItems: "flex-start" }}>
                 <Icon name="alert" size={14} color={color.accentHi} />
@@ -122,7 +123,7 @@ export default function FactoryHome() {
         {!g.job ? (
           <GameButton
             testID="home-production"
-            label={fix ? fix.label : rec ? catalog[rec.id].name + " üret" : "Üretim ekranı"}
+            label={fix ? fix.label : rec ? sb.index.panel.produce(catalog[rec.id].name) : sb.index.panel.productionScreen}
             icon={fix ? "chevronRight" : "production"}
             onPress={() => go(fix ? fix.route : rec ? ROUTES.product(rec.id) : ROUTES.production)}
           />
@@ -130,14 +131,14 @@ export default function FactoryHome() {
       </Panel>
 
       {step.key !== "running" ? (
-        <GuideCard testID="next-step" step="Sıradaki adım" title={step.title} text={step.text} action={step.action} onAction={() => go(step.route)} />
+        <GuideCard testID="next-step" step={sb.index.nextStep} title={step.title} text={step.text} action={step.action} onAction={() => go(step.route)} />
       ) : null}
 
       <View style={styles.quickRow}>
-        <Quick icon="raw" label="Tedarik" value={g.materials.board.qty + " tahta"} path={ROUTES.supply} />
-        <Quick icon="market" label="Satış" value={count(sellable) + " hazır"} path={ROUTES.market} />
-        <Quick icon="orders" label="Siparişler" value={g.orders.length + " açık"} path={ROUTES.orders} badge={g.offers.length} />
-        <Quick icon="worker" label="Personel" value={g.staff + " kişi"} path={ROUTES.staff} />
+        <Quick icon="raw" label={sb.index.quick.supply} value={sb.index.quick.supplyValue(g.materials.board.qty)} path={ROUTES.supply} />
+        <Quick icon="market" label={sb.index.quick.sales} value={sb.index.quick.salesValue(count(sellable))} path={ROUTES.market} />
+        <Quick icon="orders" label={sb.index.quick.orders} value={sb.index.quick.ordersValue(g.orders.length)} path={ROUTES.orders} badge={g.offers.length} />
+        <Quick icon="worker" label={sb.index.quick.staff} value={sb.index.quick.staffValue(g.staff)} path={ROUTES.staff} />
       </View>
 
       <DailyHint />
@@ -146,7 +147,7 @@ export default function FactoryHome() {
         <Pressable accessibilityRole="button" onPress={() => go(ROUTES.tasks)} style={styles.goal}>
           <Icon name="task" size={22} color={color.gold} accent={color.text} />
           <View style={{ flex: 1, gap: 4 }}>
-            <Txt variant="overline" color={color.gold}>SIRADAKİ HEDEF</Txt>
+            <Txt variant="overline" color={color.gold}>{sb.index.nextGoal}</Txt>
             <Txt variant="bodyStrong">{goal.label}</Txt>
             <Meter value={goal.current / goal.target} tone="gold" height={6} ticks={goal.target > 1 ? goal.target : 0} />
           </View>

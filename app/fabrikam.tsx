@@ -8,6 +8,7 @@ import { Icon } from "../src/design/icons";
 import { duration, money } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
+import { screensB as sb } from "../src/i18n/screensB";
 import { cycle, loanQuote, seats, upgradePrice, workshopUpgradeFunds, MAX_STAFF, WAGE } from "../src/workshop";
 
 const MAX_LEVEL = 3;
@@ -19,96 +20,96 @@ export default function StaffAndMachine() {
     n = seats(g.level),
     saved = Math.max(0, workshopUpgradeFunds(g));
   const lease = loanQuote(g, "leasing", price);
-  const busy = g.job ? "Üretim sürerken hat ekibi ve makine değişmez." : undefined;
+  const busy = g.job ? sb.fabrikam.line.busy : undefined;
   return (
-    <Screen title="Personel ve makine" overline="Montaj hattı" back={ROUTES.company} testID="screen-staff">
-      <Panel overline="Montaj hattı" title={g.workers + " / " + n + " koltuk dolu"} icon="worker">
+    <Screen title={sb.fabrikam.title} overline={sb.fabrikam.line.overline} back={ROUTES.company} testID="screen-staff">
+      <Panel overline={sb.fabrikam.line.overline} title={sb.fabrikam.line.seatsFull(g.workers, n)} icon="worker">
         <View style={styles.seats}>
           {Array.from({ length: n }, (_, i) => {
             const on = i < g.workers;
             return (
-              <View key={i} style={[styles.seat, on && styles.seatOn]} accessible accessibilityLabel={"Koltuk " + (i + 1) + (on ? ", çalışan var" : ", boş")}>
+              <View key={i} style={[styles.seat, on && styles.seatOn]} accessible accessibilityLabel={on ? sb.fabrikam.line.seatOn(sb.fabrikam.line.seat(i + 1)) : sb.fabrikam.line.seatOff(sb.fabrikam.line.seat(i + 1))}>
                 <Icon name="worker" size={30} color={on ? color.accent : color.faint} accent={on ? color.text : undefined} />
-                <Txt variant="micro" color={on ? color.accentHi : color.faint}>{on ? "HATTA" : "BOŞ"}</Txt>
+                <Txt variant="micro" color={on ? color.accentHi : color.faint}>{on ? sb.fabrikam.line.onLine : sb.fabrikam.line.empty}</Txt>
               </View>
             );
           })}
         </View>
-        <Note>Hattaki her çalışan çevrimi hızlandırır; makine seviyesi koltuk sayısını belirler.</Note>
+        <Note>{sb.fabrikam.line.note}</Note>
         <View style={{ flexDirection: "row", gap: space.sm }}>
           <GameButton
             style={{ flex: 1 }}
             testID="staff-assign"
-            label="Hatta ata"
+            label={sb.fabrikam.line.assign}
             icon="plus"
             size="md"
-            locked={busy ?? (!idle ? "Boşta çalışan yok. Önce çalışan al." : g.workers >= n ? "Hattaki bütün koltuklar dolu." : undefined)}
+            locked={busy ?? (!idle ? sb.fabrikam.line.noIdle : g.workers >= n ? sb.fabrikam.line.seatsAllFull : undefined)}
             onPress={() => execute("assign")}
           />
           <GameButton
             style={{ flex: 1 }}
-            label="Hattan çek"
+            label={sb.fabrikam.line.unassign}
             icon="minus"
             size="md"
             variant="secondary"
-            locked={busy ?? (!g.workers ? "Hatta çalışan yok." : undefined)}
+            locked={busy ?? (!g.workers ? sb.fabrikam.line.noWorkers : undefined)}
             onPress={() => execute("unassign")}
           />
         </View>
       </Panel>
 
-      <Panel overline="Personel" title={g.staff + " / " + MAX_STAFF + " çalışan"} icon="manager">
+      <Panel overline={sb.fabrikam.staff.overline} title={sb.fabrikam.staff.title(g.staff, MAX_STAFF)} icon="manager">
         <StatGrid>
-          <Stat label="Boşta" value={String(idle)} tone={idle ? "accent" : "neutral"} />
-          <Stat label="Günlük maaş" value={money(g.staff * WAGE)} hint={"kişi başı " + money(WAGE)} />
+          <Stat label={sb.fabrikam.staff.idle} value={String(idle)} tone={idle ? "accent" : "neutral"} />
+          <Stat label={sb.fabrikam.staff.dailyWage} value={money(g.staff * WAGE)} hint={sb.fabrikam.staff.perPerson(money(WAGE))} />
         </StatGrid>
         <GameButton
           testID="staff-hire"
-          label="Montaj çalışanı al"
-          sub={"İlk gün maaşı peşin · " + money(WAGE)}
+          label={sb.fabrikam.staff.hire}
+          sub={sb.fabrikam.staff.hireSub(money(WAGE))}
           icon="worker"
-          successLabel="Çalışan alındı"
-          locked={g.staff >= MAX_STAFF ? "Atölyede en fazla " + MAX_STAFF + " çalışan olabilir." : g.cash < WAGE ? "İlk gün maaşı için " + money(WAGE) + " gerekli." : undefined}
+          successLabel={sb.fabrikam.staff.hired}
+          locked={g.staff >= MAX_STAFF ? sb.fabrikam.staff.maxStaff(MAX_STAFF) : g.cash < WAGE ? sb.fabrikam.staff.firstWage(money(WAGE)) : undefined}
           onPress={() => execute("hire")}
         />
         <GameButton
-          label="Boştaki çalışanı çıkar"
+          label={sb.fabrikam.staff.fire}
           variant="danger"
           size="sm"
-          locked={!idle ? "Yalnız boştaki çalışan ayrılabilir; önce hattan çek." : undefined}
+          locked={!idle ? sb.fabrikam.staff.fireLocked : undefined}
           onPress={() => execute("fire")}
         />
-        <Note>Her çalışan hatta olmasa da günlük {money(WAGE)} maaş alır.</Note>
+        <Note>{sb.fabrikam.staff.wageNote(money(WAGE))}</Note>
       </Panel>
 
-      <Panel overline="Makine" title={"Panel ebatlama · Seviye " + g.level} icon="machine" kind="tech">
-        <View style={styles.pips} accessible accessibilityLabel={"Seviye " + g.level + " / " + MAX_LEVEL}>
+      <Panel overline={sb.fabrikam.machine.overline} title={sb.fabrikam.machine.title(g.level)} icon="machine" kind="tech">
+        <View style={styles.pips} accessible accessibilityLabel={sb.fabrikam.machine.levelOf(g.level, MAX_LEVEL)}>
           {Array.from({ length: MAX_LEVEL }, (_, i) => (
             <View key={i} style={[styles.pip, i < g.level && { backgroundColor: color.tech, borderColor: color.tech }]} />
           ))}
         </View>
         {g.level < MAX_LEVEL ? (
           <>
-            <Row label="Hat koltuğu" value={seats(g.level) + " → " + seats(g.level + 1)} tone="tech" />
-            <Row label="Çevrimde en çok parti" value={g.level + " → " + (g.level + 1)} tone="tech" />
+            <Row label={sb.fabrikam.machine.seats} value={seats(g.level) + " → " + seats(g.level + 1)} tone="tech" />
+            <Row label={sb.fabrikam.machine.batches} value={g.level + " → " + (g.level + 1)} tone="tech" />
             <Row
-              label="Tek parti süresi (mevcut ekip)"
-              value={g.workers ? duration(cycle(g.level, 1, g.workers)) + " → " + duration(cycle(g.level + 1, 1, g.workers)) : "ekip yok"}
+              label={sb.fabrikam.machine.batchTime}
+              value={g.workers ? duration(cycle(g.level, 1, g.workers)) + " → " + duration(cycle(g.level + 1, 1, g.workers)) : sb.fabrikam.machine.noCrew}
               tone="tech"
             />
-            <Row label="Yatırıma ayrılabilir kazanç" value={money(saved)} last />
+            <Row label={sb.fabrikam.machine.savings} value={money(saved)} last />
             <GameButton
               testID="machine-upgrade"
-              label="Makineyi geliştir"
+              label={sb.fabrikam.machine.upgrade}
               sub={money(price)}
               icon="arrowUp"
-              successLabel="Makine geliştirildi"
-              locked={busy ?? (saved < price ? "Birikmiş kazanç " + money(price) + " olmalı (şu an " + money(saved) + "). Finansman seçeneğini kullanabilirsin." : g.cash < price ? "Kasada " + money(price) + " gerekli." : undefined)}
+              successLabel={sb.fabrikam.machine.upgraded}
+              locked={busy ?? (saved < price ? sb.fabrikam.machine.needSavings(money(price), money(saved)) : g.cash < price ? sb.common.cashNeeded(money(price)) : undefined)}
               onPress={() => execute("upgrade")}
             />
             <GameButton
-              label="Makine finansmanıyla geliştir"
-              sub={"Toplam geri ödeme " + money(lease.total)}
+              label={sb.fabrikam.machine.finance}
+              sub={sb.fabrikam.machine.financeSub(money(lease.total))}
               icon="loan"
               variant="secondary"
               size="md"
@@ -121,7 +122,7 @@ export default function StaffAndMachine() {
           </>
         ) : (
           <View style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>
-            <Pill text="En yüksek seviye" tone="tech" icon="star" />
+            <Pill text={sb.common.maxLevel} tone="tech" icon="star" />
           </View>
         )}
       </Panel>

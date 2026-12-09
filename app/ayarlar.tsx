@@ -23,11 +23,12 @@ import type { LanguagePref } from "../src/i18n/core.ts";
 import { buildInfoText } from "../src/buildInfo";
 import { useAds } from "../src/monetization/contracts";
 import { adText } from "../src/monetization/ads/strings";
+import { screensB as sb } from "../src/i18n/screensB";
 
 /** Seviye değişince yeni ayarla örnek ses (karıştırıcı bir sonraki karede güncellenir). */
 const preview = (id: SoundId) => setTimeout(() => sfx(id), 80);
 
-const open = (url: string) => Linking.openURL(url).catch(() => Alert.alert("Bağlantı açılamadı", "Adres: " + url));
+const open = (url: string) => Linking.openURL(url).catch(() => Alert.alert(sb.ayarlar.linkFail.title, sb.ayarlar.linkFail.body(url)));
 
 export default function Settings() {
   const { prefs, update } = usePrefs();
@@ -36,11 +37,11 @@ export default function Settings() {
   /** Sıfırlama yalnız açık onayla (geri alınamaz). */
   const confirmReset = () => {
     Alert.alert(
-      "Yeni atölye başlatılsın mı?",
-      "Bu cihazdaki ilerleme ve hareket defteri silinecek. Yeni oyuna 150.000 TL ile başlayacaksın. Bu işlem geri alınamaz.",
+      sb.ayarlar.reset.title,
+      sb.ayarlar.reset.body,
       [
-        { text: "Vazgeç", style: "cancel" },
-        { text: "Kaydı sıfırla", style: "destructive", onPress: () => void reset() },
+        { text: sb.ayarlar.reset.cancel, style: "cancel" },
+        { text: sb.ayarlar.reset.confirm, style: "destructive", onPress: () => void reset() },
       ],
     );
     return "dialog" as const;
@@ -50,7 +51,7 @@ export default function Settings() {
   const S = t.settings;
   const A = t.audio;
   return (
-    <Screen title={S.title} overline="Oyun tercihleri" back={ROUTES.company} testID="screen-settings">
+    <Screen title={S.title} overline={sb.ayarlar.overline} back={ROUTES.company} testID="screen-settings">
       <Panel overline={S.profile} icon="office">
         <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
           <Emblem name={prefs.emblem} colorIndex={prefs.emblemColor} size={56} />
@@ -83,7 +84,7 @@ export default function Settings() {
             <Pressable
               key={c}
               accessibilityRole="radio"
-              accessibilityLabel={"Renk " + (i + 1)}
+              accessibilityLabel={sb.ayarlar.colorN(i + 1)}
               accessibilityState={{ selected: prefs.emblemColor === i }}
               onPress={() => update({ emblemColor: i })}
               style={[styles.swatch, { backgroundColor: c }, prefs.emblemColor === i && { borderColor: color.text }]}
@@ -94,7 +95,7 @@ export default function Settings() {
           label={S.save}
           size="md"
           icon="check"
-          successLabel="Kaydedildi"
+          successLabel={sb.ayarlar.saved}
           disabled={cleanName(name) === prefs.companyName}
           onPress={() => update({ companyName: cleanName(name) || t.menu.defaultName, founded: true })}
         />
@@ -133,7 +134,7 @@ export default function Settings() {
         <Txt variant="small" color={color.muted}>{A.silentNote}</Txt>
       </Panel>
 
-      <Panel overline="Geri bildirim" icon="bell">
+      <Panel overline={sb.ayarlar.feedback} icon="bell">
         <ToggleRow icon="motion" label={S.motion} hint={S.motionHint} value={prefs.motion} onChange={(v) => update({ motion: v })} />
         <ToggleRow icon="bell" label={S.notices} hint={S.noticesHint} value={prefs.notices} onChange={(v) => update({ notices: v })} />
         <ProductionNotifyRow />
@@ -145,30 +146,30 @@ export default function Settings() {
             <Chip key={m} label={modeLabel[m]} active={mode === m} onPress={() => saveMode(m)} />
           ))}
         </View>
-        <Txt variant="small" color={color.muted}>Otomatik, cihaza göre seçer ve kare hızı düşerse kaliteyi azaltır. Kapalı: 2B çizim, en az pil.</Txt>
+        <Txt variant="small" color={color.muted}>{sb.ayarlar.graphicsHint}</Txt>
       </Panel>
 
-      <Panel overline="Oyun rehberi" title="İlk üretim" icon="task">
+      <Panel overline={sb.ayarlar.guide.overline} title={sb.ayarlar.guide.title} icon="task">
         <Txt variant="small" color={color.textDim}>
-          Tedarik ekranından bir sandalye partisi için malzeme al. Personel ekranında çalışanı hatta ata. Üretimden ilk partiyi başlat. Hazır ürünleri Satış ekranında sat ve Görevlerden ödülünü al.
+          {sb.ayarlar.guide.body}
         </Txt>
       </Panel>
 
-      <Panel overline="Çevrimdışı kayıt ve gizlilik" icon="shield">
-        <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
-        <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
-        <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Oyun sayaçların yalnız bu cihazda tutulur; neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
+      <Panel overline={sb.ayarlar.privacy.overline} icon="shield">
+        <Note>{sb.ayarlar.privacy.note}</Note>
+        <GameButton label={sb.ayarlar.privacy.policy} variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
+        <GameButton testID="settings-device-stats" label={sb.ayarlar.privacy.counters} variant="secondary" size="md" icon="info" hint={sb.ayarlar.privacy.countersHint} onPress={() => router.navigate("/gelir" as never)} />
         {ads.privacyOptionsRequired ? (
           <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
         ) : null}
-        <GameButton testID="settings-reset" label="Yeni oyuna başla" variant="danger" size="md" icon="alert" onPress={confirmReset} />
+        <GameButton testID="settings-reset" label={sb.ayarlar.newGame} variant="danger" size="md" icon="alert" onPress={confirmReset} />
       </Panel>
 
-      <Panel overline="Bilgi" icon="info">
+      <Panel overline={sb.ayarlar.info} icon="info">
         <GameButton label={S.privacy} variant="secondary" size="md" icon="shield" onPress={() => void open(privacyUrl)} />
         <GameButton label={S.support} variant="secondary" size="md" icon="info" onPress={() => void open(supportUrl)} />
         <Txt variant="micro" color={color.faint} style={{ textAlign: "center" }}>
-          Barlow yazı tipi SIL OFL 1.1
+          {sb.ayarlar.font}
         </Txt>
         <Txt testID="settings-build-info" variant="micro" color={color.faint} selectable style={{ textAlign: "center" }}>
           {buildInfoText()}

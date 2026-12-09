@@ -13,6 +13,7 @@ import { ROUTES } from "../src/game/advisor";
 import { capacity, industryMarket, researchCost, sectorIds, sectors, serviceCost, shiftCost, shiftTime, type Sector } from "../src/industry";
 import { day } from "../src/workshop";
 import { intlLocale } from "../src/i18n/core.ts";
+import { screensB as sb } from "../src/i18n/screensB";
 
 const WEAR_MAX = 10;
 
@@ -25,7 +26,7 @@ export default function Industry() {
   const sale = plant && quote ? Math.min(plant.qty, quote.demand) : 0;
   const owned = Object.keys(g.plants).length;
   return (
-    <Screen title="Sanayi bölgesi" overline={owned + " / " + sectorIds.length + " fabrika"} back={ROUTES.company} testID="screen-industry">
+    <Screen title={sb.sanayi.title} overline={sb.sanayi.overline(owned, sectorIds.length)} back={ROUTES.company} testID="screen-industry">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {sectorIds.map((key) => {
           const mine = !!g.plants[key];
@@ -36,7 +37,7 @@ export default function Industry() {
               testID={"sector-" + key}
               accessibilityRole="button"
               accessibilityState={{ selected: id === key }}
-              accessibilityLabel={sectors[key].name + (mine ? ", fabrika var" : open ? ", kurulabilir" : ", kilitli")}
+              accessibilityLabel={sectors[key].name + (mine ? sb.sanayi.a11y.hasPlant : open ? sb.sanayi.a11y.canBuild : sb.sanayi.a11y.locked)}
               onPress={() => select(key)}
               style={[styles.sector, key === id && styles.sectorOn]}
             >
@@ -55,7 +56,7 @@ export default function Industry() {
           <View style={styles.stageTag}>
             <Icon name={plant ? "factory" : g.sold >= spec.unlockSales ? "sector" : "lock"} size={14} color={plant ? color.good : g.sold >= spec.unlockSales ? color.accentHi : color.muted} />
             <Txt variant="micro" color={plant ? color.good : g.sold >= spec.unlockSales ? color.accentHi : color.muted}>
-              {(plant ? "FABRİKA ÇALIŞIYOR" : g.sold >= spec.unlockSales ? "KURULABİLİR" : "KİLİTLİ").toLocaleUpperCase(intlLocale())}
+              {(plant ? sb.sanayi.stage.running : g.sold >= spec.unlockSales ? sb.sanayi.stage.canBuild : sb.sanayi.stage.locked).toLocaleUpperCase(intlLocale())}
             </Txt>
           </View>
         </ArtStage>
@@ -68,26 +69,26 @@ export default function Industry() {
           </Txt>
         </View>
         <StatGrid>
-          <Stat label="Liste fiyatı" value={money(spec.price)} hint="adet başı" />
-          <Stat label="Vardiya maliyeti" value={money(shiftCost(id))} hint={spec.crew + " kişilik vardiya dahil"} />
+          <Stat label={sb.sanayi.listPrice} value={money(spec.price)} hint={sb.sanayi.perUnit} />
+          <Stat label={sb.sanayi.shiftCost} value={money(shiftCost(id))} hint={sb.sanayi.crewIncluded(spec.crew)} />
         </StatGrid>
       </Panel>
 
       {!plant ? (
-        <Panel overline="Fabrika yatırımı" title={money(spec.purchase)} icon="factory" kind="accent">
-          <Row label="Satış eşiği (atölye satışları)" value={Math.min(g.sold, spec.unlockSales) + " / " + spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "neutral"} />
-          <Meter value={g.sold / spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "accent"} ticks={0} label="Satış eşiği" />
+        <Panel overline={sb.sanayi.invest.overline} title={money(spec.purchase)} icon="factory" kind="accent">
+          <Row label={sb.sanayi.invest.threshold} value={Math.min(g.sold, spec.unlockSales) + " / " + spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "neutral"} />
+          <Meter value={g.sold / spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "accent"} ticks={0} label={sb.sanayi.invest.thresholdShort} />
           <GameButton
             testID="plant-buy"
-            label="Fabrikayı satın al"
+            label={sb.sanayi.invest.buy}
             sub={money(spec.purchase)}
             icon="factory"
-            successLabel="Fabrika kuruldu"
+            successLabel={sb.sanayi.invest.built}
             locked={
               g.sold < spec.unlockSales
-                ? spec.unlockSales + " ürün satınca açılır (şu an " + g.sold + ")."
+                ? sb.sanayi.invest.unlockAt(spec.unlockSales, g.sold)
                 : g.cash < spec.purchase
-                  ? "Kasada " + money(spec.purchase) + " gerekli."
+                  ? sb.sanayi.cashNeeded(money(spec.purchase))
                   : undefined
             }
             lockIcon={g.sold < spec.unlockSales ? "lock" : "money"}
@@ -97,37 +98,38 @@ export default function Industry() {
       ) : (
         <>
           <Panel
-            overline="Üretim hattı"
-            title={plant.queue ? plant.queue + " parti üretimde" : "Hat hazır"}
+            overline={sb.sanayi.line.overline}
+            title={plant.queue ? sb.sanayi.line.inProduction(plant.queue) : sb.sanayi.line.ready}
             icon="production"
             kind={plant.queue ? "accent" : "plate"}
-            right={plant.queue ? <Txt variant="h3" color={color.accent}>{clock(plant.ready - now)}</Txt> : <Pill text={"Teknoloji " + plant.technology} tone="tech" />}
+            right={plant.queue ? <Txt variant="h3" color={color.accent}>{clock(plant.ready - now)}</Txt> : <Pill text={sb.sanayi.line.technology(plant.technology)} tone="tech" />}
           >
             <StatGrid>
-              <Stat label="Depo" value={plant.qty + " / " + capacity(id, plant)} hint={spec.product} />
-              <Stat label="Parti süresi" value={duration(shiftTime(id, plant))} />
+              <Stat label={sb.sanayi.line.storage} value={plant.qty + " / " + capacity(id, plant)} hint={spec.product} />
+              <Stat label={sb.sanayi.line.batchTime} value={duration(shiftTime(id, plant))} />
             </StatGrid>
             {!plant.queue
               ? Array.from({ length: plant.technology }, (_, i) => i + 1).map((qty) => {
                   const cost = qty * shiftCost(id);
-                  const reason =
-                    plant.wear + qty > WEAR_MAX
-                      ? "Bakım gerekli: bu partiyle aşınma " + WEAR_MAX + " sınırını aşar."
-                      : plant.qty + qty * spec.batch > capacity(id, plant)
-                        ? "Depo dolu. Önce ürün sat."
-                        : g.cash < cost
-                          ? "Kasada " + money(cost) + " gerekli."
-                          : undefined;
+                  const needService = plant.wear + qty > WEAR_MAX;
+                  const storageFull = !needService && plant.qty + qty * spec.batch > capacity(id, plant);
+                  const reason = needService
+                    ? sb.sanayi.line.needService(WEAR_MAX)
+                    : storageFull
+                      ? sb.sanayi.line.storageFull
+                      : g.cash < cost
+                        ? sb.sanayi.cashNeeded(money(cost))
+                        : undefined;
                   return (
                     <GameButton
                       key={qty}
-                      label={qty + " parti üret"}
+                      label={sb.sanayi.line.produce(qty)}
                       sub={money(cost) + " · " + qty * spec.batch + " " + spec.product.toLocaleLowerCase(intlLocale())}
                       icon="production"
                       size="md"
-                      successLabel="Vardiya başladı"
+                      successLabel={sb.sanayi.line.started}
                       locked={reason}
-                      lockIcon={reason?.startsWith("Bakım") ? "maintenance" : reason?.startsWith("Depo") ? "warehouse" : "money"}
+                      lockIcon={needService ? "maintenance" : storageFull ? "warehouse" : "money"}
                       onPress={() => execute("plantStart", { sector: id, qty })}
                     />
                   );
@@ -135,50 +137,50 @@ export default function Industry() {
               : null}
           </Panel>
 
-          <Panel overline="Toptancı" title={quote ? money(quote.price) + " / adet" : ""} icon="market">
-            <Row label="Bugünkü talep" value={String(quote?.demand ?? 0)} />
+          <Panel overline={sb.sanayi.wholesale.overline} title={quote ? sb.sanayi.wholesale.perUnit(money(quote.price)) : ""} icon="market">
+            <Row label={sb.sanayi.wholesale.demand} value={String(quote?.demand ?? 0)} />
             <GameButton
               testID="plant-sell"
-              label={sale ? sale + " adet sat" : "Satılabilir ürün yok"}
+              label={sale ? sb.sanayi.wholesale.sell(sale) : sb.sanayi.wholesale.nothing}
               sub={sale && quote ? "+" + moneyShort(sale * quote.price) : undefined}
               icon="money"
-              successLabel="Satış tamamlandı"
-              locked={sale ? undefined : plant.qty ? "Bugünkü talep doldu." : "Depoda ürün yok."}
+              successLabel={sb.sanayi.wholesale.done}
+              locked={sale ? undefined : plant.qty ? sb.sanayi.wholesale.demandFilled : sb.sanayi.wholesale.noStock}
               lockIcon={plant.qty ? "time" : "crate"}
               onPress={() => execute("plantSell", { sector: id, qty: sale })}
             />
           </Panel>
 
-          <Panel overline="Bakım ve teknoloji" title={"Aşınma " + plant.wear + " / " + WEAR_MAX} icon="maintenance" kind={plant.wear >= 8 ? "danger" : "tech"}>
-            <Meter value={plant.wear / WEAR_MAX} tone={plant.wear >= 8 ? "bad" : "tech"} ticks={WEAR_MAX} label="Aşınma" />
+          <Panel overline={sb.sanayi.tech.overline} title={sb.sanayi.tech.wearTitle(plant.wear, WEAR_MAX)} icon="maintenance" kind={plant.wear >= 8 ? "danger" : "tech"}>
+            <Meter value={plant.wear / WEAR_MAX} tone={plant.wear >= 8 ? "bad" : "tech"} ticks={WEAR_MAX} label={sb.sanayi.tech.wear} />
             <Note icon="alert" tone={plant.wear >= 8 ? "bad" : "neutral"}>
-              8. partiden itibaren her partide bir ürün kalite kontrolden elenir. 10. partiden sonra bakım gerekir.
+              {sb.sanayi.tech.note}
             </Note>
             <GameButton
-              label="Bakım yap"
+              label={sb.sanayi.tech.service}
               sub={money(serviceCost(id, plant))}
               icon="maintenance"
               variant="secondary"
               size="md"
-              successLabel="Bakım tamamlandı"
-              locked={plant.queue ? "Üretim sürerken bakım yapılamaz." : !plant.wear ? "Hat yeni bakımlı." : g.cash < serviceCost(id, plant) ? "Kasada " + money(serviceCost(id, plant)) + " gerekli." : undefined}
+              successLabel={sb.sanayi.tech.serviceDone}
+              locked={plant.queue ? sb.sanayi.tech.noServiceWhileRunning : !plant.wear ? sb.sanayi.tech.freshlyServiced : g.cash < serviceCost(id, plant) ? sb.sanayi.cashNeeded(money(serviceCost(id, plant))) : undefined}
               lockIcon={plant.queue ? "time" : !plant.wear ? "check" : "money"}
               onPress={() => execute("plantService", { sector: id })}
             />
             {plant.technology < 3 ? (
               <GameButton
-                label="Teknolojiyi geliştir"
-                sub={"Hız, depo ve parti sırası · " + money(researchCost(id, plant))}
+                label={sb.sanayi.tech.upgrade}
+                sub={sb.sanayi.tech.upgradeSub(money(researchCost(id, plant)))}
                 icon="research"
                 variant="secondary"
                 size="md"
-                successLabel="Teknoloji geliştirildi"
-                locked={plant.queue ? "Üretim sürerken geliştirme yapılamaz." : g.cash < researchCost(id, plant) ? "Kasada " + money(researchCost(id, plant)) + " gerekli." : undefined}
+                successLabel={sb.sanayi.tech.upgradeDone}
+                locked={plant.queue ? sb.sanayi.tech.noUpgradeWhileRunning : g.cash < researchCost(id, plant) ? sb.sanayi.cashNeeded(money(researchCost(id, plant))) : undefined}
                 lockIcon={plant.queue ? "time" : "money"}
                 onPress={() => execute("plantResearch", { sector: id })}
               />
             ) : (
-              <Pill text="En yüksek teknoloji" tone="tech" icon="star" />
+              <Pill text={sb.sanayi.tech.max} tone="tech" icon="star" />
             )}
           </Panel>
         </>

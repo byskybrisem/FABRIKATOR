@@ -10,6 +10,7 @@ import { ROUTES } from "../src/game/advisor";
 import { entryRows, fairOverview, fairPreview, catName, type FairCard } from "../src/screens/activities";
 import { activities as o } from "../src/i18n/activities";
 import { intlLocale } from "../src/i18n/core.ts";
+import { screensB as sb } from "../src/i18n/screensB";
 
 export default function Fair() {
   const { g, now, execute } = useAtolye();
@@ -63,7 +64,7 @@ export default function Fair() {
             icon="trophy"
             label={o.fair.enter}
             sub={moneyShort(pv.cost)}
-            locked={pv.check || (g.cash < pv.cost ? "Fuar bütçesi için kasa yetersiz." : undefined)}
+            locked={pv.check || (g.cash < pv.cost ? sb.fuar.cashShort : undefined)}
             onPress={() => execute("actFairEnter", { act: { id: ov.info.id, cat: chosen, q, d, i, tier } })}
           />
         </Panel>
