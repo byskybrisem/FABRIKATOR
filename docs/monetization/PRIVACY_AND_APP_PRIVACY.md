@@ -1,5 +1,7 @@
 # Gizlilik ve App Privacy cevapları — FABRİKATÖR
 
+> 7 Aralık 2026: isteğe bağlı birinci taraf canlı analitik eklendi. Product Interaction, Advertising Data, Purchase History (olay sayıları) ve günlük rastgele kurulum kimliği için Identifiers/Device ID değerlendirmesi gerekir; amaç Analytics, bu akış reklam hedefleme veya uygulamalar arası izleme için kullanılmaz. Günlük kimlikle ilişkili ölçümleri ihtiyatlı olarak bağlantılı kabul edip Apple tanımlarına göre son beyanı doğrulayın. Mevcut AdMob beyanları ayrı kalır. Aşağıdaki eski tablodaki satın alma geçmişi 'Hayır' cevabı yeni build için geçerli değildir. Yayıncı App Store Connect App Privacy beyanını ve yayınlanan gizlilik politikasını yeni build incelemesinden önce güncellemelidir.
+
 **Durum: taslak / kaynaklar kısmen doğrulanmış.** Tarih: 3 Aralık 2026. Bu belge hukuki danışmanlık değildir; yayıncı olarak beyanların doğruluğunu **siz** onaylarsınız (**Sizden onay gerekir**). Eski cevap "Veri toplanmıyor (Data Not Collected)" (`STORE_CHECKLIST.md` §1) Google AdMob eklendiği için **artık geçerli değildir**.
 
 ## 1. Resmî tanımlar (Apple)

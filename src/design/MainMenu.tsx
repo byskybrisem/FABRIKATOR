@@ -1,6 +1,6 @@
 // Açılış ekranı: marka, fabrika atmosferi, kayıt özeti ve giriş. Tek şirket / tek kayıt:
 // "Şirketini kur" yalnızca ad ve amblem yazar; ekonomi kaydı hiçbir koşulda silinmez.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -14,6 +14,7 @@ import { Icon } from "./icons";
 import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
 import { t } from "../i18n";
+import { liveAnalytics, setLiveConsent } from "../monetization/analytics/live-singleton";
 
 const BG = require("../../assets/brand/hero-factory.jpg");
 
@@ -44,6 +45,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
   const { g, now } = useAtolye();
   const { prefs, update, reduceMotion } = usePrefs();
   const [form, setForm] = useState(false);
+  const needsChoice=useSyncExternalStore(liveAnalytics.subscribe,liveAnalytics.getNeedsChoice,liveAnalytics.getNeedsChoice);
   const [name, setName] = useState(prefs.companyName);
   const [emblem, setEmblem] = useState<EmblemName>(prefs.emblem);
   const [tint, setTint] = useState(prefs.emblemColor);
@@ -184,6 +186,13 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
               <GameButton label={t.common.cancel} variant="ghost" size="md" onPress={() => setForm(false)} />
             </View>
           )}
+          {needsChoice && !form ? (
+            <View style={[styles.panel,{marginTop:space.sm}]} testID="analytics-consent">
+              <Txt variant="small" color={color.muted}>İsteğe bağlı oyun analizi / Optional analytics: günlük oyun sayaçları ve oynama süresi paylaşılır. Hesap, reklam kimliği veya kayıt dosyası gönderilmez. Ayarlardan kapatabilirsin. / Share daily gameplay counts and play time, no account or ad ID. Opt out in Settings.</Txt>
+              <GameButton testID="analytics-share" label="Paylaş / Share" variant="secondary" size="md" onPress={()=>setLiveConsent(true)} />
+              <GameButton testID="analytics-decline" label="Hayır / No" variant="ghost" size="md" onPress={()=>setLiveConsent(false)} />
+            </View>
+          ) : null}
           <Txt variant="micro" color={color.faint} style={{ textAlign: "center", marginTop: space.lg }}>
             {t.settings.version(version)}
           </Txt>

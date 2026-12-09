@@ -7,7 +7,10 @@ export default function Privacy() {
   return (
     <Screen title="Gizlilik politikası" overline="Özet" back={ROUTES.settings} testID="screen-privacy">
       <Panel overline="Oyun verilerin" icon="shield">
-        <Note>Üretim, para, portföy, görev ve ses tercihlerin cihazında tutulur. Oyunu oynamak için kimlik, e-posta veya hesap gerekmez. Uygulama bu kayıtları geliştiriciye göndermez. Oyun içi sayaçlar (ör. günlük aktiflik) yalnız cihazda kalır, ağa gönderilmez.</Note>
+        <Note>Üretim, para, portföy, görev ve ses tercihlerin cihazında tutulur. Oyunu oynamak için kimlik, e-posta veya hesap gerekmez. Uygulama bu kayıtları geliştiriciye göndermez. Oyun kaydı cihazda kalır. İzin vermediğin sürece analitik sayaçları gönderilmez.</Note>
+      </Panel>
+      <Panel overline="İsteğe bağlı oyun analizi" icon="shield">
+        <Note>İsteğe bağlı oyun analizi: açık onayınızla günlük üretim, satış, mağaza, ödüllü reklam ve satın alma olay sayıları, oturum sayısı, yaklaşık ön planda oynama süresi ve son etkinlik zamanı Cloudflare üzerinde geliştiriciye iletilir. Günlük rastgele kimlik ertesi UTC günü yenilenir; günler arasında eşleştirilmez. Hesap, reklam/cihaz kimliği, oyun kayıt dosyası, ödeme işlem kimliği ve serbest metin gönderilmez. Ağ hizmeti bağlantı için IP adresini işler; analitik veritabanı IP saklamaz. Analitik verileri 30 gün tutulur. Ayarlar’dan paylaşımı kapatmak yeni gönderimleri durdurur; önceki kayıtlar süre sonunda silinir. Oyun izin vermeden de aynı çalışır.</Note>
       </Panel>
       <Panel overline="Reklamlar" icon="shield">
         <Note>Ödüllü reklamlar tamamen isteğe bağlıdır ve yalnız sen istediğinde gösterilir. Reklamları Google AdMob sunar; Google reklam için cihaz ve reklam tanımlayıcılarını işleyebilir. Bölgene göre onay formu (UMP) ve iOS izleme izni (ATT) sorulur; reddedersen oyun aynı şekilde çalışır. Onayını Ayarlar ekranındaki reklam gizliliği seçeneğinden değiştirebilirsin.</Note>

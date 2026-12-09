@@ -26,6 +26,9 @@ const LABEL: Record<string, string> = {
   ad_offer_fail: "Reklam başarısız",
   daily_login: "Aktif gün",
   offer_view: "Teklif görüldü",
+  production_started: "Üretim başlangıcı",
+  sale_completed: "Satış / teslimat",
+  session_start: "Oturum",
 };
 
 const pct = (v: number | null) => (v === null ? "—" : "%" + Math.round(v * 100));
@@ -55,8 +58,7 @@ export default function Revenue() {
     <Screen title="Gelir özeti" overline="Yönetici" back={ROUTES.settings} testID="screen-revenue">
       <Panel overline="Bu cihaz" title="Yalnız yerel sayaçlar" icon="shield">
         <Note>
-          Veriler cihazdan çıkmaz; kimlik, reklam kimliği ya da cihaz bilgisi tutulmaz. Tüm oyuncuların toplamı için App Store Connect
-          ve AdMob raporlarına bak.
+          Bu ekran yalnız cihazdaki sayaçları gösterir. İsteğe bağlı analiz açılırsa günlük toplu sayaçlar geliştiriciye gönderilir. Gerçek gelir için App Store Connect ve AdMob raporlarına bak.
         </Note>
         <StatGrid>
           <Stat label="İlk açılış" value={k.firstOpen === null ? "—" : dayToIso(k.firstOpen)} hint={k.ageDays === null ? undefined : k.ageDays + " gün önce (UTC)"} />
