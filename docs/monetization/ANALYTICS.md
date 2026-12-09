@@ -86,3 +86,9 @@ Oyunda gerçek bir öğretici yok. Ana ekrandaki "Sıradaki adım" kartı (`next
 ## 5. Yönetici ekranı
 
 `app/gelir.tsx` bu cihazın sayaçlarını gösterir. Oyuncu menüsünde yoktur; Ayarlar'daki gizli bölümden bağlanması gerekir (bağlantı satırı geliştirme notunda).
+
+---
+
+## Genişletilmiş alanlar ve OTA bağlamı (9 Aralık 2026)
+
+İsteğe bağlı canlı analitik, açık onayla şu ek alanları taşıyabilir: uygulama sürümü/build, platform, güncelleme kanalı, güncelleme kimliği kısaltması (8 karakter; `src/ota/updates.ts` `otaInfo()`), LiveOps yapılandırma sürümü, ilerleme kademesi, nakit kovası, ürün/makine kullanım sayıları, kazanç/harcama kategorileri, teknik hata kodları ve olay akışı. OTA durumları (`onOtaStatus`: checked/none/downloaded/error/emergency) yalnız bu onayla ve yalnız durum/kod olarak (serbest metin yok) olay akışına yazılabilir. Değişmezler: günlük rastgele kimlik, IP saklanmaz, 30 gün saklama, onay geri çekilince bugünkü verinin silinmesi. LiveOps yapılandırma isteği onaysız yapılır ve kimlik içermez (yalnız sürüm/platform/kanal). App Privacy önerisi: Product Interaction + Other Diagnostic Data, kullanıcıya bağlı değil, izleme yok (`PRIVACY_AND_APP_PRIVACY.md`).

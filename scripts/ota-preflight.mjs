@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// OTA yayın öncesi kontrol: kanal, temiz çalışma ağacı, mağaza build'iyle native (runtime) uyum, test/tip/denge/ihracat.
+// Kullanım: node scripts/ota-preflight.mjs --channel staging|testflight|production
+//           node scripts/ota-preflight.mjs --print-fingerprint   (npm run ota:fingerprint)
+// Ayrıntı: docs/liveops/OTA.md
+import { spawnSync } from "node:child_process";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const CHANNELS = ["staging", "testflight", "production"];
+/** Mağaza build'i gerektiren (native uyum denetlenen) kanallar. */
+export const STORE_CHANNELS = ["testflight", "production"];
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+export const validChannel = (c) => CHANNELS.includes(c);
+
+/** store-builds.json içeriğinden parmak izi listesi (bozuk kayıtlar yok sayılır). */
+export const storeFingerprints = (data) =>
+  (Array.isArray(data?.builds) ? data.builds : []).map((b) => (typeof b === "string" ? b : b?.fingerprint)).filter((f) => typeof f === "string" && f.length > 0);
+
+/** Saf karar: { ok, errors[] }. Fingerprint hesabı enjekte edilir. */
+export function evaluate({ channel, dirty, fingerprint, storeBuilds }) {
+  const errors = [];
+  if (!validChannel(channel)) errors.push(`Geçersiz kanal "${channel}" (staging | testflight | production).`);
+  if (dirty) errors.push("Çalışma ağacı temiz değil: önce commit edin veya değişiklikleri geri alın.");
+  if (validChannel(channel) && STORE_CHANNELS.includes(channel)) {
+    const known = storeFingerprints(storeBuilds);
+    if (!fingerprint) errors.push("Runtime parmak izi hesaplanamadı.");
+    else if (!known.includes(fingerprint)) {
+      errors.push(`native değişiklik: App Store build gerekir (parmak izi ${fingerprint} ota/store-builds.json içindeki mağaza build'lerinden hiçbiriyle eşleşmiyor).`);
+    }
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+export function resolveFingerprint(cwd = ROOT, run = spawnSync) {
+  const r = run("npx", ["expo-updates", "runtimeversion:resolve", "--platform", "ios"], { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  if (r.status !== 0) return null;
+  try {
+    return JSON.parse(r.stdout).runtimeVersion ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export const isDirty = (cwd = ROOT, run = spawnSync) => {
+  const r = run("git", ["status", "--porcelain"], { cwd, encoding: "utf8" });
+  return r.status !== 0 || String(r.stdout).trim() !== "";
+};
+
+const CHECKS = (outDir) => [
+  ["npm test", "npm", ["test"]],
+  ["npm run typecheck", "npm", ["run", "typecheck"]],
+  ["npm run test:balance", "npm", ["run", "test:balance"]],
+  ["expo export (ios)", "npx", ["expo", "export", "--platform", "ios", "--output-dir", outDir]],
+];
+
+export function main(argv = process.argv.slice(2), deps = {}) {
+  const { run = spawnSync, log = console.log, err = console.error } = deps;
+  const arg = (n) => {
+    const i = argv.indexOf(n);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
+  if (argv.includes("--print-fingerprint")) {
+    const fp = (deps.fingerprint ?? resolveFingerprint)(ROOT, run);
+    if (!fp) {
+      err("Parmak izi hesaplanamadı.");
+      return 1;
+    }
+    log(fp);
+    return 0;
+  }
+  const channel = arg("--channel");
+  const fingerprint = STORE_CHANNELS.includes(channel) ? (deps.fingerprint ?? resolveFingerprint)(ROOT, run) : null;
+  const storeBuilds = deps.storeBuilds ?? JSON.parse(readFileSync(join(ROOT, "ota", "store-builds.json"), "utf8"));
+  const verdict = evaluate({ channel, dirty: (deps.dirty ?? isDirty)(ROOT, run), fingerprint, storeBuilds });
+  if (!verdict.ok) {
+    for (const e of verdict.errors) err("RED: " + e);
+    return 1;
+  }
+  if (argv.includes("--skip-checks")) return 0;
+  const out = mkdtempSync(join(tmpdir(), "ota-export-"));
+  try {
+    for (const [name, cmd, args] of CHECKS(out)) {
+      log(`> ${name}`);
+      if (run(cmd, args, { cwd: ROOT, stdio: "inherit" }).status !== 0) {
+        err(`RED: ${name} başarısız.`);
+        return 1;
+      }
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+  log(`Preflight tamam: kanal ${channel}${fingerprint ? ` · runtime ${fingerprint}` : ""}`);
+  return 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(main());

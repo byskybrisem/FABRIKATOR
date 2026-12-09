@@ -128,6 +128,15 @@
         "projectId": "00334c2f-6895-4b85-ad89-b19d25737094"
       }
     },
-    "owner": "lvstedy"
+    "owner": "lvstedy",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/00334c2f-6895-4b85-ad89-b19d25737094",
+      "enabled": true,
+      "checkAutomatically": "NEVER",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

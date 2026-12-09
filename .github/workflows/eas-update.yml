@@ -1,0 +1,97 @@
+name: EAS Update (OTA)
+# YALNIZ elle tetiklenir (Actions → EAS Update (OTA) → Run workflow). Push/PR tetikleyicisi YOK.
+# Gerekli secret: EXPO_TOKEN. İsteğe bağlı: LIVE_ADMIN_KEY (varsa sonuç LiveOps panelindeki OTA kaydına yazılır).
+# Kurallar ve geri alma: docs/liveops/OTA.md. Yalnız hata düzeltmesi/uyumlu değişiklik; yeni özellik veya native değişiklik App Store build'i gerektirir.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Kanal: staging (varsayılan) · testflight · production"
+        type: choice
+        options: [staging, testflight, production]
+        default: staging
+      message:
+        description: "Güncelleme notu (zorunlu; kısa ve gizli bilgi içermeyen)"
+        type: string
+        required: true
+      rollout:
+        description: "Kademeli yayın yüzdesi 1-100 (yalnız production'da uygulanır; boşsa production için 10)"
+        type: string
+        default: ""
+      confirm:
+        description: "production için YAYINLA yaz"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      CHANNEL: ${{ inputs.channel }}
+      MESSAGE: ${{ inputs.message }}
+      ROLLOUT_IN: ${{ inputs.rollout }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Validate inputs
+        run: |
+          set -euo pipefail
+          case "$CHANNEL" in staging|testflight|production) ;; *) echo "::error::Invalid channel"; exit 1;; esac
+          test -n "${MESSAGE// /}" || { echo "::error::message is required"; exit 1; }
+          if [ "$CHANNEL" = production ] && [ "$CONFIRM" != "YAYINLA" ]; then
+            echo "::error::production için confirm alanına YAYINLA yazın"; exit 1
+          fi
+          ROLLOUT=""
+          if [ "$CHANNEL" = production ]; then
+            ROLLOUT="${ROLLOUT_IN:-10}"
+            [[ "$ROLLOUT" =~ ^[0-9]+$ ]] && [ "$ROLLOUT" -ge 1 ] && [ "$ROLLOUT" -le 100 ] || { echo "::error::rollout must be 1-100"; exit 1; }
+          fi
+          echo "ROLLOUT=$ROLLOUT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Preflight (channel, native compatibility, tests, export)
+        run: node scripts/ota-preflight.mjs --channel "$CHANNEL"
+      - name: Publish update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN" || { echo "::error::Missing EXPO_TOKEN"; exit 1; }
+          args=(--channel "$CHANNEL" --platform ios --message "$MESSAGE" --non-interactive --json)
+          if [ -n "$ROLLOUT" ] && [ "$ROLLOUT" -lt 100 ]; then args+=(--rollout-percentage "$ROLLOUT"); fi
+          npx --yes eas-cli@28.1.1 update "${args[@]}" > "$RUNNER_TEMP/update.json"
+          jq -e 'type == "array" and length > 0' "$RUNNER_TEMP/update.json" >/dev/null
+          {
+            echo "### EAS Update"
+            echo
+            echo "Channel: $CHANNEL · Rollout: ${ROLLOUT:-100}% · Commit: ${GITHUB_SHA::7}"
+            echo
+            jq -r '.[] | "- \(.platform) · group `\(.group)` · runtime `\(.runtimeVersion)` · id `\(.id)`"' "$RUNNER_TEMP/update.json"
+            echo
+            echo "Geri alma: \`eas update:rollback\` / \`eas update:edit --rollout-percentage\` (docs/liveops/OTA.md)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Record in LiveOps panel (optional)
+        env:
+          LIVE_ADMIN_KEY: ${{ secrets.LIVE_ADMIN_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$LIVE_ADMIN_KEY" ]; then echo "LIVE_ADMIN_KEY yok; panel kaydı atlandı."; exit 0; fi
+          body="$(jq -c --arg channel "$CHANNEL" --arg message "$MESSAGE" --arg rollout "${ROLLOUT:-100}" --arg commit "$GITHUB_SHA" \
+            '.[0] | {channel: $channel, group: .group, runtime: .runtimeVersion, platform: .platform, message: $message, rollout: ($rollout|tonumber), commit: $commit}' "$RUNNER_TEMP/update.json")"
+          code="$(curl -sS -o "$RUNNER_TEMP/ota-record.out" -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $LIVE_ADMIN_KEY" -H 'Content-Type: application/json' \
+            --data "$body" https://fabrikator-live-analytics.deneme5dy.workers.dev/api/admin/ota || true)"
+          if [ "$code" != 200 ] && [ "$code" != 201 ]; then echo "::warning::Panel kaydı başarısız (HTTP $code); güncelleme yayında."; fi

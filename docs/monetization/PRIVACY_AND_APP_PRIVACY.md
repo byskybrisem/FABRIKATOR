@@ -122,3 +122,12 @@ Kaynak: [Google AdMob Android veri açıklaması](https://developers.google.com/
 3. Hedef kitle/çocuk kararı (§8); AdMob Privacy & messaging mesajlarını yayımla (`ADMOB_ASC_CHECKLIST.md` A.9).
 4. Play Data safety formunu doldur (Android yayınında).
 5. Politika sayfaları PR sonrası **GitHub Pages'ten yayımlanır**; ASC'ye URL girmeden önce canlıda 200 döndüğünü kontrol et.
+
+## 9 Aralık 2026 eki: genişletilmiş analitik alanları ve OTA (EAS Update)
+
+Kaynak: `docs/liveops/OTA.md`, `docs/monetization/ANALYTICS.md`. Bu ek, mevcut AdMob beyanlarına dokunmaz; yeni build öncesi App Store Connect'te doğrulanmalıdır (**Sizden onay gerekir**).
+
+- **Yeni isteğe bağlı analitik alanları (yalnız açık onayla):** uygulama sürümü/build, platform, güncelleme kanalı, güncelleme kimliği kısaltması (8 karakter), LiveOps yapılandırma sürümü, ilerleme kademesi, nakit kovası, ürün/makine kullanım sayıları, kazanç/harcama kategorileri, teknik hata kodları ve olay akışı. Günlük rastgele kimlik, IP saklanmaz, 30 gün saklama; onay geri çekilince o günün verisi silinir.
+- **LiveOps yapılandırma isteği:** onaysız yapılır ama kimlik içermez (yalnız sürüm/platform/kanal).
+- **OTA indirmesi:** Expo sunucularından (sürüm, platform, kanal, runtime sürümü; ağ gereği IP). Oyun kaydı cihazda kalır, OTA'dan etkilenmez.
+- **App Privacy önerisi (yeni alanlar için):** Usage Data → **Product Interaction** (Analytics; kullanıcıya bağlı: **Hayır**; izleme: **Hayır**) ve Diagnostics → **Other Diagnostic Data** (Analytics; kullanıcıya bağlı: **Hayır**; izleme: **Hayır**). Gerekçe: günlük rastgele kimlik günler arası eşleştirilmez, hesap/cihaz kimliği ve IP saklanmaz. Apple tanımına göre son beyan yayıncıda doğrulanmalıdır; yukarıdaki tablodaki reklam SDK'sı beyanları (Device ID, Advertising Data, izleme: Evet vb.) değişmez.

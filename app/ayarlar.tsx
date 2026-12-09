@@ -18,6 +18,7 @@ import { privacyUrl, supportUrl } from "../src/links";
 import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
 import { buildInfoText } from "../src/buildInfo";
+import { otaInfoText } from "../src/ota/updates";
 import { useAds } from "../src/monetization/contracts";
 import { adText } from "../src/monetization/ads/strings";
 import { liveAnalytics, setLiveConsent } from "../src/monetization/analytics/live-singleton";
@@ -155,7 +156,7 @@ export default function Settings() {
           Barlow yazı tipi SIL OFL 1.1
         </Txt>
         <Txt testID="settings-build-info" variant="micro" color={color.faint} selectable style={{ textAlign: "center" }}>
-          {buildInfoText()}
+          {buildInfoText()} · {otaInfoText()}
         </Txt>
       </Panel>
     </Screen>
