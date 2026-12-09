@@ -1,11 +1,13 @@
 import type { Game } from "./workshop.ts";
+import { localized } from "./i18n/lazy.ts";
 export const milestones = {
-  firstSale: { name: "İlk sevkiyat", goal: 10, reward: 25000, detail: "10 ürünü müşteriye teslim et.", progress: (g: Game) => g.sold },
-  supplier: { name: "Güvenilir tedarikçi", goal: 3, reward: 90000, detail: "3 müşteri siparişini tamamla.", progress: (g: Game) => g.delivered },
-  producer: { name: "Seri üretici", goal: 250, reward: 150000, detail: "250 ürün sat.", progress: (g: Game) => g.sold },
-  industrialist: { name: "Sanayici", goal: 3, reward: 450000, detail: "3 ek fabrika kur.", progress: (g: Game) => Object.keys(g.plants).length },
-  group: { name: "Sanayi grubu", goal: 7, reward: 1000000, detail: "7 sanayi sektöründe fabrika kur.", progress: (g: Game) => Object.keys(g.plants).length },
+  firstSale: { name: "", goal: 10, reward: 25000, detail: "", progress: (g: Game) => g.sold },
+  supplier: { name: "", goal: 3, reward: 90000, detail: "", progress: (g: Game) => g.delivered },
+  producer: { name: "", goal: 250, reward: 150000, detail: "", progress: (g: Game) => g.sold },
+  industrialist: { name: "", goal: 3, reward: 450000, detail: "", progress: (g: Game) => Object.keys(g.plants).length },
+  group: { name: "", goal: 7, reward: 1000000, detail: "", progress: (g: Game) => Object.keys(g.plants).length },
 };
+for (const [id, row] of Object.entries(milestones)) for (const f of ["name", "detail"] as const) localized(row, f, `namesCorp:milestones.${id}.${f}`);
 export type Milestone = keyof typeof milestones;
 export const milestoneIds = Object.keys(milestones) as Milestone[];
 export function rewardTotal(claimed: Milestone[]) {

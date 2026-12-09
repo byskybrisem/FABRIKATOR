@@ -1,5 +1,6 @@
 // Tutarlar kuruş, süreler milisaniyedir. Oyun içeriği veridir: yeni ürün, malzeme veya
 // müşteri eklemek motor kodu gerektirmez.
+import { localized } from "./i18n/lazy.ts";
 export type MaterialId = "board" | "kit";
 export type ProductId = "chair" | "table" | "shelf";
 
@@ -10,8 +11,8 @@ export interface Material {
   price: number;
 }
 export const materials: Record<MaterialId, Material> = {
-  board: { name: "Tahta", unit: "adet", price: 15000 },
-  kit: { name: "Bağlantı seti", unit: "set", price: 10000 },
+  board: { name: "", unit: "", price: 15000 },
+  kit: { name: "", unit: "", price: 10000 },
 };
 
 export interface Recipe {
@@ -52,10 +53,10 @@ export const catalog: Record<ProductId, Recipe> = {
   chair: recipe({
     id: "chair",
     product: "ahsap-sandalye",
-    group: "Sandalye ve masa",
-    name: "Ahşap sandalye",
-    short: "sandalye",
-    acc: "sandalyeyi",
+    group: "",
+    name: "",
+    short: "",
+    acc: "",
     batch: 10,
     boards: 20,
     kits: 10,
@@ -69,10 +70,10 @@ export const catalog: Record<ProductId, Recipe> = {
   table: recipe({
     id: "table",
     product: "yemek-masasi",
-    group: "Sandalye ve masa",
-    name: "Yemek masası",
-    short: "masa",
-    acc: "masayı",
+    group: "",
+    name: "",
+    short: "",
+    acc: "",
     batch: 5,
     boards: 30,
     kits: 10,
@@ -87,10 +88,10 @@ export const catalog: Record<ProductId, Recipe> = {
   shelf: recipe({
     id: "shelf",
     product: "ahsap-raf",
-    group: "Dolap ve raf",
-    name: "Ahşap raf",
-    short: "raf",
-    acc: "rafı",
+    group: "",
+    name: "",
+    short: "",
+    acc: "",
     batch: 8,
     boards: 24,
     kits: 16,
@@ -107,18 +108,18 @@ export const products = Object.keys(catalog) as ProductId[];
 
 /** Kurgusal müşteriler. `bias` fiyat eğilimi, `size` sipariş büyüklüğü eğilimidir. */
 export const customers: { name: string; bias: number; size: number }[] = [
-  { name: "Marmara Mobilya AŞ", bias: -0.04, size: 1 },
-  { name: "Ege Ev Dekorasyon", bias: 0.06, size: 0 },
-  { name: "Anadolu Ofis Donatım", bias: -0.02, size: 1 },
-  { name: "Başkent Otel Grubu", bias: 0.03, size: 1 },
-  { name: "Karadeniz Kafe Zinciri", bias: -0.06, size: 1 },
-  { name: "Toros Okul Tedarik", bias: -0.08, size: 1 },
-  { name: "Kapadokya Butik Otel", bias: 0.1, size: 0 },
-  { name: "Trakya Restoran Grubu", bias: 0, size: 0 },
-  { name: "Akdeniz Yapı Market", bias: -0.05, size: 1 },
-  { name: "Boğaziçi Tasarım Stüdyosu", bias: 0.12, size: 0 },
-  { name: "Çukurova Lokanta Birliği", bias: -0.03, size: 0 },
-  { name: "Uludağ Dağ Evleri", bias: 0.05, size: 0 },
+  { name: "", bias: -0.04, size: 1 },
+  { name: "", bias: 0.06, size: 0 },
+  { name: "", bias: -0.02, size: 1 },
+  { name: "", bias: 0.03, size: 1 },
+  { name: "", bias: -0.06, size: 1 },
+  { name: "", bias: -0.08, size: 1 },
+  { name: "", bias: 0.1, size: 0 },
+  { name: "", bias: 0, size: 0 },
+  { name: "", bias: -0.05, size: 1 },
+  { name: "", bias: 0.12, size: 0 },
+  { name: "", bias: -0.03, size: 0 },
+  { name: "", bias: 0.05, size: 0 },
 ];
 
 export type LoanKind = "isletme" | "buyume" | "leasing" | "kurtarma";
@@ -135,31 +136,37 @@ export interface LoanProduct {
 /** Kurgusal oyun bankasının ürünleri; gerçek bankacılık hizmeti değildir. */
 export const loanProducts: Record<LoanKind, LoanProduct> = {
   isletme: {
-    name: "Kısa vadeli işletme kredisi",
+    name: "",
     days: 5,
     rate: 400,
     min: 500000,
-    note: "Ham madde ve maaş için kısa süreli nakit.",
+    note: "",
   },
   buyume: {
-    name: "Orta vadeli büyüme kredisi",
+    name: "",
     days: 15,
     rate: 1500,
     min: 5000000,
-    note: "Daha büyük tutar, daha uzun vade, daha yüksek toplam faiz.",
+    note: "",
   },
   leasing: {
-    name: "Makine finansmanı",
+    name: "",
     days: 10,
     rate: 800,
     min: 0,
-    note: "Yalnız makine geliştirmesinde; bedel doğrudan makineye gider.",
+    note: "",
   },
   kurtarma: {
-    name: "Teminatlı kurtarma kredisi",
+    name: "",
     days: 20,
     rate: 2200,
     min: 1000000,
-    note: "Kriz anında arsa ve tesis teminatıyla; yalnız kurumsal kriz ekranından kullanılır.",
+    note: "",
   },
 };
+
+// Görünen adlar okunduğunda etkin dilde çevrilir (metinler namesCorp.json).
+for (const [id, m] of Object.entries(materials)) for (const f of ["name", "unit"] as const) localized(m, f, `namesCorp:materials.${id}.${f}`);
+for (const [id, r] of Object.entries(catalog)) for (const f of ["group", "name", "short", "acc"] as const) localized(r, f, `namesCorp:recipes.${id}.${f}`);
+customers.forEach((c, i) => localized(c, "name", `namesCorp:customers.${i}.name`));
+for (const [id, p] of Object.entries(loanProducts)) for (const f of ["name", "note"] as const) localized(p, f, `namesCorp:loans.${id}.${f}`);

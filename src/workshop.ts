@@ -3,6 +3,7 @@ import { applyGrant, rollRewards, scaleSpan, speedBps, validateRewards } from ".
 import { initialRewards, type Rewards } from "./monetization/rewards.ts";
 import type { Entitlement } from "./monetization/catalog.ts";
 import { intlLocale } from "./i18n/core.ts";
+import { namesCorp as nc } from "./i18n/namesCorp.ts";
 import { issuers, symbols, shareQuote, bookValue, floatShares, validateHoldings, type Portfolio, type SymbolId } from "./exchange.ts";
 import { sectors, sectorIds, emptyPlant, capacity, industryMarket, shiftCost, shiftTime, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
 import {
@@ -381,7 +382,7 @@ export const available = (g: Game, product: string) =>
 export function itemInfo(id: string) {
   if (Object.hasOwn(catalog, id)) {
     const r = catalog[id as ProductId];
-    return { name: r.name, short: r.short, acc: r.acc, batch: r.batch, basePrice: r.basePrice, shippingPerUnit: r.shippingPerUnit, unit: "adet" };
+    return { name: r.name, short: r.short, acc: r.acc, batch: r.batch, basePrice: r.basePrice, shippingPerUnit: r.shippingPerUnit, unit: nc.workshop.unitPiece };
   }
   const it = items[id];
   const lower = (it?.name ?? id).toLocaleLowerCase(intlLocale());
@@ -392,7 +393,7 @@ export function itemInfo(id: string) {
     batch: it?.recipe?.out ?? 1,
     basePrice: it?.price ?? 0,
     shippingPerUnit: it?.freight ?? 0,
-    unit: it?.unit ?? "adet",
+    unit: it?.unit ?? nc.workshop.unitPiece,
   };
 }
 export const stockValue = (g: Game) =>
@@ -400,9 +401,9 @@ export const stockValue = (g: Game) =>
   products.reduce((s, p) => s + g.goods[p].cost, 0);
 export function lockReason(g: Game, product: ProductId) {
   const u = catalog[product].unlock;
-  if (u?.rep && g.rep < u.rep) return "İtibar " + u.rep + " olunca açılır";
+  if (u?.rep && g.rep < u.rep) return nc.workshop.lockRep(u.rep);
   if (u?.level && g.level < u.level)
-    return "Makine seviyesi " + u.level + " olunca açılır";
+    return nc.workshop.lockLevel(u.level);
   return "";
 }
 export const unlocked = (g: Game, product: ProductId) =>
@@ -740,18 +741,18 @@ export function credit(g: Game) {
   const p = profit(g);
   const ratio = debt(g) / Math.max(1, assets(g));
   const parts: [string, number][] = [
-    ["Başlangıç puanı", 600],
-    ["Zamanında ödenen taksit", Math.min(150, g.onTime * 6)],
-    ["Geciken taksit", -Math.min(400, g.late * 40)],
+    [nc.workshop.creditStart, 600],
+    [nc.workshop.creditOnTime, Math.min(150, g.onTime * 6)],
+    [nc.workshop.creditLate, -Math.min(400, g.late * 40)],
     [
-      "Kârlılık",
+      nc.workshop.creditProfit,
       p >= 0
         ? Math.min(120, Math.round((p * 120) / CAPITAL))
         : -Math.min(150, Math.round((-p * 150) / CAPITAL)),
     ],
-    ["Borç / varlık oranı", -Math.round(ratio * 250)],
-    ["Teslim edilen sipariş", Math.min(60, g.delivered * 3)],
-    ["Takipteki kredi", -120 * g.loans.filter((l) => l.missed > 0).length],
+    [nc.workshop.creditDebtRatio, -Math.round(ratio * 250)],
+    [nc.workshop.creditDelivered, Math.min(60, g.delivered * 3)],
+    [nc.workshop.creditMissed, -120 * g.loans.filter((l) => l.missed > 0).length],
   ];
   const score = Math.max(
     0,
@@ -781,15 +782,15 @@ export function loanQuote(g: Game, kind: LoanKind, amount: number) {
   const total = amount + interest;
   const reason =
     g.loans.length >= MAX_LOANS
-      ? "Aynı anda en fazla " + MAX_LOANS + " kredi açık olabilir."
+      ? nc.workshop.loanMax(MAX_LOANS)
       : score < MIN_SCORE
-        ? "Kredi notu " + MIN_SCORE + " altında; banka yeni kredi vermiyor."
+        ? nc.workshop.loanLowScore(MIN_SCORE)
         : g.loans.some((l) => l.missed > 0)
-          ? "Geciken taksit varken yeni kredi verilmez."
+          ? nc.workshop.loanLate
           : !Number.isSafeInteger(amount) || amount < Math.max(1, product.min)
-            ? "Tutar bu kredi için çok düşük."
+            ? nc.workshop.loanTooLow
             : amount > creditLimit(g)
-              ? "Tutar kullanılabilir limiti aşıyor."
+              ? nc.workshop.loanOverLimit
               : "";
   return {
     kind,
@@ -808,7 +809,7 @@ function openLoan(g: Game, kind: LoanKind, amount: number, quote?: number) {
   need(!q.reason, q.reason);
   need(
     quote === undefined || quote === q.total,
-    "Kredi koşulları değişti. Güncel teklifi kontrol edin.",
+    nc.workshop.loanChanged,
   );
   g.loans = [
     ...g.loans,
@@ -942,18 +943,18 @@ function need(ok: unknown, message: string): asserts ok {
 }
 const findOffer = (g: Game, id?: string) => {
   const o = g.offers.find((x) => x.id === id);
-  need(o, "Bu teklif artık geçerli değil.");
+  need(o, nc.workshop.offerGone);
   return o;
 };
 const findOrder = (g: Game, id?: string) => {
   const o = g.orders.find((x) => x.id === id);
-  need(o, "Sipariş bulunamadı.");
+  need(o, nc.workshop.orderNotFound);
   return o;
 };
 function open(g: Game, o: Offer, price: number) {
   need(
     g.orders.length < MAX_ORDERS,
-    "Aynı anda en fazla " + MAX_ORDERS + " sipariş yürütülebilir.",
+    nc.workshop.orderMax(MAX_ORDERS),
   );
   const { ceiling: _ceiling, ...rest } = o;
   g.orders = [...g.orders, { ...rest, price, reserved: 0 }];
@@ -975,7 +976,7 @@ export function advance(
     quote,
     tz,
   } = typeof arg === "number" ? { qty: arg } : arg;
-  need(Object.hasOwn(catalog, product), "Geçersiz ürün.");
+  need(Object.hasOwn(catalog, product), nc.workshop.badProduct);
   const p = catalog[product];
   const g: Game = {
     ...previous,
@@ -1035,27 +1036,27 @@ export function advance(
       break;
     }
     case "reward": {
-      need(id && Object.hasOwn(milestones,id), "Görev bulunamadı.");
+      need(id && Object.hasOwn(milestones,id), nc.workshop.taskNotFound);
       const mission = id as Milestone;
       const rule = milestones[mission];
-      need(!g.claimed.includes(mission) && rule.progress(g) >= rule.goal, "Ödül alınamıyor.");
+      need(!g.claimed.includes(mission) && rule.progress(g) >= rule.goal, nc.workshop.rewardUnavailable);
       g.claimed = [...g.claimed,mission];
       g.cash += rule.reward;
       break;
     }
     case "shareBuy":
     case "shareSell": {
-      need(symbol && Object.hasOwn(issuers, symbol) && Number.isSafeInteger(qty) && qty >= 1 && qty <= floatShares, "Geçerli pay adedi seçin.");
+      need(symbol && Object.hasOwn(issuers, symbol) && Number.isSafeInteger(qty) && qty >= 1 && qty <= floatShares, nc.workshop.pickShares);
       const holding = g.portfolio[symbol] ?? { shares: 0, cost: 0 };
       const prices = shareQuote(symbol, today);
       g.portfolio = { ...g.portfolio };
       if (cmd === "shareBuy") {
         const cost = qty * prices.ask;
-        need(quote === prices.ask && holding.shares + qty <= floatShares && g.cash >= cost, "Alış fiyatı, halka açık pay veya kasa yetersiz.");
+        need(quote === prices.ask && holding.shares + qty <= floatShares && g.cash >= cost, nc.workshop.buyShareFail);
         g.cash -= cost;
         g.portfolio[symbol] = {shares: holding.shares + qty, cost: holding.cost + cost};
       } else {
-        need(quote === prices.bid && qty <= holding.shares, "Satış fiyatı değişti veya pay yetersiz.");
+        need(quote === prices.bid && qty <= holding.shares, nc.workshop.sellShareFail);
         const basis = Math.round(holding.cost * qty / holding.shares);
         const proceeds = prices.bid * qty;
         g.cash += proceeds;
@@ -1094,7 +1095,7 @@ export function advance(
         g.plants[id] = plant;
         completed = true;
       }
-      need(completed, "Henüz tamamlanmış sanayi partisi yok.");
+      need(completed, nc.workshop.noBatchDone);
       break;
     }
     case "plantBuy":
@@ -1102,25 +1103,25 @@ export function advance(
     case "plantSell":
     case "plantResearch":
     case "plantService": {
-      need(sector && Object.hasOwn(sectors, sector), "Sektör seçin.");
+      need(sector && Object.hasOwn(sectors, sector), nc.workshop.pickSector);
       const spec = sectors[sector];
       if (cmd === "plantBuy") {
-        need(!g.plants[sector] && g.sold >= spec.unlockSales, "Fabrika henüz satın alınamıyor.");
-        need(g.cash >= spec.purchase, "Fabrika yatırımı için kasa yetersiz.");
+        need(!g.plants[sector] && g.sold >= spec.unlockSales, nc.workshop.plantLocked);
+        need(g.cash >= spec.purchase, nc.workshop.plantCash);
         g.cash -= spec.purchase;
         g.investment += spec.purchase;
         g.plants[sector] = emptyPlant();
         break;
       }
-      need(g.plants[sector], "Önce fabrikayı satın alın.");
+      need(g.plants[sector], nc.workshop.buyPlantFirst);
       const plant = { ...g.plants[sector] };
       g.plants[sector] = plant;
       if (cmd === "plantStart") {
-        need(!plant.queue && Number.isSafeInteger(qty) && qty >= 1 && qty <= plant.technology, "Hat dolu veya parti sayısı geçersiz.");
-        need(plant.wear + qty <= 10, "Makine bakım bekliyor.");
-        need(plant.qty + qty * spec.batch <= capacity(sector, plant), "Depoda yeterli yer yok.");
+        need(!plant.queue && Number.isSafeInteger(qty) && qty >= 1 && qty <= plant.technology, nc.workshop.lineFullOrBadBatch);
+        need(plant.wear + qty <= 10, nc.workshop.needsService);
+        need(plant.qty + qty * spec.batch <= capacity(sector, plant), nc.workshop.noRoom);
         const expense = qty * shiftCost(sector);
-        need(g.cash >= expense, "Malzeme, enerji ve vardiya ekibi için bakiye yetersiz.");
+        need(g.cash >= expense, nc.workshop.shiftCash);
         g.cash -= expense;
         plant.wip = expense;
         plant.queue = qty;
@@ -1130,7 +1131,7 @@ export function advance(
         else delete g.pace[sector];
       } else if (cmd === "plantSell") {
         const market = industryMarket(sector, plant, today);
-        need(Number.isSafeInteger(qty) && qty >= 1 && qty <= Math.min(plant.qty, market.demand), "Stok veya günlük talep yetersiz.");
+        need(Number.isSafeInteger(qty) && qty >= 1 && qty <= Math.min(plant.qty, market.demand), nc.workshop.stockOrDemand);
         const revenue = qty * market.price;
         const basis = Math.round(plant.cost * qty / plant.qty);
         const tax = Math.round(revenue * 0.05);
@@ -1147,13 +1148,13 @@ export function advance(
         plant.soldDay = today;
       } else if (cmd === "plantResearch") {
         const cost = researchCost(sector, plant);
-        need(!plant.queue && plant.technology < 3 && g.cash >= cost, "Teknoloji yatırımı şu anda yapılamıyor.");
+        need(!plant.queue && plant.technology < 3 && g.cash >= cost, nc.workshop.techUnavailable);
         plant.technology++;
         g.cash -= cost;
         g.investment += cost;
       } else {
         const cost = serviceCost(sector, plant);
-        need(!plant.queue && plant.wear > 0 && g.cash >= cost, "Bakım şu anda yapılamıyor.");
+        need(!plant.queue && plant.wear > 0 && g.cash >= cost, nc.workshop.serviceUnavailable);
         g.maintenance += cost;
         g.cash -= cost;
         plant.wear = 0;
@@ -1161,9 +1162,9 @@ export function advance(
       break;
     }
     case "buy": {
-      need(Number.isInteger(qty) && qty >= 1 && qty <= 10, "Geçersiz miktar.");
+      need(Number.isInteger(qty) && qty >= 1 && qty <= 10, nc.workshop.badQty);
       const cost = qty * p.materials;
-      need(g.cash >= cost, "Ham madde için bakiye yetersiz.");
+      need(g.cash >= cost, nc.workshop.materialCash);
       g.cash -= cost;
       g.materials.board.qty += qty * p.boards;
       g.materials.board.cost += qty * p.boards * materials.board.price;
@@ -1172,8 +1173,8 @@ export function advance(
       break;
     }
     case "hire":
-      need(g.staff < MAX_STAFF, "Atölyede yeni çalışana yer yok.");
-      need(g.cash >= WAGE, "İlk günün maaşı için bakiye yetersiz.");
+      need(g.staff < MAX_STAFF, nc.workshop.noStaffRoom);
+      need(g.cash >= WAGE, nc.workshop.wageCash);
       g.cash -= WAGE;
       g.wages += WAGE;
       g.staff++;
@@ -1181,19 +1182,19 @@ export function advance(
     case "fire":
       need(
         g.staff > g.workers,
-        "Önce bir çalışanı hattan çekin; yalnız boştaki çalışan ayrılabilir.",
+        nc.workshop.fireIdleOnly,
       );
       g.staff--;
       break;
     case "assign":
-      need(!g.job, "Üretim sürerken hat ekibi değişmez.");
-      need(g.workers < g.staff, "Boşta çalışan yok. Önce çalışan alın.");
-      need(g.workers < seats(g.level), "Hattaki tüm koltuklar dolu.");
+      need(!g.job, nc.workshop.crewLocked);
+      need(g.workers < g.staff, nc.workshop.noIdleWorker);
+      need(g.workers < seats(g.level), nc.workshop.seatsFull);
       g.workers++;
       break;
     case "unassign":
-      need(!g.job, "Üretim sürerken hat ekibi değişmez.");
-      need(g.workers > 0, "Hatta çalışan yok.");
+      need(!g.job, nc.workshop.crewLocked);
+      need(g.workers > 0, nc.workshop.noWorkerOnLine);
       g.workers--;
       break;
     case "payroll":
@@ -1219,7 +1220,7 @@ export function advance(
     case "borrow": {
       need(
         loan && Object.hasOwn(loanProducts, loan) && loan !== "leasing" && loan !== "kurtarma",
-        "Geçersiz kredi türü.",
+        nc.workshop.badLoanKind,
       );
       openLoan(g, loan, qty, quote);
       g.cash += qty;
@@ -1228,10 +1229,10 @@ export function advance(
     case "repay": {
       // Erken ödeme: anapara düşer, kalan planlı faiz orantılı silinir; ceza yoktur.
       const l = g.loans.find((x) => x.id === id);
-      need(l, "Kredi bulunamadı.");
+      need(l, nc.workshop.loanNotFound);
       const amount = Math.min(qty, l.balance);
-      need(Number.isSafeInteger(amount) && amount >= 1, "Geçersiz tutar.");
-      need(pay(g, amount), "Erken ödeme için kasa ve banka yetersiz.");
+      need(Number.isSafeInteger(amount) && amount >= 1, nc.workshop.badAmount);
+      need(pay(g, amount), nc.workshop.prepayFunds);
       const after = l.balance - amount;
       l.interestLeft = after
         ? Math.round((l.interestLeft * after) / l.balance)
@@ -1243,18 +1244,18 @@ export function advance(
     case "start": {
       need(
         !g.job && g.workers > 0,
-        "Hat boş olmalı ve en az bir çalışan atanmalı.",
+        nc.workshop.lineEmptyAndCrew,
       );
-      need(unlocked(g, product), lockReason(g, product) || "Ürün kilitli.");
+      need(unlocked(g, product), lockReason(g, product) || nc.workshop.productLocked);
       need(
         Number.isInteger(qty) &&
           qty >= 1 &&
           qty <= maxLots(g) &&
           qty <= lotsOf(g, product),
-        "Stok, makine kapasitesi veya hattaki çalışan yetersiz.",
+        nc.workshop.prodShort,
       );
       const expense = qty * (p.energy + p.packaging);
-      need(g.cash >= expense, "Enerji ve paketleme için bakiye yetersiz.");
+      need(g.cash >= expense, nc.workshop.energyPackCash);
       let used = 0;
       for (const [m, n] of [
         ["board", p.boards],
@@ -1280,7 +1281,7 @@ export function advance(
     case "finish": {
       need(
         g.job > 0 && g.jobProduct && g.last >= g.ready,
-        "Üretim devam ediyor.",
+        nc.workshop.productionRunning,
       );
       const s = g.goods[g.jobProduct];
       s.qty += g.job;
@@ -1298,7 +1299,7 @@ export function advance(
           qty > 0 &&
           qty <= available(g, product) &&
           qty <= q.demand,
-        "Satış için stok veya günlük talep yetersiz.",
+        nc.workshop.saleShort,
       );
       const s = g.goods[product];
       const gross = qty * q.price,
@@ -1318,14 +1319,14 @@ export function advance(
     }
     case "upgrade": {
       const price = upgradePrice(g);
-      need(!g.job && g.level < 3, "Geliştirme için hat boş olmalı.");
+      need(!g.job && g.level < 3, nc.workshop.upgradeLineEmpty);
       if (loan === "leasing") {
         // Makine finansmanı: bedel bankadan doğrudan makineye gider; borç ve varlık birlikte artar.
         openLoan(g, "leasing", price, quote);
       } else {
         need(
           g.cash >= price && workshopUpgradeFunds(g) >= price,
-          "Geliştirme için yeterli birikmiş kazanç gerekli (ya da makine finansmanı).",
+          nc.workshop.upgradeFunds,
         );
         g.cash -= price;
       }
@@ -1337,7 +1338,7 @@ export function advance(
       // Kurtarma yolu: kasası tükenen oyuncu malzemesini nakde çevirip yeniden üretebilir.
       need(
         lotsOf(g, product) >= qty && qty >= 1 && Number.isInteger(qty),
-        "Elden çıkarılacak malzeme yok.",
+        nc.workshop.noMaterialToSell,
       );
       let basis = 0;
       for (const [m, n] of [
@@ -1381,8 +1382,8 @@ export function advance(
       need(
         add > 0,
         o.reserved === o.qty
-          ? "Sipariş için stok zaten ayrıldı."
-          : "Ayrılacak hazır stok yok.",
+          ? nc.workshop.alreadyReserved
+          : nc.workshop.noStockToReserve,
       );
       g.orders = g.orders.map((x) =>
         x === o ? { ...x, reserved: x.reserved + add } : x,
@@ -1395,12 +1396,12 @@ export function advance(
       const add = Math.min(o.qty - o.reserved, available(g, o.product));
       need(
         o.reserved + add === o.qty,
-        "Teslim için " + (o.qty - o.reserved - add) + " adet daha gerekli.",
+        nc.workshop.deliverMore(o.qty - o.reserved - add),
       );
       const tax = Math.round((o.price * 5) / 100);
       need(
         g.cash + o.price - tax - o.shipping >= 0,
-        "Nakliye için bakiye yetersiz.",
+        nc.workshop.shippingCash,
       );
       goodsRef(g, o.product).reserved += add;
       const basis = shipGoods(g, o.product, o.qty);
@@ -1416,7 +1417,7 @@ export function advance(
       break;
     }
     default:
-      throw new Error("Geçersiz işlem.");
+      throw new Error(nc.workshop.badAction);
   }
   validate(g);
   return g;

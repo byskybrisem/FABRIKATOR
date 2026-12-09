@@ -1,1 +1,687 @@
-{}
+{
+  "tiers": {
+    "1": {
+      "name": "Workshop owner",
+      "perks": [
+        "Workshop and industrial zone"
+      ]
+    },
+    "2": {
+      "name": "Manufacturer",
+      "perks": [
+        "Corporate structure and investment hub",
+        "Facility expansions",
+        "Land and leasing",
+        "Third-party logistics"
+      ]
+    },
+    "3": {
+      "name": "Industrialist",
+      "perks": [
+        "Robotic lines",
+        "Own fleet and distribution center",
+        "Solar and wind",
+        "Investing in rival stakes",
+        "Public tenders"
+      ]
+    },
+    "4": {
+      "name": "Major industrialist",
+      "perks": [
+        "Company takeovers",
+        "Export markets",
+        "Power plant",
+        "Megaprojects (group 1)"
+      ]
+    },
+    "5": {
+      "name": "Holding owner",
+      "perks": [
+        "Holding headquarters",
+        "Central finance and resource transfers",
+        "Mergers",
+        "Megaprojects (group 2)"
+      ]
+    },
+    "6": {
+      "name": "International industrial giant",
+      "perks": [
+        "International industrial zone plots",
+        "Megaprojects (group 3)",
+        "Full prestige collection"
+      ]
+    },
+    "7": {
+      "name": "Industrial emperor",
+      "perks": [
+        "Imperial title and lasting prestige"
+      ]
+    }
+  },
+  "fac": {
+    "furniture": {
+      "unit": "Office furniture set"
+    },
+    "textile": {
+      "unit": "Fabric roll (100 m)"
+    },
+    "plastics": {
+      "unit": "Packaging pallet"
+    },
+    "food": {
+      "unit": "Packaged food pallet"
+    },
+    "metal": {
+      "unit": "Steel profile (ton)"
+    },
+    "building": {
+      "unit": "Building materials (ton)"
+    },
+    "electronics": {
+      "unit": "Control module box"
+    },
+    "automotive": {
+      "unit": "Auto parts set"
+    }
+  },
+  "expansions": {
+    "hat": {
+      "name": "New production line",
+      "effect": "Capacity +1 line"
+    },
+    "makine": {
+      "name": "Extra machine capacity",
+      "effect": "Capacity +12%"
+    },
+    "ekipman": {
+      "name": "Advanced production equipment",
+      "effect": "Materials −5%, quality +3"
+    },
+    "robot": {
+      "name": "Robotic production line",
+      "effect": "Capacity +30%, labor −22%"
+    },
+    "kalite": {
+      "name": "Quality control center",
+      "effect": "Price +3%, quality +5, reputation"
+    },
+    "paket": {
+      "name": "Automated packaging",
+      "effect": "Labor −10%, capacity +6%"
+    },
+    "iklim": {
+      "name": "Industrial cooling and ventilation",
+      "effect": "Energy −10%, downtime −3%"
+    },
+    "depo": {
+      "name": "Warehouse expansion",
+      "effect": "Stock capacity increases"
+    },
+    "lojistik": {
+      "name": "Logistics area",
+      "effect": "Freight −8%, fleet loading +15%"
+    }
+  },
+  "regions": {
+    "osb": {
+      "name": "Organized industrial zone",
+      "note": "A balanced choice for factories and warehouses."
+    },
+    "liman": {
+      "name": "Port industrial zone",
+      "note": "Cheap export freight."
+    },
+    "koridor": {
+      "name": "Logistics corridor",
+      "note": "Ideal for distribution centers and warehouses."
+    },
+    "teknopark": {
+      "name": "Technopark",
+      "note": "Shorter R&D time; high-tech facilities."
+    },
+    "serbest": {
+      "name": "Free zone",
+      "note": "Export and energy advantage."
+    },
+    "uluslararasi": {
+      "name": "International industrial zone",
+      "note": "Megaprojects and global distribution."
+    }
+  },
+  "uses": {
+    "fabrika": {
+      "name": "Factory building",
+      "effect": "+4 slots for the linked branch facility"
+    },
+    "depo": {
+      "name": "Warehouse",
+      "effect": "Stock capacity +10% in all facilities"
+    },
+    "dagitim": {
+      "name": "Distribution center",
+      "effect": "Freight −6%, delivery reliability +1 point, fleet capacity +10%"
+    },
+    "gunes": {
+      "name": "Solar power plant",
+      "effect": "12,000 kWh/period per level (average)"
+    },
+    "ruzgar": {
+      "name": "Wind turbines",
+      "effect": "22,000 kWh/period per level (average)"
+    },
+    "kompleks": {
+      "name": "Central production and distribution complex",
+      "effect": "+4% capacity in all facilities, freight −5%"
+    }
+  },
+  "vehicles": {
+    "kamyonet": {
+      "name": "Van"
+    },
+    "kamyon": {
+      "name": "Truck"
+    },
+    "tir": {
+      "name": "Semi-trailer"
+    }
+  },
+  "energy": {
+    "depolama": {
+      "name": "Industrial energy storage",
+      "effect": "Uses 25% of solar and wind output (per unit, up to 100%)"
+    },
+    "santral": {
+      "name": "Combined-cycle power plant",
+      "effect": "Fixed 320,000 kWh/period; fuel follows the energy index (55% of market)"
+    },
+    "verim": {
+      "name": "Factory energy efficiency program",
+      "effect": "Energy use −5% in all facilities (per level, not compounding)"
+    }
+  },
+  "rivals": {
+    "mese": {
+      "name": "Meşe Concept Furniture"
+    },
+    "lale": {
+      "name": "Lale Office Systems"
+    },
+    "pamukova": {
+      "name": "Pamukova Weaving"
+    },
+    "simkes": {
+      "name": "Simkeş Textile"
+    },
+    "polikent": {
+      "name": "Polikent Plastics"
+    },
+    "akrilsan": {
+      "name": "Akrilsan Packaging"
+    },
+    "bozkir": {
+      "name": "Bozkır Foods"
+    },
+    "harman": {
+      "name": "Harman Flour Mills"
+    },
+    "orsan": {
+      "name": "Örsan Metal"
+    },
+    "dokumpas": {
+      "name": "Dökümpaş Steel"
+    },
+    "harcli": {
+      "name": "Harçlı Building Materials"
+    },
+    "kirectasi": {
+      "name": "Kireçtaşı Concrete"
+    },
+    "devrekart": {
+      "name": "Devrekart Electronics"
+    },
+    "sinyal": {
+      "name": "Sinyal Microsystems"
+    },
+    "rotmil": {
+      "name": "Rotmil Automotive"
+    },
+    "krank": {
+      "name": "Krank Auto Parts"
+    }
+  },
+  "clients": {
+    "0": {
+      "name": "Marmara Retail Chain"
+    },
+    "1": {
+      "name": "Anatolia Housing Cooperative"
+    },
+    "2": {
+      "name": "Northern Hotel and Resort Group"
+    },
+    "3": {
+      "name": "Delta Home Appliance Manufacturing"
+    },
+    "4": {
+      "name": "Aegean Agricultural Cooperatives Union"
+    },
+    "5": {
+      "name": "Capital Office Parks"
+    },
+    "6": {
+      "name": "Thrace Vehicle Assembly"
+    },
+    "7": {
+      "name": "Southern Hospital Group"
+    },
+    "8": {
+      "name": "Metropolitan infrastructure tender"
+    },
+    "9": {
+      "name": "Public hospitals supply tender"
+    },
+    "10": {
+      "name": "School furnishing tender"
+    },
+    "11": {
+      "name": "Mass housing tender"
+    },
+    "12": {
+      "name": "Eurasia Distribution"
+    },
+    "13": {
+      "name": "Gulf Trade Partnership"
+    }
+  },
+  "markets": {
+    "balkan": {
+      "name": "Balkans"
+    },
+    "ortadogu": {
+      "name": "Middle East"
+    },
+    "afrika": {
+      "name": "North Africa"
+    },
+    "avrupa": {
+      "name": "European Union"
+    },
+    "asya": {
+      "name": "Central and East Asia"
+    },
+    "amerika": {
+      "name": "North America"
+    }
+  },
+  "certs": {
+    "iso9001": {
+      "name": "ISO 9001 quality management",
+      "effect": "Required by most corporate customers; reputation +40"
+    },
+    "iso14001": {
+      "name": "ISO 14001 environmental management",
+      "effect": "Public tenders and the Asian market; reputation +40"
+    },
+    "ce": {
+      "name": "CE conformity mark",
+      "effect": "European market; reputation +30"
+    },
+    "iso50001": {
+      "name": "ISO 50001 energy management",
+      "effect": "Energy use −4%; North America"
+    },
+    "iatf": {
+      "name": "IATF 16949 automotive quality",
+      "effect": "Automotive contracts, automotive price +4%"
+    }
+  },
+  "research": {
+    "malzeme": {
+      "name": "Material efficiency",
+      "effect": "Material cost −2% / level"
+    },
+    "enerji": {
+      "name": "Energy efficiency",
+      "effect": "Energy use −3% / level"
+    },
+    "otomasyon": {
+      "name": "Automation software",
+      "effect": "Labor −3% / level"
+    },
+    "kalite": {
+      "name": "Quality engineering",
+      "effect": "Quality +2 / level"
+    },
+    "lojistik": {
+      "name": "Route optimization",
+      "effect": "Freight −3% / level"
+    },
+    "urun": {
+      "name": "Product development",
+      "effect": "Sale price +1.5% / level"
+    }
+  },
+  "megaPhases": {
+    "0": {
+      "name": "Land"
+    },
+    "1": {
+      "name": "Construction"
+    },
+    "2": {
+      "name": "Equipment"
+    },
+    "3": {
+      "name": "Staffing"
+    },
+    "4": {
+      "name": "Commissioning"
+    }
+  },
+  "megas": {
+    "megafabrika": {
+      "name": "Fully automated mega factory",
+      "effect": "Selected branch: capacity +35%, labor −15%"
+    },
+    "lojistikmerkezi": {
+      "name": "Giant logistics center",
+      "effect": "Freight −20%, delivery reliability +1.5 points"
+    },
+    "arastirma": {
+      "name": "Research center",
+      "effect": "R&D cost −25%, time −30%"
+    },
+    "enerjikompleksi": {
+      "name": "Major energy complex",
+      "effect": "+1,500,000 kWh/period, low maintenance"
+    },
+    "kampus": {
+      "name": "Technology campus",
+      "effect": "Quality +6 and price +3% in all facilities"
+    },
+    "genelmerkez": {
+      "name": "Holding headquarters tower",
+      "effect": "Subsidiary limit +3, holding synergy +3%, reputation +100"
+    },
+    "ihracatmerkezi": {
+      "name": "Export center",
+      "effect": "Export demand +30%, export freight −35%"
+    },
+    "entegre": {
+      "name": "Integrated production complex",
+      "effect": "Materials −8% and capacity +10% in all facilities"
+    },
+    "uluslararasibolge": {
+      "name": "International industrial zone",
+      "effect": "Demand +25% in all markets; international plot limit +6"
+    },
+    "sanayisehri": {
+      "name": "Multi-sector industrial city",
+      "effect": "Capacity +20% in all facilities, sector demand +10%, reputation +150"
+    },
+    "kureselag": {
+      "name": "International industrial network",
+      "effect": "Export demand ×2, export price +6%"
+    }
+  },
+  "prestige": {
+    "kurumsalkimlik": {
+      "name": "Corporate identity and signage",
+      "effect": "Factory signs and corporate colors"
+    },
+    "filorengi": {
+      "name": "Corporate fleet livery",
+      "effect": "Trucks in company colors"
+    },
+    "cephe": {
+      "name": "Custom factory facade design",
+      "effect": "Architectural facade on facility buildings"
+    },
+    "muze1": {
+      "name": "Industrial collection: steam engine",
+      "effect": "Exhibit in the factory courtyard"
+    },
+    "lobi": {
+      "name": "Headquarters lobby and showroom",
+      "effect": "Showroom in the holding building"
+    },
+    "muze2": {
+      "name": "Industrial collection: first CNC machine",
+      "effect": "Second piece of the collection"
+    },
+    "heykel": {
+      "name": "Industrial monument",
+      "effect": "Large steel monument in the square"
+    },
+    "muze3": {
+      "name": "Industrial collection: first assembly robot",
+      "effect": "Collection complete"
+    },
+    "cati": {
+      "name": "Tower rooftop helipad",
+      "effect": "Helipad on the headquarters tower"
+    },
+    "imparatorluk": {
+      "name": "Imperial archive and industry museum",
+      "effect": "The industrial emperor's permanent museum"
+    }
+  },
+  "materials": {
+    "board": {
+      "name": "Board",
+      "unit": "pcs"
+    },
+    "kit": {
+      "name": "Fastener kit",
+      "unit": "set"
+    }
+  },
+  "recipes": {
+    "chair": {
+      "group": "Chairs and tables",
+      "name": "Wooden chair",
+      "short": "chair",
+      "acc": "the chair"
+    },
+    "table": {
+      "group": "Chairs and tables",
+      "name": "Dining table",
+      "short": "table",
+      "acc": "the table"
+    },
+    "shelf": {
+      "group": "Cabinets and shelves",
+      "name": "Wooden shelf",
+      "short": "shelf",
+      "acc": "the shelf"
+    }
+  },
+  "customers": {
+    "0": {
+      "name": "Marmara Furniture Co."
+    },
+    "1": {
+      "name": "Aegean Home Decor"
+    },
+    "2": {
+      "name": "Anatolia Office Furnishing"
+    },
+    "3": {
+      "name": "Capital Hotel Group"
+    },
+    "4": {
+      "name": "Black Sea Cafe Chain"
+    },
+    "5": {
+      "name": "Taurus School Supply"
+    },
+    "6": {
+      "name": "Cappadocia Boutique Hotel"
+    },
+    "7": {
+      "name": "Thrace Restaurant Group"
+    },
+    "8": {
+      "name": "Mediterranean Building Market"
+    },
+    "9": {
+      "name": "Bosphorus Design Studio"
+    },
+    "10": {
+      "name": "Çukurova Restaurant Union"
+    },
+    "11": {
+      "name": "Uludağ Mountain Lodges"
+    }
+  },
+  "loans": {
+    "isletme": {
+      "name": "Short-term working capital loan",
+      "note": "Short-term cash for raw materials and payroll."
+    },
+    "buyume": {
+      "name": "Medium-term growth loan",
+      "note": "Larger amount, longer term, higher total interest."
+    },
+    "leasing": {
+      "name": "Machine financing",
+      "note": "Machine upgrades only; the amount goes straight to the machine."
+    },
+    "kurtarma": {
+      "name": "Secured rescue loan",
+      "note": "Backed by land and facilities in a crisis; available only from the corporate crisis screen."
+    }
+  },
+  "sectors": {
+    "textile": {
+      "name": "Textile",
+      "machine": "Weaving loom",
+      "material": "Cotton yarn",
+      "product": "Fabric roll"
+    },
+    "plastics": {
+      "name": "Plastics",
+      "machine": "Injection press",
+      "material": "Granules",
+      "product": "Crate"
+    },
+    "food": {
+      "name": "Food",
+      "machine": "Packaging line",
+      "material": "Wheat",
+      "product": "Flour sack"
+    },
+    "metal": {
+      "name": "Metal",
+      "machine": "Cutting press",
+      "material": "Sheet steel",
+      "product": "Connection plate"
+    },
+    "building": {
+      "name": "Building materials",
+      "machine": "Block press",
+      "material": "Cement",
+      "product": "Building block"
+    },
+    "electronics": {
+      "name": "Electronics",
+      "machine": "Assembly line",
+      "material": "Circuit board kit",
+      "product": "Control board"
+    },
+    "automotive": {
+      "name": "Auto parts",
+      "machine": "CNC cell",
+      "material": "Alloy billet",
+      "product": "Shaft bearing"
+    }
+  },
+  "milestones": {
+    "firstSale": {
+      "name": "First shipment",
+      "detail": "Deliver 10 products to customers."
+    },
+    "supplier": {
+      "name": "Reliable supplier",
+      "detail": "Complete 3 customer orders."
+    },
+    "producer": {
+      "name": "Mass producer",
+      "detail": "Sell 250 products."
+    },
+    "industrialist": {
+      "name": "Industrialist",
+      "detail": "Build 3 extra factories."
+    },
+    "group": {
+      "name": "Industrial group",
+      "detail": "Build factories in 7 industrial sectors."
+    }
+  },
+  "workshop": {
+    "offerGone": "This offer is no longer valid.",
+    "orderNotFound": "Order not found.",
+    "badProduct": "Invalid product.",
+    "taskNotFound": "Task not found.",
+    "rewardUnavailable": "The reward cannot be claimed.",
+    "pickShares": "Choose a valid number of shares.",
+    "buyShareFail": "Buy price, public float or cash is insufficient.",
+    "sellShareFail": "The sell price changed or you do not have enough shares.",
+    "noBatchDone": "No completed industrial batch yet.",
+    "pickSector": "Choose a sector.",
+    "plantLocked": "The factory cannot be bought yet.",
+    "plantCash": "Not enough cash for the factory investment.",
+    "buyPlantFirst": "Buy the factory first.",
+    "lineFullOrBadBatch": "The line is full or the batch count is invalid.",
+    "needsService": "The machine needs maintenance.",
+    "noRoom": "Not enough room in the warehouse.",
+    "shiftCash": "Not enough balance for materials, energy and the shift crew.",
+    "stockOrDemand": "Stock or daily demand is insufficient.",
+    "techUnavailable": "Technology investment is not possible right now.",
+    "serviceUnavailable": "Maintenance is not possible right now.",
+    "badQty": "Invalid quantity.",
+    "materialCash": "Not enough balance for raw materials.",
+    "noStaffRoom": "No room for a new employee in the workshop.",
+    "wageCash": "Not enough balance for the first day's wage.",
+    "fireIdleOnly": "Take an employee off the line first; only idle employees can be dismissed.",
+    "crewLocked": "The line crew cannot change while production is running.",
+    "noIdleWorker": "No idle employee. Hire one first.",
+    "seatsFull": "All seats on the line are taken.",
+    "noWorkerOnLine": "No employee on the line.",
+    "badLoanKind": "Invalid loan type.",
+    "loanNotFound": "Loan not found.",
+    "badAmount": "Invalid amount.",
+    "prepayFunds": "Not enough cash and bank balance for early repayment.",
+    "productLocked": "Product locked.",
+    "lineEmptyAndCrew": "The line must be empty with at least one employee assigned.",
+    "prodShort": "Stock, machine capacity or line staff is insufficient.",
+    "energyPackCash": "Not enough balance for energy and packaging.",
+    "productionRunning": "Production is in progress.",
+    "saleShort": "Stock or daily demand is insufficient for the sale.",
+    "upgradeLineEmpty": "The line must be empty for the upgrade.",
+    "upgradeFunds": "Enough accumulated earnings are needed for the upgrade (or machine financing).",
+    "noMaterialToSell": "No material to dispose of.",
+    "alreadyReserved": "Stock is already reserved for the order.",
+    "noStockToReserve": "No ready stock to reserve.",
+    "shippingCash": "Not enough balance for freight.",
+    "badAction": "Invalid action.",
+    "loanChanged": "Loan terms changed. Check the current offer.",
+    "loanLate": "No new loan while an installment is overdue.",
+    "loanTooLow": "The amount is too low for this loan.",
+    "loanOverLimit": "The amount exceeds the available limit.",
+    "creditStart": "Starting score",
+    "creditOnTime": "Installments paid on time",
+    "creditLate": "Overdue installments",
+    "creditProfit": "Profitability",
+    "creditDebtRatio": "Debt / asset ratio",
+    "creditDelivered": "Orders delivered",
+    "creditMissed": "Loans in default",
+    "lockRep": "Unlocks at reputation {{n}}",
+    "lockLevel": "Unlocks at machine level {{n}}",
+    "loanMax": "At most {{n}} loans can be open at once.",
+    "loanLowScore": "Credit score is below {{n}}; the bank is not issuing new loans.",
+    "orderMax": "At most {{n}} orders can run at once.",
+    "deliverMore": "{{n}} more units needed for delivery.",
+    "unitPiece": "pcs"
+  }
+}

@@ -1,18 +1,21 @@
+import { localized } from "./i18n/lazy.ts";
 // Money is in kuruş. Each prepaid batch reserves output space and one shift crew.
 export const sectors = {
-  textile: sector("Tekstil", "Dokuma tezgâhı", "Pamuk ipliği", "Kumaş topu", 10, 45000, 8, 3200, 240, 1, 760, 75),
-  plastics: sector("Plastik", "Enjeksiyon presi", "Granül", "Kasa", 50, 70000, 20, 4900, 450, 2, 430, 95),
-  food: sector("Gıda", "Paketleme hattı", "Buğday", "Un çuvalı", 75, 85000, 24, 6800, 390, 2, 520, 90),
-  metal: sector("Metal", "Kesim presi", "Çelik sac", "Bağlantı plakası", 110, 105000, 30, 8800, 900, 2, 580, 115),
-  building: sector("İnşaat malzemeleri", "Blok presi", "Çimento", "Yapı bloğu", 150, 130000, 40, 11200, 1100, 3, 610, 130),
-  electronics: sector("Elektronik", "Dizgi hattı", "Devre kartı seti", "Kontrol kartı", 200, 175000, 12, 17000, 900, 3, 2450, 155),
-  automotive: sector("Otomotiv parçaları", "CNC hücresi", "Alaşım kütüğü", "Mil yatağı", 260, 210000, 16, 21500, 1800, 4, 2350, 175),
+  textile: sector("", "", "", "", 10, 45000, 8, 3200, 240, 1, 760, 75),
+  plastics: sector("", "", "", "", 50, 70000, 20, 4900, 450, 2, 430, 95),
+  food: sector("", "", "", "", 75, 85000, 24, 6800, 390, 2, 520, 90),
+  metal: sector("", "", "", "", 110, 105000, 30, 8800, 900, 2, 580, 115),
+  building: sector("", "", "", "", 150, 130000, 40, 11200, 1100, 3, 610, 130),
+  electronics: sector("", "", "", "", 200, 175000, 12, 17000, 900, 3, 2450, 155),
+  automotive: sector("", "", "", "", 260, 210000, 16, 21500, 1800, 4, 2350, 175),
 };
 function sector(name: string, machine: string, material: string, product: string, unlockSales: number,
   purchase: number, batch: number, inputs: number, energy: number, crew: number, price: number, seconds: number) {
   return { name, machine, material, product, unlockSales, purchase: purchase * 100, batch,
     inputs: inputs * 100, energy: energy * 100, crew, price: price * 100, duration: seconds * 1000 };
 }
+for (const [id, sp] of Object.entries(sectors))
+  for (const f of ["name", "machine", "material", "product"] as const) localized(sp, f, `namesCorp:sectors.${id}.${f}`);
 export type Sector = keyof typeof sectors;
 export const sectorIds = Object.keys(sectors) as Sector[];
 export type Plant = {

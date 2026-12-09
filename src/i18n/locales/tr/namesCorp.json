@@ -1,1 +1,687 @@
-{}
+{
+  "tiers": {
+    "1": {
+      "name": "Atölye sahibi",
+      "perks": [
+        "Atölye ve sanayi bölgesi"
+      ]
+    },
+    "2": {
+      "name": "Fabrikatör",
+      "perks": [
+        "Kurumsal yapı ve yatırım merkezi",
+        "Tesis genişletme",
+        "Arsa ve kiralama",
+        "Üçüncü taraf lojistik"
+      ]
+    },
+    "3": {
+      "name": "Sanayici",
+      "perks": [
+        "Robotik hatlar",
+        "Kendi filon ve dağıtım merkezi",
+        "Güneş ve rüzgâr",
+        "Rakip paylarına yatırım",
+        "Kamu ihaleleri"
+      ]
+    },
+    "4": {
+      "name": "Büyük sanayici",
+      "perks": [
+        "Şirket devralma",
+        "İhracat pazarları",
+        "Enerji santrali",
+        "Mega projeler (1. grup)"
+      ]
+    },
+    "5": {
+      "name": "Holding sahibi",
+      "perks": [
+        "Holding genel merkezi",
+        "Merkezi finans ve kaynak transferi",
+        "Birleşmeler",
+        "Mega projeler (2. grup)"
+      ]
+    },
+    "6": {
+      "name": "Uluslararası sanayi devi",
+      "perks": [
+        "Uluslararası sanayi bölgesi arsaları",
+        "Mega projeler (3. grup)",
+        "Prestij koleksiyonu tamamı"
+      ]
+    },
+    "7": {
+      "name": "Sanayi imparatoru",
+      "perks": [
+        "İmparatorluk unvanı ve kalıcı prestij"
+      ]
+    }
+  },
+  "fac": {
+    "furniture": {
+      "unit": "Ofis mobilyası seti"
+    },
+    "textile": {
+      "unit": "Kumaş topu (100 m)"
+    },
+    "plastics": {
+      "unit": "Ambalaj paleti"
+    },
+    "food": {
+      "unit": "Paketli gıda paleti"
+    },
+    "metal": {
+      "unit": "Çelik profil (ton)"
+    },
+    "building": {
+      "unit": "Yapı malzemesi (ton)"
+    },
+    "electronics": {
+      "unit": "Kontrol modülü kolisi"
+    },
+    "automotive": {
+      "unit": "Yan sanayi parça seti"
+    }
+  },
+  "expansions": {
+    "hat": {
+      "name": "Yeni üretim hattı",
+      "effect": "Kapasite +1 hat"
+    },
+    "makine": {
+      "name": "Ek makine kapasitesi",
+      "effect": "Kapasite +%12"
+    },
+    "ekipman": {
+      "name": "Gelişmiş üretim ekipmanı",
+      "effect": "Malzeme −%5, kalite +3"
+    },
+    "robot": {
+      "name": "Robotik üretim hattı",
+      "effect": "Kapasite +%30, işçilik −%22"
+    },
+    "kalite": {
+      "name": "Kalite kontrol merkezi",
+      "effect": "Fiyat +%3, kalite +5, itibar"
+    },
+    "paket": {
+      "name": "Otomatik paketleme",
+      "effect": "İşçilik −%10, kapasite +%6"
+    },
+    "iklim": {
+      "name": "Endüstriyel soğutma ve havalandırma",
+      "effect": "Enerji −%10, duruş −%3"
+    },
+    "depo": {
+      "name": "Depo genişletmesi",
+      "effect": "Stok kapasitesi artar"
+    },
+    "lojistik": {
+      "name": "Lojistik alanı",
+      "effect": "Nakliye −%8, filo yükleme +%15"
+    }
+  },
+  "regions": {
+    "osb": {
+      "name": "Organize sanayi bölgesi",
+      "note": "Fabrika ve depo için dengeli seçenek."
+    },
+    "liman": {
+      "name": "Liman sanayi bölgesi",
+      "note": "İhracat nakliyesi ucuz."
+    },
+    "koridor": {
+      "name": "Lojistik koridoru",
+      "note": "Dağıtım merkezi ve depo için ideal."
+    },
+    "teknopark": {
+      "name": "Teknopark",
+      "note": "Ar-Ge süresi kısalır; ileri teknoloji tesisleri."
+    },
+    "serbest": {
+      "name": "Serbest bölge",
+      "note": "İhracat ve enerji avantajı."
+    },
+    "uluslararasi": {
+      "name": "Uluslararası sanayi bölgesi",
+      "note": "Mega projeler ve küresel dağıtım."
+    }
+  },
+  "uses": {
+    "fabrika": {
+      "name": "Fabrika binası",
+      "effect": "Bağlı kol tesisine +4 alan"
+    },
+    "depo": {
+      "name": "Depo",
+      "effect": "Bütün tesislerde stok kapasitesi +%10"
+    },
+    "dagitim": {
+      "name": "Dağıtım merkezi",
+      "effect": "Nakliye −%6, teslim güvenilirliği +1 puan, filo kapasitesi +%10"
+    },
+    "gunes": {
+      "name": "Güneş enerjisi tesisi",
+      "effect": "Seviye başına 12.000 kWh/dönem (ortalama)"
+    },
+    "ruzgar": {
+      "name": "Rüzgâr türbinleri",
+      "effect": "Seviye başına 22.000 kWh/dönem (ortalama)"
+    },
+    "kompleks": {
+      "name": "Merkezi üretim ve dağıtım kompleksi",
+      "effect": "Bütün tesislere +%4 kapasite, nakliye −%5"
+    }
+  },
+  "vehicles": {
+    "kamyonet": {
+      "name": "Kamyonet"
+    },
+    "kamyon": {
+      "name": "Kamyon"
+    },
+    "tir": {
+      "name": "Tır"
+    }
+  },
+  "energy": {
+    "depolama": {
+      "name": "Endüstriyel enerji depolama",
+      "effect": "Güneş ve rüzgâr üretiminin %25'ini değerlendirir (birim başına, en çok %100)"
+    },
+    "santral": {
+      "name": "Kombine çevrim enerji santrali",
+      "effect": "Sabit 320.000 kWh/dönem; yakıt enerji endeksine bağlı (piyasanın %55'i)"
+    },
+    "verim": {
+      "name": "Fabrika enerji verimliliği programı",
+      "effect": "Bütün tesislerde enerji tüketimi −%5 (seviye başına, bileşik değil)"
+    }
+  },
+  "rivals": {
+    "mese": {
+      "name": "Meşe Konsept Mobilya"
+    },
+    "lale": {
+      "name": "Lale Ofis Sistemleri"
+    },
+    "pamukova": {
+      "name": "Pamukova Dokuma"
+    },
+    "simkes": {
+      "name": "Simkeş Tekstil"
+    },
+    "polikent": {
+      "name": "Polikent Plastik"
+    },
+    "akrilsan": {
+      "name": "Akrilsan Ambalaj"
+    },
+    "bozkir": {
+      "name": "Bozkır Gıda"
+    },
+    "harman": {
+      "name": "Harman Un Sanayi"
+    },
+    "orsan": {
+      "name": "Örsan Metal"
+    },
+    "dokumpas": {
+      "name": "Dökümpaş Çelik"
+    },
+    "harcli": {
+      "name": "Harçlı Yapı Malzemeleri"
+    },
+    "kirectasi": {
+      "name": "Kireçtaşı Beton"
+    },
+    "devrekart": {
+      "name": "Devrekart Elektronik"
+    },
+    "sinyal": {
+      "name": "Sinyal Mikrosistem"
+    },
+    "rotmil": {
+      "name": "Rotmil Otomotiv"
+    },
+    "krank": {
+      "name": "Krank Yan Sanayi"
+    }
+  },
+  "clients": {
+    "0": {
+      "name": "Marmara Perakende Zinciri"
+    },
+    "1": {
+      "name": "Anadolu Konut Kooperatifi"
+    },
+    "2": {
+      "name": "Kuzey Otel ve Tatil Grubu"
+    },
+    "3": {
+      "name": "Delta Beyaz Eşya Üretim"
+    },
+    "4": {
+      "name": "Ege Tarım Kooperatifleri Birliği"
+    },
+    "5": {
+      "name": "Başkent Ofis Parkları"
+    },
+    "6": {
+      "name": "Trakya Araç Montaj"
+    },
+    "7": {
+      "name": "Güney Hastane Grubu"
+    },
+    "8": {
+      "name": "Büyükşehir altyapı ihalesi"
+    },
+    "9": {
+      "name": "Kamu hastaneleri tedarik ihalesi"
+    },
+    "10": {
+      "name": "Okul donatım ihalesi"
+    },
+    "11": {
+      "name": "Toplu konut ihalesi"
+    },
+    "12": {
+      "name": "Avrasya Dağıtım"
+    },
+    "13": {
+      "name": "Körfez Ticaret Ortaklığı"
+    }
+  },
+  "markets": {
+    "balkan": {
+      "name": "Balkanlar"
+    },
+    "ortadogu": {
+      "name": "Orta Doğu"
+    },
+    "afrika": {
+      "name": "Kuzey Afrika"
+    },
+    "avrupa": {
+      "name": "Avrupa Birliği"
+    },
+    "asya": {
+      "name": "Orta ve Doğu Asya"
+    },
+    "amerika": {
+      "name": "Kuzey Amerika"
+    }
+  },
+  "certs": {
+    "iso9001": {
+      "name": "ISO 9001 kalite yönetimi",
+      "effect": "Kurumsal müşterilerin çoğu ister; itibar +40"
+    },
+    "iso14001": {
+      "name": "ISO 14001 çevre yönetimi",
+      "effect": "Kamu ihaleleri ve Asya pazarı; itibar +40"
+    },
+    "ce": {
+      "name": "CE uygunluk işareti",
+      "effect": "Avrupa pazarı; itibar +30"
+    },
+    "iso50001": {
+      "name": "ISO 50001 enerji yönetimi",
+      "effect": "Enerji tüketimi −%4; Kuzey Amerika"
+    },
+    "iatf": {
+      "name": "IATF 16949 otomotiv kalite",
+      "effect": "Otomotiv sözleşmeleri, otomotiv fiyatı +%4"
+    }
+  },
+  "research": {
+    "malzeme": {
+      "name": "Malzeme verimliliği",
+      "effect": "Malzeme maliyeti −%2 / seviye"
+    },
+    "enerji": {
+      "name": "Enerji verimliliği",
+      "effect": "Enerji tüketimi −%3 / seviye"
+    },
+    "otomasyon": {
+      "name": "Otomasyon yazılımı",
+      "effect": "İşçilik −%3 / seviye"
+    },
+    "kalite": {
+      "name": "Kalite mühendisliği",
+      "effect": "Kalite +2 / seviye"
+    },
+    "lojistik": {
+      "name": "Rota optimizasyonu",
+      "effect": "Nakliye −%3 / seviye"
+    },
+    "urun": {
+      "name": "Ürün geliştirme",
+      "effect": "Satış fiyatı +%1,5 / seviye"
+    }
+  },
+  "megaPhases": {
+    "0": {
+      "name": "Arazi"
+    },
+    "1": {
+      "name": "İnşaat"
+    },
+    "2": {
+      "name": "Ekipman"
+    },
+    "3": {
+      "name": "Personel"
+    },
+    "4": {
+      "name": "İşletmeye alma"
+    }
+  },
+  "megas": {
+    "megafabrika": {
+      "name": "Tam otomatik mega fabrika",
+      "effect": "Seçilen kolda kapasite +%35, işçilik −%15"
+    },
+    "lojistikmerkezi": {
+      "name": "Dev lojistik merkezi",
+      "effect": "Nakliye −%20, teslim güvenilirliği +1,5 puan"
+    },
+    "arastirma": {
+      "name": "Araştırma merkezi",
+      "effect": "Ar-Ge bedeli −%25, süre −%30"
+    },
+    "enerjikompleksi": {
+      "name": "Büyük enerji kompleksi",
+      "effect": "+1.500.000 kWh/dönem, bakım düşük"
+    },
+    "kampus": {
+      "name": "Teknoloji kampüsü",
+      "effect": "Bütün tesislerde kalite +6, fiyat +%3"
+    },
+    "genelmerkez": {
+      "name": "Holding genel merkezi kulesi",
+      "effect": "Bağlı şirket sınırı +3, holding sinerjisi +%3, itibar +100"
+    },
+    "ihracatmerkezi": {
+      "name": "İhracat merkezi",
+      "effect": "İhracat talebi +%30, ihracat nakliyesi −%35"
+    },
+    "entegre": {
+      "name": "Entegre üretim kompleksi",
+      "effect": "Bütün tesislerde malzeme −%8, kapasite +%10"
+    },
+    "uluslararasibolge": {
+      "name": "Uluslararası sanayi bölgesi",
+      "effect": "Bütün pazarlarda talep +%25; uluslararası parsel sınırı +6"
+    },
+    "sanayisehri": {
+      "name": "Çok sektörlü sanayi şehri",
+      "effect": "Bütün tesislerde kapasite +%20, sektör talebi +%10, itibar +150"
+    },
+    "kureselag": {
+      "name": "Uluslararası sanayi ağı",
+      "effect": "İhracat talebi ×2, ihracat fiyatı +%6"
+    }
+  },
+  "prestige": {
+    "kurumsalkimlik": {
+      "name": "Kurumsal kimlik ve tabela",
+      "effect": "Fabrika tabelaları ve kurumsal renkler"
+    },
+    "filorengi": {
+      "name": "Filo kurumsal boyası",
+      "effect": "Kamyonlar şirket renginde"
+    },
+    "cephe": {
+      "name": "Özel fabrika cephe tasarımı",
+      "effect": "Tesis binalarında mimari cephe"
+    },
+    "muze1": {
+      "name": "Endüstri koleksiyonu: buhar makinesi",
+      "effect": "Fabrika avlusunda sergi"
+    },
+    "lobi": {
+      "name": "Genel merkez lobisi ve showroom",
+      "effect": "Holding binasında showroom"
+    },
+    "muze2": {
+      "name": "Endüstri koleksiyonu: ilk CNC tezgâhı",
+      "effect": "Koleksiyona ikinci parça"
+    },
+    "heykel": {
+      "name": "Sanayi anıtı",
+      "effect": "Meydanda büyük çelik anıt"
+    },
+    "muze3": {
+      "name": "Endüstri koleksiyonu: ilk montaj robotu",
+      "effect": "Koleksiyon tamamlanır"
+    },
+    "cati": {
+      "name": "Kule çatı helikopter pisti",
+      "effect": "Genel merkez kulesine helipad"
+    },
+    "imparatorluk": {
+      "name": "İmparatorluk arşivi ve sanayi müzesi",
+      "effect": "Sanayi imparatorunun kalıcı müzesi"
+    }
+  },
+  "materials": {
+    "board": {
+      "name": "Tahta",
+      "unit": "adet"
+    },
+    "kit": {
+      "name": "Bağlantı seti",
+      "unit": "set"
+    }
+  },
+  "recipes": {
+    "chair": {
+      "group": "Sandalye ve masa",
+      "name": "Ahşap sandalye",
+      "short": "sandalye",
+      "acc": "sandalyeyi"
+    },
+    "table": {
+      "group": "Sandalye ve masa",
+      "name": "Yemek masası",
+      "short": "masa",
+      "acc": "masayı"
+    },
+    "shelf": {
+      "group": "Dolap ve raf",
+      "name": "Ahşap raf",
+      "short": "raf",
+      "acc": "rafı"
+    }
+  },
+  "customers": {
+    "0": {
+      "name": "Marmara Mobilya AŞ"
+    },
+    "1": {
+      "name": "Ege Ev Dekorasyon"
+    },
+    "2": {
+      "name": "Anadolu Ofis Donatım"
+    },
+    "3": {
+      "name": "Başkent Otel Grubu"
+    },
+    "4": {
+      "name": "Karadeniz Kafe Zinciri"
+    },
+    "5": {
+      "name": "Toros Okul Tedarik"
+    },
+    "6": {
+      "name": "Kapadokya Butik Otel"
+    },
+    "7": {
+      "name": "Trakya Restoran Grubu"
+    },
+    "8": {
+      "name": "Akdeniz Yapı Market"
+    },
+    "9": {
+      "name": "Boğaziçi Tasarım Stüdyosu"
+    },
+    "10": {
+      "name": "Çukurova Lokanta Birliği"
+    },
+    "11": {
+      "name": "Uludağ Dağ Evleri"
+    }
+  },
+  "loans": {
+    "isletme": {
+      "name": "Kısa vadeli işletme kredisi",
+      "note": "Ham madde ve maaş için kısa süreli nakit."
+    },
+    "buyume": {
+      "name": "Orta vadeli büyüme kredisi",
+      "note": "Daha büyük tutar, daha uzun vade, daha yüksek toplam faiz."
+    },
+    "leasing": {
+      "name": "Makine finansmanı",
+      "note": "Yalnız makine geliştirmesinde; bedel doğrudan makineye gider."
+    },
+    "kurtarma": {
+      "name": "Teminatlı kurtarma kredisi",
+      "note": "Kriz anında arsa ve tesis teminatıyla; yalnız kurumsal kriz ekranından kullanılır."
+    }
+  },
+  "sectors": {
+    "textile": {
+      "name": "Tekstil",
+      "machine": "Dokuma tezgâhı",
+      "material": "Pamuk ipliği",
+      "product": "Kumaş topu"
+    },
+    "plastics": {
+      "name": "Plastik",
+      "machine": "Enjeksiyon presi",
+      "material": "Granül",
+      "product": "Kasa"
+    },
+    "food": {
+      "name": "Gıda",
+      "machine": "Paketleme hattı",
+      "material": "Buğday",
+      "product": "Un çuvalı"
+    },
+    "metal": {
+      "name": "Metal",
+      "machine": "Kesim presi",
+      "material": "Çelik sac",
+      "product": "Bağlantı plakası"
+    },
+    "building": {
+      "name": "İnşaat malzemeleri",
+      "machine": "Blok presi",
+      "material": "Çimento",
+      "product": "Yapı bloğu"
+    },
+    "electronics": {
+      "name": "Elektronik",
+      "machine": "Dizgi hattı",
+      "material": "Devre kartı seti",
+      "product": "Kontrol kartı"
+    },
+    "automotive": {
+      "name": "Otomotiv parçaları",
+      "machine": "CNC hücresi",
+      "material": "Alaşım kütüğü",
+      "product": "Mil yatağı"
+    }
+  },
+  "milestones": {
+    "firstSale": {
+      "name": "İlk sevkiyat",
+      "detail": "10 ürünü müşteriye teslim et."
+    },
+    "supplier": {
+      "name": "Güvenilir tedarikçi",
+      "detail": "3 müşteri siparişini tamamla."
+    },
+    "producer": {
+      "name": "Seri üretici",
+      "detail": "250 ürün sat."
+    },
+    "industrialist": {
+      "name": "Sanayici",
+      "detail": "3 ek fabrika kur."
+    },
+    "group": {
+      "name": "Sanayi grubu",
+      "detail": "7 sanayi sektöründe fabrika kur."
+    }
+  },
+  "workshop": {
+    "offerGone": "Bu teklif artık geçerli değil.",
+    "orderNotFound": "Sipariş bulunamadı.",
+    "badProduct": "Geçersiz ürün.",
+    "taskNotFound": "Görev bulunamadı.",
+    "rewardUnavailable": "Ödül alınamıyor.",
+    "pickShares": "Geçerli pay adedi seçin.",
+    "buyShareFail": "Alış fiyatı, halka açık pay veya kasa yetersiz.",
+    "sellShareFail": "Satış fiyatı değişti veya pay yetersiz.",
+    "noBatchDone": "Henüz tamamlanmış sanayi partisi yok.",
+    "pickSector": "Sektör seçin.",
+    "plantLocked": "Fabrika henüz satın alınamıyor.",
+    "plantCash": "Fabrika yatırımı için kasa yetersiz.",
+    "buyPlantFirst": "Önce fabrikayı satın alın.",
+    "lineFullOrBadBatch": "Hat dolu veya parti sayısı geçersiz.",
+    "needsService": "Makine bakım bekliyor.",
+    "noRoom": "Depoda yeterli yer yok.",
+    "shiftCash": "Malzeme, enerji ve vardiya ekibi için bakiye yetersiz.",
+    "stockOrDemand": "Stok veya günlük talep yetersiz.",
+    "techUnavailable": "Teknoloji yatırımı şu anda yapılamıyor.",
+    "serviceUnavailable": "Bakım şu anda yapılamıyor.",
+    "badQty": "Geçersiz miktar.",
+    "materialCash": "Ham madde için bakiye yetersiz.",
+    "noStaffRoom": "Atölyede yeni çalışana yer yok.",
+    "wageCash": "İlk günün maaşı için bakiye yetersiz.",
+    "fireIdleOnly": "Önce bir çalışanı hattan çekin; yalnız boştaki çalışan ayrılabilir.",
+    "crewLocked": "Üretim sürerken hat ekibi değişmez.",
+    "noIdleWorker": "Boşta çalışan yok. Önce çalışan alın.",
+    "seatsFull": "Hattaki tüm koltuklar dolu.",
+    "noWorkerOnLine": "Hatta çalışan yok.",
+    "badLoanKind": "Geçersiz kredi türü.",
+    "loanNotFound": "Kredi bulunamadı.",
+    "badAmount": "Geçersiz tutar.",
+    "prepayFunds": "Erken ödeme için kasa ve banka yetersiz.",
+    "productLocked": "Ürün kilitli.",
+    "lineEmptyAndCrew": "Hat boş olmalı ve en az bir çalışan atanmalı.",
+    "prodShort": "Stok, makine kapasitesi veya hattaki çalışan yetersiz.",
+    "energyPackCash": "Enerji ve paketleme için bakiye yetersiz.",
+    "productionRunning": "Üretim devam ediyor.",
+    "saleShort": "Satış için stok veya günlük talep yetersiz.",
+    "upgradeLineEmpty": "Geliştirme için hat boş olmalı.",
+    "upgradeFunds": "Geliştirme için yeterli birikmiş kazanç gerekli (ya da makine finansmanı).",
+    "noMaterialToSell": "Elden çıkarılacak malzeme yok.",
+    "alreadyReserved": "Sipariş için stok zaten ayrıldı.",
+    "noStockToReserve": "Ayrılacak hazır stok yok.",
+    "shippingCash": "Nakliye için bakiye yetersiz.",
+    "badAction": "Geçersiz işlem.",
+    "loanChanged": "Kredi koşulları değişti. Güncel teklifi kontrol edin.",
+    "loanLate": "Geciken taksit varken yeni kredi verilmez.",
+    "loanTooLow": "Tutar bu kredi için çok düşük.",
+    "loanOverLimit": "Tutar kullanılabilir limiti aşıyor.",
+    "creditStart": "Başlangıç puanı",
+    "creditOnTime": "Zamanında ödenen taksit",
+    "creditLate": "Geciken taksit",
+    "creditProfit": "Kârlılık",
+    "creditDebtRatio": "Borç / varlık oranı",
+    "creditDelivered": "Teslim edilen sipariş",
+    "creditMissed": "Takipteki kredi",
+    "lockRep": "İtibar {{n}} olunca açılır",
+    "lockLevel": "Makine seviyesi {{n}} olunca açılır",
+    "loanMax": "Aynı anda en fazla {{n}} kredi açık olabilir.",
+    "loanLowScore": "Kredi notu {{n}} altında; banka yeni kredi vermiyor.",
+    "orderMax": "Aynı anda en fazla {{n}} sipariş yürütülebilir.",
+    "deliverMore": "Teslim için {{n}} adet daha gerekli.",
+    "unitPiece": "adet"
+  }
+}
