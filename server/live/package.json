@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "wrangler dev --local --test-scheduled",
     "migrate:local": "wrangler d1 migrations apply DB --local",
-    "export-econ": "node ../../scripts/export-econ-ref.mjs"
+    "export-econ": "node ../../scripts/export-econ-ref.mjs",
+    "test:e2e": "node --test --test-concurrency=1 e2e/panel.e2e.mjs"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "playwright": "1.63.0"
   }
 }

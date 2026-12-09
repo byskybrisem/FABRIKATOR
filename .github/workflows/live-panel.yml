@@ -1,0 +1,53 @@
+name: live-panel
+
+# LIVE CONTROL CENTER yönetim paneli (server/live/public) uçtan uca testleri.
+# Oyunun web sürümü için değildir; yalnız statik yönetim panelini sınar.
+on:
+  pull_request:
+    paths:
+      - "server/live/**"
+      - "src/liveops/schema.ts"
+      - "docs/liveops/API.md"
+      - ".github/workflows/live-panel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-panel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/live/package-lock.json
+      # preview.mjs src/liveops/schema.ts dosyasını içe aktarır
+      - name: Kök bağımlılıklar
+        run: npm ci
+      - name: server/live bağımlılıkları
+        working-directory: server/live
+        run: npm ci
+      - name: Chromium kur
+        working-directory: server/live
+        run: npx playwright install --with-deps chromium
+      - name: Panel e2e testleri
+        working-directory: server/live
+        run: npm run test:e2e
+      - name: Hata artefaktları
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-panel-artifacts
+          path: server/live/e2e/artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
