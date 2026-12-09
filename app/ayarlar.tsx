@@ -17,6 +17,9 @@ import { graphicsStore, MODES, modeLabel, saveMode } from "../src/scene/graphics
 import { privacyUrl, supportUrl } from "../src/links";
 import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
+import { translate } from "../src/i18n/core.ts";
+import { LANGUAGES, LANG_CODES } from "../src/i18n/languages.ts";
+import type { LanguagePref } from "../src/i18n/core.ts";
 import { buildInfoText } from "../src/buildInfo";
 import { useAds } from "../src/monetization/contracts";
 import { adText } from "../src/monetization/ads/strings";
@@ -96,6 +99,23 @@ export default function Settings() {
           onPress={() => update({ companyName: cleanName(name) || t.menu.defaultName, founded: true })}
         />
         <Txt variant="small" color={color.muted}>{t.menu.nameHint}</Txt>
+      </Panel>
+
+      <Panel overline={translate("lang.title")} icon="info" testID="settings-language">
+        <View style={styles.row} accessibilityRole="radiogroup">
+          {(["auto", ...LANG_CODES] as LanguagePref[]).map((code) => (
+            <Chip
+              key={code}
+              testID={"settings-language-" + code}
+              label={code === "auto" ? translate("lang.auto") : LANGUAGES[code].label}
+              active={prefs.language === code}
+              onPress={() => update({ language: code })}
+            />
+          ))}
+        </View>
+        <Txt variant="small" color={color.muted}>
+          {translate("lang.hint")} {prefs.language === "auto" ? translate("lang.autoHint") : ""}
+        </Txt>
       </Panel>
 
       <Panel overline={A.title} icon="sound" testID="settings-audio">

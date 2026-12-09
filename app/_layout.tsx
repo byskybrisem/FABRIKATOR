@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StatusBar, View } from "react-native";
 import { Tabs, router } from "expo-router";
 import { useFonts } from "expo-font";
@@ -15,6 +15,7 @@ import { MainMenu } from "../src/design/MainMenu";
 import { sceneGate } from "../src/scene/sceneGate";
 import { AudioDirector } from "../src/audio/AudioDirector";
 import { color, font } from "../src/design/tokens";
+import { useLanguage } from "../src/i18n/react";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -66,10 +67,18 @@ function GameShell() {
   const [entered, setEntered] = useState(false);
   // Açılış menüsü açıkken arkadaki 3B sahne kurulmaz/çizilmez.
   useEffect(() => sceneGate.set(!entered), [entered]);
+  // Dil değişince ekranlar yeni dille yeniden kurulur (gezinme sıfırlanır); ayarlara dönülür.
+  const lang = useLanguage();
+  const firstLang = useRef(lang);
+  useEffect(() => {
+    if (firstLang.current === lang) return;
+    firstLang.current = lang;
+    router.navigate("/ayarlar");
+  }, [lang]);
   return (
     <>
             <StatusBar barStyle="light-content" />
-            <View style={{ flex: 1, backgroundColor: color.bg }}>
+            <View key={lang} style={{ flex: 1, backgroundColor: color.bg }}>
               <Tabs
                 backBehavior="history"
                 tabBar={(props) => <GameTabBar {...props} />}

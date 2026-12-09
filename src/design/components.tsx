@@ -27,6 +27,7 @@ import { hapticFor, playSound, type SoundName } from "../feedback/cues";
 import { EMBLEM_COLORS, type Emblem as EmblemName } from "../prefsModel";
 import { t } from "../i18n";
 import { NET_ART } from "./productArt";
+import { intlLocale } from "../i18n/core.ts";
 
 // ---------- Yazı ----------
 
@@ -179,7 +180,7 @@ export function Panel({
           <View style={{ flex: 1, minWidth: 0 }}>
             {overline ? (
               <Txt variant="overline" color={edge ?? color.accent} numberOfLines={1}>
-                {overline.toLocaleUpperCase("tr-TR")}
+                {overline.toLocaleUpperCase(intlLocale())}
               </Txt>
             ) : null}
             {title ? (
@@ -202,7 +203,7 @@ export function Section({ title, right, hint }: { title: string; right?: ReactNo
     <View style={ui.section}>
       <View style={{ flex: 1 }}>
         <Txt variant="overline" color={color.muted} accessibilityRole="header">
-          {title.toLocaleUpperCase("tr-TR")}
+          {title.toLocaleUpperCase(intlLocale())}
         </Txt>
         {hint ? <Txt variant="small" color={color.faint}>{hint}</Txt> : null}
       </View>
@@ -219,7 +220,7 @@ export function Pill({ text, tone = "neutral", icon }: { text: string; tone?: To
     <View style={[ui.pill, { backgroundColor: c.bg, borderColor: c.line }]}>
       {icon ? <Icon name={icon} size={12} color={c.fg} strokeWidth={2.2} /> : null}
       <Txt variant="micro" color={c.fg} numberOfLines={1}>
-        {text.toLocaleUpperCase("tr-TR")}
+        {text.toLocaleUpperCase(intlLocale())}
       </Txt>
     </View>
   );
@@ -259,7 +260,7 @@ export function Stat({
       <View style={ui.statHead}>
         {icon ? <Icon name={icon} size={14} color={color.muted} /> : null}
         <Txt variant="micro" color={color.muted} numberOfLines={1} style={{ flex: 1 }}>
-          {label.toLocaleUpperCase("tr-TR")}
+          {label.toLocaleUpperCase(intlLocale())}
         </Txt>
       </View>
       <Txt variant="number" color={fg} style={tabular} numberOfLines={1} adjustsFontSizeToFit>
@@ -565,7 +566,7 @@ export function GameButton({
               numberOfLines={2}
               style={[{ textAlign: "center" }, size === "sm" && { fontSize: 15 }]}
             >
-              {(phase === "busy" ? t.common.processing : text).toLocaleUpperCase("tr-TR")}
+              {(phase === "busy" ? t.common.processing : text).toLocaleUpperCase(intlLocale())}
             </Txt>
             {sub && phase === "idle" ? (
               <Txt variant="small" color={off ? color.faint : variant === "primary" || variant === "premium" ? "#3A2608" : color.muted} style={tabular} numberOfLines={1}>
@@ -633,10 +634,11 @@ export function IconButton({
 }
 
 /** Seçim düğmesi (ürün, miktar, kalite). */
-export function Chip({ label, active, onPress, disabled, icon }: { label: string; active: boolean; onPress: () => void; disabled?: boolean; icon?: IconName }) {
+export function Chip({ label, active, onPress, disabled, icon, testID }: { label: string; active: boolean; onPress: () => void; disabled?: boolean; icon?: IconName; testID?: string }) {
   const { prefs } = usePrefs();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityState={{ selected: active, disabled }}
       disabled={disabled}
@@ -942,7 +944,7 @@ export function GuideCard({
       <View style={{ flex: 1, gap: 2 }}>
         {step ? (
           <Txt variant="overline" color={c.fg}>
-            {step.toLocaleUpperCase("tr-TR")}
+            {step.toLocaleUpperCase(intlLocale())}
           </Txt>
         ) : null}
         <Txt variant="h3">{title}</Txt>
