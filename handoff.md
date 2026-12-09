@@ -8,6 +8,13 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Yan iş: 9:16 tanıtım reklamı (motion design, 2026-12-09)
+Dal `claude/wonderful-ritchie-ouarvf`, klasör `motion/FABRIKATOR/` (oyun koduna dokunulmadı).
+- `page.html` (three.js 0.160, `lib/`), sahne zamanları `B` bloğunda; `K` = oynatma hızı (18 sn sahne → 16 sn).
+- Çıktılar `out/`: 4K sessiz master (2160×3840, 16 sn), 4K ve 1080p sesli kopyalar, `SFX.wav` (−22,4 LUFS, tepe −2 dBTP, 46 ipucu, senkron 0 ms).
+- Sesler yalnız skill sentezi: `synth_sfx.py` + reklama özel `synth_extra.py` (indirilmiş ses yok). `cues.json` olay adlarıyla bağlı.
+- Görüntü kullanıcı onaylı ve kilitli. Açık: gerçek müzik parçası yok (yalnız alçak bir pad yatağı); istenirse dışarıda üretilen müzik SFX'in 8–10 dB altına eklenir.
+
 ## Aktif görev: Oynanış çeşitliliği — Pazar · Fuar · Denetim (2026-12-07)
 Dal `claude/lucid-davinci-xgp6ft`. Plan onaylı (Opus); uygulama Sonnet `uygulayici` (A1, A2+B, C+D, E+F). Merge/EAS/TestFlight yok.
 - Motor `src/activities/` (types, state, data, commands, market, fair, audit). Kayıt: yeni tablo yok; `g.act` (v1) `upgradeAct` ile eski kayıtlara boş eklenir; `Line.used?` (grade, risk, life, defect) yalnız 2. el hatlarda. `operatingProfit` act.costs/prizes içerir.
