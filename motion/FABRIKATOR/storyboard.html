@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>FABRİKATÖR · storyboard</title>
+<style>
+  @font-face { font-family: Fr; src: url("assets/fonts/Fraunces-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: Fr; src: url("assets/fonts/Fraunces-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: Bw; src: url("assets/fonts/Barlow-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: Bw; src: url("assets/fonts/Barlow-SemiBold.ttf"); font-weight: 600; }
+  :root { --cream:#F6F0E6; --navy:#0B111C; --orange:#E8742A; --amber:#F2A23A; }
+  * { box-sizing: border-box; } html, body { margin:0; background:#EDE6DA; color:var(--navy); font-family: Bw, sans-serif; }
+  .board { width:1920px; padding:44px 40px; }
+  h1 { margin:0 0 6px; font:600 46px Fr; letter-spacing:-1.4px; } h1 span { color:#8a8170; font-weight:400; }
+  .sub { font-size:19px; color:#5d5648; margin-bottom:30px; max-width:1780px; line-height:1.45; }
+  .grid { display:grid; grid-template-columns:repeat(4, 445px); gap:34px 22px; }
+  .card { display:flex; gap:16px; }
+  .frame { position:relative; flex:0 0 202px; height:359px; border-radius:10px; overflow:hidden; background:var(--cream);
+           box-shadow:0 1px 0 rgba(0,0,0,.08), 0 10px 26px rgba(40,30,10,.12); perspective:500px; }
+  .num { position:absolute; left:8px; top:8px; width:30px; height:30px; border-radius:50%; background:var(--navy); color:#fff;
+         font:600 15px Bw; display:flex; align-items:center; justify-content:center; z-index:9; }
+  .txt { flex:1; } .t { font-size:13px; color:#8a8170; } .b { font:600 20px Fr; margin:2px 0 6px; letter-spacing:-.4px; }
+  .os { font:400 15px Fr; color:var(--orange); margin-bottom:5px; } .d { font-size:14.5px; color:#3d382f; line-height:1.4; }
+  .mv { margin-top:7px; font-size:13.5px; color:#8a5a10; line-height:1.38; } .tr { margin-top:7px; font-size:13.5px; color:#1d6b46; line-height:1.38; }
+  /* frame elements */
+  .hl { position:absolute; left:0; right:0; text-align:center; font:600 21px Fr; letter-spacing:-.6px; z-index:5; }
+  .line { position:absolute; left:14px; right:14px; top:190px; height:2px; background:var(--navy); }
+  .dot { position:absolute; width:12px; height:12px; border-radius:50%; background:var(--orange); }
+  .ss { position:absolute; width:110px; border-radius:10px; box-shadow:0 14px 26px rgba(20,15,5,.25); }
+  .pill { position:absolute; font:600 10px Bw; padding:4px 8px; border-radius:20px; background:#fff; box-shadow:0 3px 8px rgba(0,0,0,.12); z-index:6; letter-spacing:.3px; }
+  .pill.o { background:var(--orange); color:#fff; }
+  .big { position:absolute; left:0; right:0; text-align:center; font:600 34px Fr; letter-spacing:-1px; z-index:6; }
+  .gear { position:absolute; font-size:120px; color:rgba(11,17,28,.08); line-height:1; }
+  .chip { display:inline-block; font:600 9.5px Bw; padding:3px 6px; border:1px solid rgba(11,17,28,.25); border-radius:12px; margin:0 2px; }
+  .box { position:absolute; width:16px; height:14px; background:var(--amber); border-radius:2px; }
+</style></head><body>
+<div class="board"><h1>FABRİKATÖR <span>· 18 sn · 9:16 · storyboard v1</span></h1>
+  <div class="sub">Tek kesintisiz kamera: baştan sona yalnız ileri doğru, yavaşlayan bir push-in; hiç kesme yok. Krem zemin, Fraunces serif başlıklar, Barlow alt yazılar; lacivert ve turuncu yalnız vurgu.
+  Bir çizgi, bir nokta, bir kart, bir ekran, bir dişli ve sonunda logo: her şekil bir sonrakine dönüşüyor. Turuncu = ekrandaki yazı, kahverengi = ne hareket ediyor, yeşil = bir sonraki kareye nasıl dönüşüyor.</div>
+  <div class="grid" id="g"></div></div>
+<script>
+const F = {
+1:`<div class="gear" style="right:-40px;top:120px">⚙</div><div class="hl" style="top:130px">Boş bir hat.</div><div class="line"></div><div class="dot" style="left:94px;top:185px"></div>`,
+2:`<div class="gear" style="left:30px;top:110px;font-size:150px">⚙</div><div class="hl" style="top:58px">Tek bir ürün tarifi.</div>
+   <img src="assets/chair.webp" style="position:absolute;left:46px;top:110px;width:110px;border-radius:18px;background:#fff;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.15)">
+   <div style="position:absolute;left:0;right:0;top:250px;text-align:center"><span class="chip">60 tahta</span><span class="chip">30 set</span><span class="chip">30 sn</span></div>`,
+3:`<img class="ss" src="assets/ss-uretim.png" style="left:46px;top:62px;transform:rotateY(-22deg) rotateX(8deg)">
+   <div class="pill" style="left:10px;top:120px">Üretim</div><div class="pill o" style="right:8px;top:178px">Kâr +₺4.082</div>`,
+4:`<img class="ss" src="assets/ss-uretim.png" style="left:12px;top:60px;width:80px;filter:blur(2px);opacity:.6;transform:rotateY(-22deg)">
+   <img class="ss" src="assets/ss-fabrika.png" style="left:56px;top:70px;transform:rotateY(18deg) rotateX(6deg)">
+   <div class="pill" style="right:10px;top:110px">Fabrika</div><div class="box" style="left:30px;top:300px"></div><div class="box" style="left:58px;top:300px"></div><div class="box" style="left:86px;top:300px"></div>`,
+5:`<img class="ss" src="assets/ss-sirket.png" style="left:46px;top:98px;transform:rotateY(-14deg) rotateX(10deg)">
+   <div class="big" style="top:40px">₺10,1 Mn</div><div class="pill" style="left:10px;top:180px">Şirket</div>`,
+6:`<img class="ss" src="assets/ss-uretim.png" style="left:10px;top:92px;width:80px;transform:rotateZ(-10deg)">
+   <img class="ss" src="assets/ss-sirket.png" style="left:110px;top:92px;width:80px;transform:rotateZ(10deg)">
+   <img class="ss" src="assets/ss-gorevler.png" style="left:56px;top:76px;width:90px">
+   <div class="pill" style="left:62px;top:60px">Görevler</div><div class="gear" style="left:44px;top:220px;color:rgba(11,17,28,.18)">⚙</div>`,
+7:`<img src="assets/logo.png" style="position:absolute;left:31px;top:96px;width:140px">
+   <div class="hl" style="top:206px;font-size:20px;letter-spacing:.5px">FABRİKATÖR</div>
+   <div class="hl" style="top:236px;font:400 13px Fr;color:#5d5648">Gerisini sen kur.</div>
+   <div class="hl" style="top:318px;font:600 9px Bw;letter-spacing:1px">App Store'da</div>`,
+};
+// [zaman, başlık, ekrandaki yazı, ne görüyoruz, ne hareket ediyor, nasıl dönüşüyor]
+const S = [
+ ['0,0–1,8 sn','Boş hat','“Boş bir hat.”','Krem zemin, ortada ince lacivert bir çizgi: üretim hattı. Üstünde tek bir turuncu nokta bekliyor.',
+  'Çizgi soldan sağa hızla çiziliyor (ilk 0,5 sn). Yazı kelime kelime, bulanıktan nete, hafif yaylanarak geliyor. Kamera hızlı bir push-in ile başlıyor, sonra yavaşlıyor.',
+  'Nokta önce %8 basılıyor, sonra yuvarlak köşeli bir karta büyüyor.'],
+ ['1,8–4,2 sn','Tek tarif','“Tek bir ürün tarifi.”','Kartın içinde oyunun gerçek ahşap sandalye görseli. Altında oyundaki tarif: 60 tahta, 30 set, 30 sn. Arkada soluk, dönen bir 3B dişli.',
+  'Etiketler sırayla metalik bir tıkla yerine oturuyor. Dişli yavaşça dönüyor, kamera ileri kaymaya devam ediyor.',
+  'Kart geriye, eğik duran gerçek Üretim ekranındaki kendi yuvasına oturuyor. Ekran, kartın etrafında açılıyor.'],
+ ['4,2–7,4 sn','Üretim ve kâr','Etiketler: “Üretim”, “Kâr +₺4.082”','Üretim ekranı 3B alanda eğik süzülüyor, gölgesi krem zemine düşüyor. Etiketler ekranın iki yanından dışarı çıkıyor.',
+  '“+₺4.082” sıfırdan sayarak artıyor ve vuruşta bir tık sesi. Ekran derinlikte yavaşça dönüyor, arkasında bir sonraki ekran bulanık bekliyor.',
+  'Kamera Üretim ekranının yanından geçiyor. Ekran netlikten çıkıp ön plana kayarken Fabrika ekranı arkasından netleşiyor.'],
+ ['7,4–9,8 sn','Fabrika','Etiket: “Fabrika”','Oyunun izometrik fabrika görüntüsü, ters açıyla eğik. Önünde üç küçük 3B koli, açılıştaki çizginin üstünde akıyor.',
+  'Koliler bant ritmiyle ilerliyor, her biri bir tık sesiyle. Önce iki ekranın katmanları, sonra arka plan alan derinliğiyle yumuşuyor.',
+  'Koliler üst üste yığılıp bir sütun grafiğine dönüşüyor, Şirket ekranının değer kartına uzanıyor.'],
+ ['9,8–12,6 sn','Şirket değeri','“₺10,1 Mn”','Şirket ekranı, üstünde büyük serif rakam. Yan tarafta “Şirket” etiketi. 3B banknot destesi yavaşça dönüyor.',
+  'Rakam ₺0’dan ₺10,1 Mn’ye sayıyor, hızlı başlayıp yavaşlıyor. Son haneye ulaşınca tek, güçlü bir metalik vuruş.',
+  'Şirket ekranı sola kayıyor, Üretim ekranı sağdan geri geliyor. Görevler ekranı ikisinin önüne yerleşiyor ve üç katman oluşuyor.'],
+ ['12,6–14,6 sn','Katmanlar','Etiket: “Görevler”','Üç ekran yelpaze gibi katmanlı. Önde şirket seviyesini ve ilerlemeyi gösteren Görevler ekranı.',
+  'Seviye çubuğu dolarak ilerliyor. Ekranlar ayrılırken aralarında dişli görünüyor. Kamera hâlâ çok yavaş itiyor.',
+  'Ekranlar kenarlara açılıp çıkıyor. Dişli büyüyüp kadrajın merkezine oturuyor ve logodaki dişliye dönüşüyor.'],
+ ['14,6–18,0 sn','Logo ve kapanış','“FABRİKATÖR” · “Gerisini sen kur.” · “App Store’da”','Logo tam merkezde, altında serif “FABRİKATÖR”, onun altında hook’u kapatan satır, en altta küçük “App Store’da”.',
+  'Logonun üzerinden ışık süpürmesi geçiyor. “Gerisini sen kur.” kelime kelime iniyor. Son 1,5 sn kamera kilitli ama dumanlar hafifçe hareket ediyor.',
+  'Son kare, müzikteki son vuruşla birlikte.'],
+];
+document.getElementById('g').innerHTML = S.map(([t,b,os,d,mv,tr],i)=>`<div class="card"><div class="frame"><div class="num">${i+1}</div>${F[i+1]}</div>
+  <div class="txt"><div class="t">${t}</div><div class="b">${b}</div><div class="os">${os}</div><div class="d">${d}</div><div class="mv">${mv}</div><div class="tr">→ ${tr}</div></div></div>`).join('');
+</script></body></html>
