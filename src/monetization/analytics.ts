@@ -17,6 +17,21 @@ const recorder = new Recorder();
  */
 export function track(event: AnalyticsEvent, params?: AnalyticsParams): void {
   recorder.track(event, params);
+  for (const fn of [...taps]) {
+    try {
+      fn(event, params);
+    } catch {
+      // Dinleyici hatası oyunu etkilemez.
+    }
+  }
+}
+
+type Tap = (event: AnalyticsEvent, params?: AnalyticsParams) => void;
+const taps = new Set<Tap>();
+/** `track` çağrılarını dinler (canlı analitik bağlayıcısı). Dönüş: dinlemeyi bırak. */
+export function onTrack(fn: Tap): () => void {
+  taps.add(fn);
+  return () => void taps.delete(fn);
 }
 
 /** AnalyticsProvider tarafından çağrılır. Başarısızsa analitik sessizce kapalı kalır. */

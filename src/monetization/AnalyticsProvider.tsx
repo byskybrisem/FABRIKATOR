@@ -2,18 +2,22 @@
 // SessionProvider İÇİNDE kurulmalıdır (useAtolye). Çocukları her zaman çizer; analitik
 // hatası oyunu etkilemez. Ayrı SQLite dosyası kullanır: oyun kaydı kilidiyle çakışmaz,
 // "Yeni oyuna başla" analitik sayaçlarını silmez.
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { AppState, Platform } from "react-native";
 import { openDatabaseAsync } from "expo-sqlite";
 import { useAtolye } from "../session";
 import { attachAnalytics, detachAnalytics, flushAnalytics, track } from "./analytics";
 
-import { liveAnalytics } from "./analytics/live-singleton";
+import { liveAnalytics, setGameCtx } from "./analytics/live-singleton";
+import { bindLive } from "./analytics/live-bind";
+import { observeGame } from "./analytics/game-observer";
+import { companyLevel } from "../game/events";
+import type { Game } from "../workshop";
 
 export const ANALYTICS_DB = "fabrikator-analytics.db";
 
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
-  const { g, events } = useAtolye();
+  const { g, events, commands } = useAtolye();
 
   // Veritabanı + açılış olayları (soğuk açılışta bir kez).
   useEffect(() => {
@@ -24,6 +28,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     // Kuyruğa yazılır; DB bağlanınca toplu işlenir (first_open tek seferliktir).
     track("first_open");
     track("daily_login");
+    const unbind = mobile ? bindLive() : () => {};
     openDatabaseAsync(ANALYTICS_DB)
       .then((h) => {
         if (!alive) return h.closeSync();
@@ -40,13 +45,15 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       if(next){track("daily_login");if(!foreground&&liveAnalytics.getConsent()===true)track("session_start");}
       else flushAnalytics();
       foreground=next;
-      if(mobile){liveAnalytics.setActive(next);if(next)void liveAnalytics.sync();}
+      // Arka plana geçişte bir kez gönderilir (kısa süreli arka plan gönderimi iptal edilmez).
+      if(mobile){liveAnalytics.setActive(next);void liveAnalytics.sync({background:!next});}
     });
     const heartbeat=setInterval(()=>{if(mobile&&foreground)void liveAnalytics.sync();},120000);
     return () => {
       alive = false;
       clearInterval(heartbeat);
       liveAnalytics.detach();
+      unbind();
       sub.remove();
       try {
         detachAnalytics();
@@ -73,6 +80,27 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     ];
     return () => off.forEach((f) => f());
   }, [events]);
+
+  // Canlı analitik gözlemi (yalnız okuma): son komut, oyun durumu farkı, bağlam (seviye/nakit).
+  const lastCmd = useRef("");
+  const prevGame = useRef<Game | null>(null);
+  useEffect(
+    () =>
+      commands.on((o) => {
+        if (o.kind === "command" && o.ok) lastCmd.current = o.cmd.toLowerCase();
+      }),
+    [commands],
+  );
+  useEffect(() => {
+    try {
+      setGameCtx(companyLevel(g), g.cash);
+      observeGame(prevGame.current, g, lastCmd.current, liveAnalytics);
+    } catch {
+      // gözlem hatası oyunu etkilemez
+    }
+    lastCmd.current = "";
+    prevGame.current = g;
+  }, [g]);
 
   // Kayıtlı durumdan geri doldurma: analitik eklenmeden önce oynayan kayıtlar için bir kez.
   const started = g.job > 0 || g.sold > 0 || g.delivered > 0;

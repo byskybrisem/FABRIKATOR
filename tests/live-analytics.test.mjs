@@ -35,6 +35,7 @@ test("live analytics: no consent, no traffic; post-consent events reach protecte
  assert.ok(!f.calls[1][1].body.includes("private-variant"));
  assert.equal((await worker.fetch(new Request(base+"/api/stats"),f.env)).status,401);
  f.client.setConsent(false);
+ for(let i=0;i<30;i++)await new Promise(r=>setImmediate(r));
  const n=f.calls.length;assert.equal(await f.client.sync(),false);assert.equal(f.calls.length,n);
  const reopened=new LiveAnalytics({rows:()=>f.rows,fetcher:async()=>{throw Error("must not send")},url:base});reopened.attach(f.adapter);assert.equal(reopened.getConsent(),false);
 });

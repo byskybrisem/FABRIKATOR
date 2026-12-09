@@ -11,6 +11,7 @@ import { IapProvider } from "../src/monetization/IapProvider";
 import { AdsProvider } from "../src/monetization/AdsProvider";
 import { AnalyticsProvider } from "../src/monetization/AnalyticsProvider";
 import { LiveOpsProvider } from "../src/liveops/LiveOpsProvider";
+import { OtaProvider } from "../src/ota/OtaProvider";
 import { GameTabBar } from "../src/design/TabBar";
 import { MainMenu } from "../src/design/MainMenu";
 import { sceneGate } from "../src/scene/sceneGate";
@@ -51,7 +52,9 @@ export default function Layout() {
               <LiveOpsProvider>
                 <IapProvider>
                   <AdsProvider>
-                    <GameShell />
+                    <OtaProvider>
+                      <GameShell />
+                    </OtaProvider>
                   </AdsProvider>
                 </IapProvider>
               </LiveOpsProvider>
