@@ -13,7 +13,8 @@ Dal `claude/wonderful-ritchie-ouarvf`, klasör `motion/FABRIKATOR/` (oyun koduna
 - `page.html` (three.js 0.160, `lib/`), sahne zamanları `B` bloğunda; `K` = oynatma hızı (18 sn sahne → 16 sn).
 - Çıktılar `out/`: 4K sessiz master (2160×3840, 16 sn), 4K ve 1080p sesli kopyalar, `SFX.wav` (−22,4 LUFS, tepe −2 dBTP, 46 ipucu, senkron 0 ms).
 - Sesler yalnız skill sentezi: `synth_sfx.py` + reklama özel `synth_extra.py` (indirilmiş ses yok). `cues.json` olay adlarıyla bağlı.
-- Görüntü kullanıcı onaylı ve kilitli. Açık: gerçek müzik parçası yok (yalnız alçak bir pad yatağı); istenirse dışarıda üretilen müzik SFX'in 8–10 dB altına eklenir.
+- Görüntü kullanıcı onaylı ve kilitli.
+- Müzik + seslendirme (ElevenLabs, kullanıcı isteğiyle): `sounds/el/` (music.mp3 eleven_music_v2_5; vo_a/vo_b Dilara, eleven_v4; vo_a kullanıldı). `vo_place.py` cümleleri vuruşlara yerleştirir, `final_mix.py` müziği VO altında uyarlamalı bastırır → `out/... final mix.wav` (−14,1 LUFS, −1,5 dBTP) ve `(muzik+ses)` 4K/1080p MP4'ler. Harcanan: 1.272 kredi.
 
 ## Aktif görev: Oynanış çeşitliliği — Pazar · Fuar · Denetim (2026-12-07)
 Dal `claude/lucid-davinci-xgp6ft`. Plan onaylı (Opus); uygulama Sonnet `uygulayici` (A1, A2+B, C+D, E+F). Merge/EAS/TestFlight yok.
