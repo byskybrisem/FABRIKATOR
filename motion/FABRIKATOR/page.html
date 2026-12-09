@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>FABRİKATÖR · reklam</title>
+<style>
+  @font-face { font-family: Fr; src: url("assets/fonts/Fraunces-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: Fr; src: url("assets/fonts/Fraunces-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: Bw; src: url("assets/fonts/Barlow-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: Bw; src: url("assets/fonts/Barlow-SemiBold.ttf"); font-weight: 600; }
+  html,body{margin:0;background:#111;height:100%} body{display:flex;align-items:center;justify-content:center}
+  canvas{height:100vh;aspect-ratio:9/16;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import { RoomEnvironment } from './lib/jsm/RoomEnvironment.js';
+
+// ───────────────────────── BEAT TIMES (re-time here) ─────────────────────────
+const B = {
+  END: 18,
+  line: [0.10, 0.80],    title1: [0.35, 1.70],   dot: [0.45, 1.40],
+  squash: [1.42, 1.58],  grow: [1.58, 2.35],     title2: [2.00, 3.50],
+  chips: [2.55, 2.75, 2.95], chipsOut: 3.50,
+  uIn: [3.55, 4.85],     fly: [3.85, 4.85],      uPills: 4.95,   kar: [5.35, 6.65],
+  uOut: [6.90, 8.40],    fIn: [6.90, 8.30],      fPill: 8.05,    line2: [7.55, 8.35],
+  boxes: [7.90, 8.25, 8.60], boxRide: 1.35,      fOut: [9.30, 10.70],
+  sIn: [9.30, 10.60],    bars: [10.00, 10.12, 10.24], num: [10.20, 11.80], sPill: 10.75, numOut: 12.35,
+  barsOut: [12.10, 12.90], fan: [12.30, 13.60], gIn: [12.40, 13.70], gPill: 13.65, level: [13.20, 14.25], gOut: [14.30, 14.75],
+  open: [14.30, 15.40],  gear: [14.30, 15.50],   logo: [15.00, 15.80], word: 15.75, tag: 16.20,
+  sweep: [16.00, 17.10], store: 16.75, camStop: 16.5,
+};
+window.EVENTS = [
+  ['line', B.line[0]], ['dot_land', B.dot[1]], ['card_pop', B.grow[0]], ...B.chips.map((t, i) => ['chip' + (i + 1), t + 0.12]),
+  ['card_land', B.fly[1]], ['pill_uretim', B.uPills], ['kar_done', B.kar[1]], ['pill_fabrika', B.fPill],
+  ...B.boxes.map((t, i) => ['box' + (i + 1), t + B.boxRide]), ...B.bars.map((t, i) => ['bar' + (i + 1), t + 0.35]),
+  ['pill_sirket', B.sPill], ['num_hit', B.num[1]], ['fan', B.fan[1]], ['level_full', B.level[1]],
+  ['gear_lock', B.gear[1]], ['logo', B.logo[1]], ['sweep', B.sweep[0]], ['store', B.store],
+].map(([name, t]) => ({ name, t: +t.toFixed(3) }));
+
+// ───────────────────────── setup ─────────────────────────
+const W = 1080, H = 1920, q = new URLSearchParams(location.search), S = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c'); cv.width = W * S; cv.height = H * S; const MAIN = cv.getContext('2d');
+const mk = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; return c; };
+const BGC = mk(), TMP = mk(), ACC = mk();
+const C = { cream: '#F6F0E6', navy: '#0B111C', orange: '#E8742A', amber: '#F2A23A', slot: '#1D2430', ink2: '#5d5648' };
+
+const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, k) => a + (b - a) * k, prog = (t, a, b) => clamp01((t - a) / (b - a));
+const outExpo = k => (k = clamp01(k)) >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const outCubic = k => 1 - Math.pow(1 - clamp01(k), 3), inOutCubic = k => { k = clamp01(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const sine = k => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(k));
+const spring = k => { k = clamp01(k); return k >= 1 ? 1 : 1 - Math.exp(-8 * k) * Math.cos(7 * k); };   // ~3% overshoot, settles
+const L3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const mixHex = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], k))).join(',')})`; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W * S, H * S, false); renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const key = new THREE.DirectionalLight(0xfff1dd, 2.4); key.position.set(-900, 1400, 1200); scene.add(key);   // one key light, top-left
+scene.add(new THREE.HemisphereLight(0xfff8ee, 0xd8c8ae, 0.5));
+const cam = new THREE.PerspectiveCamera(34, W / H, 10, 30000);
+
+const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const ctex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; };
+
+// flat panel with depth-of-field via mip bias (keeps UI razor sharp in focus)
+const VS = `varying vec2 vUv; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+const FS = `uniform sampler2D map; uniform float uA, uFocus, uAp, uSh, uShP; varying vec2 vUv; varying float vD;
+  void main(){ float b = min(4.0, uAp * abs(vD - uFocus) / uFocus); vec4 c = texture2D(map, vUv, b);
+    c.rgb += vec3(uSh * max(0.0, 1.0 - abs(vUv.x * 0.6 + (1.0 - vUv.y) * 0.4 - uShP) / 0.18)) * c.a; gl_FragColor = vec4(c.rgb, c.a * uA); }`;
+function plane(tex, w, h) {
+  const m = new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, uA: { value: 1 }, uFocus: { value: 2000 }, uAp: { value: 0 }, uSh: { value: 0 }, uShP: { value: -1 } },
+    vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); scene.add(p); return p;
+}
+const PANELS = [];
+const setA = (p, a) => { p.material.uniforms.uA.value = a; p.visible = a > 0.002; };
+
+// ───────────────────────── assets ─────────────────────────
+const SH = 760, SCL = SH / 2678, SW = 1320 * SCL;   // screen plane size in world units
+const loc = (px, py) => [(px - 660) * SCL, (1339 - py) * SCL];   // screenshot pixel -> screen-local world
+const A = {};
+async function build() {
+  const [u, f, s, g, chair, logo] = await Promise.all(['assets/ss-uretim.png', 'assets/ss-fabrika.png', 'assets/ss-sirket.png', 'assets/ss-gorevler.png', 'assets/chair.webp', 'assets/logo.png'].map(img));
+  A.chair = chair; A.logo = logo; A.g = g;
+  const shot = im => { const c = canvas(1320, 2678), x = c.getContext('2d'); x.beginPath(); x.roundRect(0, 0, 1320, 2678, 64); x.clip(); x.drawImage(im, 0, 0);
+    x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,0.10)'; x.beginPath(); x.roundRect(2, 2, 1316, 2674, 62); x.stroke(); return ctex(c); };
+  const shadowTex = (() => { const c = canvas(420, 760), x = c.getContext('2d'); x.filter = 'blur(34px)'; x.fillStyle = 'rgba(46,30,8,0.55)'; x.beginPath(); x.roundRect(80, 80, 260, 600, 40); x.fill(); return ctex(c); })();
+  const screen = (im) => { const grp = new THREE.Group(); scene.add(grp);
+    const sh = plane(shadowTex, SW * 1.62, SH * 1.27); scene.remove(sh); grp.add(sh); sh.position.set(28, -46, -40);
+    const p = plane(shot(im), SW, SH); scene.remove(p); grp.add(p); PANELS.push(sh, p); return { grp, p, sh }; };
+  A.U = screen(u); A.F = screen(f); A.S = screen(s); A.G = screen(g); A.U2 = screen(u);
+  // orange outline on the KÂR cell of Üretim
+  { const c = canvas(300, 180), x = c.getContext('2d'); x.strokeStyle = C.orange; x.lineWidth = 7; x.beginPath(); x.roundRect(8, 8, 284, 164, 18); x.stroke();
+    A.karBox = plane(ctex(c), (943 - 659 + 24) * SCL, (1755 - 1594 + 24) * SCL); scene.remove(A.karBox); A.U.grp.add(A.karBox); PANELS.push(A.karBox);
+    const [kx, ky] = loc(801, 1675); A.karBox.position.set(kx, ky, 1.5); }
+  // level bar overlay on Görevler (re-fills to the screenshot's own value)
+  { A.lvC = canvas(1217 - 378 + 8, 32); A.lvT = ctex(A.lvC); A.lv = plane(A.lvT, (A.lvC.width) * SCL, 32 * SCL); scene.remove(A.lv); A.G.grp.add(A.lv); PANELS.push(A.lv);
+    const [lx, ly] = loc((378 + 1217) / 2, 420.5); A.lv.position.set(lx, ly, 1.5); }
+  // line 1 + dot/card morph
+  const solid = col => { const c = canvas(8, 8), x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 8, 8); const t = ctex(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
+  A.line = plane(solid(C.navy), 1400, 3.2); A.line2 = plane(solid(C.navy), 2000, 3.4); PANELS.push(A.line, A.line2); A.line.renderOrder = -1;
+  A.cardC = canvas(512, 512); A.cardT = ctex(A.cardC); A.card = plane(A.cardT, 1, 1); PANELS.push(A.card);
+  A.cardShadow = plane(shadowTex, 1, 1); PANELS.push(A.cardShadow);
+  // logo (redrawn for the light sweep and the drifting smoke)
+  A.logoC = canvas(1473, 1068); A.logoT = ctex(A.logoC); A.logoW = 520; A.logoP = plane(A.logoT, A.logoW, A.logoW * 1068 / 1473); PANELS.push(A.logoP);
+  // 3D gear (silver, like the logo's), boxes → bars
+  const gs = new THREE.Shape(), Ro = 150, Ri = 124, n = 10;
+  for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, st = Math.PI * 2 / n; const pts = [[a0, Ri], [a0 + st * 0.16, Ro], [a0 + st * 0.46, Ro], [a0 + st * 0.62, Ri]];
+    pts.forEach(([a, r], j) => (i === 0 && j === 0 ? gs.moveTo : gs.lineTo).call(gs, Math.cos(a) * r, Math.sin(a) * r)); }
+  const hole = new THREE.Path(); hole.absarc(0, 0, 80, 0, Math.PI * 2, true); gs.holes.push(hole);
+  const gGeo = new THREE.ExtrudeGeometry(gs, { depth: 38, bevelEnabled: true, bevelThickness: 6, bevelSize: 5, bevelSegments: 3, curveSegments: 48 }); gGeo.center();
+  A.gearMat = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.85, roughness: 0.32, transparent: true });
+  A.gear = new THREE.Mesh(gGeo, A.gearMat); scene.add(A.gear);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(108, 7, 16, 64), new THREE.MeshStandardMaterial({ color: C.orange, emissive: 0xe8742a, emissiveIntensity: 0.55, roughness: 0.4, transparent: true }));
+  ring.position.z = 22; A.gear.add(ring); A.ring = ring;
+  const boxGeo = new THREE.BoxGeometry(46, 46, 46); boxGeo.translate(0, 23, 0);
+  A.boxes = [0, 1, 2].map(() => { const m = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xD9822B, roughness: 0.45, metalness: 0.05, envMapIntensity: 0.6, transparent: true })); scene.add(m); return m; });
+  drawBG();
+}
+function drawCard(m, fly) {   // dot → rounded card → screenshot slot colour
+  const k = JSON.stringify([+m.toFixed(3), +fly.toFixed(3)]); if (A.cardKey === k) return; A.cardKey = k;
+  const x = A.cardC.getContext('2d'); x.clearRect(0, 0, 512, 512);
+  const r = lerp(256, 58, outCubic(m * 1.4)), fill = m < 0.45 ? mixHex(C.orange, '#FFFFFF', sine(m / 0.45)) : mixHex('#FFFFFF', C.slot, sine(fly));
+  x.fillStyle = fill; x.beginPath(); x.roundRect(0, 0, 512, 512, r); x.fill();
+  const ca = clamp01((m - 0.5) / 0.4); if (ca > 0) { x.globalAlpha = ca; const z = lerp(0.70, 0.86, fly); x.drawImage(A.chair, 256 - 256 * z, 256 - 250 * z, 512 * z, 512 * z); x.globalAlpha = 1; }
+  A.cardT.needsUpdate = true;
+}
+function drawLevel(p) {
+  const k = p.toFixed(3); if (A.lvKey === k) return; A.lvKey = k; const x = A.lvC.getContext('2d'), w = A.lvC.width;
+  x.clearRect(0, 0, w, 32); x.drawImage(A.g, 374, 404.5, w, 32, 0, 0, w, 32);   // the real bar
+  const end = 969 - 374, cut = lerp(4, end, p); x.fillStyle = '#080B11'; x.fillRect(cut, 4, end - cut + 1, 24); A.lvT.needsUpdate = true;
+}
+function drawLogo(t) {
+  const sw = prog(t, B.sweep[0], B.sweep[1]), k = (t * 25 | 0) + ':' + sw.toFixed(3); if (A.logoKey === k) return; A.logoKey = k;
+  const x = A.logoC.getContext('2d'); x.clearRect(0, 0, 1473, 1068);
+  for (let y = 0; y < 1068; y += 4) {   // smoke drifts gently above the chimneys
+    const sm = y < 250 ? Math.pow(1 - y / 250, 1.2) : 0, dx = sm * (6 * Math.sin(y * 0.045 + t * 1.6) + 9 * t / B.END);
+    x.drawImage(A.logo, 0, y, 1473, 4, dx, y, 1473, 4); }
+  if (sw > 0 && sw < 1) { x.save(); x.globalCompositeOperation = 'source-atop'; const c = lerp(-500, 2000, inOutCubic(sw)), gr = x.createLinearGradient(c - 260, 0, c + 260, 420);
+    gr.addColorStop(0, 'rgba(255,246,228,0)'); gr.addColorStop(0.5, 'rgba(255,246,228,0.6)'); gr.addColorStop(1, 'rgba(255,246,228,0)'); x.fillStyle = gr; x.fillRect(0, 0, 1473, 1068); x.restore(); }
+  A.logoT.needsUpdate = true;
+}
+function drawBG(glow = 0) {
+  const x = BGC.getContext('2d'); x.setTransform(S, 0, 0, S, 0, 0);
+  const g = x.createRadialGradient(W / 2, H * 0.45, 80, W / 2, H * 0.5, H * 0.75); g.addColorStop(0, '#FBF7F0'); g.addColorStop(1, '#EDE3D2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (glow > 0) { const r = x.createRadialGradient(W / 2, H * 0.44, 20, W / 2, H * 0.44, 560); r.addColorStop(0, `rgba(242,162,58,${0.16 * glow})`); r.addColorStop(1, 'rgba(242,162,58,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H); }
+  if (!A.grain) { A.grain = canvas(256, 256); const gx = A.grain.getContext('2d'), d = gx.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 9; } gx.putImageData(d, 0, 0); }
+  x.fillStyle = x.createPattern(A.grain, 'repeat'); x.fillRect(0, 0, W, H);
+}
+
+// ───────────────────────── camera: ONE continuous push-in, fast then slow, stops at camStop ─────────────────────────
+const ZT = (() => { const a = [], dt = 0.002; let z = 2600; for (let t = 0; t <= B.END + dt; t += dt) { a.push(z);
+  const v = 900 / 0.8 * Math.exp(-t / 0.8) * (1 - prog(t, 3, 6)) + 300 * Math.pow(Math.cos(Math.PI / 2 * clamp01(t / B.camStop)), 2); z -= v * dt; } return { a, dt }; })();
+const camZ = t => ZT.a[Math.min(ZT.a.length - 1, Math.round(clamp01(t / B.END) * B.END / ZT.dt))];
+function camera(t) {
+  const k = sine(t / B.camStop), z = camZ(t), x = lerp(-50, 30, k), y = lerp(36, 8, k);
+  cam.position.set(x, y, z); cam.lookAt(x * 0.25, y * 0.2, z - 2000); cam.updateMatrixWorld();
+  // focus follows the subject depth
+  const subj = t < 3.7 ? -700 : t < 7.5 ? lerp(-700, -1600, sine(prog(t, 3.7, 4.6))) : t < 9.7 ? lerp(-1600, -2200, sine(prog(t, 7.5, 8.4))) : t < 12.6 ? lerp(-2200, -2600, sine(prog(t, 9.7, 10.6))) : lerp(-2600, -2750, sine(prog(t, 12.6, 13.6)));
+  const fz = t < 14.8 ? subj : lerp(-2750, -2700, sine(prog(t, 14.8, 15.6)));
+  return { focus: z - fz };
+}
+
+// ───────────────────────── scene state at time t ─────────────────────────
+const place = (o, p, r = [0, 0, 0], sc = 1) => { o.position.set(...p); o.rotation.set(r[0], r[1], r[2], 'YXZ'); if (o.scale) o.scale.setScalar(sc); };
+const scrA = (o, a) => { o.grp.visible = a > 0.002; setA(o.p, a); setA(o.sh, a * 0.9); };
+function screenU(t) {   // enters from the right and back, drifts, exits left (rotation only ever increases)
+  const i = outCubic(prog(t, ...B.uIn)), o = inOutCubic(prog(t, ...B.uOut));
+  const p = L3(L3([420, -30, -2600], [0, -10, -1600], i), [-1250, 10, -2500], o); p[2] -= 280 * sine(prog(t, B.uIn[1], B.uOut[1])); const ry = -0.48 + 0.24 * i + 0.06 * prog(t, B.uIn[1], B.uOut[0]) + 0.5 * o;
+  place(A.U.grp, p, [lerp(0.10, 0.05, i), ry, 0]); scrA(A.U, clamp01(prog(t, B.uIn[0], B.uIn[0] + 0.6)) * (1 - prog(t, B.uOut[1] - 0.4, B.uOut[1])));
+}
+function slide(o, t, tin, tout, from, mid, to, ry0, ry1, ry2, ry3, extra = 0) {
+  const i = outCubic(prog(t, ...tin)), e = tout ? inOutCubic(prog(t, ...tout)) : 0, hold = tout ? prog(t, tin[1], tout[0]) : prog(t, tin[1], B.END);
+  const p = L3(L3(from, mid, i), to || mid, e), ry = lerp(ry0, ry1, i) + (ry2 - ry1) * hold + (ry3 - ry2) * e;
+  place(o.grp, p, [0.05, ry, extra]); scrA(o, clamp01(prog(t, tin[0], tin[0] + 0.55)) * (tout ? 1 - prog(t, tout[1] - 0.45, tout[1]) : 1));
+}
+function state(t) {
+  const cf = camera(t);
+  PANELS.forEach(p => { p.material.uniforms.uFocus.value = cf.focus; p.material.uniforms.uAp.value = 7; });
+  // 1 · line + dot
+  { const d = outExpo(prog(t, ...B.line)), out = inOutCubic(prog(t, 1.9, 3.2));
+    A.line.scale.set(Math.max(0.0001, d), 1, 1); A.line.position.set(-700 + 700 * d - 900 * out, 0, -700); setA(A.line, 1 - prog(t, 2.4, 3.2)); }
+  // 2 · dot → card → flies into its slot on Üretim
+  screenU(t);
+  { const m = clamp01(prog(t, ...B.grow)), fly = inOutCubic(prog(t, ...B.fly)), sq = Math.sin(Math.PI * prog(t, ...B.squash)) * (1 - prog(t, B.squash[1], B.squash[1] + 0.01));
+    const ride = outExpo(prog(t, ...B.dot)), size = lerp(22, 250, outCubic(m)), pos0 = [lerp(-260, 0, ride), lerp(0, -20, outCubic(m)), -696];
+    A.U.grp.updateMatrixWorld(true); const [sx, sy] = loc(225, 1268.5), slotW = new THREE.Vector3(sx, sy, 2).applyMatrix4(A.U.grp.matrixWorld);
+    const pos = L3(pos0, slotW.toArray(), fly), sz = lerp(size, 272 * SCL, fly);
+    A.card.position.set(...pos); A.card.quaternion.copy(new THREE.Quaternion().slerp(A.U.grp.quaternion, fly)); A.card.scale.set(sz * (1 + 0.08 * sq), sz * (1 - 0.08 * sq), 1);
+    setA(A.card, clamp01(prog(t, B.dot[0], B.dot[0] + 0.3)) * (1 - prog(t, B.fly[1] - 0.06, B.fly[1] + 0.12)));
+    A.cardShadow.position.set(pos[0] + 12, pos[1] - 22, pos[2] - 20); A.cardShadow.quaternion.copy(A.card.quaternion); A.cardShadow.scale.set(sz * 1.6, sz * 1.5, 1);
+    setA(A.cardShadow, 0.7 * prog(t, B.grow[0] + 0.2, B.grow[1]) * (1 - prog(t, B.fly[0], B.fly[0] + 0.5))); drawCard(m, fly); }
+  setA(A.karBox, sine(prog(t, B.kar[0], B.kar[0] + 0.4)) * (1 - prog(t, 6.8, 7.2)));
+  // 4 · Fabrika, line 2 and boxes riding right → left
+  slide(A.F, t, B.fIn, B.fOut, [1150, 0, -2450], [0, 0, -2200], [-1150, 10, -2120], -0.50, -0.12, 0.04, 0.45);
+  { const d = outExpo(prog(t, ...B.line2)), out = prog(t, ...B.barsOut);
+    A.line2.scale.set(Math.max(0.0001, d), 1, 1); A.line2.position.set(1000 - 1000 * d - 900 * inOutCubic(out), -432, -2450); setA(A.line2, 1 - out); }
+  const barX = [140, 185, 230], barH = [2.6, 4.3, 6.6];
+  A.boxes.forEach((b, i) => { const r = outCubic(prog(t, B.boxes[i], B.boxes[i] + B.boxRide)), g = spring(prog(t, B.bars[i], B.bars[i] + 0.7)), o = inOutCubic(prog(t, ...B.barsOut));
+    b.position.set(lerp(620, barX[i], r), -430, -2450); b.scale.set(1, lerp(1, barH[i], g) * (1 - o) + 0.001, 1); b.rotation.set(0, -0.35 + 0.15 * r, 0);
+    b.material.opacity = clamp01(prog(t, B.boxes[i], B.boxes[i] + 0.3)) * (1 - prog(t, B.barsOut[1] - 0.3, B.barsOut[1])); b.visible = b.material.opacity > 0.002; });
+  // 5 · Şirket → becomes the left screen of the fan
+  slide(A.S, t, B.sIn, null, [1100, -150, -2800], [-90, -150, -2600], null, -0.50, -0.10, 0, 0);
+  { const f = inOutCubic(prog(t, ...B.fan)), op = inOutCubic(prog(t, ...B.open)), s0 = A.S.grp.position.clone();
+    const p = L3(L3(s0.toArray(), [-330, -10, -3000], f), [-1250, -40, -3050], op); place(A.S.grp, p, [0.05, A.S.grp.rotation.y + 0.32 * f + 0.25 * op, 0.10 * f]);
+    if (op > 0) scrA(A.S, 1 - prog(t, B.open[1] - 0.4, B.open[1])); }
+  // 6 · Üretim returns on the right, Görevler in front
+  slide(A.U2, t, B.fan, null, [1150, 0, -3150], [330, -10, -3000], null, -0.70, -0.24, -0.20, -0.20, -0.10);
+  { const op = inOutCubic(prog(t, ...B.open)); if (op > 0) { A.U2.grp.position.x += 900 * op; A.U2.grp.rotation.y -= 0.25 * op; scrA(A.U2, 1 - prog(t, B.open[1] - 0.4, B.open[1])); } }
+  slide(A.G, t, B.gIn, B.gOut, [1000, 0, -2700], [0, 0, -2750], [0, -180, -3900], -0.50, -0.06, 0, 0.12);
+  drawLevel(inOutCubic(prog(t, ...B.level)));
+  // gear: peeks behind everything, then grows into the logo's gear
+  { const lb = A.logoBox, gx = (lb.gx - 736.5) * (A.logoW / 1473) + A.logoOff[0], gy = (534 - lb.gy) * (A.logoW / 1473) + A.logoOff[1];
+    const path = [[0, [215, -20, -1250], 0.9], [4.4, [300, 330, -3000], 0.9], [12.6, [40, 90, -3350], 0.75], [B.gear[1], [gx, gy, -2690], lb.gr / 150]];
+    let p = path[0][1], s = path[0][2]; for (let i = 0; i < path.length - 1; i++) { const [t0, p0, s0] = path[i], [t1, p1, s1] = path[i + 1]; if (t >= t0) { const k = sine(prog(t, t0, t1)); p = L3(p0, p1, k); s = lerp(s0, s1, k); } }
+    A.gear.position.set(...p); A.gear.scale.setScalar(s); A.gear.rotation.set(0.25 * (1 - prog(t, B.gear[0], B.gear[1])), -0.35 * (1 - prog(t, B.gear[0], B.gear[1])), -0.32 * t);
+    const ga = clamp01(prog(t, 1.9, 2.6)) * (1 - prog(t, B.logo[0] + 0.3, B.logo[1])); A.gearMat.opacity = ga; A.ring.material.opacity = ga; A.gear.visible = ga > 0.002; }
+  // 7 · logo
+  { const k = sine(prog(t, ...B.logo)); setA(A.logoP, k); A.logoP.position.set(A.logoOff[0], A.logoOff[1], lerp(-2760, -2700, k)); if (t > 14) drawLogo(t); }
+  return cf;
+}
+
+// ───────────────────────── 2D overlays: kinetic type, pills, counters ─────────────────────────
+let X = MAIN;
+function words(text, font, cx, cy, tIn, tOut, col = C.navy, track = -0.02) {
+  if (t_ < tIn || t_ > tOut + 0.8) return; X.font = font; const px = parseFloat(font.match(/(\d+)px/)[1]), ws = text.split(' '), sp = X.measureText(' ').width;
+  X.letterSpacing = (track * px).toFixed(2) + 'px'; const wd = ws.map(w => X.measureText(w).width + 0), tot = wd.reduce((a, b) => a + b, 0) + sp * (ws.length - 1); let x = cx - tot / 2;
+  ws.forEach((w, i) => { const a = prog(t_, tIn + i * 0.075, tIn + i * 0.075 + 0.6), o = prog(t_, tOut + i * 0.05, tOut + i * 0.05 + 0.4);
+    const al = clamp01(a * 1.6) * (1 - o), dy = (1 - spring(a)) * 34 - outCubic(o) * 26, bl = (1 - outCubic(a)) * 16 + o * 14;
+    if (al > 0.003) { X.save(); X.globalAlpha = al; if (bl > 0.3) X.filter = `blur(${bl.toFixed(1)}px)`; X.fillStyle = col; X.textBaseline = 'middle';
+      X.letterSpacing = (track * px).toFixed(2) + 'px'; X.fillText(w, x, cy + dy); X.restore(); }
+    x += wd[i] + sp; });
+}
+function pill(text, x, y, side, tIn, tOut, accent = false, size = 34) {
+  if (t_ < tIn || t_ > tOut + 0.6) return; const a = spring(prog(t_, tIn, tIn + 0.7)), o = prog(t_, tOut, tOut + 0.45), al = clamp01(prog(t_, tIn, tIn + 0.3)) * (1 - o);
+  if (al < 0.003) return; X.save(); X.font = `600 ${size}px Bw`; X.letterSpacing = '0.5px'; const w = X.measureText(text).width + 52, h = size * 1.75;
+  const bx = x - w / 2 + side * 60 * a; y -= side === 0 ? 30 * a : 0; X.globalAlpha = al;
+  X.shadowColor = 'rgba(60,40,10,0.18)'; X.shadowBlur = 26 * S; X.shadowOffsetY = 8 * S; X.fillStyle = accent ? C.orange : '#FFFFFF'; X.beginPath(); X.roundRect(bx, y - h / 2, w, h, h / 2); X.fill();
+  X.shadowColor = 'transparent'; X.fillStyle = accent ? '#FFFFFF' : C.navy; X.textBaseline = 'middle'; X.fillText(text, bx + 26, y + 2); X.restore();
+}
+const proj = (v) => { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H]; };
+const anchor = (o, px, py) => proj(new THREE.Vector3(...loc(px, py), 0).applyMatrix4(o.grp.matrixWorld));
+const tl = n => Math.round(n).toLocaleString('tr-TR');
+let t_ = 0;
+function overlays(t) {
+  t_ = t; X = MAIN; X.setTransform(S, 0, 0, S, 0, 0);
+  words('Boş bir hat.', '600 96px Fr', W / 2, 650, B.title1[0], B.title1[1]);
+  words('Tek bir ürün tarifi.', '600 88px Fr', W / 2, 560, B.title2[0], B.title2[1]);
+  if (t > B.chips[0] - 0.1 && t < B.chipsOut + 0.6) { const [, cy] = proj(new THREE.Vector3(0, -150, -700)); const items = ['20 tahta', '10 bağlantı seti', '30 sn'];
+    X.font = '600 32px Bw'; const ws = items.map(s => X.measureText(s).width + 44), tot = ws.reduce((a, b) => a + b) + 28; let x = W / 2 - tot / 2;
+    items.forEach((s, i) => { const a = spring(prog(t, B.chips[i], B.chips[i] + 0.6)), al = clamp01(prog(t, B.chips[i], B.chips[i] + 0.25)) * (1 - prog(t, B.chipsOut, B.chipsOut + 0.4));
+      X.save(); X.globalAlpha = al; X.strokeStyle = 'rgba(11,17,28,0.35)'; X.lineWidth = 2; X.beginPath(); X.roundRect(x, cy + 70 + (1 - a) * 24, ws[i], 58, 29); X.stroke();
+      X.fillStyle = C.navy; X.textBaseline = 'middle'; X.fillText(s, x + 22, cy + 100 + (1 - a) * 24); X.restore(); x += ws[i] + 14; }); }
+  if (t > 4.5 && t < 7.8) { const [ux, uy] = anchor(A.U, 0, 520), [kx, ky] = anchor(A.U, 1320, 1675);
+    pill('Üretim', ux, uy, -1, B.uPills, B.uOut[0]);
+    const n = 4082 * outExpo(prog(t, ...B.kar)); pill('Kâr  +₺' + tl(n), kx - 40, ky, 0, B.kar[0] - 0.15, B.uOut[0], true); }
+  if (t > 7.8 && t < 10) { const [fx, fy] = anchor(A.F, 1320, 470); pill('Fabrika', fx, fy, 1, B.fPill, B.fOut[0]); }
+  if (t > 10 && t < 13) { const [sx, sy] = anchor(A.S, 1320, 700); pill('Şirket', sx, sy, 1, B.sPill, B.numOut);
+    const v = 10.1 * outExpo(prog(t, ...B.num)), s = '₺' + v.toFixed(1).replace('.', ',') + ' Mn';
+    words('Şirket değeri', '500 34px Bw', W / 2, 238, B.num[0] - 0.1, B.numOut, C.ink2, 0.06);
+    if (t > B.num[0]) { const a = prog(t, B.num[0], B.num[0] + 0.5), o = prog(t, B.numOut, B.numOut + 0.45); X.save(); X.globalAlpha = clamp01(a * 1.5) * (1 - o);
+      X.filter = `blur(${((1 - outCubic(a)) * 14 + o * 12).toFixed(1)}px)`; X.font = '600 150px Fr'; X.letterSpacing = '-4px'; X.textAlign = 'center'; X.textBaseline = 'middle';
+      X.fillStyle = C.navy; X.fillText(s, W / 2, 338 + (1 - spring(a)) * 30 - o * 24); X.filter = 'none';
+      const u = outExpo(prog(t, B.num[1] - 0.05, B.num[1] + 0.5)); X.fillStyle = C.orange; X.fillRect(W / 2 - 150 * u, 428, 300 * u, 6); X.restore(); } }
+  if (t > 13 && t < 15) { const [gx, gy] = anchor(A.G, 660, 0); pill('Görevler', gx, gy - 46, 0, B.gPill, B.open[0] - 0.2, false); }
+  // end card, centred under the logo (camera is locked by now)
+  const ly = proj(new THREE.Vector3(0, A.logoOff[1] - A.logoBoxH / 2, -2700))[1];
+  words('FABRİKATÖR', '600 92px Fr', W / 2, ly + 112, B.word, 99, C.navy, 0.01);
+  words('Gerisini sen kur.', '400 56px Fr', W / 2, ly + 205, B.tag, 99, C.ink2, -0.01);
+  words("App Store'da", '600 30px Bw', W / 2, 1650, B.store, 99, C.navy, 0.14);
+}
+
+// ───────────────────────── frame ─────────────────────────
+const SUB = 8, SHUTTER = 0.5 / 25;   // sub-frames over a 180° shutter
+let glowKey = -1;
+async function render(t) {
+  const glow = sine(prog(t, B.logo[0] + 0.4, B.logo[1] + 0.6)); if (Math.abs(glow - glowKey) > 0.004) { drawBG(glow); glowKey = glow; }
+  const Ac = ACC.getContext('2d'); Ac.setTransform(1, 0, 0, 1, 0, 0); Ac.globalAlpha = 1; Ac.clearRect(0, 0, ACC.width, ACC.height);
+  const Tc = TMP.getContext('2d');
+  for (let i = 0; i < SUB; i++) { const ts = Math.max(0, Math.min(B.END, t + (i / (SUB - 1) - 0.5) * SHUTTER)); state(ts); renderer.render(scene, cam);
+    Tc.globalAlpha = 1; Tc.drawImage(BGC, 0, 0); Tc.drawImage(renderer.domElement, 0, 0); Ac.globalAlpha = 1 / (i + 1); Ac.drawImage(TMP, 0, 0); }
+  state(t); MAIN.setTransform(1, 0, 0, 1, 0, 0); MAIN.globalAlpha = 1; MAIN.drawImage(ACC, 0, 0); overlays(t);
+}
+window.TOTAL = B.END; window.renderAt = t => render(t);
+window.ready = (async () => {
+  await Promise.all(['600 96px Fr', '400 56px Fr', '500 34px Bw', '600 34px Bw'].map(f => document.fonts.load(f, 'ĞğİıŞşÜüÖöÇç₺')));
+  await build();
+  // centre the logo by its visible bounding box (alpha > 40): 66..1430 × 63..1008; gear ≈ (440, 534) r ≈ 370
+  const sc = A.logoW / 1473; A.logoBox = { gx: 440, gy: 534, gr: 370 * sc }; A.logoBoxH = (1008 - 63) * sc;
+  A.logoOff = [-((66 + 1430) / 2 - 736.5) * sc, 70 + ((63 + 1008) / 2 - 534) * sc * 0];
+  A.logoOff[1] = 190 + ((63 + 1008) / 2 - 534) * sc;
+  drawLogo(0);
+  if (q.has('t')) await render(parseFloat(q.get('t'))); else (function tick(n) { render((n / 1000) % B.END); requestAnimationFrame(tick); })(0);
+  return true;
+})();
+</script></body></html>
