@@ -4,6 +4,7 @@
 import { Platform } from "react-native";
 import Storage from "expo-sqlite/kv-store";
 import type { Game } from "../workshop";
+import { monetization as s } from "../i18n/monetization";
 import { emptyNotifyState, parseNotifyState, planSchedule, productionJobs, settle, type NotifyState } from "./notifyModel";
 
 const KEY = "notify.prod.v1";
@@ -92,7 +93,7 @@ export function syncProductionNotifications(g: Pick<Game, "job" | "jobProduct" |
       await cancelAll(n, state);
       return;
     }
-    if (Platform.OS === "android") await n.setNotificationChannelAsync(CHANNEL, { name: "Üretim", importance: n.AndroidImportance.DEFAULT }).catch(() => null);
+    if (Platform.OS === "android") await n.setNotificationChannelAsync(CHANNEL, { name: s.notification.channel, importance: n.AndroidImportance.DEFAULT }).catch(() => null);
     const plan = planSchedule(productionJobs(g, now), state, now, tz);
     for (const id of plan.cancel) {
       const s = state.scheduled[id];

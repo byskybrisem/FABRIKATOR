@@ -3,6 +3,7 @@
 // kayıt doğrulamasındaki bakiye değişmeziyle (kasa + varlıklar = sermaye + kâr + borç + grants)
 // eşleşir. Satın alma kimliği (idempotency) store.ts'deki deftere bağlıdır.
 import type { Game } from "../workshop.ts";
+import { monetization as s } from "../i18n/monetization.ts";
 import {
   adCount,
   adLeft,
@@ -60,9 +61,9 @@ export const taskProgress = (g: Game, id: TaskId) => {
 
 function adGate(g: Game, kind: AdKind) {
   const r = g.rewards;
-  if (adLeft(r, kind) < 1) fail("Bu ödülün bugünkü hakkı doldu.");
-  if (adCount(r) >= AD_DAILY_TOTAL) fail("Bugünkü reklam ödülü sınırına ulaşıldı.");
-  if (r.lastAdAt && g.last - r.lastAdAt < AD_MIN_GAP) fail("Çok hızlı. Birkaç saniye sonra tekrar deneyin.");
+  if (adLeft(r, kind) < 1) fail(s.grant.adCap);
+  if (adCount(r) >= AD_DAILY_TOTAL) fail(s.grant.adTotal);
+  if (r.lastAdAt && g.last - r.lastAdAt < AD_MIN_GAP) fail(s.grant.tooFast);
   r.ads = { ...r.ads, [kind]: (r.ads[kind] ?? 0) + 1 };
   r.lastAdAt = g.last;
 }
@@ -75,9 +76,9 @@ const runningAt = (g: Game) =>
  * Dönen değer: eklenen sanal para (kuruş), arayüz ve analitik için.
  */
 export function applyGrant(g: Game, id: string | undefined, tz?: number): number {
-  if (typeof id !== "string") return fail("Ödül bulunamadı.");
+  if (typeof id !== "string") return fail(s.grant.rewardNotFound);
   if (tz !== undefined) {
-    if (!Number.isInteger(tz) || tz < -840 || tz > 840) fail("Geçersiz saat dilimi.");
+    if (!Number.isInteger(tz) || tz < -840 || tz > 840) fail(s.grant.badTimezone);
     if (tz !== g.rewards.tz) {
       g.rewards = { ...g.rewards, tz };
       rollRewards(g);
@@ -89,7 +90,7 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
   let amount = 0;
   const [kind, sub = ""] = id.split(":");
   if (kind === "iap") {
-    if (!isIapId(sub)) return fail("Ürün bulunamadı.");
+    if (!isIapId(sub)) return fail(s.grant.productNotFound);
     const product = iapProducts[sub];
     const owned = new Set(g.owned);
     amount = product.cash;
@@ -100,9 +101,9 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
   } else if (kind === "restore") {
     // Mağazadaki GEÇERLİ kalıcı satın almanın avantajlarını geri yazar. Para HİÇ vermez:
     // yeni cihaz/yeniden kurulum ve iade sonrası eşitleme için.
-    if (!isIapId(sub)) return fail("Ürün bulunamadı.");
+    if (!isIapId(sub)) return fail(s.grant.productNotFound);
     const product = iapProducts[sub];
-    if (product.kind !== "nonConsumable") return fail("Yalnız kalıcı avantajlar geri yüklenir.");
+    if (product.kind !== "nonConsumable") return fail(s.grant.restoreOnlyPermanent);
     const owned = new Set(g.owned);
     g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
   } else if (kind === "revoke") {
@@ -111,40 +112,40 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
     // imparatorluk düşer (kaydın değişmezi: imparatorluk ikisini de içerir). "cash": tüketilebilir paket
     // iadesi yalnız deftere not düşer, kasadan para geri çekilmez.
     if (sub === "cash") return 0;
-    if (!entitlementIds.includes(sub as Entitlement)) return fail("Avantaj bulunamadı.");
+    if (!entitlementIds.includes(sub as Entitlement)) return fail(s.grant.advantageNotFound);
     const drop = new Set<Entitlement>([sub as Entitlement]);
     if (sub === "empire") drop.add("production").add("luxury");
     else drop.add("empire");
     g.owned = g.owned.filter((e) => !drop.has(e));
   } else if (id === "login") {
     const login = nextLogin(r, today);
-    if (login.claimedToday) fail("Bugünkü giriş ödülü alındı.");
+    if (login.claimedToday) fail(s.grant.loginClaimed);
     r.loginDay = today;
     r.streak = login.streak;
     amount = login.amount;
   } else if (id === "free") {
-    if (r.free) fail("Günlük ücretsiz paket bugün alındı.");
+    if (r.free) fail(s.grant.freeClaimed);
     r.free = 1;
     amount = FREE_PACK;
   } else if (kind === "task") {
-    if (!taskIds.includes(sub as TaskId)) return fail("Görev bulunamadı.");
+    if (!taskIds.includes(sub as TaskId)) return fail(s.grant.taskNotFound);
     const task = dailyTasks[sub as TaskId];
-    if (r.tasks.includes(sub as TaskId)) fail("Görev ödülü alındı.");
-    if (taskProgress(g, sub as TaskId) < task.goal) fail("Görev henüz tamamlanmadı.");
+    if (r.tasks.includes(sub as TaskId)) fail(s.grant.taskClaimed);
+    if (taskProgress(g, sub as TaskId) < task.goal) fail(s.grant.taskNotDone);
     r.tasks.push(sub as TaskId);
     amount = task.reward;
   } else if (kind === "ad") {
-    if (!Object.hasOwn(adRules, sub)) return fail("Ödül bulunamadı.");
+    if (!Object.hasOwn(adRules, sub)) return fail(s.grant.rewardNotFound);
     const ad = sub as AdKind;
     const rule = adRules[ad];
     // Önkoşullar adGate'ten ÖNCE denetlenir: reddedilen istek hak tüketmez.
     if (ad === "double") {
-      if (r.loginDay !== today) fail("Önce günlük giriş ödülünü alın.");
-      if (r.doubled) fail("Günlük ödül bugün zaten ikiye katlandı.");
+      if (r.loginDay !== today) fail(s.grant.loginFirst);
+      if (r.doubled) fail(s.grant.doubled);
     }
-    if (ad === "taskBonus" && !r.tasks.length) fail("Önce bir görev ödülü alın.");
-    if (ad === "boost" && r.boostUntil - g.last > BOOST_MAX_MS - (rule.minutes ?? 0) * MIN) fail("Üretim bonusu zaten yeterince uzun.");
-    if (ad === "speedup" && !runningAt(g)) fail("Hızlandırılacak ve en az 1 dakikası kalan bir iş yok.");
+    if (ad === "taskBonus" && !r.tasks.length) fail(s.grant.taskFirst);
+    if (ad === "boost" && r.boostUntil - g.last > BOOST_MAX_MS - (rule.minutes ?? 0) * MIN) fail(s.grant.boostLong);
+    if (ad === "speedup" && !runningAt(g)) fail(s.grant.noJob);
     adGate(g, ad);
     if (ad === "coin") amount = rule.amount ?? 0;
     else if (ad === "double") {
@@ -163,7 +164,7 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
         Object.entries(g.plants).map(([k, p]) => [k, p && p.queue > 0 && p.ready - g.last >= MIN ? { ...p, ready: half(p.ready) } : p]),
       ) as Game["plants"];
     }
-  } else fail("Ödül bulunamadı.");
+  } else fail(s.grant.rewardNotFound);
   g.cash += amount;
   g.grants += amount;
   return amount;

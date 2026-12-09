@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import type { IapId } from "./catalog.ts";
 import type { AdKind } from "./rewards.ts";
+import { adText } from "./ads/strings.ts";
 
 export type StoreStatus = "loading" | "ready" | "purchasing" | "pending" | "restoring" | "unavailable";
 export type StoreState = {
@@ -45,7 +46,7 @@ export type AdsState = {
 export const noAds: AdsState = {
   enabled: false,
   ready: false,
-  show: async () => ({ ok: false, reason: "unavailable", message: "Reklam şu an kullanılamıyor." }),
+  show: async () => ({ ok: false, reason: "unavailable", message: adText.unavailableNow }),
   privacyOptionsRequired: false,
   openPrivacyOptions: async () => {},
 };

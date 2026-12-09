@@ -1,5 +1,7 @@
 // Ücretsiz ödül kuralları (giriş serisi, günlük paket, görevler, ödüllü reklam sınırları).
 // Saf veri ve fonksiyonlar: motor (workshop.ts) ve testler kullanır. Tutarlar kuruştur.
+import { monetization as s } from "../i18n/monetization.ts";
+
 const TL = 100;
 const MIN = 60_000;
 export const DAY_MS = 86_400_000;
@@ -11,21 +13,21 @@ export const FREE_PACK = 3000 * TL;
 export type TaskId = "sell" | "deliver" | "batch";
 export type Counters = { sold: number; delivered: number; cycles: number };
 export const dailyTasks: Record<TaskId, { name: string; detail: string; goal: number; reward: number; key: keyof Counters }> = {
-  sell: { name: "Günlük satış", detail: "Bugün 20 ürün sat.", goal: 20, reward: 2000 * TL, key: "sold" },
-  deliver: { name: "Günlük teslimat", detail: "Bugün 1 müşteri siparişi teslim et.", goal: 1, reward: 3000 * TL, key: "delivered" },
-  batch: { name: "Sanayi vardiyası", detail: "Bugün sanayi hatlarında 2 parti tamamla.", goal: 2, reward: 2000 * TL, key: "cycles" },
+  sell: { get name() { return s.tasks.sell.name; }, get detail() { return s.tasks.sell.detail; }, goal: 20, reward: 2000 * TL, key: "sold" },
+  deliver: { get name() { return s.tasks.deliver.name; }, get detail() { return s.tasks.deliver.detail; }, goal: 1, reward: 3000 * TL, key: "delivered" },
+  batch: { get name() { return s.tasks.batch.name; }, get detail() { return s.tasks.batch.detail; }, goal: 2, reward: 2000 * TL, key: "cycles" },
 };
 export const taskIds = Object.keys(dailyTasks) as TaskId[];
 
 export type AdKind = "coin" | "double" | "taskBonus" | "boost" | "speedup" | "efficiency";
 /** Günlük sınırlar ve değerler. `cap`: bir yerel günde en fazla kaç ödül. */
 export const adRules: Record<AdKind, { cap: number; amount?: number; minutes?: number; bps?: number; label: string; detail: string }> = {
-  coin: { cap: 2, amount: 3000 * TL, label: "Ücretsiz sermaye", detail: "Reklam izle, 3.000 sanal TL kazan." },
-  double: { cap: 1, label: "Günlük ödülü ikiye katla", detail: "Bugünkü giriş ödülünü bir kez daha al." },
-  taskBonus: { cap: 1, label: "Ek görev ödülü", detail: "Bugün aldığın görev ödüllerinin yarısı kadar ek ödül." },
-  boost: { cap: 2, minutes: 30, bps: 3000, label: "Üretim bonusu", detail: "30 dakika boyunca üretim %30 daha hızlı başlar." },
-  speedup: { cap: 3, label: "Üretimi hızlandır", detail: "Süren işlerin kalan süresini yarıya indir." },
-  efficiency: { cap: 2, minutes: 30, label: "Makine verimliliği", detail: "30 dakika boyunca biten sanayi partileri makineyi aşındırmaz." },
+  coin: { cap: 2, amount: 3000 * TL, get label() { return s.adRules.coin.label; }, get detail() { return s.adRules.coin.detail; } },
+  double: { cap: 1, get label() { return s.adRules.double.label; }, get detail() { return s.adRules.double.detail; } },
+  taskBonus: { cap: 1, get label() { return s.adRules.taskBonus.label; }, get detail() { return s.adRules.taskBonus.detail; } },
+  boost: { cap: 2, minutes: 30, bps: 3000, get label() { return s.adRules.boost.label; }, get detail() { return s.adRules.boost.detail; } },
+  speedup: { cap: 3, get label() { return s.adRules.speedup.label; }, get detail() { return s.adRules.speedup.detail; } },
+  efficiency: { cap: 2, minutes: 30, get label() { return s.adRules.efficiency.label; }, get detail() { return s.adRules.efficiency.detail; } },
 };
 export const adKinds = Object.keys(adRules) as AdKind[];
 /** Bütün ödüllü reklam türleri için günlük toplam üst sınır. */

@@ -1,6 +1,7 @@
 // "İlk adımlar": yeni oyuncuyu ilk oturumda yönlendiren sıra. Kayıttan türetilir; mevcut hedefleri
 // (`goals`) ve ödüllü görevleri (`milestones`) kullanır, yeni kural veya ödül eklemez.
 import type { Game } from "../../workshop.ts";
+import { monetization as s } from "../../i18n/monetization.ts";
 import { goals } from "../../game/progression.ts";
 import { ROUTES } from "../../game/advisor.ts";
 import { milestones, type Milestone } from "../../milestones.ts";
@@ -50,12 +51,12 @@ export function firstSteps(g: Game): FirstStep[] {
     };
   };
   return [
-    fromGoal("firstSale", "Tedarikten malzeme al, personeli hatta ata, üret ve Satış ekranından sat."),
-    fromMilestone("firstSale", "İlk sevkiyat ödülü", "10 ürünü sat; ödülü Görevler ekranından al."),
-    fromGoal("secondWorker", "Personel ekranından ikinci çalışanı işe al."),
-    fromGoal("firstOrder", "Siparişler ekranından bir müşteri siparişini üretip teslim et."),
-    fromMilestone("supplier", "Güvenilir tedarikçi ödülü", "3 müşteri siparişini tamamla; ödülü Görevler ekranından al."),
-    fromGoal("machine2", "Personel ekranından makineyi yükselt."),
+    fromGoal("firstSale", s.firstSteps.hintFirstSale),
+    fromMilestone("firstSale", s.firstSteps.titleFirstSaleReward, s.firstSteps.hintFirstSaleReward),
+    fromGoal("secondWorker", s.firstSteps.hintSecondWorker),
+    fromGoal("firstOrder", s.firstSteps.hintFirstOrder),
+    fromMilestone("supplier", s.firstSteps.titleSupplierReward, s.firstSteps.hintSupplierReward),
+    fromGoal("machine2", s.firstSteps.hintMachine2),
   ];
 }
 

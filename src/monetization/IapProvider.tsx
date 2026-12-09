@@ -131,7 +131,7 @@ export function IapProvider({ children }: { children: ReactNode }) {
   const announce = useCallback((o: Outcome, first: boolean) => {
     const name = (id: IapId) => iapProducts[id].name;
     if (o.kind === "granted") {
-      const extra = o.amount > 0 ? " " + moneyShort(o.amount, { sign: true }) + " sanal TL kasaya eklendi." : " Avantaj etkinleştirildi.";
+      const extra = o.amount > 0 ? " " + iapText.grantedCash(moneyShort(o.amount, { sign: true })) : " " + iapText.grantedAdvantage;
       Alert.alert(iapText.doneTitle, name(o.id) + "." + extra + (o.finished ? "" : "\n\n" + iapText.finishFail));
     } else if (o.kind === "revoked") Alert.alert(iapText.failTitle, o.message);
     else if (o.kind === "pending") Alert.alert(iapText.pendingTitle, o.message);

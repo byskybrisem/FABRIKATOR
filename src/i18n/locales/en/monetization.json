@@ -1,1 +1,290 @@
-{}
+{
+  "iap": {
+    "loading": "Connecting to the store…",
+    "priceLoading": "Loading price",
+    "noStoreNative": "The store isn't available in this build. Purchases only work in the App Store or Google Play version (not in Expo Go or development builds).",
+    "noStoreWeb": "Purchases are only available in the iOS and Android app.",
+    "connectFail": "Couldn't connect to the store. Check your internet connection; it will retry automatically.",
+    "noProducts": "Couldn't load store products. Try again shortly.",
+    "priceMissing": "This product's price couldn't be loaded from the store; it isn't sold without a visible price.",
+    "androidVerifyOff": "Android purchase verification isn't configured. For your security, no rewards are given in this build.",
+    "owned": "Owned",
+    "covered": "Included in Premium Empire",
+    "busy": "Another store action is in progress.",
+    "loadingGame": "The factory is loading, try again shortly.",
+    "pending": "Purchase is awaiting approval (e.g. Family Sharing approval). The reward is added automatically once approved.",
+    "cancelled": "Purchase cancelled. You weren't charged.",
+    "network": "Network connection lost. If you were charged, the reward is added automatically on the next launch once you're back online.",
+    "unknownError": "The purchase couldn't be completed. If you were charged, the reward is added on the next launch.",
+    "alreadyOwned": "You already own this advantage. If needed, use 'Restore purchases'.",
+    "verifyFail": "The purchase couldn't be verified; no reward was given.",
+    "verifyRetry": "Verification isn't possible right now. Nothing is lost; it will be retried on the next launch.",
+    "grantFail": "The reward couldn't be saved right now. Nothing is lost; it will be retried on the next launch.",
+    "finishFail": "The reward was added but the store transaction couldn't be closed; it will be completed on the next launch (no second reward).",
+    "revokedAdvantage": "A permanent advantage was refunded and removed. Virtual cash added earlier stays.",
+    "revokedCash": "A virtual cash pack was refunded. To keep your save consistent, the cash wasn't taken back from your balance.",
+    "unknownProduct": "A transaction for an unknown product was ignored.",
+    "restoreNone": "No permanent purchases found to restore. Virtual cash packs can't be restored.",
+    "restoreDone": "Permanent advantages restored: {{n}}. Virtual cash packs can't be restored.",
+    "restoreSame": "Your permanent advantages are already up to date. Virtual cash packs can't be restored.",
+    "restoreFail": "Restore failed. Check your connection and try again.",
+    "doneTitle": "Purchase complete",
+    "failTitle": "Purchase failed",
+    "restoreTitle": "Restore",
+    "pendingTitle": "Awaiting approval",
+    "ok": "OK",
+    "grantedCash": "{{amount}} virtual cash added to your balance.",
+    "grantedAdvantage": "Advantage activated."
+  },
+  "store": {
+    "title": "Store",
+    "overline": "Support us",
+    "status": "Store status",
+    "balance": "Cash",
+    "connected": "Store connected",
+    "connecting": "Connecting",
+    "unavailable": "Unavailable",
+    "working": "Working…",
+    "packs": "Virtual cash packs",
+    "packsHint": "One-time purchase. The cash is added to your balance and never expires. It doesn't skip level or sales goals.",
+    "advantages": "Permanent advantages",
+    "advantagesHint": "Buy once and keep it on your account. Can be restored on a new device.",
+    "restore": "Restore purchases",
+    "restoreSub": "Only permanent advantages come back",
+    "restoreNote": "Virtual cash packs can't be restored: they're added once and can be spent.",
+    "buy": "Buy",
+    "value": "In-game value",
+    "valueOf": "About {{pct}}% of all your factory, R&D and stock investments",
+    "valueOver": "About {{times}}x these investments; the excess stays in cash",
+    "noSkip": "Doesn't unlock sales or level gates",
+    "region": "Store region: {{r}}. The App Store sets price and tax for this region.",
+    "legalTitle": "What you should know",
+    "legal": [
+      "Purchases are optional. FABRİKATÖR is free to play and has no forced ads.",
+      "Virtual cash never expires. There are no subscriptions.",
+      "Payment is processed with your Apple ID (your Google Play account on Android). Prices and taxes are as shown by the store; refund requests go through the store.",
+      "Permanent advantages are recovered on a new device with 'Restore purchases'. Virtual cash packs can't be restored."
+    ],
+    "privacy": "Privacy and support"
+  },
+  "ad": {
+    "unavailable": "Ads aren't available on this device right now.",
+    "starting": "The ad service is getting ready. Try again in a few seconds.",
+    "loading": "The ad is loading. Try again in a few seconds.",
+    "loadFailed": "The ad couldn't be loaded right now. Try again shortly.",
+    "busy": "An ad is already open.",
+    "dismissed": "The ad wasn't watched to the end; no reward was given and your allowance wasn't used.",
+    "showError": "The ad couldn't be shown; no reward was given and your allowance wasn't used.",
+    "noResponse": "The ad didn't respond; no reward was given.",
+    "duplicate": "This reward was already given.",
+    "grantFailed": "The reward couldn't be given.",
+    "watch": "Watch ad",
+    "preparing": "Preparing",
+    "off": "Ads unavailable",
+    "left": "{{n}}/{{cap}} left",
+    "disclosure": "You'll watch a short ad. The reward is given if you watch it to the end. You can opt out any time.",
+    "rewardTitle": "Reward received",
+    "failTitle": "No reward given",
+    "privacyOptions": "Ad privacy options",
+    "privacyOptionsHint": "View or change your ad consent preferences.",
+    "showFailedNow": "The ad couldn't be shown right now.",
+    "unavailableNow": "Ads are unavailable right now.",
+    "gate": {
+      "kindCap": "You've used today's allowance for this reward.",
+      "total": "You've reached today's ad reward limit.",
+      "gap": "Too fast. Try again in a few seconds.",
+      "login": "Claim the daily login reward first.",
+      "doubled": "The daily reward was already doubled today.",
+      "tasks": "Claim a task reward first.",
+      "boost": "The production boost is already long enough.",
+      "noJob": "No job to speed up with at least 3 minutes left.",
+      "midnight": "The day is almost over; try again tomorrow."
+    }
+  },
+  "retention": {
+    "daily": {
+      "overline": "Daily",
+      "title": "Daily rewards",
+      "series": "Login streak · day {{day}}",
+      "loginTitle": "Daily login reward",
+      "loginClaim": "Claim daily reward",
+      "loginClaimed": "Today's login reward claimed. Renews tomorrow.",
+      "loginDone": "Login reward claimed",
+      "freeTitle": "Daily free pack",
+      "freeClaim": "Claim free pack",
+      "freeClaimed": "Today's free pack claimed. Renews tomorrow.",
+      "freeDone": "Pack claimed",
+      "tasks": "Daily tasks",
+      "taskClaim": "Claim reward",
+      "taskClaimed": "Claimed",
+      "taskDone": "Reward claimed",
+      "taskLocked": "Task not completed yet. Progress: {{a}} / {{b}}.",
+      "resets": "Counters reset at the start of each local day.",
+      "free": "These rewards need no ads.",
+      "dayLabel": "Day {{n}}",
+      "dayShort": "Day {{n}}",
+      "cellClaimed": "claimed",
+      "cellToday": "today",
+      "claimedToday": "Claimed today"
+    },
+    "notes": {
+      "first": "Your first login reward is waiting for you today.",
+      "continue": "Streak continues: day {{streak}} today.",
+      "wrapped": "7-day streak complete. A new streak starts at day 1.",
+      "broken": "The streak starts at day 1. Rewards don't accumulate for missed days.",
+      "claimed": "If you log in tomorrow the streak continues and the reward is {{nextAmount}}."
+    },
+    "ads": {
+      "overline": "Optional",
+      "title": "Ad rewards",
+      "optional": "Watching ads is completely optional. The daily rewards above need no ads.",
+      "totalLeft": "Left today: {{n}}",
+      "watch": "Watch ad",
+      "watching": "Opening ad",
+      "left": "Remaining {{a}} / {{b}}",
+      "given": "Reward given: {{money}}.",
+      "givenPlain": "Reward applied.",
+      "speedupCompact": "Speed up production",
+      "speedupSub": "Watch ad · remaining time is halved"
+    },
+    "steps": {
+      "overline": "First steps",
+      "title": "{{a}} / {{b}} steps complete",
+      "now": "Now",
+      "later": "Later",
+      "go": "Go",
+      "claim": "Claim reward",
+      "claimed": "Reward claimed",
+      "note": "Steps come from existing goals and reward tasks; they add no new rules or rewards."
+    },
+    "hint": {
+      "title": "Your daily rewards are ready",
+      "sub": "{{n}} rewards · {{amount}}",
+      "open": "Open daily rewards",
+      "close": "Dismiss for today"
+    },
+    "offer": {
+      "overline": "Suggestion",
+      "open": "View in store",
+      "dismiss": "Don't show again",
+      "note": "The price is shown in the store. Buying is optional; the game can be completed without it."
+    },
+    "notify": {
+      "label": "Notify me when production finishes",
+      "hint": "Local notification; no server. At most 3 notifications a day; those between 22:00 and 08:00 are delayed until morning.",
+      "confirmTitle": "Turn on production notifications?",
+      "confirmBody": "When production finishes, this device sends a local notification. At most 3 notifications a day; those between 22:00 and 08:00 are delayed until morning. You can turn them off in settings any time.",
+      "cancel": "Cancel",
+      "ask": "Ask permission and turn on",
+      "denied": "Notification permission wasn't granted, so notifications stay off. You can allow it in system settings if you like.",
+      "unavailable": "Notifications aren't available on this device.",
+      "systemOff": "Notification permission is off in system settings; you won't get notifications until it's allowed."
+    }
+  },
+  "catalog": {
+    "cashDescription": "₺{{tl}} of virtual cash is added to your balance. Never expires.",
+    "name": {
+      "cash_250k": "Workshop Capital",
+      "cash_750k": "Industrial Capital",
+      "cash_2500k": "Holding Capital",
+      "cash_5000k": "Large Holding Capital",
+      "cash_10000k": "Empire Capital",
+      "premium_production": "Premium Production",
+      "luxury_factory": "Luxury Factory",
+      "premium_empire": "Premium Empire"
+    },
+    "description": {
+      "premium_production": "Permanent 25% production speed advantage on all lines.",
+      "luxury_factory": "A special gold-detail look for your factory. Doesn't change gameplay.",
+      "premium_empire": "Luxury Factory look and Premium Production: a permanent production speed advantage."
+    }
+  },
+  "tasks": {
+    "sell": {
+      "name": "Daily sales",
+      "detail": "Sell 20 products today."
+    },
+    "deliver": {
+      "name": "Daily delivery",
+      "detail": "Deliver 1 customer order today."
+    },
+    "batch": {
+      "name": "Industrial shift",
+      "detail": "Complete 2 batches on industrial lines today."
+    }
+  },
+  "adRules": {
+    "coin": {
+      "label": "Free capital",
+      "detail": "Watch an ad, earn ₺3,000 of virtual cash."
+    },
+    "double": {
+      "label": "Double the daily reward",
+      "detail": "Get today's login reward once more."
+    },
+    "taskBonus": {
+      "label": "Bonus task reward",
+      "detail": "A bonus equal to half the task rewards you claimed today."
+    },
+    "boost": {
+      "label": "Production boost",
+      "detail": "For 30 minutes, production starts 30% faster."
+    },
+    "speedup": {
+      "label": "Speed up production",
+      "detail": "Halve the remaining time of running jobs."
+    },
+    "efficiency": {
+      "label": "Machine efficiency",
+      "detail": "For 30 minutes, finished industrial batches don't wear the machine."
+    }
+  },
+  "adReasons": {
+    "cap": "You've used today's allowance for this reward. It renews tomorrow.",
+    "total": "You've reached today's ad reward limit. It renews tomorrow.",
+    "login": "Claim the daily login reward first.",
+    "task": "Claim a task reward first.",
+    "boost": "The production boost already lasts long enough.",
+    "nojob": "No job to speed up with at least 1 minute left.",
+    "gap": "Try again in a few seconds.",
+    "disabled": "Ads aren't available on this device right now. You can play without rewards.",
+    "notready": "The ad is getting ready. Try again shortly."
+  },
+  "grant": {
+    "adCap": "You've used today's allowance for this reward.",
+    "adTotal": "You've reached today's ad reward limit.",
+    "tooFast": "Too fast. Try again in a few seconds.",
+    "rewardNotFound": "Reward not found.",
+    "badTimezone": "Invalid time zone.",
+    "productNotFound": "Product not found.",
+    "restoreOnlyPermanent": "Only permanent advantages are restored.",
+    "advantageNotFound": "Advantage not found.",
+    "loginClaimed": "Today's login reward was claimed.",
+    "freeClaimed": "The daily free pack was claimed today.",
+    "taskNotFound": "Task not found.",
+    "taskClaimed": "The task reward was claimed.",
+    "taskNotDone": "The task isn't completed yet.",
+    "loginFirst": "Claim the daily login reward first.",
+    "doubled": "The daily reward was already doubled today.",
+    "taskFirst": "Claim a task reward first.",
+    "boostLong": "The production boost is already long enough.",
+    "noJob": "No job to speed up with at least 1 minute left."
+  },
+  "firstSteps": {
+    "hintFirstSale": "Buy materials from Supply, assign staff to the line, produce, and sell from the Sales screen.",
+    "titleFirstSaleReward": "First shipment reward",
+    "hintFirstSaleReward": "Sell 10 products; claim the reward from the Tasks screen.",
+    "hintSecondWorker": "Hire a second employee from the Staff screen.",
+    "hintFirstOrder": "Produce and deliver a customer order from the Orders screen.",
+    "titleSupplierReward": "Reliable supplier reward",
+    "hintSupplierReward": "Complete 3 customer orders; claim the reward from the Tasks screen.",
+    "hintMachine2": "Upgrade the machine from the Staff screen."
+  },
+  "notification": {
+    "title": "Production complete",
+    "plant": "A batch is ready at {{name}}.",
+    "line": "The {{name}} line queue is complete. Products are in the warehouse.",
+    "batch": "The {{name}} batch is ready. It's in the warehouse.",
+    "channel": "Production"
+  }
+}

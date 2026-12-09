@@ -34,10 +34,10 @@ function Cell({ c }: { c: LoginCell }) {
   return (
     <View
       accessible
-      accessibilityLabel={R.daily.dayLabel(c.day) + ", " + money(c.amount) + (claimed ? ", alındı" : today ? ", bugün" : "")}
+      accessibilityLabel={R.daily.dayLabel(c.day) + ", " + money(c.amount) + (claimed ? ", " + R.daily.cellClaimed : today ? ", " + R.daily.cellToday : "")}
       style={[styles.cell, today && styles.cellToday, claimed && styles.cellDone]}
     >
-      <Txt variant="micro" color={today ? color.gold : color.muted} numberOfLines={1}>{c.day}. gün</Txt>
+      <Txt variant="micro" color={today ? color.gold : color.muted} numberOfLines={1}>{R.daily.dayShort(c.day)}</Txt>
       {claimed ? (
         <Icon name="check" size={18} color={color.good} />
       ) : (
@@ -66,7 +66,7 @@ export function DailyPanel() {
       <Panel overline={R.daily.overline} title={R.daily.title} icon="gift" kind="gold" testID="daily-panel">
         <View style={styles.rowBetween}>
           <Txt variant="bodyStrong">{R.daily.series(login.streak)}</Txt>
-          <Pill text={login.claimedToday ? "Bugün alındı" : money(login.amount)} tone={login.claimedToday ? "good" : "gold"} icon={login.claimedToday ? "check" : "money"} />
+          <Pill text={login.claimedToday ? R.daily.claimedToday : money(login.amount)} tone={login.claimedToday ? "good" : "gold"} icon={login.claimedToday ? "check" : "money"} />
         </View>
         <View style={styles.strip} accessibilityRole="list">
           {login.cells.map((c) => (
