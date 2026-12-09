@@ -1,3 +1,4 @@
+import { engineProduction as P } from "../i18n/engineProduction.ts";
 import type { Act } from "./types.ts";
 
 const LIM_LIST = 40, LIM_ENTRIES = 12, LIM_HISTORY = 10;
@@ -52,7 +53,7 @@ export function upgradeAct(raw: unknown): Act {
 
 export function validateAct(a: Act): void {
   const bad = (): never => {
-    throw new Error("Etkinlik kaydı tutarsız.");
+    throw new Error(P.activities.state.inconsistent);
   };
   if (typeof a !== "object" || a === null || a.v !== 1) bad();
   const ok = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0;

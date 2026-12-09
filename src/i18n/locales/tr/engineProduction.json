@@ -1,1 +1,175 @@
-{}
+{
+  "modules": {
+    "speed": {
+      "name": "Hız",
+      "effect": "Parti süresi kısalır (seviye başına %20 daha hızlı)."
+    },
+    "size": {
+      "name": "Kapasite",
+      "effect": "Aynı anda işlenen parti sayısı artar."
+    },
+    "power": {
+      "name": "Enerji verimi",
+      "effect": "Enerji gideri seviye başına %15 düşer."
+    },
+    "yield": {
+      "name": "Fire kontrolü",
+      "effect": "Hatalı ürün oranı düşer."
+    },
+    "quality": {
+      "name": "Kalite",
+      "effect": "Ürün kalitesi ve satış fiyatı artar."
+    },
+    "care": {
+      "name": "Bakım sistemi",
+      "effect": "Aşınma ve bakım gideri azalır."
+    }
+  },
+  "suppliers": {
+    "yerel": {
+      "name": "Yerel toptancı",
+      "note": "Hızlı teslim, yüksek fiyat."
+    },
+    "bolge": {
+      "name": "Bölge distribütörü",
+      "note": "Liste fiyatı, orta teslim süresi."
+    },
+    "ithal": {
+      "name": "Toplu ithalat",
+      "note": "En ucuz, uzun ve bazen gecikmeli teslim; yalnız ham madde."
+    }
+  },
+  "block": {
+    "branchFactory": "{{branch}} fabrikasını önce sanayi bölgesinden alın.",
+    "branchExp": "{{branch}} hatları için {{need}} parti üretim deneyimi gerekir (şu an {{have}}).",
+    "pickMachine": "Makine seçin.",
+    "noRoom": "Bu fabrikada yeni hat için yer yok.",
+    "cashMachine": "Makine yatırımı için kasa yetersiz.",
+    "tierMax": "Hat en yüksek seviyede.",
+    "tierRuns": "Seviye {{level}} için bu hatta {{need}} parti deneyimi gerekir (şu an {{have}})."
+  },
+  "take": {
+    "short": "{{item}} stoğu yetersiz.",
+    "noNetDepot": "Bu ürün ağ deposuna alınamaz."
+  },
+  "quote": {
+    "notSold": "{{supplier}} bu ürünü satmıyor.",
+    "minQty": "{{supplier}} en az {{min}} birim satar.",
+    "maxQty": "Tek siparişte en çok 5000 birim."
+  },
+  "plan": {
+    "notProduced": "Bu ürün üretim hattında üretilmez.",
+    "pickLine": "{{machine}} hattı seçin.",
+    "tierNeeded": "Hat seviyesi {{tier}} gerekli.",
+    "maxLots": "Bu hat bir işte en çok {{n}} parti alır.",
+    "queueFull": "Kuyruk dolu ({{n}} iş).",
+    "needsMaintenance": "Makine bakım bekliyor.",
+    "missing": "{{item}} eksik: {{qty}} {{unit}}",
+    "noRoom": "Depoda yer yok.",
+    "cashEnergy": "Enerji ve işçilik için kasa yetersiz."
+  },
+  "fix": {
+    "makeOrBuy": "Üret veya satın al",
+    "buy": "Satın al",
+    "upgradeLine": "Hattı geliştir",
+    "seeLines": "Hatları gör",
+    "doMaintenance": "Bakım yap",
+    "growDepot": "Depoyu büyüt",
+    "sell": "Satış yap",
+    "industry": "Sanayi bölgesi",
+    "buildLine": "Hat kur"
+  },
+  "status": {
+    "raw": "Ham madde: tedarikçiden alınır.",
+    "legacy": "Kendi hattında üretilir.",
+    "factoryNeeded": "{{branch}} fabrikası gerekli.",
+    "buildLine": "{{machine}} hattı kurun.",
+    "tierLow": "{{machine}} hattı seviye {{tier}} olmalı.",
+    "busy": "Uygun hatların kuyruğu dolu veya bakım bekliyor.",
+    "ready": "Üretime hazır."
+  },
+  "cmd": {
+    "lineNotFound": "Hat bulunamadı.",
+    "upgradeQueue": "Geliştirme için hattın kuyruğu boş olmalı.",
+    "upgradeNo": "Bu geliştirme yapılamıyor.",
+    "upgradeCash": "Geliştirme için kasa yetersiz.",
+    "maintState": "Bakım için hat boş ve aşınmış olmalı.",
+    "maintCash": "Bakım için kasa yetersiz.",
+    "pickProduct": "Ürün seçin.",
+    "cannotStart": "Üretim başlatılamıyor.",
+    "cancelStarted": "Başlamış iş iptal edilemez.",
+    "pickSupplier": "Tedarikçi seçin.",
+    "maxDeliveries": "Aynı anda en çok {{n}} tedarik yolda olabilir.",
+    "noRoomBuy": "Depoda yer yok. Depoyu büyütün veya stok satın.",
+    "supplyCash": "Tedarik için kasa yetersiz.",
+    "notSoldHere": "Bu ürün buradan satılmaz.",
+    "sellShort": "Satış için stok veya günlük talep yetersiz.",
+    "depotMax": "Depo en büyük seviyede.",
+    "depotCash": "Depo genişletmesi için kasa yetersiz."
+  },
+  "validate": {
+    "inconsistent": "Üretim ağı kaydı tutarsız."
+  },
+  "activities": {
+    "audit": {
+      "doneToday": "Bugün denetim yapıldı.",
+      "noAreas": "Denetlenecek alan yok.",
+      "noActive": "Etkin denetim yok.",
+      "areaNotAuditable": "Bu alan denetlenemez.",
+      "areaDone": "Bu alan zaten incelendi.",
+      "noPoints": "Denetim puanı yetersiz.",
+      "findingHidden": "Bulgu henüz görünmüyor.",
+      "findingDetailed": "Bulgu zaten ayrıntılandı.",
+      "badDecision": "Geçersiz karar.",
+      "decided": "Bu bulgu için karar verildi.",
+      "noActions": "Denetim eylemi kalmadı.",
+      "noBudget": "Denetim bütçesi yetersiz.",
+      "cashFix": "Onarım için kasa yetersiz."
+    },
+    "fair": {
+      "badDesign": "Tasarım geçersiz.",
+      "pointLimit": "Puan sınırı aşıldı.",
+      "durability": "Dayanıklılık kalitenin en fazla 1 üstünde olabilir.",
+      "noCategory": "Bu kategoriye sahip değilsiniz.",
+      "fairClosedThis": "Bu fuar kapandı.",
+      "fairClosed": "Fuar kapandı.",
+      "alreadyEntered": "Bu fuara zaten katıldınız.",
+      "cashBudget": "Fuar bütçesi için kasa yetersiz."
+    },
+    "market": {
+      "listingInvalid": "Bu ilan bugün geçerli değil.",
+      "alreadyInspected": "Bu ilan zaten muayene edildi.",
+      "cashInspect": "Muayene için kasa yetersiz.",
+      "notBuyable": "Bu ilan bugün satın alınamaz.",
+      "alreadyBought": "Bu makine zaten satın alındı.",
+      "noVoucher": "Kupon yok.",
+      "voucherGrade": "Kupon yalnız A veya B sınıfında geçerli.",
+      "auctionOver": "Bugünkü ihale sona erdi.",
+      "alreadyLeader": "En yüksek teklif zaten sizde.",
+      "noAuction": "Bugün ihale yok.",
+      "cashBid": "Teklif için kasa yetersiz.",
+      "noPendingAuction": "Bekleyen ihale yok."
+    },
+    "state": {
+      "inconsistent": "Etkinlik kaydı tutarsız."
+    }
+  },
+  "rivals": {
+    "used": {
+      "0": "Kuzey Makine",
+      "1": "Demirhan Ticaret",
+      "2": "Anadolu Sanayi",
+      "3": "Yıldız Hurda",
+      "4": "Boğaz Metal",
+      "5": "Ege Üretim"
+    },
+    "fair": {
+      "0": "Kuzey Tasarım",
+      "1": "Demirhan Atölye",
+      "2": "Anadolu Ar-Ge",
+      "3": "Yıldız Üretim",
+      "4": "Boğaz Endüstri",
+      "5": "Ege Mühendislik"
+    }
+  }
+}

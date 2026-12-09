@@ -1,4 +1,5 @@
 // İkinci el makine pazarı: günlük ilanlar (saf, deterministik), muayene, doğrudan alım ve sıra tabanlı ihale.
+import { engineProduction as P } from "../i18n/engineProduction.ts";
 import { day, type Game, type Command, type Arg } from "../workshop.ts";
 import { machines, machineIds } from "../production/catalog.ts";
 import {
@@ -37,11 +38,11 @@ export type Listing = {
 };
 type Raw = Listing & { wear: number; trueRisk: number; trueDefect: Defect | null };
 
-const CASH_BLOCK = "Makine yatırımı için kasa yetersiz.";
+const cashBlock = () => P.block.cashMachine;
 /** Kasa dışındaki hat kurma engeli (ilan fiyatı kendi ödenir). */
 const blockOf = (g: Game, m: string) => {
   const b = lineBuyBlock(g, m);
-  return b === CASH_BLOCK ? "" : b;
+  return b === cashBlock() ? "" : b;
 };
 const lerp = (r: [number, number], u: number) => r[0] + Math.floor(u * (r[1] - r[0] + 1));
 const stepOf = (newPrice: number) => Math.max(1, Math.round((newPrice * BID_STEP_PCT) / 100));
@@ -196,10 +197,10 @@ export function marketCommand(g: Game, cmd: Command, now: number, arg: Arg): str
   switch (cmd) {
     case "actMarketInspect": {
       const r = rawOf(g, d, id);
-      if (!r) return "Bu ilan bugün geçerli değil.";
-      if (m.inspected.includes(id)) return "Bu ilan zaten muayene edildi.";
+      if (!r) return P.activities.market.listingInvalid;
+      if (m.inspected.includes(id)) return P.activities.market.alreadyInspected;
       const fee = Math.max(INSPECT_MIN, Math.round((r.newPrice * INSPECT_PCT) / 100));
-      if (g.cash < fee) return "Muayene için kasa yetersiz.";
+      if (g.cash < fee) return P.activities.market.cashInspect;
       g.cash -= fee;
       g.act.costs += fee;
       keep(m.inspected, id);
@@ -207,17 +208,17 @@ export function marketCommand(g: Game, cmd: Command, now: number, arg: Arg): str
     }
     case "actMarketBuy": {
       const r = rawOf(g, d, id);
-      if (!r || r.kind === "auction") return "Bu ilan bugün satın alınamaz.";
-      if (m.bought.includes(id)) return "Bu makine zaten satın alındı.";
+      if (!r || r.kind === "auction") return P.activities.market.notBuyable;
+      if (m.bought.includes(id)) return P.activities.market.alreadyBought;
       const block = blockOf(g, r.machine);
       if (block) return block;
       let price = r.price;
       if (arg.act?.voucher) {
-        if (m.vouchers <= 0) return "Kupon yok.";
-        if (r.grade !== "A" && r.grade !== "B") return "Kupon yalnız A veya B sınıfında geçerli.";
+        if (m.vouchers <= 0) return P.activities.market.noVoucher;
+        if (r.grade !== "A" && r.grade !== "B") return P.activities.market.voucherGrade;
         price = Math.round((price * VOUCHER_PCT) / 100);
       }
-      if (g.cash < price) return "Makine yatırımı için kasa yetersiz.";
+      if (g.cash < price) return P.block.cashMachine;
       if (arg.act?.voucher) m.vouchers--;
       addLine(g, r, r.machine, price);
       keep(m.bought, id);
@@ -225,16 +226,16 @@ export function marketCommand(g: Game, cmd: Command, now: number, arg: Arg): str
     }
     case "actBid": {
       let a = m.auction;
-      if (a && a.day === d && a.done) return "Bugünkü ihale sona erdi.";
-      if (a && !a.done && a.day === d && a.leader === "me") return "En yüksek teklif zaten sizde.";
+      if (a && a.day === d && a.done) return P.activities.market.auctionOver;
+      if (a && !a.done && a.day === d && a.leader === "me") return P.activities.market.alreadyLeader;
       if (!a || a.day !== d) {
         const r = rawOf(g, d, `A${d}`);
-        if (!r) return "Bugün ihale yok.";
+        if (!r) return P.activities.market.noAuction;
         if (!slotFree(g, r.machine)) return blockOf(g, r.machine);
         a = m.auction = newAuction(g, d, r);
       }
       const bid = a.bid + stepOf(linePrice(g.net, a.machine));
-      if (bid > g.cash) return "Teklif için kasa yetersiz.";
+      if (bid > g.cash) return P.activities.market.cashBid;
       a.bid = bid;
       a.leader = "me";
       rivalRound(g, a);
@@ -242,13 +243,13 @@ export function marketCommand(g: Game, cmd: Command, now: number, arg: Arg): str
     }
     case "actWait": {
       const a = m.auction;
-      if (!a || a.done || a.day !== d) return "Bekleyen ihale yok.";
+      if (!a || a.done || a.day !== d) return P.activities.market.noPendingAuction;
       rivalRound(g, a);
       return "";
     }
     case "actWithdraw": {
       const a = m.auction;
-      if (!a || a.done || a.day !== d) return "Bekleyen ihale yok.";
+      if (!a || a.done || a.day !== d) return P.activities.market.noPendingAuction;
       a.done = true;
       a.won = false;
       return "";

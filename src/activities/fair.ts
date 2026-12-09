@@ -1,4 +1,5 @@
 // Fuar: üç günlük deterministik dönemler, tema ağırlıklı tasarım puanı, bütçe kademesi, 4 rakip ve ödül.
+import { engineProduction as P } from "../i18n/engineProduction.ts";
 import { day, DAY, type Game, type Command, type Arg } from "../workshop.ts";
 import { items } from "../production/catalog.ts";
 import { MAX_REP } from "../game/progression.ts";
@@ -93,10 +94,10 @@ const totalX = (s: Scores, theme: FairTheme) => FAIR_CRITERIA.reduce((a, c) => a
 /** Tasarım geçerli mi? Boş dize = geçerli. */
 export function designCheck(g: Game, x: Design): string {
   const ok = (v: number) => Number.isInteger(v) && v >= 1 && v <= 5;
-  if (!ok(x.q) || !ok(x.d) || !ok(x.i) || !Number.isInteger(x.tier) || x.tier < 1 || x.tier > 4) return "Tasarım geçersiz.";
-  if (x.q + x.d + x.i > capOf(x.tier)) return "Puan sınırı aşıldı.";
-  if (x.d > x.q + 1) return "Dayanıklılık kalitenin en fazla 1 üstünde olabilir.";
-  if (!fairCategories(g).includes(x.cat)) return "Bu kategoriye sahip değilsiniz.";
+  if (!ok(x.q) || !ok(x.d) || !ok(x.i) || !Number.isInteger(x.tier) || x.tier < 1 || x.tier > 4) return P.activities.fair.badDesign;
+  if (x.q + x.d + x.i > capOf(x.tier)) return P.activities.fair.pointLimit;
+  if (x.d > x.q + 1) return P.activities.fair.durability;
+  if (!fairCategories(g).includes(x.cat)) return P.activities.fair.noCategory;
   return "";
 }
 /** Saf puanlama: ölçüt puanları (0–100) ve tema ağırlıklı toplam (0–100, iki ondalık duyarlığın 100 katı: total100). */
@@ -203,14 +204,14 @@ export function fairCommand(g: Game, cmd: Command, now: number, arg: Arg): strin
   if (cmd !== "actFairEnter") return "";
   const a = arg.act ?? {};
   const cur = fairInfo(g, now).current;
-  if (a.id !== undefined && String(a.id) !== cur.id) return "Bu fuar kapandı.";
-  if (cur.closes <= now) return "Fuar kapandı.";
-  if (g.act.fair.entries.some((e) => e.id === cur.id)) return "Bu fuara zaten katıldınız.";
+  if (a.id !== undefined && String(a.id) !== cur.id) return P.activities.fair.fairClosedThis;
+  if (cur.closes <= now) return P.activities.fair.fairClosed;
+  if (g.act.fair.entries.some((e) => e.id === cur.id)) return P.activities.fair.alreadyEntered;
   const x: Design = { cat: String(a.cat ?? ""), q: Number(a.q), d: Number(a.d), i: Number(a.i), tier: Number(a.tier) };
   const bad = designCheck(g, x);
   if (bad) return bad;
   const budget = cur.budgets[x.tier - 1];
-  if (g.cash < budget) return "Fuar bütçesi için kasa yetersiz.";
+  if (g.cash < budget) return P.activities.fair.cashBudget;
   g.cash -= budget;
   g.act.costs += budget;
   g.act.fair.entries.push({

@@ -1,4 +1,5 @@
 // Fabrika denetimi: günde bir kez, sınırlı puan/eylem/bütçeyle bulguları keşfet, onar, ertele; kapanışta sonuçlar.
+import { engineProduction as P } from "../i18n/engineProduction.ts";
 import { day, DAY, type Game, type Command, type Arg } from "../workshop.ts";
 import { sectors } from "../industry.ts";
 import { items, machines } from "../production/catalog.ts";
@@ -161,8 +162,8 @@ export function auditCommand(g: Game, cmd: Command, now: number, arg: Arg): stri
   const run = au.run;
   const a = arg.act ?? {};
   if (cmd === "actAuditStart") {
-    if (au.day === d) return "Bugün denetim yapıldı.";
-    if (!auditAreas(g).length) return "Denetlenecek alan yok.";
+    if (au.day === d) return P.activities.audit.doneToday;
+    if (!auditAreas(g).length) return P.activities.audit.noAreas;
     const lv = fairLevel(g);
     const budget = Math.max(AUDIT_BUDGET_MIN, Math.min(AUDIT_BUDGET_MAX * lv, Math.floor(g.cash / 20)));
     au.day = d;
@@ -172,17 +173,17 @@ export function auditCommand(g: Game, cmd: Command, now: number, arg: Arg): stri
     };
     return "";
   }
-  if (!run) return "Etkin denetim yok.";
+  if (!run) return P.activities.audit.noActive;
   switch (cmd) {
     case "actAuditClose":
       closeRun(g, run, now);
       return "";
     case "actAuditLook": {
       const area = String(a.area ?? "");
-      if (!auditAreas(g).includes(area)) return "Bu alan denetlenemez.";
+      if (!auditAreas(g).includes(area)) return P.activities.audit.areaNotAuditable;
       const looked = (run.looked ??= []);
-      if (looked.includes(area)) return "Bu alan zaten incelendi.";
-      if (run.points < 1) return "Denetim puanı yetersiz.";
+      if (looked.includes(area)) return P.activities.audit.areaDone;
+      if (run.points < 1) return P.activities.audit.noPoints;
       run.points--;
       looked.push(area);
       for (const f of run.found ?? []) if (f.area === area && !run.revealed.includes(f.id)) run.revealed.push(f.id);
@@ -190,9 +191,9 @@ export function auditCommand(g: Game, cmd: Command, now: number, arg: Arg): stri
     }
     case "actAuditDetail": {
       const id = String(a.id ?? "");
-      if (!run.revealed.includes(id)) return "Bulgu henüz görünmüyor.";
-      if (run.detailed.includes(id)) return "Bulgu zaten ayrıntılandı.";
-      if (run.points < 1) return "Denetim puanı yetersiz.";
+      if (!run.revealed.includes(id)) return P.activities.audit.findingHidden;
+      if (run.detailed.includes(id)) return P.activities.audit.findingDetailed;
+      if (run.points < 1) return P.activities.audit.noPoints;
       run.points--;
       run.detailed.push(id);
       return "";
@@ -201,13 +202,13 @@ export function auditCommand(g: Game, cmd: Command, now: number, arg: Arg): stri
       const id = String(a.id ?? "");
       const dec = String(a.d ?? "");
       const f = (run.found ?? []).find((x) => x.id === id);
-      if (!f || !run.revealed.includes(id)) return "Bulgu henüz görünmüyor.";
-      if (dec !== "fix" && dec !== "defer" && dec !== "ignore") return "Geçersiz karar.";
-      if (run.decisions[id]) return "Bu bulgu için karar verildi.";
+      if (!f || !run.revealed.includes(id)) return P.activities.audit.findingHidden;
+      if (dec !== "fix" && dec !== "defer" && dec !== "ignore") return P.activities.audit.badDecision;
+      if (run.decisions[id]) return P.activities.audit.decided;
       if (dec === "fix") {
-        if (run.actions < 1) return "Denetim eylemi kalmadı.";
-        if (f.fixCost > run.budget) return "Denetim bütçesi yetersiz.";
-        if (g.cash < f.fixCost) return "Onarım için kasa yetersiz.";
+        if (run.actions < 1) return P.activities.audit.noActions;
+        if (f.fixCost > run.budget) return P.activities.audit.noBudget;
+        if (g.cash < f.fixCost) return P.activities.audit.cashFix;
         g.cash -= f.fixCost;
         run.budget -= f.fixCost;
         run.actions--;

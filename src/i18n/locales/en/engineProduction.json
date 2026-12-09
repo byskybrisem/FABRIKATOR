@@ -1,1 +1,175 @@
-{}
+{
+  "modules": {
+    "speed": {
+      "name": "Speed",
+      "effect": "Batch time gets shorter (20% faster per level)."
+    },
+    "size": {
+      "name": "Capacity",
+      "effect": "More batches run at the same time."
+    },
+    "power": {
+      "name": "Energy efficiency",
+      "effect": "Energy expense drops 15% per level."
+    },
+    "yield": {
+      "name": "Scrap control",
+      "effect": "The defective product rate drops."
+    },
+    "quality": {
+      "name": "Quality",
+      "effect": "Product quality and sale price go up."
+    },
+    "care": {
+      "name": "Maintenance system",
+      "effect": "Wear and maintenance expense decrease."
+    }
+  },
+  "suppliers": {
+    "yerel": {
+      "name": "Local wholesaler",
+      "note": "Fast delivery, high price."
+    },
+    "bolge": {
+      "name": "Regional distributor",
+      "note": "List price, medium delivery time."
+    },
+    "ithal": {
+      "name": "Bulk import",
+      "note": "Cheapest, long and sometimes delayed delivery; raw materials only."
+    }
+  },
+  "block": {
+    "branchFactory": "Buy the {{branch}} factory from the industrial zone first.",
+    "branchExp": "{{branch}} lines need {{need}} batches of production experience (now {{have}}).",
+    "pickMachine": "Select a machine.",
+    "noRoom": "No room for a new line in this factory.",
+    "cashMachine": "Not enough cash for the machine investment.",
+    "tierMax": "The line is at the highest level.",
+    "tierRuns": "Level {{level}} needs {{need}} batches of experience on this line (now {{have}})."
+  },
+  "take": {
+    "short": "Not enough {{item}} in stock.",
+    "noNetDepot": "This product cannot be added to the network warehouse."
+  },
+  "quote": {
+    "notSold": "{{supplier}} does not sell this product.",
+    "minQty": "{{supplier}} sells at least {{min}} units.",
+    "maxQty": "At most 5000 units per order."
+  },
+  "plan": {
+    "notProduced": "This product is not made on a production line.",
+    "pickLine": "Select a {{machine}} line.",
+    "tierNeeded": "Line level {{tier}} is required.",
+    "maxLots": "This line takes at most {{n}} batches per job.",
+    "queueFull": "Queue is full ({{n}} jobs).",
+    "needsMaintenance": "The machine is waiting for maintenance.",
+    "missing": "{{item}} missing: {{qty}} {{unit}}",
+    "noRoom": "No room in the warehouse.",
+    "cashEnergy": "Not enough cash for energy and labor."
+  },
+  "fix": {
+    "makeOrBuy": "Make or buy",
+    "buy": "Buy",
+    "upgradeLine": "Upgrade line",
+    "seeLines": "View lines",
+    "doMaintenance": "Do maintenance",
+    "growDepot": "Expand warehouse",
+    "sell": "Sell",
+    "industry": "Industrial zone",
+    "buildLine": "Build line"
+  },
+  "status": {
+    "raw": "Raw material: bought from a supplier.",
+    "legacy": "Made on its own line.",
+    "factoryNeeded": "{{branch}} factory is required.",
+    "buildLine": "Build a {{machine}} line.",
+    "tierLow": "{{machine}} line must be level {{tier}}.",
+    "busy": "Suitable lines have full queues or are waiting for maintenance.",
+    "ready": "Ready to produce."
+  },
+  "cmd": {
+    "lineNotFound": "Line not found.",
+    "upgradeQueue": "The line queue must be empty for an upgrade.",
+    "upgradeNo": "This upgrade is not possible.",
+    "upgradeCash": "Not enough cash for the upgrade.",
+    "maintState": "The line must be empty and worn for maintenance.",
+    "maintCash": "Not enough cash for maintenance.",
+    "pickProduct": "Select a product.",
+    "cannotStart": "Production cannot be started.",
+    "cancelStarted": "A started job cannot be cancelled.",
+    "pickSupplier": "Select a supplier.",
+    "maxDeliveries": "At most {{n}} deliveries can be in transit at once.",
+    "noRoomBuy": "No room in the warehouse. Expand it or sell stock.",
+    "supplyCash": "Not enough cash for the supply.",
+    "notSoldHere": "This product is not sold here.",
+    "sellShort": "Not enough stock or daily demand for the sale.",
+    "depotMax": "The warehouse is at the highest level.",
+    "depotCash": "Not enough cash for the warehouse expansion."
+  },
+  "validate": {
+    "inconsistent": "The production network record is inconsistent."
+  },
+  "activities": {
+    "audit": {
+      "doneToday": "Audit already done today.",
+      "noAreas": "No areas to audit.",
+      "noActive": "No active audit.",
+      "areaNotAuditable": "This area cannot be audited.",
+      "areaDone": "This area has already been inspected.",
+      "noPoints": "Not enough audit points.",
+      "findingHidden": "The finding is not visible yet.",
+      "findingDetailed": "The finding has already been detailed.",
+      "badDecision": "Invalid decision.",
+      "decided": "A decision was already made for this finding.",
+      "noActions": "No audit actions left.",
+      "noBudget": "Not enough audit budget.",
+      "cashFix": "Not enough cash for the repair."
+    },
+    "fair": {
+      "badDesign": "Invalid design.",
+      "pointLimit": "Point limit exceeded.",
+      "durability": "Durability can be at most 1 above quality.",
+      "noCategory": "You do not own this category.",
+      "fairClosedThis": "This fair has closed.",
+      "fairClosed": "The fair has closed.",
+      "alreadyEntered": "You already entered this fair.",
+      "cashBudget": "Not enough cash for the fair budget."
+    },
+    "market": {
+      "listingInvalid": "This listing is not valid today.",
+      "alreadyInspected": "This listing has already been inspected.",
+      "cashInspect": "Not enough cash for the inspection.",
+      "notBuyable": "This listing cannot be bought today.",
+      "alreadyBought": "This machine has already been bought.",
+      "noVoucher": "No voucher.",
+      "voucherGrade": "Vouchers are valid only for grade A or B.",
+      "auctionOver": "Today's auction has ended.",
+      "alreadyLeader": "You already have the highest bid.",
+      "noAuction": "No auction today.",
+      "cashBid": "Not enough cash for the bid.",
+      "noPendingAuction": "No pending auction."
+    },
+    "state": {
+      "inconsistent": "The activity record is inconsistent."
+    }
+  },
+  "rivals": {
+    "used": {
+      "0": "Northern Machinery",
+      "1": "Demirhan Trading",
+      "2": "Anatolia Industries",
+      "3": "Yildiz Scrap",
+      "4": "Bosphorus Metal",
+      "5": "Aegean Production"
+    },
+    "fair": {
+      "0": "Northern Design",
+      "1": "Demirhan Workshop",
+      "2": "Anatolia R&D",
+      "3": "Yildiz Production",
+      "4": "Bosphorus Industry",
+      "5": "Aegean Engineering"
+    }
+  }
+}
