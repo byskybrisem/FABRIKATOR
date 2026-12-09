@@ -1,0 +1,207 @@
+{
+ "_fixture": "SADECE YEREL ÖNİZLEME FIXTURE — gerçek veri değildir; panelde ve üretimde asla kullanılmaz.",
+ "me": {
+  "role": "admin"
+ },
+ "health": {
+  "ok": true,
+  "service": "fabrikator-live-analytics",
+  "schema": 2,
+  "db": true,
+  "activeConfig": null,
+  "lastCron": null,
+  "lastPublishRun": null
+ },
+ "_fixture_name": "fixture-empty (boş veri)",
+ "stats": {
+  "now": {
+   "$now": 0
+  },
+  "range": 7,
+  "definitions": {
+   "online": "Şu an aktif = son 5 dakikada ön planda sinyal gönderen, analitiğe onay vermiş kurulum.",
+   "today": "Bugün (UTC günü) en az bir sinyal gönderen, onay vermiş kurulum sayısı ve günlük kümülatif sayaç toplamları.",
+   "totals": "Haftalık/aylık = günlük aktif kurulumların toplamı (kişi-gün) ve günlük ortalama — günler arası kimlik eşleştirmesi olmadığından benzersiz haftalık/aylık oyuncu ve retention ölçülmez.",
+   "distributions": "versions, channels, updates, configs, progress, cash listelerindeki 'players' seçilen aralıktaki kişi-gün sayısıdır.",
+   "hourly": "Saatlik değerler UTC saatidir ve en fazla son 7 günü kapsar; players = o saatte sinyal gönderen kurulum sayısı.",
+   "ads": "reward_virtual_kurus oyunun SANAL para ödülüdür; gerçek gelir değildir. Gerçek gelir yalnız AdMob bağlıysa admob alanındadır."
+  },
+  "online": 0,
+  "today": {
+   "day": {
+    "$day": 0
+   },
+   "installations": 0,
+   "recent": 0
+  },
+  "totals": {
+   "personDays": 0,
+   "dailyAverage": 0,
+   "daysWithData": 0
+  },
+  "days": [],
+  "hourly": [],
+  "top": {
+   "produce": [],
+   "sell": [],
+   "machine": []
+  },
+  "econ": {
+   "earn": [],
+   "spend": []
+  },
+  "ads": {
+   "load": 0,
+   "load_fail": 0,
+   "show": 0,
+   "complete": 0,
+   "reward": 0,
+   "fail": 0,
+   "offer_view": 0,
+   "offer_start": 0,
+   "reward_virtual_kurus": 0
+  },
+  "purchases": {
+   "start": 0,
+   "complete": 0,
+   "fail": 0,
+   "store_visit": 0
+  },
+  "versions": [],
+  "channels": [],
+  "updates": [],
+  "configs": [],
+  "progress": [],
+  "cash": [],
+  "errors": [],
+  "admob": {
+   "connected": false
+  }
+ },
+ "events": {
+  "events": []
+ },
+ "liveops": {
+  "active": null,
+  "previous": null,
+  "drafts": [],
+  "scheduled": [],
+  "history": [],
+  "settings": {
+   "publishTime": "04:00",
+   "tz": "Europe/Istanbul"
+  },
+  "limits": {
+   "adCoin": {
+    "min": 50000,
+    "max": 5000000
+   },
+   "reward": {
+    "min": 0,
+    "max": 5000000
+   },
+   "questGoal": {
+    "min": 1,
+    "max": 500
+   },
+   "bps": {
+    "min": 5000,
+    "max": 20000
+   },
+   "effectBps": {
+    "min": 5000,
+    "max": 30000
+   },
+   "orderBonusBps": {
+    "min": 10000,
+    "max": 30000
+   },
+   "orderQty": {
+    "min": 1,
+    "max": 500
+   },
+   "windowMs": 1209600000,
+   "items": 200,
+   "machines": 100,
+   "orders": 10,
+   "events": 10,
+   "announcements": 5,
+   "idLen": 40,
+   "titleLen": 60,
+   "bodyLen": 280
+  },
+  "defaults": {
+   "schema": 1,
+   "version": 0,
+   "minApp": "0.0.0",
+   "maxApp": null,
+   "econ": {
+    "adCoin": 300000,
+    "loginRewards": [
+     100000,
+     150000,
+     200000,
+     250000,
+     300000,
+     400000,
+     800000
+    ],
+    "freePack": 300000,
+    "price": {
+     "all": 10000,
+     "branch": {},
+     "item": {}
+    },
+    "rawCost": {
+     "all": 10000,
+     "byKey": {}
+    },
+    "time": {
+     "all": 10000,
+     "branch": {}
+    },
+    "machine": {
+     "all": 10000,
+     "byKey": {}
+    },
+    "upkeep": 10000
+   },
+   "quests": [
+    {
+     "id": "sell",
+     "enabled": true,
+     "goal": 20,
+     "reward": 200000
+    },
+    {
+     "id": "deliver",
+     "enabled": true,
+     "goal": 1,
+     "reward": 300000
+    },
+    {
+     "id": "batch",
+     "enabled": true,
+     "goal": 2,
+     "reward": 200000
+    }
+   ],
+   "orders": [],
+   "events": [],
+   "announcements": []
+  },
+  "nextSlot": {
+   "$next4": 0
+  }
+ },
+ "audit": {
+  "audit": []
+ },
+ "runs": {
+  "runs": []
+ },
+ "ota": {
+  "releases": [],
+  "distribution": []
+ }
+}
