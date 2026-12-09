@@ -1,12 +1,12 @@
 # FABRİKATÖR gizlilik politikası taslağı / Privacy draft
 
-Son güncelleme / Last updated: 2026-12-03. Canlı yayın: bu belgenin yayımlanan hâli `web/gizlilik.html`'dir; değişiklik PR main'e alındıktan sonra GitHub Pages'ten yayımlanır (`.github/workflows/web-demo.yml`). Ayrıntılı App Privacy / Data safety cevapları ve kaynaklar: `docs/monetization/PRIVACY_AND_APP_PRIVACY.md`.
+Son güncelleme / Last updated: 2026-12-09. Canlı yayın: bu belgenin yayımlanan hâli `web/gizlilik.html`'dir; değişiklik PR main'e alındıktan sonra GitHub Pages'ten yayımlanır (`.github/workflows/web-demo.yml`). Ayrıntılı App Privacy / Data safety cevapları ve kaynaklar: `docs/monetization/PRIVACY_AND_APP_PRIVACY.md`.
 
 ## Türkçe
 
 **Özet.** FABRİKATÖR kurgusal bir atölye simülasyon oyunudur. Hesap veya giriş gerektirmez. Oyun ücretsiz oynanır; isteğe bağlı ödüllü reklamlar ve isteğe bağlı uygulama içi satın almalar vardır.
 
-**Cihazınızda kalan veriler.** Oyun ilerlemesi, ekonomi ve banka kayıtları, günlük ödül ve reklam sayaçları, satın alma kayıtları (işlem kimliği, ürün, tutar, zaman) ve ses/ayar tercihleri cihazın yerel depolamasında saklanır. Oyun bu kayıtları geliştiriciye göndermez. Aşağıda anlatılan reklam yazılımı dışında üçüncü taraf analitik veya çökme raporu hizmeti kullanılmaz; cihaz içi sayaçlar yalnız oyunun işleyişi içindir.
+**Cihazınızda kalan veriler.** Oyun ilerlemesi, ekonomi ve banka kayıtları, günlük ödül ve reklam sayaçları, satın alma kayıtları (işlem kimliği, ürün, tutar, zaman) ve ses/ayar tercihleri cihazın yerel depolamasında saklanır. Oyun bu kayıtları geliştiriciye göndermez. Aşağıda anlatılan reklam yazılımı dışında üçüncü taraf analitik veya çökme raporu hizmeti kullanılmaz; cihaz içi sayaçlar yalnız oyunun işleyişi içindir. Hatırlatma bildirimleri yerel olarak cihazda planlanır; bildirim izni yalnız ayarlardan anahtarı açtığında istenir, sunucuya gönderilen bir bildirim belirteci yoktur.
 
 **Reklamlar (Google AdMob).** Uygulama isteğe bağlı ödüllü reklam gösterir; reklam yalnız siz düğmeye dokunursanız başlar. Reklamlar Google AdMob tarafından sunulur. Reklam sırasında Google'ın yazılım kitaplığı (SDK) cihazınızdan reklam kimliği (izin verirseniz), IP adresi (ve ondan türetilen yaklaşık konum), reklam etkileşimi ve uygulama/performans tanılama verisi gibi bilgileri işleyebilir; bunlar reklam sunmak, ölçmek, sahtekârlığı önlemek ve analiz için kullanılır. Ayrıntılar için [Google'ın bu verileri nasıl kullandığı](https://policies.google.com/technologies/partner-sites) sayfasına bakın. Bu veriyi geliştirici olarak saklamayız veya görmeyiz.
 
@@ -28,7 +28,7 @@ Son güncelleme / Last updated: 2026-12-03. Canlı yayın: bu belgenin yayımlan
 
 **Summary.** FABRİKATÖR is a fictional workshop simulation game. It needs no account or sign-in. The game is free to play and offers optional rewarded ads and optional in-app purchases.
 
-**Data that stays on your device.** Game progress, economy and bank records, daily reward and ad counters, purchase records (transaction ID, product, amount, time) and sound/settings preferences are stored in the device's local storage. The game does not send these records to the developer. Apart from the advertising software described below, no third-party analytics or crash-reporting service is used; on-device counters exist only for the game to work.
+**Data that stays on your device.** Game progress, economy and bank records, daily reward and ad counters, purchase records (transaction ID, product, amount, time) and sound/settings preferences are stored in the device's local storage. The game does not send these records to the developer. Apart from the advertising software described below, no third-party analytics or crash-reporting service is used; on-device counters exist only for the game to work. Reminder notifications are scheduled locally on the device; notification permission is requested only when you switch them on in settings, and no push token is sent to any server.
 
 **Ads (Google AdMob).** The app shows optional rewarded ads; an ad starts only if you tap the button. Ads are served by Google AdMob. During an ad, Google's software library (SDK) may process information from your device such as the advertising identifier (if you allow it), IP address (and an approximate location derived from it), ad interactions, and app/performance diagnostics, for serving and measuring ads, preventing fraud and analytics. See [how Google uses information from apps that use its services](https://policies.google.com/technologies/partner-sites). As the developer we do not store or see this data.
 

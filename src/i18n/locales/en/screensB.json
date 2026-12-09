@@ -176,7 +176,7 @@
     "overline": "Summary",
     "data": {
       "overline": "Your game data",
-      "body": "Your production, money, portfolio, task and sound preferences are kept on your device. You don't need an identity, email or account to play. The app doesn't send these records to the developer. In-game counters (e.g. daily activity) stay on the device and are not sent over the network."
+      "body": "Your production, money, portfolio, task and sound preferences are kept on your device. You don't need an identity, email or account to play. The app doesn't send these records to the developer. In-game counters (e.g. daily activity) stay on the device and are not sent over the network. Reminder notifications are scheduled locally on the device; notification permission is requested only when you switch them on in settings, and no push token is sent to any server."
     },
     "ads": {
       "overline": "Ads",

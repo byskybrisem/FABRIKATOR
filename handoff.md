@@ -16,6 +16,8 @@ Dal `claude/i18n-tr-en-3tgakq` (main'e PR yok; kullanıcı onayıyla). Rehber: `
 - Test ortamı TR sabit; TR çıktısı eski sözlükle 2.068 yaprakta birebir doğrulandı. `tests/i18n.test.mjs` (eşlik, değişken, tip güncelliği, TR/EN örnekleri, Türkçe kalıntı, modül düzeyi yakalama taraması `scripts/i18n/check-captures.mjs`).
 - Doğrulama: typecheck temiz, `npm test` 556/556, lint 0 hata (14 uyarı = başlangıç), `gen-types --check` temiz, `expo export --platform ios` fazlar 1-2'de geçti.
 - Doğrulanmadı: simülatör/cihaz/Maestro, görsel taşma (uzun EN etiketler kod incelemesiyle), `expo export` son halde, `test:balance`.
+- Gizlilik (2026-12-09): `web/gizlilik.html` ve `PRIVACY.md` TR+EN, gerçek davranışa göre: cihazda SQLite, AdMob (UMP/ATT), yerel bildirim (push belirteci yok), cihaz içi analitik (ağ yok). Hukuki inceleme gerektirenler: yayıncı adı/adresi, hedef kitle, ASC "Data Used to Track You", Play Data safety, GDPR/KVKK hakları ve iletişim, Apple/Google SDK manifest doğrulaması.
+- Durum (dokunulmadı, onay yok): AdMob `app.json` içinde Google TEST kimlikleri (gerçek kimlik sahibinden); analitik main'de yalnız cihaz içi. Açık PR'lar: #61 LIVE CONTROL (taslak, #57'yi içerir; opt-in canlı analitik, Cloudflare D1, OTA) gizlilik metnini ve veri akışını değiştirir ve `gizlilik.tsx`/`PRIVACY.md`/`handoff.md` ile çakışır; #54 kapatılması önerilir; #47 NEXUS alt ajan modeli; #59 token tasarrufu. Merge/deploy/build/submit yapılmadı.
 - Sonraki: cihazda TR/EN tur; açık terim kararları; Maestro akışlarının dil sabitlemesi; EN gizlilik sayfası hukuki gözden geçirme; PR kullanıcı onayıyla.
 
 ## Aktif görev: Oynanış çeşitliliği — Pazar · Fuar · Denetim (2026-12-07)
