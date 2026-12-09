@@ -73,8 +73,17 @@ for j in range(7): put(mixS, click(700 * 2 ** (j * 2 / 12), 0.08), EV[f'day{j}']
 put(mixS, hit(52, 0.5), 8.0, db=-1); put(mixS, ping(880, 1.2), 8.0 + 0.02, db=-18); put(mixS, ping(1760, 0.9), 8.0 + 0.02, db=-24)
 put(mixS, whoosh(0.7, 200, 2500, 31), EV['move7'] + 0.15, peak=0.35, db=-20)
 put(mixS, click(1500, 0.1), EV['btn'] + 0.05, db=-11); put(mixS, ping(1568, 0.5), EV['btn'] + 0.05, db=-21)
+# ---- seslendirme (ElevenLabs, Miraç): satır başına bir kayıt, ekran yazısının çıktığı ana oturur; müzik ve efektler altında hafifçe kısılır -------------------
+import subprocess, os
+VO = [('1_fabrikani', 0.55), ('2_urunu', 1.68), ('3_parti', 3.42), ('4_sirketini', 4.98), ('5_hedefleri', 6.68), ('6_fabrikator', 8.28), ('7_appstore', 10.50)]
+TEMPO = 1.28; vo = np.zeros((N + SR, 2)); mask = np.zeros(N + SR); vopath = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), '..', 'assets', 'vo')
+for name, t0 in VO:
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(vopath, name + '.mp3'), '-af', f'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,highpass=f=90,atempo={TEMPO},loudnorm=I=-17:TP=-2:LRA=7', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64); st = int(t0 * SR); n = min(len(x), len(vo) - st); vo[st:st + n] += x[:n]; mask[st:st + n] = 1; print(f'VO {name}: {t0:.2f} -> {t0 + len(x) / SR:.2f} sn')
+k = np.hanning(int(0.25 * SR)); k /= k.sum(); duck = 1 - 0.45 * np.clip(np.convolve(mask, k, 'same'), 0, 1)
+mixM *= duck[:len(mixM), None]; mixS *= (1 - 0.3 * np.clip(np.convolve(mask, k, 'same'), 0, 1))[:len(mixS), None]
 # ---- toplam: müzik + efekt, son 0.5 sn ve ilk 0.01 sn yumuşak, tepe -1 dBFS ---------------------------------------------------------------
-mix = (mixM * 10 ** (-2.0 / 20) + mixS)[:N]; fo = int(0.7 * SR); mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5; mix[:int(0.01 * SR)] *= np.linspace(0, 1, int(0.01 * SR))[:, None]
+mix = (mixM * 10 ** (-2.0 / 20) + mixS + vo * 1.0)[:N]; fo = int(0.7 * SR); mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5; mix[:int(0.01 * SR)] *= np.linspace(0, 1, int(0.01 * SR))[:, None]
 pk = np.abs(mix).max(); mix *= 10 ** (-1.0 / 20) / pk
 import wave; w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes()); w.close()
 print('ses yazıldı', sys.argv[2], f'tepe {20 * np.log10(np.abs(mix).max()):.1f} dBFS, {N / SR:.1f} sn')
