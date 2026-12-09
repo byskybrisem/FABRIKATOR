@@ -17,11 +17,19 @@ function fixture(t, { ctx = true, fetchHook } = {}) {
   t.after(() => local.close());
   const adapter = { execSync: (q) => local.exec(q), getFirstSync: (q, ...a) => local.prepare(q).get(...a), runSync: (q, ...a) => local.prepare(q).run(...a), getAllSync: (q, ...a) => local.prepare(q).all(...a) };
   const calls = [];
-  const fetcher = async (url, opts = {}) => {
+  const pending = new Set();
+  const fetcher = (url, opts = {}) => {
     calls.push({ url, body: opts.body ? JSON.parse(opts.body) : null });
-    if (fetchHook) { const r = await fetchHook(url, calls); if (r) return r; }
-    return live.req(opts.method ?? "GET", url.slice(BASE.length), { raw: opts.body });
+    const p = (async () => {
+      if (fetchHook) { const r = await fetchHook(url, calls); if (r) return r; }
+      return live.req(opts.method ?? "GET", url.slice(BASE.length), { raw: opts.body });
+    })();
+    const done = p.finally(() => pending.delete(done)).catch(() => {});
+    pending.add(done);
+    return p;
   };
+  // Fixed microtask turns are not enough: the server awaits crypto.subtle (thread pool). Wait for in-flight requests.
+  const idle = async () => { do { await settle(); await Promise.all([...pending]); } while (pending.size); await settle(); };
   const rows = [];
   const mk = () => new LiveAnalytics({ rows: () => rows, fetcher, url: BASE, now: () => live.state.now, ctx: ctx ? () => makeCtx(ctxIn) : undefined });
   const client = mk();
@@ -30,7 +38,7 @@ function fixture(t, { ctx = true, fetchHook } = {}) {
   const stats = async () => (await live.admin("GET", "/api/stats?range=1")).body;
   const tick = (ms = 120000) => { live.state.now += ms; };
   const hb = () => calls.filter((c) => c.url.endsWith("/api/heartbeat"));
-  return { live, local, adapter, calls, client, rows, mk, stats, tick, hb };
+  return { live, local, adapter, calls, client, rows, mk, stats, tick, hb, idle };
 }
 
 test("v2: client body passes server validation end to end; stats show product, version, ads, errors", async (t) => {
@@ -134,7 +142,7 @@ test("revoking consent: forget call deletes server rows and clears local state; 
   assert.equal(await f.client.sync(), true);
   assert.equal(f.live.count("SELECT COUNT(*) n FROM daily_activity"), 1);
   f.client.setConsent(false);
-  await settle();
+  await f.idle();
   const forgot = f.calls.filter((c) => c.url.endsWith("/api/forget"));
   assert.equal(forgot.length, 1);
   assert.match(forgot[0].body.token, /^\d{5}\./);
@@ -150,14 +158,14 @@ test("failed forget is retried once on next launch, then dropped", async (t) => 
   f.client.setConsent(true);
   assert.equal(await f.client.sync(), true);
   f.client.setConsent(false);
-  await settle();
+  await f.idle();
   const n = () => f.calls.filter((c) => c.url.endsWith("/api/forget")).length;
   assert.equal(n(), 1);
   const second = f.mk(); second.attach(f.adapter);
-  await settle();
+  await f.idle();
   assert.equal(n(), 2);
   const third = f.mk(); third.attach(f.adapter);
-  await settle();
+  await f.idle();
   assert.equal(n(), 2, "dropped after the retry");
   down = false;
 });
