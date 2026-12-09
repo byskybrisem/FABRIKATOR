@@ -11,5 +11,7 @@ import engineEmpire from "./engineEmpire.json" with { type: "json" };
 import engineProduction from "./engineProduction.json" with { type: "json" };
 import monetization from "./monetization.json" with { type: "json" };
 import names from "./names.json" with { type: "json" };
+import shell from "./shell.json" with { type: "json" };
+import namesCorp from "./namesCorp.json" with { type: "json" };
 
-export const resources = { common, ui, activities, corpGroup, corpOps, screensA, screensB, engineWorkshop, engineEmpire, engineProduction, monetization, names };
+export const resources = { common, ui, activities, corpGroup, corpOps, screensA, screensB, engineWorkshop, engineEmpire, engineProduction, monetization, names, shell, namesCorp };
