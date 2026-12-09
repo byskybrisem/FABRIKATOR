@@ -1131,6 +1131,7 @@ export const ui = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    maxWidth: "100%",
     minHeight: 38,
     paddingHorizontal: space.md,
     borderRadius: radius.sm,

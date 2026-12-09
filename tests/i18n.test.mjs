@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LANGUAGES, LANG_CODES, SOURCE_LANGUAGE } from "../src/i18n/languages.ts";
-import { PARAMS } from "../src/i18n/languages.ts";
+import { LANGUAGES, LANG_CODES, SOURCE_LANGUAGE, PARAMS } from "../src/i18n/languages.ts";
 import { isCurrent } from "../scripts/i18n/lib.mjs";
 import { translate, setLanguage, getLanguage, resolveLanguage, intlLocale, subscribeLanguage } from "../src/i18n/core.ts";
 
@@ -202,4 +201,43 @@ test("İngilizce: çeviriler etkin, çoğul biçimleri doğru, koşullu iletiler
   } finally {
     setLanguage("tr");
   }
+});
+
+test("içerik adları: veri tablosundaki Türkçe kaynak = tr JSON; İngilizce dile geçince adlar değişir", async () => {
+  const { RECIPES, RAW, MACHINES, branchIds, branchNames } = await import("../src/production/data.ts");
+  const trNames = LANGUAGES.tr.resources.names;
+  for (const row of RECIPES) assert.equal(trNames.recipe[row[0]].name, row[1], "tarif " + row[0]);
+  for (const row of RAW) assert.equal(trNames.raw[row[0]].name, row[1], "ham madde " + row[0]);
+  for (const row of MACHINES) assert.equal(trNames.machine[row[0]].name, row[2], "makine " + row[0]);
+  setLanguage("tr");
+  const trFood = branchNames.food;
+  assert.equal(trFood, "Gıda");
+  setLanguage("en");
+  try {
+    assert.equal(branchNames.food, "Food");
+    assert.deepEqual(Object.keys(branchNames), branchIds);
+  } finally {
+    setLanguage("tr");
+  }
+});
+
+test("çeviri değerlerinde Türkçe kalıntı yok (özel adlar ve marka hariç)", () => {
+  const TRCH = /[çğıöşüÇĞİÖŞÜ]/;
+  const allowed = [/FABRİKATÖR/, /Fabrikatör/, /\.name$/, /\.legal\./];
+  const bad = [];
+  for (const code of LANG_CODES) {
+    if (code === SOURCE_LANGUAGE) continue;
+    for (const [ns, tree] of Object.entries(LANGUAGES[code].resources))
+      (function walk(o, p) {
+        if (typeof o === "string") {
+          if (TRCH.test(o) && !allowed.some((r) => r.test(o) || r.test(p))) bad.push(code + "/" + ns + p);
+        } else if (o && typeof o === "object") for (const k of Object.keys(o)) walk(o[k], p + "." + k);
+      })(tree, "");
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("modül düzeyinde çevrilmiş metin yakalanmaz (dil değişince eskirdi)", async () => {
+  const { findCaptures } = await import("../scripts/i18n/check-captures.mjs");
+  assert.deepEqual(findCaptures(), []);
 });

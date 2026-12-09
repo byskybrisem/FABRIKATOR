@@ -16,28 +16,33 @@ import { corpOps as o } from "../src/i18n/corpOps";
 import { corpGroup as cgp } from "../src/i18n/corpGroup";
 import { intlLocale } from "../src/i18n/core.ts";
 
-const STATE_TEXT: Record<TierState, string> = { done: o.corp.stateDone, current: o.corp.stateCurrent, next: o.corp.stateNext, future: o.corp.stateFuture };
+const STATE_TEXT: Record<TierState, string> = {
+  get done() { return o.corp.stateDone; },
+  get current() { return o.corp.stateCurrent; },
+  get next() { return o.corp.stateNext; },
+  get future() { return o.corp.stateFuture; },
+};
 const STATE_TONE: Record<TierState, Tone> = { done: "good", current: "accent", next: "tech", future: "neutral" };
 const STATE_ICON: Record<TierState, IconName> = { done: "check", current: "star", next: "arrowUp", future: "lock" };
 const LINKS: { key: string; icon: IconName; title: string; hint: string; path: string }[] = [
-  { key: "facilities", icon: "factory", title: o.corp.linkFacilities, hint: o.hub.facilitiesHint, path: ROUTES.facilities },
-  { key: "land", icon: "sector", title: o.corp.linkLand, hint: o.hub.landHint, path: ROUTES.land },
-  { key: "logistics", icon: "truck", title: o.corp.linkLogistics, hint: o.hub.logisticsHint, path: ROUTES.logistics },
-  { key: "energy", icon: "energy", title: o.corp.linkEnergy, hint: o.hub.energyHint, path: ROUTES.energy },
-  { key: "economy", icon: "finance", title: o.corp.linkEconomy, hint: o.hub.economyHint, path: ROUTES.economy },
+  { key: "facilities", icon: "factory", get title() { return o.corp.linkFacilities; }, get hint() { return o.hub.facilitiesHint; }, path: ROUTES.facilities },
+  { key: "land", icon: "sector", get title() { return o.corp.linkLand; }, get hint() { return o.hub.landHint; }, path: ROUTES.land },
+  { key: "logistics", icon: "truck", get title() { return o.corp.linkLogistics; }, get hint() { return o.hub.logisticsHint; }, path: ROUTES.logistics },
+  { key: "energy", icon: "energy", get title() { return o.corp.linkEnergy; }, get hint() { return o.hub.energyHint; }, path: ROUTES.energy },
+  { key: "economy", icon: "finance", get title() { return o.corp.linkEconomy; }, get hint() { return o.hub.economyHint; }, path: ROUTES.economy },
 ];
 
 /** Kurumsal ikinci grup: kurumsal yapı kapalıyken de açılır (ekranlar kapalı yapıda boş durum ve geçiş çağrısı gösterir). */
 const GROUP_LINKS: { key: string; icon: IconName; title: string; hint: string; path: string }[] = [
   // Ekonomi kurumsal yapı açıkken yukarıdaki ilk grupta yer alır; kapalıyken buradan erişilir.
-  { key: "economy", icon: "finance", title: o.corp.linkEconomy, hint: o.hub.economyHint, path: ROUTES.economy },
-  { key: "invest", icon: "money", title: cgp.links.invest.title, hint: cgp.links.invest.hint, path: ROUTES.invest },
-  { key: "trade", icon: "orders", title: cgp.links.trade.title, hint: cgp.links.trade.hint, path: ROUTES.trade },
-  { key: "rivals", icon: "sector", title: cgp.links.rivals.title, hint: cgp.links.rivals.hint, path: ROUTES.rivals },
-  { key: "holding", icon: "office", title: cgp.links.holding.title, hint: cgp.links.holding.hint, path: ROUTES.holding },
-  { key: "megas", icon: "crown", title: cgp.links.megas.title, hint: cgp.links.megas.hint, path: ROUTES.megas },
-  { key: "reports", icon: "finance", title: cgp.links.reports.title, hint: cgp.links.reports.hint, path: ROUTES.reports },
-  { key: "growth", icon: "research", title: cgp.links.growth.title, hint: cgp.links.growth.hint, path: ROUTES.growth },
+  { key: "economy", icon: "finance", get title() { return o.corp.linkEconomy; }, get hint() { return o.hub.economyHint; }, path: ROUTES.economy },
+  { key: "invest", icon: "money", get title() { return cgp.links.invest.title; }, get hint() { return cgp.links.invest.hint; }, path: ROUTES.invest },
+  { key: "trade", icon: "orders", get title() { return cgp.links.trade.title; }, get hint() { return cgp.links.trade.hint; }, path: ROUTES.trade },
+  { key: "rivals", icon: "sector", get title() { return cgp.links.rivals.title; }, get hint() { return cgp.links.rivals.hint; }, path: ROUTES.rivals },
+  { key: "holding", icon: "office", get title() { return cgp.links.holding.title; }, get hint() { return cgp.links.holding.hint; }, path: ROUTES.holding },
+  { key: "megas", icon: "crown", get title() { return cgp.links.megas.title; }, get hint() { return cgp.links.megas.hint; }, path: ROUTES.megas },
+  { key: "reports", icon: "finance", get title() { return cgp.links.reports.title; }, get hint() { return cgp.links.reports.hint; }, path: ROUTES.reports },
+  { key: "growth", icon: "research", get title() { return cgp.links.growth.title; }, get hint() { return cgp.links.growth.hint; }, path: ROUTES.growth },
 ];
 
 export default function Corporate() {

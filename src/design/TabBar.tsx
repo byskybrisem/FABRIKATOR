@@ -14,11 +14,11 @@ import { t } from "../i18n";
 import { intlLocale } from "../i18n/core.ts";
 
 export const TABS: { name: string; label: string; icon: IconName }[] = [
-  { name: "index", label: t.tabs.factory, icon: "factory" },
-  { name: "uretim", label: t.tabs.production, icon: "production" },
-  { name: "sirket", label: t.tabs.company, icon: "office" },
-  { name: "gorevler", label: t.tabs.tasks, icon: "task" },
-  { name: "magaza", label: t.tabs.store, icon: "store" },
+  { name: "index", get label() { return t.tabs.factory; }, icon: "factory" },
+  { name: "uretim", get label() { return t.tabs.production; }, icon: "production" },
+  { name: "sirket", get label() { return t.tabs.company; }, icon: "office" },
+  { name: "gorevler", get label() { return t.tabs.tasks; }, icon: "task" },
+  { name: "magaza", get label() { return t.tabs.store; }, icon: "store" },
 ];
 /** Alt ekran → ait olduğu sekme. */
 export const PARENT: Record<string, string> = {
