@@ -1,6 +1,7 @@
 // Makro ekonomi: döngüler, mevsimler, enflasyon, enerji, kur ve olaylar. Saf: yalnız tohum ve dönemden
 // hesaplanır, durum tutmaz. Bütün endeksler baz puan (10000 = 1,0), tam sayı. Ayrıntı: docs/EMPIRE.md bölüm 5.
 import { branchIds, type Branch } from "../production/data.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 /** FNV/murmur karışımı: tam sayı girdilerden 32 bit işaretsiz karma (rastgelelik yok, tekrar üretilebilir). */
 export function hash32(...xs: number[]): number {
@@ -47,22 +48,18 @@ export type Macro = {
 const TAU = Math.PI * 2;
 export const WEEK = 168;
 export const ANNOUNCE = 12;
-const BRANCH_NAMES: Record<Branch, string> = {
-  furniture: "Mobilya", textile: "Tekstil", plastics: "Plastik", food: "Gıda",
-  metal: "Metal", building: "İnşaat malzemeleri", electronics: "Elektronik", automotive: "Otomotiv",
-};
 
 export function phaseName(phase: MacroPhase): string {
-  return phase === "buyume" ? "Büyüme" : phase === "durgunluk" ? "Durgunluk" : "Dengeli";
+  return phase === "buyume" ? E.macro.phase.buyume : phase === "durgunluk" ? E.macro.phase.durgunluk : E.macro.phase.dengeli;
 }
 export function eventLabel(kind: EventKind, branch: Branch | "" = "", up = true): string {
-  const b = branch ? BRANCH_NAMES[branch] : "";
+  const b = branch ? E.branch[branch] : "";
   switch (kind) {
-    case "sektorKrizi": return `${b} sektöründe talep krizi`;
-    case "tedarik": return `${b} tedarik zinciri sorunu`;
-    case "enerjiKrizi": return "Enerji fiyat krizi";
-    case "ihracatPatlamasi": return "İhracat talebi patlaması";
-    default: return up ? "Kur şoku: TL değer kaybediyor" : "Kur şoku: TL değer kazanıyor";
+    case "sektorKrizi": return E.macro.event.sektorKrizi(b);
+    case "tedarik": return E.macro.event.tedarik(b);
+    case "enerjiKrizi": return E.macro.event.enerjiKrizi;
+    case "ihracatPatlamasi": return E.macro.event.ihracatPatlamasi;
+    default: return up ? E.macro.event.kurDusus : E.macro.event.kurYukselis;
   }
 }
 

@@ -74,6 +74,7 @@ import { meets, promote, tierMetrics } from "./tier.ts";
 import { corpTick } from "./tick.ts";
 import { addFlow, addRep, corpSeed, credit, need, nextId, pay, period, type G } from "./state.ts";
 import type { Corp, CorpArg, CorpCommand, CorpLedger, CorpOffer, Rival } from "./types.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 /** Aynı anda açık olabilecek en fazla kredi (workshop.ts MAX_LOANS ile aynı; testte eşitlik denetlenir). */
 export const MAX_OPEN_LOANS = 3;
@@ -81,7 +82,7 @@ export const MAX_OPEN_LOANS = 3;
 export const PRESTIGE_BUILD = 12;
 /** Holding genel merkezi seviyesi için gereken kademe (dizin = hedef seviye). */
 export const HQ_TIER = [0, 5, 6, 7];
-const OFF = "Önce kurumsal yapıya geçin.";
+const OFF = () => E.common.needCorp;
 
 export type CmdArg = CorpArg & { qty?: number; id?: string; quote?: number };
 /** Komut sonucu: `ok=false` kalıcı ret (karşı teklif, pazarlık, kaybedilen ihale); engeller hata fırlatır. */
@@ -105,12 +106,12 @@ const int1 = (v: unknown): v is number => Number.isSafeInteger(v) && (v as numbe
 
 /** Yatırım: nakit → defter değeri (kâr değişmez). */
 function invest(g: G, amount: number) {
-  need(isMoney(amount) && pay(g, amount), "Nakit yetersiz.");
+  need(isMoney(amount) && pay(g, amount), E.common.noCash);
   addFlow(g.corp, flowPd(g.corp), { capex: amount });
 }
 /** Gider: nakit → kâr kalemi. */
 function expense(g: G, amount: number, key: keyof CorpLedger) {
-  need(isMoney(amount) && pay(g, amount), "Nakit yetersiz.");
+  need(isMoney(amount) && pay(g, amount), E.common.noCash);
   g.corp.pl[key] += amount;
   addFlow(g.corp, flowPd(g.corp), { op: -amount });
 }
@@ -131,8 +132,8 @@ export function tierGaps(g: G, tier: number): { key: keyof TierReq; label: strin
   if (!spec) return [];
   const met = tierMetrics(g);
   const labels: Record<keyof TierReq, string> = {
-    value: "şirket değeri", produced: "toplam üretim", profit: "birikmiş kâr", employees: "çalışan", factories: "fabrika",
-    tech: "teknoloji seviyesi", rep: "ticari itibar", share: "pazar payı", subs: "bağlı şirket", markets: "ihracat pazarı", megas: "mega proje",
+    value: E.gap.value, produced: E.gap.produced, profit: E.gap.profit, employees: E.gap.employees, factories: E.gap.factories,
+    tech: E.gap.tech, rep: E.gap.rep, share: E.gap.share, subs: E.gap.subs, markets: E.gap.markets, megas: E.gap.megas,
   };
   const out: { key: keyof TierReq; label: string; have: number; need: number }[] = [];
   for (const k of Object.keys(labels) as (keyof TierReq)[]) if (met[k] < spec.req[k]) out.push({ key: k, label: labels[k], have: met[k], need: spec.req[k] });
@@ -142,57 +143,57 @@ export function tierGaps(g: G, tier: number): { key: keyof TierReq; label: strin
 // ── Engel işlevleri ─────────────────────────────────────────────────────────────
 
 export function corpFoundBlock(g: G): string {
-  if (g.corp.on) return "Zaten kurumsal yapıdasınız.";
+  if (g.corp.on) return E.block.alreadyCorp;
   if (!meets(g, 2)) {
     const gaps = tierGaps(g, 2).map((x) => x.label);
-    return "Kurumsal yapıya geçmek için Fabrikatör kademesi şartları eksik: " + gaps.join(", ") + ".";
+    return E.block.tierGaps(gaps.join(", "));
   }
   return "";
 }
 export function facBlock(g: G, cmd: "facMode" | "facStaff" | "facClose" | "facOpen", a: CmdArg): string {
   const c = g.corp;
-  if (!c.on) return OFF;
+  if (!c.on) return OFF();
   const b = a.branch as Branch;
   const f = b ? c.fac[b] : undefined;
-  if (!f) return "Bu kolun kurumsal tesisi yok.";
+  if (!f) return E.block.noFac;
   switch (cmd) {
     case "facMode":
-      if (a.mode !== "standart" && a.mode !== "ekonomik" && a.mode !== "premium") return "Geçersiz üretim modu.";
-      if (f.mode === a.mode) return "Tesis zaten bu modda.";
-      if (a.mode === "premium" && f.lv.kalite < 1) return "Premium üretim için kalite kontrol merkezi gerekir.";
+      if (a.mode !== "standart" && a.mode !== "ekonomik" && a.mode !== "premium") return E.block.badMode;
+      if (f.mode === a.mode) return E.block.sameMode;
+      if (a.mode === "premium" && f.lv.kalite < 1) return E.block.premiumNeedsQc;
       return "";
     case "facStaff":
-      if (a.qty !== 60 && a.qty !== 80 && a.qty !== 100) return "Kadro düzeyi %60, %80 veya %100 olabilir.";
-      if (f.staff === a.qty) return "Kadro zaten bu düzeyde.";
+      if (a.qty !== 60 && a.qty !== 80 && a.qty !== 100) return E.block.staffLevels;
+      if (f.staff === a.qty) return E.block.sameStaff;
       return "";
     case "facClose":
-      return f.closed ? "Tesis zaten kapalı." : "";
+      return f.closed ? E.block.alreadyClosed : "";
     case "facOpen":
-      return f.closed ? "" : "Tesis zaten açık.";
+      return f.closed ? "" : E.block.alreadyOpen;
   }
 }
 export function expSellBlock(g: G, b: Branch, e: keyof typeof EXPANSIONS): string {
   const c = g.corp;
-  if (!c.on) return OFF;
+  if (!c.on) return OFF();
   const f = c.fac[b];
-  if (!f || !EXPANSIONS[e]) return "Böyle bir genişletme yok.";
-  if (f.lv[e] < 1) return "Sökülecek tamamlanmış seviye yok.";
-  if (c.builds.some((x) => x.kind === "exp" && x.key === b + ":" + e)) return "Bu genişletme yapım aşamasında; bitmesini bekleyin.";
+  if (!f || !EXPANSIONS[e]) return E.block.noExpansion;
+  if (f.lv[e] < 1) return E.block.nothingToDismantle;
+  if (c.builds.some((x) => x.kind === "exp" && x.key === b + ":" + e)) return E.block.expInProgress;
   return "";
 }
 export function fleetSellBlock(g: G, v: VehicleId, qty: number): string {
   const c = g.corp;
-  if (!c.on) return OFF;
-  if (!VEHICLES[v]) return "Böyle bir araç yok.";
-  if (!int1(qty)) return "Adet geçersiz.";
-  if (c.fleet[v] < qty) return "Satılacak kadar aracınız yok.";
+  if (!c.on) return OFF();
+  if (!VEHICLES[v]) return E.block.noVehicle;
+  if (!int1(qty)) return E.block.badQty;
+  if (c.fleet[v] < qty) return E.block.notEnoughVehicles;
   return "";
 }
 export function energySellBlock(g: G, id: EnergyId): string {
   const c = g.corp;
-  if (!c.on) return OFF;
-  if (!ENERGY[id]) return "Böyle bir enerji yatırımı yok.";
-  if (c.energy[id] < 1) return "Satılacak tamamlanmış tesis yok.";
+  if (!c.on) return OFF();
+  if (!ENERGY[id]) return E.block.noEnergyInvest;
+  if (c.energy[id] < 1) return E.block.noEnergyToSell;
   return "";
 }
 
@@ -211,54 +212,54 @@ export function researchTime(c: Corp, id: ResearchId): number {
 export function researchBlock(g: G, id: ResearchId): string {
   const c = g.corp;
   const s = RESEARCH[id];
-  if (!s) return "Böyle bir Ar-Ge alanı yok.";
-  if (!c.on) return OFF;
-  if (c.tier < s.tier) return `Bu Ar-Ge alanı için ${s.tier}. kademe gerekir.`;
-  if ((c.res[id] ?? 0) >= RESEARCH_MAX) return "Bu Ar-Ge alanı en üst seviyede.";
-  if (c.builds.some((x) => x.kind === "research" && x.key === id)) return "Bu alanda Ar-Ge zaten sürüyor.";
-  if (buildSlotsFree(g) <= 0) return "Aynı anda yapılabilecek yapım sınırına ulaştınız.";
-  if (liquid(g) < researchCost(c, id)) return "Nakit yetersiz.";
+  if (!s) return E.block.noResearch;
+  if (!c.on) return OFF();
+  if (c.tier < s.tier) return E.block.researchTier(s.tier);
+  if ((c.res[id] ?? 0) >= RESEARCH_MAX) return E.block.researchMax;
+  if (c.builds.some((x) => x.kind === "research" && x.key === id)) return E.block.researchBusy;
+  if (buildSlotsFree(g) <= 0) return E.block.noSlots;
+  if (liquid(g) < researchCost(c, id)) return E.common.noCash;
   return "";
 }
 export function certBlock(g: G, id: CertId): string {
   const c = g.corp;
   const s = CERTS[id];
-  if (!s) return "Böyle bir sertifika yok.";
-  if (!c.on) return OFF;
-  if (c.tier < s.tier) return `Bu sertifika için ${s.tier}. kademe gerekir.`;
-  if (c.certs.includes(id)) return "Bu sertifikaya zaten sahipsiniz.";
-  if (liquid(g) < s.price) return "Nakit yetersiz.";
+  if (!s) return E.block.noCert;
+  if (!c.on) return OFF();
+  if (c.tier < s.tier) return E.block.certTier(s.tier);
+  if (c.certs.includes(id)) return E.block.certOwned;
+  if (liquid(g) < s.price) return E.common.noCash;
   return "";
 }
 export function marketBlock(g: G, id: MarketId): string {
   const c = g.corp;
   const s = MARKETS[id];
-  if (!s) return "Böyle bir pazar yok.";
-  if (!c.on) return OFF;
-  if (c.tier < s.tier) return `Bu pazar için ${s.tier}. kademe gerekir.`;
-  if (c.markets.includes(id)) return "Bu pazara zaten girdiniz.";
-  if (s.cert && !c.certs.includes(s.cert)) return `Önce ${CERTS[s.cert].name} sertifikası gerekir.`;
-  if (liquid(g) < s.entry) return "Nakit yetersiz.";
+  if (!s) return E.block.noMarket;
+  if (!c.on) return OFF();
+  if (c.tier < s.tier) return E.block.marketTier(s.tier);
+  if (c.markets.includes(id)) return E.block.marketEntered;
+  if (s.cert && !c.certs.includes(s.cert)) return E.block.marketCert(CERTS[s.cert].name);
+  if (liquid(g) < s.entry) return E.common.noCash;
   return "";
 }
 export function prestigeBlock(g: G, id: PrestigeId): string {
   const c = g.corp;
   const s = PRESTIGE[id];
-  if (!s) return "Böyle bir prestij yatırımı yok.";
-  if (!c.on) return OFF;
-  if (c.tier < s.tier) return `Bu yatırım için ${s.tier}. kademe gerekir.`;
-  if (c.prestige.includes(id) || c.builds.some((x) => x.kind === "prestige" && x.key === id)) return "Bu prestij yatırımı zaten yapıldı.";
-  if (buildSlotsFree(g) <= 0) return "Aynı anda yapılabilecek yapım sınırına ulaştınız.";
-  if (liquid(g) < s.price) return "Nakit yetersiz.";
+  if (!s) return E.block.noPrestige;
+  if (!c.on) return OFF();
+  if (c.tier < s.tier) return E.block.prestigeTier(s.tier);
+  if (c.prestige.includes(id) || c.builds.some((x) => x.kind === "prestige" && x.key === id)) return E.block.prestigeDone;
+  if (buildSlotsFree(g) <= 0) return E.block.noSlots;
+  if (liquid(g) < s.price) return E.common.noCash;
   return "";
 }
 export function holdingBlock(g: G): string {
   const c = g.corp;
-  if (!c.on) return OFF;
-  if (c.hq >= 3) return "Genel merkez en üst seviyede.";
+  if (!c.on) return OFF();
+  if (c.hq >= 3) return E.block.hqMax;
   const next = c.hq + 1;
-  if (c.tier < HQ_TIER[next]) return `Genel merkez seviye ${next} için ${HQ_TIER[next]}. kademe gerekir.`;
-  if (liquid(g) < HQ_COST[next]) return "Nakit yetersiz.";
+  if (c.tier < HQ_TIER[next]) return E.block.hqTier(next, HQ_TIER[next]);
+  if (liquid(g) < HQ_COST[next]) return E.common.noCash;
   return "";
 }
 /** Mega proje sıradaki aşamasının bedeli ve süresi. */
@@ -271,57 +272,57 @@ export function megaPhase(c: Corp, id: MegaId) {
 export function megaBlock(g: G, id: MegaId, branch: Branch | "" = ""): string {
   const c = g.corp;
   const s = MEGAS[id];
-  if (!s) return "Böyle bir mega proje yok.";
-  if (!c.on) return OFF;
-  if (c.tier < s.tier) return `Bu proje için ${s.tier}. kademe gerekir.`;
+  if (!s) return E.block.noMega;
+  if (!c.on) return OFF();
+  if (c.tier < s.tier) return E.block.megaTier(s.tier);
   const st = c.mega[id];
-  if ((st?.ph ?? 0) >= 5) return "Bu mega proje tamamlandı.";
-  if (c.builds.some((x) => x.kind === "mega" && x.key === id)) return "Bu projenin aşaması sürüyor.";
-  if (c.builds.filter((x) => x.kind === "mega").length >= MEGA_SLOTS) return "Aynı anda en çok " + MEGA_SLOTS + " mega proje aşaması sürebilir.";
+  if ((st?.ph ?? 0) >= 5) return E.block.megaDone;
+  if (c.builds.some((x) => x.kind === "mega" && x.key === id)) return E.block.megaBusy;
+  if (c.builds.filter((x) => x.kind === "mega").length >= MEGA_SLOTS) return E.block.megaSlots(MEGA_SLOTS);
   if (s.branch && (st?.ph ?? 0) === 0) {
-    if (!branch || !(branchIds as string[]).includes(branch)) return "Bu proje için bir kol seçin.";
-    if (!branchOwned(g, branch) || !c.fac[branch]) return "Bu kolun fabrikası sizde değil.";
+    if (!branch || !(branchIds as string[]).includes(branch)) return E.block.megaPickBranch;
+    if (!branchOwned(g, branch) || !c.fac[branch]) return E.block.megaNoFactory;
   }
-  if (liquid(g) < megaPhase(c, id).cost) return "Nakit yetersiz.";
+  if (liquid(g) < megaPhase(c, id).cost) return E.common.noCash;
   return "";
 }
 /** Bağlı şirket komutlarının ortak engeli. */
 export function subBlock(g: G, cmd: "subPolicy" | "subInject" | "subSweep" | "subRestructure" | "subSell" | "subMerge", a: CmdArg): string {
   const c = g.corp;
-  if (!c.on) return OFF;
+  if (!c.on) return OFF();
   const r = a.rival ? rivalOf(c, a.rival) : undefined;
-  if (!r) return "Böyle bir şirket yok.";
-  if (r.status !== "bagli") return "Bu şirket bağlı şirketiniz değil.";
+  if (!r) return E.block.noCompany;
+  if (r.status !== "bagli") return E.block.notSubsidiary;
   const m = mac(g);
   switch (cmd) {
     case "subPolicy":
-      if (a.policy !== "buyu" && a.policy !== "koru" && a.policy !== "kucult") return "Geçersiz politika.";
-      if (a.payout !== undefined && !(Number.isSafeInteger(a.payout) && a.payout >= 0 && a.payout <= 10_000)) return "Kâr dağıtım oranı 0 ile %100 arasında olmalı.";
+      if (a.policy !== "buyu" && a.policy !== "koru" && a.policy !== "kucult") return E.block.badPolicy;
+      if (a.payout !== undefined && !(Number.isSafeInteger(a.payout) && a.payout >= 0 && a.payout <= 10_000)) return E.block.badPayout;
       return "";
     case "subInject":
-      if (!int1(a.amount)) return "Tutar geçersiz.";
-      if (liquid(g) < a.amount) return "Nakit yetersiz.";
-      if (r.cash + a.amount > MONEY_MAX) return "Şirket kasası sınırı aşılıyor.";
+      if (!int1(a.amount)) return E.block.badAmount;
+      if (liquid(g) < a.amount) return E.common.noCash;
+      if (r.cash + a.amount > MONEY_MAX) return E.block.subCashCap;
       return "";
     case "subSweep": {
-      if (c.hq < 1) return "Kaynak çekmek için holding genel merkezi gerekir.";
+      if (c.hq < 1) return E.block.sweepNeedHq;
       const max = sweepMax(r);
-      if (max < 1) return "Şirket kasasında çekilebilecek fazla nakit yok (24 dönemlik sabit gider kasada kalır).";
-      if (a.amount !== undefined && (!int1(a.amount) || a.amount > max)) return "Tutar çekilebilir tutarı aşıyor.";
-      if (liquid(g) + (a.amount ?? max) > MONEY_MAX) return "Kasa sınırı aşılıyor.";
+      if (max < 1) return E.block.sweepNone;
+      if (a.amount !== undefined && (!int1(a.amount) || a.amount > max)) return E.block.sweepOver;
+      if (liquid(g) + (a.amount ?? max) > MONEY_MAX) return E.block.cashCap;
       return "";
     }
     case "subRestructure":
-      if (r.restr >= 3) return "Şirket en çok 3 kez yeniden yapılandırılabilir.";
-      if (liquid(g) < mulDiv(rivalValue(r, m), RESTRUCTURE_COST_PERCENT, 100)) return "Nakit yetersiz.";
+      if (r.restr >= 3) return E.block.restrMax;
+      if (liquid(g) < mulDiv(rivalValue(r, m), RESTRUCTURE_COST_PERCENT, 100)) return E.common.noCash;
       return "";
     case "subSell":
       return "";
     case "subMerge":
-      if (c.hq < 1) return "Birleşme için holding genel merkezi gerekir.";
-      if (!c.fac[r.branch]) return "Birleşmek için aynı kolda kurumsal tesisiniz olmalı.";
-      if (r.debt > 0) return "Borcu olan şirketle birleşilemez; önce borcunu kapatın.";
-      if (liquid(g) < mulDiv(rivalValue(r, m), MERGE_COST_PERCENT, 100)) return "Nakit yetersiz.";
+      if (c.hq < 1) return E.block.mergeNeedHq;
+      if (!c.fac[r.branch]) return E.block.mergeNeedFac;
+      if (r.debt > 0) return E.block.mergeDebt;
+      if (liquid(g) < mulDiv(rivalValue(r, m), MERGE_COST_PERCENT, 100)) return E.common.noCash;
       return "";
   }
 }
@@ -330,20 +331,20 @@ export const sweepMax = (r: Rival) => Math.max(0, r.cash - 24 * mulDiv(rivalAsse
 
 export function stakeSellBlock(g: G, id: RivalId, qty: number): string {
   const c = g.corp;
-  if (!c.on) return OFF;
+  if (!c.on) return OFF();
   const r = rivalOf(c, id);
-  if (!r) return "Böyle bir şirket yok.";
-  if (r.status !== "bagimsiz") return "Bu şirketin payı satılamaz; bağlı şirketi satın.";
-  if (!int1(qty)) return "Pay adedi geçersiz.";
-  if (r.own < qty) return "Elinizde bu kadar pay yok.";
+  if (!r) return E.block.noCompany;
+  if (r.status !== "bagimsiz") return E.block.stakeNotSellable;
+  if (!int1(qty)) return E.block.badShareQty;
+  if (r.own < qty) return E.block.notEnoughShares;
   return "";
 }
 
 /** Borç yapılandırma engeli (kurumsal yapı şartı yoktur). */
 export function loanRestructureBlock(g: G): string {
-  if (!g.loans.length) return "Yapılandırılacak kredi yok.";
+  if (!g.loans.length) return E.block.noLoanToRestructure;
   const c = g.corp;
-  if (c.restrPd > 0 && nowOf(g) - c.restrPd < LOAN_RESTRUCTURE.every) return `Borç yapılandırma ${LOAN_RESTRUCTURE.every} dönemde bir yapılabilir.`;
+  if (c.restrPd > 0 && nowOf(g) - c.restrPd < LOAN_RESTRUCTURE.every) return E.block.restructureEvery(LOAN_RESTRUCTURE.every);
   return "";
 }
 /** Kurtarma kredisi: teminat (satın alınmış arsa piyasa değeri + (tesis + filo + enerji defteri)/2) ve en çok çekilebilir tutar. */
@@ -369,11 +370,11 @@ export function rescueQuote(g: G, amount: number) {
 }
 export function rescueBlock(g: G, amount: number): string {
   const c = g.corp;
-  if (!c.on) return OFF;
-  if (g.loans.length >= MAX_OPEN_LOANS) return "Aynı anda en fazla " + MAX_OPEN_LOANS + " kredi açık olabilir.";
-  if (!Number.isSafeInteger(amount) || amount < loanProducts.kurtarma.min) return "Tutar kurtarma kredisi için çok düşük (en az " + tl(loanProducts.kurtarma.min) + ").";
+  if (!c.on) return OFF();
+  if (g.loans.length >= MAX_OPEN_LOANS) return E.block.maxLoans(MAX_OPEN_LOANS);
+  if (!Number.isSafeInteger(amount) || amount < loanProducts.kurtarma.min) return E.block.rescueMin(tl(loanProducts.kurtarma.min));
   const max = rescueMax(g);
-  if (amount > max) return max > 0 ? "Tutar teminatın izin verdiği sınırı aşıyor (en çok " + tl(max) + ")." : "Teminat yok: arsa veya tesis sahibi olmalısınız.";
+  if (amount > max) return max > 0 ? E.block.rescueMaxed(tl(max)) : E.block.rescueNoCollateral;
   return "";
 }
 
@@ -398,72 +399,72 @@ export function commandBlock(game: Game, cmd: CorpCommand, a: CmdArg = {}): stri
   const c = g.corp;
   if (cmd === "corpFound") return corpFoundBlock(g);
   if (cmd === "loanRestructure") return loanRestructureBlock(g);
-  if (!c.on) return OFF;
+  if (!c.on) return OFF();
   const b = a.branch as Branch;
   switch (cmd) {
     case "corpTick": return "";
     case "expBuild": return expBlock(g, b, a.exp!);
     case "expSell": return expSellBlock(g, b, a.exp!);
     case "facMode": case "facStaff": case "facClose": case "facOpen": return facBlock(g, cmd, a);
-    case "parcelBuy": return a.region ? parcelBlock(g, a.region, "buy") : "Bölge seçin.";
-    case "parcelLease": return a.region ? parcelBlock(g, a.region, "lease") : "Bölge seçin.";
-    case "parcelBuild": return a.parcel && a.use ? parcelUseBlock(g, a.parcel, a.use, b ?? "") : "Parsel ve yapı seçin.";
-    case "parcelSell": return a.parcel ? parcelSellBlock(g, a.parcel) : "Parsel seçin.";
-    case "fleetBuy": return a.vehicle ? fleetBlock(g, a.vehicle, a.qty ?? 1) : "Araç seçin.";
-    case "fleetSell": return a.vehicle ? fleetSellBlock(g, a.vehicle, a.qty ?? 1) : "Araç seçin.";
-    case "energyBuild": return a.energy ? energyBlock(g, a.energy) : "Yatırım seçin.";
-    case "energySell": return a.energy ? energySellBlock(g, a.energy) : "Yatırım seçin.";
+    case "parcelBuy": return a.region ? parcelBlock(g, a.region, "buy") : E.block.pickRegion;
+    case "parcelLease": return a.region ? parcelBlock(g, a.region, "lease") : E.block.pickRegion;
+    case "parcelBuild": return a.parcel && a.use ? parcelUseBlock(g, a.parcel, a.use, b ?? "") : E.block.pickParcelUse;
+    case "parcelSell": return a.parcel ? parcelSellBlock(g, a.parcel) : E.block.pickParcel;
+    case "fleetBuy": return a.vehicle ? fleetBlock(g, a.vehicle, a.qty ?? 1) : E.block.pickVehicle;
+    case "fleetSell": return a.vehicle ? fleetSellBlock(g, a.vehicle, a.qty ?? 1) : E.block.pickVehicle;
+    case "energyBuild": return a.energy ? energyBlock(g, a.energy) : E.block.pickInvestment;
+    case "energySell": return a.energy ? energySellBlock(g, a.energy) : E.block.pickInvestment;
     case "offerAccept": case "offerCounter": case "offerDecline": case "tenderBid": {
       const o = offerOf(g, a.id);
-      if (!o) return "Bu teklif artık geçerli değil.";
+      if (!o) return E.block.offerGone;
       if (cmd === "offerDecline") return "";
       const base = offerBlock(g, o);
       if (base) return base;
-      if (cmd === "offerCounter" && o.countered) return "Karşı teklif yalnız bir kez verilebilir.";
+      if (cmd === "offerCounter" && o.countered) return E.block.counterOnce;
       if (cmd === "tenderBid") {
-        if (o.kind !== "ihale") return "Fiyat teklifi yalnız ihalelerde verilir.";
-        if (!int1(a.price)) return "Teklif fiyatı geçersiz.";
-        if (a.price < tenderFloor(g, o)) return "Teklif birim maliyetin %70'inin altında olamaz (" + tl(tenderFloor(g, o)) + ").";
+        if (o.kind !== "ihale") return E.block.bidTenderOnly;
+        if (!int1(a.price)) return E.block.badBidPrice;
+        if (a.price < tenderFloor(g, o)) return E.block.bidFloor(tl(tenderFloor(g, o)));
       }
       return "";
     }
-    case "marketEnter": return a.market ? marketBlock(g, a.market) : "Pazar seçin.";
-    case "certBuy": return a.cert ? certBlock(g, a.cert) : "Sertifika seçin.";
-    case "research": return a.research ? researchBlock(g, a.research) : "Ar-Ge alanı seçin.";
+    case "marketEnter": return a.market ? marketBlock(g, a.market) : E.block.pickMarket;
+    case "certBuy": return a.cert ? certBlock(g, a.cert) : E.block.pickCert;
+    case "research": return a.research ? researchBlock(g, a.research) : E.block.pickResearch;
     case "stakeBuy": {
-      if (!a.rival) return "Şirket seçin.";
+      if (!a.rival) return E.block.pickCompany;
       const r = rivalOf(c, a.rival);
       const base = stakeBlock(g, a.rival, a.qty as number);
       if (base) return base;
       const q = quoteStake(r!, mac(g));
-      if (a.quote !== undefined && a.quote !== q.ask) return "Pay fiyatı değişti. Güncel fiyatı kontrol edin.";
+      if (a.quote !== undefined && a.quote !== q.ask) return E.block.priceChanged;
       const total = q.ask * (a.qty as number);
-      if (!isMoney(total) || liquid(g) < total) return "Nakit yetersiz.";
+      if (!isMoney(total) || liquid(g) < total) return E.common.noCash;
       return "";
     }
     case "stakeSell": {
-      if (!a.rival) return "Şirket seçin.";
+      if (!a.rival) return E.block.pickCompany;
       const base = stakeSellBlock(g, a.rival, a.qty as number);
       if (base) return base;
       const q = quoteStake(rivalOf(c, a.rival)!, mac(g));
-      if (a.quote !== undefined && a.quote !== q.bid) return "Pay fiyatı değişti. Güncel fiyatı kontrol edin.";
+      if (a.quote !== undefined && a.quote !== q.bid) return E.block.priceChanged;
       return "";
     }
     case "takeover": {
-      if (!a.rival) return "Şirket seçin.";
+      if (!a.rival) return E.block.pickCompany;
       const base = takeoverBlock(g, a.rival);
       if (base) return base;
-      if (!int1(a.price)) return "Teklif fiyatı geçersiz.";
+      if (!int1(a.price)) return E.block.badBidPrice;
       return "";
     }
     case "subPolicy": case "subInject": case "subSweep": case "subRestructure": case "subSell": case "subMerge":
       return subBlock(g, cmd, a);
     case "holdingFound": return holdingBlock(g);
-    case "megaStart": return a.mega ? megaBlock(g, a.mega, a.branch ?? "") : "Mega proje seçin.";
-    case "prestigeBuy": return a.prestige ? prestigeBlock(g, a.prestige) : "Prestij yatırımı seçin.";
+    case "megaStart": return a.mega ? megaBlock(g, a.mega, a.branch ?? "") : E.block.pickMega;
+    case "prestigeBuy": return a.prestige ? prestigeBlock(g, a.prestige) : E.block.pickPrestige;
     case "rescueLoan": return rescueBlock(g, (a.qty ?? a.amount) as number);
   }
-  return "Bilinmeyen kurumsal işlem.";
+  return E.block.unknownCmd;
 }
 
 // ── Komutlar ────────────────────────────────────────────────────────────────────
@@ -589,14 +590,14 @@ export function corpCommand(game: Game, cmd: CorpCommand, a: CmdArg = {}): CmdRe
         price = mulDiv(o.price, 100 + CORP_COUNTER_PERCENT, 100);
         if (price > o.ceiling) {
           c.offers = c.offers.filter((x) => x !== o);
-          res = refused(CLIENTS[o.client].name + " karşı teklifi kabul etmedi ve teklifini geri çekti.");
+          res = refused(E.cmd.counterRefused(CLIENTS[o.client].name));
           break;
         }
       } else if (cmd === "tenderBid") {
         price = a.price as number;
         if (price > rivalBid(g, o)) {
           c.offers = c.offers.filter((x) => x !== o);
-          res = refused("İhaleyi daha düşük teklif veren rakip kazandı.");
+          res = refused(E.cmd.tenderLost);
           break;
         }
       }
@@ -762,7 +763,7 @@ export function corpCommand(game: Game, cmd: CorpCommand, a: CmdArg = {}): CmdRe
     case "rescueLoan": {
       const amount = (a.qty ?? a.amount) as number;
       const q = rescueQuote(g, amount);
-      need(a.quote === undefined || a.quote === q.total, "Kredi koşulları değişti. Güncel teklifi kontrol edin.");
+      need(a.quote === undefined || a.quote === q.total, E.cmd.rescueChanged);
       let id = "K" + g.rev;
       while (g.loans.some((l) => l.id === id)) id += "k";
       g.loans = [...g.loans, { id, kind: "kurtarma", principal: amount, balance: amount, interestLeft: q.interest, left: q.days, missed: 0 }];
@@ -783,8 +784,8 @@ function takeover(g: G, r: Rival, price: number, now: number): CmdResult {
   const name = RIVALS[r.id].name;
   if (price >= needed) {
     const total = (SHARES - r.own) * price;
-    need(isMoney(total), "Teklif tutarı çok yüksek.");
-    need(liquid(g) >= total, "Nakit yetersiz: devralma bedeli " + tl(total) + ".");
+    need(isMoney(total), E.cmd.bidTooHigh);
+    need(liquid(g) >= total, E.cmd.takeoverNoCash(tl(total)));
     invest(g, total);
     r.paid += total;
     r.own = SHARES;
@@ -798,18 +799,18 @@ function takeover(g: G, r: Rival, price: number, now: number): CmdResult {
     r.payout = 5_000;
     r.ask = 0;
     r.askUntil = 0;
-    return done(name + " devralındı.");
+    return done(E.cmd.takenOver(name));
   }
   if (r.triesPd === 0 || now - r.triesPd >= 24) {
     r.tries = 0;
     r.triesPd = now;
   }
-  need(r.tries < 3, "Bu şirket için 24 dönemde en çok 3 devralma teklifi verilebilir.");
+  need(r.tries < 3, E.cmd.takeoverTries);
   r.tries += 1;
   if (price * 100 >= res * 85) {
     r.ask = res;
     r.askUntil = now + 6;
-    return refused(name + " karşı fiyat önerdi: pay başına " + tl(res) + " (6 dönem geçerli).");
+    return refused(E.cmd.counterAsk(name, tl(res)));
   }
-  return refused(name + " teklifi çok düşük buldu.");
+  return refused(E.cmd.tooLow(name));
 }

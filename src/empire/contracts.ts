@@ -9,6 +9,7 @@ import { macro, unit, type Macro } from "./macro.ts";
 import { mulDiv } from "./money.ts";
 import { addRep, corpSeed, payUpTo, type G } from "./state.ts";
 import type { Contract, ContractKind, CorpOffer } from "./types.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 /** Teklif geçerlilik süresi (dönem). */
 export const OFFER_TTL = 6;
@@ -117,15 +118,15 @@ export const offerQuota = (o: Pick<CorpOffer, "kind" | "qty" | "periods">) => (o
 /** Teklifi kabul etmenin önündeki engel (boş = serbest). Kapasite/risk uyarısı `contractRisk`'tedir. */
 export function offerBlock(g: G, o: CorpOffer): string {
   const c = g.corp;
-  if (!c.on) return "Önce kurumsal yapıya geçin.";
-  if (c.pd > o.expires) return "Teklifin süresi doldu.";
-  if (o.kind === "ihale" && c.tier < 3) return "Kamu ihaleleri için Sanayici kademesi gerekir.";
-  if (c.contracts.length >= MAX_CONTRACTS[Math.min(7, c.tier)]) return "Aynı anda yürütülebilecek sözleşme sınırına ulaştınız.";
-  if (c.rep < o.minRep) return `Bu müşteri en az ${o.minRep} ticari itibar ister.`;
-  if (o.cert && !c.certs.includes(o.cert)) return "Gereken sertifika yok.";
-  if (o.market && !c.markets.includes(o.market)) return "Bu pazara henüz girmediniz.";
-  if (!c.fac[o.branch] || capOf(g, o.branch) <= 0) return "Bu kolda üretim kapasiteniz yok.";
-  if (o.kind === "ozel" && qualityOf(g, o.branch) < 80) return "Özel sipariş için kalite en az 80 olmalı.";
+  if (!c.on) return E.common.needCorp;
+  if (c.pd > o.expires) return E.contracts.expired;
+  if (o.kind === "ihale" && c.tier < 3) return E.contracts.tenderTier;
+  if (c.contracts.length >= MAX_CONTRACTS[Math.min(7, c.tier)]) return E.contracts.limit;
+  if (c.rep < o.minRep) return E.contracts.minRep(o.minRep);
+  if (o.cert && !c.certs.includes(o.cert)) return E.contracts.needCert;
+  if (o.market && !c.markets.includes(o.market)) return E.contracts.needMarket;
+  if (!c.fac[o.branch] || capOf(g, o.branch) <= 0) return E.contracts.noCapacity;
+  if (o.kind === "ozel" && qualityOf(g, o.branch) < 80) return E.contracts.customQuality;
   return "";
 }
 

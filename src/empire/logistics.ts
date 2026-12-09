@@ -6,6 +6,7 @@ import { aggOf, capOf, integrationRatio, megaDone, rlv, type Agg } from "./facil
 import { macro, type Macro } from "./macro.ts";
 import { corpSeed, type G } from "./state.ts";
 import type { Corp } from "./types.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 const logiLevels = (c: Corp) => {
   let s = 0;
@@ -124,14 +125,14 @@ export function internalVolume(g: G, madeOf: (b: Branch) => number, a: Agg = agg
 export function fleetBlock(g: G, v: VehicleId, qty: number, a: Agg = aggOf(g.corp)): string {
   const c = g.corp;
   const spec = VEHICLES[v];
-  if (!spec) return "Böyle bir araç yok.";
-  if (!c.on) return "Önce kurumsal yapıya geçin.";
-  if (c.tier < spec.tier) return `Bu araç için ${spec.tier}. kademe gerekir.`;
-  if (!Number.isSafeInteger(qty) || qty < 1) return "Adet geçersiz.";
+  if (!spec) return E.block.noVehicle;
+  if (!c.on) return E.common.needCorp;
+  if (c.tier < spec.tier) return E.logistics.tier(spec.tier);
+  if (!Number.isSafeInteger(qty) || qty < 1) return E.block.badQty;
   const total = fleetCount(c) + qty;
-  if (total > MAX_VEHICLES) return "Filo sınırına ulaştınız.";
-  if (total > dockLimit(g, a)) return "Araç yanaşma sınırı aşılıyor; lojistik alanı veya dağıtım merkezi artırın.";
-  if (g.cash + g.bank < spec.price * qty) return "Nakit yetersiz.";
+  if (total > MAX_VEHICLES) return E.logistics.fleetCap;
+  if (total > dockLimit(g, a)) return E.logistics.dock;
+  if (g.cash + g.bank < spec.price * qty) return E.common.noCash;
   return "";
 }
 
