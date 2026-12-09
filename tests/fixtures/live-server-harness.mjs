@@ -24,7 +24,11 @@ class Stmt {
   exec() {
     this.db.stats.queries++;
     const s = this.db.sqlite.prepare(this.sql);
-    if (/^\s*(SELECT|WITH)/i.test(this.sql)) return { results: s.all(...this.args), meta: { changes: 0 } };
+    if (/^\s*(SELECT|WITH)/i.test(this.sql)) {
+      const results = s.all(...this.args);
+      this.db.stats.log.push({ sql: this.sql, args: this.args, rows: results.length });
+      return { results, meta: { changes: 0 } };
+    }
     const r = s.run(...this.args);
     return { results: [], meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } };
   }
@@ -33,7 +37,7 @@ class Stmt {
   async first() { return this.exec().results[0] ?? null; }
 }
 export function makeD1(sqlite) {
-  const db = { sqlite, stats: { queries: 0 }, prepare: (sql) => new Stmt(db, sql) };
+  const db = { sqlite, stats: { queries: 0, log: [] }, prepare: (sql) => new Stmt(db, sql) };
   db.batch = async (stmts) => {
     sqlite.exec("BEGIN");
     try {

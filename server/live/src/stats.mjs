@@ -22,33 +22,125 @@ const sorted = (map, n = TOP_N) => [...map].sort((a, b) => b[1] - a[1] || String
 const keyList = (map) => sorted(map).map(([key, value]) => ({ key, value }));
 const bump = (m, k, v) => m.set(k, (m.get(k) ?? 0) + v);
 
+// Kapanmış günler özet tablolardan (rollup_*) okunur: satır okuma maliyeti oyuncu sayısından bağımsızdır (D1 ücretsiz plan: 5M satır/gün).
+// Gün kapandıktan ROLLUP_GRACE sonra özetlenir: geç gelen (≤ 60 sn kuralı) heartbeat ilk özetten sonra kaybolmaz ve 'recent' (son 5 dk) o günler için kesin 0'dır.
+// Özeti olmayan geçmiş gün (cron henüz çalışmadı / bekleme süresinde) canlı tablolardan hesaplanır; yanıt iki yolda birebir aynıdır.
+export const ROLLUP_GRACE = 10 * 60_000;
+export const ROLLUP_PER_RUN = 3;
+const CTX_KINDS = ["ctx_version", "ctx_channel", "ctx_update", "ctx_config", "ctx_level", "ctx_cash"];
+const ctxKeys = (r) => [
+  JSON.stringify([r.app, String(r.platform)]),
+  JSON.stringify(r.channel),
+  JSON.stringify([r.upd ?? "embedded", r.channel ?? "", r.runtime ?? ""]),
+  JSON.stringify(r.config_v),
+  JSON.stringify(r.level),
+  JSON.stringify(r.cash),
+];
+const CTX_SQL = "SELECT app,platform,channel,runtime,upd,config_v,level,cash,COUNT(*) AS n FROM daily_activity WHERE day IN (%) AND app IS NOT NULL GROUP BY app,platform,channel,runtime,upd,config_v,level,cash";
+const qs = (n) => Array.from({ length: n }, () => "?").join(",");
+const closedBefore = (now) => Math.floor((now - ROLLUP_GRACE) / DAY);
+
+async function chunked(db, sql, rows, width) {
+  const out = [];
+  for (let i = 0; i < rows.length; i += 20) {
+    const part = rows.slice(i, i + 20);
+    out.push(db.prepare(sql + part.map(() => "(" + qs(width) + ")").join(",")).bind(...part.flat()));
+  }
+  return out;
+}
+
+/** Tek kapanmış günü özetler. Idempotent: eski özet satırları silinip yeniden yazılır. */
+export async function summarizeDay(env, d) {
+  const db = env.DB;
+  const [act, ctx, dimRows, hours] = await Promise.all([
+    db.prepare("SELECT COUNT(*) AS players," + sums + " FROM daily_activity WHERE day=?").bind(d).first(),
+    db.prepare(CTX_SQL.replace("%", "?")).bind(d).all(),
+    db.prepare("SELECT kind,key,SUM(value) AS value FROM daily_dims WHERE day=? GROUP BY kind,key").bind(d).all(),
+    db.prepare("SELECT hour,COUNT(*) AS players FROM hourly_presence WHERE day=? GROUP BY hour").bind(d).all(),
+  ]);
+  const dimOut = [];
+  CTX_KINDS.forEach((kind, i) => {
+    const m = new Map();
+    for (const r of ctx.results) bump(m, ctxKeys(r)[i], r.n);
+    for (const [key, v] of m) dimOut.push([d, kind, key, v]);
+  });
+  for (const r of dimRows.results) dimOut.push([d, r.kind, r.key, r.value]);
+  await db.batch([
+    db.prepare("DELETE FROM rollup_dim WHERE day=?").bind(d),
+    db.prepare("DELETE FROM rollup_hour WHERE day=?").bind(d),
+    db.prepare("INSERT OR REPLACE INTO rollup_day(day,players," + METRICS.join(",") + ") VALUES (" + qs(2 + METRICS.length) + ")").bind(d, act.players, ...METRICS.map((k) => act[k])),
+    ...(await chunked(db, "INSERT OR REPLACE INTO rollup_dim(day,kind,key,value) VALUES ", dimOut, 4)),
+    ...(await chunked(db, "INSERT OR REPLACE INTO rollup_hour(day,hour,players) VALUES ", hours.results.map((r) => [d, r.hour, r.players]), 3)),
+  ]);
+}
+
+/** Cron: özeti olmayan kapanmış günleri (en yeni önce, en fazla `limit`, `minDay`'e kadar) özetler. */
+export async function rollupClosedDays(env, now, minDay, limit = ROLLUP_PER_RUN) {
+  const hi = closedBefore(now) - 1;
+  if (hi < minDay) return [];
+  const have = new Set((await env.DB.prepare("SELECT day FROM rollup_day WHERE day BETWEEN ? AND ?").bind(minDay, hi).all()).results.map((r) => r.day));
+  const done = [];
+  for (let d = hi; d >= minDay && done.length < limit; d--) {
+    if (have.has(d)) continue;
+    await summarizeDay(env, d);
+    done.push(d);
+  }
+  return done;
+}
+
 export async function computeStats(env, now, range) {
   const db = env.DB;
   const day = Math.floor(now / DAY);
   const from = day - (range - 1);
+  const hfrom = Math.max(from, day - 6);
+  const hi = Math.min(closedBefore(now) - 1, day - 1);
+
+  // Özetli (kapanmış) günler.
+  const rolled = new Map();
+  let rDims = [], rHours = [];
+  if (from <= hi) {
+    const rd = await db.prepare("SELECT * FROM rollup_day WHERE day BETWEEN ? AND ?").bind(from, hi).all();
+    for (const r of rd.results) rolled.set(r.day, r);
+    if (rolled.size) {
+      const [dm, hr] = await Promise.all([
+        db.prepare("SELECT kind,key,SUM(value) AS value FROM rollup_dim WHERE day BETWEEN ? AND ? GROUP BY kind,key").bind(from, hi).all(),
+        hfrom <= hi ? db.prepare("SELECT day,hour,players FROM rollup_hour WHERE day BETWEEN ? AND ?").bind(hfrom, hi).all() : { results: [] },
+      ]);
+      rDims = dm.results;
+      rHours = hr.results;
+    }
+  }
+  // Canlı günler: bugün + özeti olmayan geçmiş günler.
+  const liveDays = [day];
+  for (let d = from; d < day; d++) if (!rolled.has(d)) liveDays.push(d);
+  const L = qs(liveDays.length);
+  const liveHours = liveDays.filter((d) => d >= hfrom);
   const [act, ctxRows, dimRows, hourRows, admobRows] = await Promise.all([
-    db.prepare("SELECT day,COUNT(*) AS installations," + sums + ",SUM(CASE WHEN last_seen>=? THEN 1 ELSE 0 END) AS recent FROM daily_activity WHERE day BETWEEN ? AND ? GROUP BY day ORDER BY day DESC").bind(now - ONLINE_WINDOW, from, day).all(),
-    db.prepare("SELECT app,platform,channel,runtime,upd,config_v,level,cash,COUNT(*) AS n FROM daily_activity WHERE day BETWEEN ? AND ? AND app IS NOT NULL GROUP BY app,platform,channel,runtime,upd,config_v,level,cash").bind(from, day).all(),
-    db.prepare("SELECT kind,key,SUM(value) AS value FROM daily_dims WHERE day BETWEEN ? AND ? GROUP BY kind,key").bind(from, day).all(),
-    db.prepare("SELECT day,hour,COUNT(*) AS players FROM hourly_presence WHERE day BETWEEN ? AND ? GROUP BY day,hour ORDER BY day,hour").bind(Math.max(from, day - 6), day).all(),
+    db.prepare("SELECT day,COUNT(*) AS installations," + sums + ",SUM(CASE WHEN last_seen>=? THEN 1 ELSE 0 END) AS recent FROM daily_activity WHERE day IN (" + L + ") GROUP BY day").bind(now - ONLINE_WINDOW, ...liveDays).all(),
+    db.prepare(CTX_SQL.replace("%", L)).bind(...liveDays).all(),
+    db.prepare("SELECT kind,key,SUM(value) AS value FROM daily_dims WHERE day IN (" + L + ") GROUP BY kind,key").bind(...liveDays).all(),
+    db.prepare("SELECT day,hour,COUNT(*) AS players FROM hourly_presence WHERE day IN (" + qs(liveHours.length) + ") GROUP BY day,hour").bind(...liveHours).all(),
     db.prepare("SELECT day,earnings_micros,impressions,requests,matched FROM admob_daily ORDER BY day DESC LIMIT 30").all(),
   ]);
-  const days = act.results;
+  const rolledDays = [...rolled.values()].filter((r) => r.players > 0).map((r) => ({ day: r.day, installations: r.players, ...Object.fromEntries(METRICS.map((k) => [k, r[k]])), recent: 0 }));
+  const days = [...act.results, ...rolledDays].sort((a, b) => b.day - a.day);
+  const hourly = [...hourRows.results, ...rHours].sort((a, b) => a.day - b.day || a.hour - b.hour);
   const todayRow = days.find((r) => r.day === day) ?? { day, installations: 0, recent: 0, ...Object.fromEntries(METRICS.map((k) => [k, 0])) };
   const total = (k) => days.reduce((a, r) => a + (r[k] ?? 0), 0);
   const personDays = total("installations");
 
-  const versions = new Map(), channels = new Map(), updates = new Map(), configs = new Map(), progress = new Map(), cash = new Map();
-  for (const r of ctxRows.results) {
-    bump(versions, r.app + "\u0000" + r.platform, r.n);
-    bump(channels, r.channel, r.n);
-    bump(updates, [r.upd ?? "embedded", r.channel, r.runtime].join("\u0000"), r.n);
-    bump(configs, r.config_v, r.n);
-    bump(progress, r.level, r.n);
-    bump(cash, r.cash, r.n);
-  }
+  const ctx = Object.fromEntries(CTX_KINDS.map((k) => [k, new Map()]));
+  for (const r of ctxRows.results) { const ks = ctxKeys(r); CTX_KINDS.forEach((k, i) => bump(ctx[k], ks[i], r.n)); }
   const dims = { produce: new Map(), sell: new Map(), machine: new Map(), earn: new Map(), spend: new Map(), err: new Map() };
-  for (const r of dimRows.results) dims[r.kind]?.set(r.key, r.value);
+  for (const r of [...dimRows.results, ...rDims]) {
+    if (r.kind.startsWith("ctx_")) bump(ctx[r.kind], r.key, r.value);
+    else if (dims[r.kind]) bump(dims[r.kind], r.key, r.value);
+  }
+  const dec = (m) => new Map([...m].map(([k, v]) => [JSON.parse(k), v]));
+  // NUL karakteri SQLite metninde saklanamaz: özetlerde anahtarlar JSON'dur; canlı yolla aynı \u0000 birleşimine çevrilir.
+  const joined = (m) => new Map([...m].map(([k, v]) => [JSON.parse(k).join("\u0000"), v]));
+  const versions = joined(ctx.ctx_version), updates = joined(ctx.ctx_update);
+  const channels = dec(ctx.ctx_channel), configs = dec(ctx.ctx_config), progress = dec(ctx.ctx_level), cash = dec(ctx.ctx_cash);
   const earnAd = [...dims.earn].filter(([k]) => k.startsWith("ad")).reduce((a, [, v]) => a + v, 0);
 
   const admobDays = admobRows.results;
@@ -60,7 +152,7 @@ export async function computeStats(env, now, range) {
     today: todayRow,
     totals: { personDays, dailyAverage: days.length ? Math.round((personDays / days.length) * 10) / 10 : 0, daysWithData: days.length },
     days,
-    hourly: hourRows.results,
+    hourly,
     top: { produce: keyList(dims.produce), sell: keyList(dims.sell), machine: keyList(dims.machine) },
     econ: { earn: keyList(dims.earn), spend: keyList(dims.spend) },
     ads: { load: total("ad_load"), load_fail: total("ad_load_fail"), show: total("ad_show"), complete: total("ad_offer_complete"), reward: total("ad_reward"), fail: total("ad_offer_fail"), offer_view: total("ad_offer_view"), offer_start: total("ad_offer_start"), reward_virtual_kurus: earnAd },

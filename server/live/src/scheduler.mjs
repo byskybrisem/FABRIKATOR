@@ -1,9 +1,10 @@
-// Cron (*/15 dk): zamanlı yayın → doğrulama → geri dönüş → koruma → 30 gün temizliği → AdMob. Onaysız hiçbir şey yayımlanmaz.
+// Cron (*/15 dk): zamanlı yayın → doğrulama → geri dönüş → koruma → kapanmış gün özetleri → 30 gün temizliği → AdMob. Onaysız hiçbir şey yayımlanmaz.
 import { DAY, clock, contentEtag } from "./http.mjs";
 import { validateConfig } from "../../../src/liveops/schema.ts";
 import { CATALOG } from "./sim.mjs";
 import { activateScheduled, assess, auditStmt, currentActive, readActive, restoreActive, rollback, runStmt } from "./liveops.mjs";
 import { syncAdmob } from "./admob.mjs";
+import { rollupClosedDays } from "./stats.mjs";
 
 export const RETENTION_DAYS = 30;
 const GUARD_WINDOW = 2 * 3_600_000;
@@ -85,14 +86,14 @@ async function cleanup(env, now, out) {
   const day = Math.floor(now / DAY);
   if ((await kvGet(env.DB, "lastCleanup")) === String(day)) return;
   const cutoff = day - (RETENTION_DAYS - 1);
-  await env.DB.batch(["daily_activity", "daily_dims", "hourly_presence", "events"].map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE day < ?").bind(cutoff)));
+  await env.DB.batch(["daily_activity", "daily_dims", "hourly_presence", "events", "rollup_day", "rollup_dim", "rollup_hour"].map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE day < ?").bind(cutoff)));
   await env.DB.batch([kvSet(env.DB, "lastCleanup", String(day), now), runStmt(env.DB, now, null, "cleanup", "gün < " + cutoff + " silindi"), auditStmt(env.DB, now, "cron", "cleanup", "analytics", "gün < " + cutoff)]);
   out.cleaned = true;
 }
 
 /** `deps`: test enjeksiyonu (readActive, fetch). Üretimde boş. */
 export async function runScheduled(env, now = clock(env), deps = {}) {
-  const out = { at: now, published: [], failed: 0, autoRollback: null, cleaned: false, admob: "skipped" };
+  const out = { at: now, published: [], failed: 0, autoRollback: null, cleaned: false, rolledUp: [], admob: "skipped" };
   const step = async (name, fn) => {
     try {
       await fn();
@@ -107,6 +108,9 @@ export async function runScheduled(env, now = clock(env), deps = {}) {
   };
   await step("publish", () => publishDue(env, now, deps, out));
   await step("guard", () => guard(env, now, out));
+  await step("rollup", async () => {
+    out.rolledUp = await rollupClosedDays(env, now, Math.floor(now / DAY) - (RETENTION_DAYS - 1));
+  });
   await step("cleanup", () => cleanup(env, now, out));
   await step("admob", async () => {
     out.admob = await syncAdmob(env, now, deps.fetch ?? fetch);

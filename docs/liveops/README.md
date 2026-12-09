@@ -98,5 +98,5 @@ yalnız elle tetiklenen `EAS Update` iş akışı; indirilen güncelleme bir son
 Cloudflare Workers Free + D1 Free + Workers Static Assets: **0 TL/ay**. Sınırlayıcı kalem D1 satır yazma
 (100.000/gün) → yaklaşık **2.000–3.000 günlük aktif onaylı oyuncu**ya kadar ücretsiz (varsayıma dayalı tahmin,
 ölçülmedi; ayrıntı `server/live/README.md`). Aşılırsa heartbeat aralığı 300 sn'ye çıkarılır veya Workers Paid
-(5 USD/ay) planına geçilir. Cron: hesap başına 5 sınırından production + staging için 2 kullanılır.
+(5 USD/ay) planına geçilir. Panel okuması: kapanmış günler özet tablolarından gelir; panel gün boyu açık kalırsa ~500 günlük aktif oyuncuya kadar okuma sınırının rahat altında, ~1.000'de sınıra yaklaşır (o ölçekte yenileme aralığını uzatın). Cron: hesap başına 5 sınırından production + staging için 2 kullanılır.
 Expo EAS Update: ücretsiz katman aylık güncelleme kullanıcı kotasıyla sınırlıdır (Expo planına bağlı; doğrulanmadı).
