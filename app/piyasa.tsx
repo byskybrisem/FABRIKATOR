@@ -8,16 +8,19 @@ import { clock, money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { DAY, available, catalog, market, products, unlocked } from "../src/workshop";
+import { screensA } from "../src/i18n/screensA.ts";
+
+const a = screensA.piyasa;
 
 export default function Market() {
   const { g, now, execute } = useAtolye();
   const today = market(g, now);
   const left = g.born + today.day * DAY - Math.max(now, g.last);
   return (
-    <Screen title="Satış" overline="Toptancı piyasası" back={ROUTES.company} testID="screen-market">
-      <Panel kind="hero" overline={"Gün " + today.day} title="Yeni fiyat ve talebe kalan" icon="time" right={<Txt variant="h2" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(left)}</Txt>}>
-        <Meter value={1 - left / DAY} tone="accent" ticks={5} label="Gün ilerlemesi" />
-        <Txt variant="small" color={color.muted}>Satış vergisi %5 · nakliye ürün başına · fiyat beş günlük döngüde değişir</Txt>
+    <Screen title={a.title} overline={a.overline} back={ROUTES.company} testID="screen-market">
+      <Panel kind="hero" overline={a.day(today.day)} title={a.heroTitle} icon="time" right={<Txt variant="h2" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{clock(left)}</Txt>}>
+        <Meter value={1 - left / DAY} tone="accent" ticks={5} label={a.dayProgress} />
+        <Txt variant="small" color={color.muted}>{a.rules}</Txt>
       </Panel>
       {products
         .filter((p) => unlocked(g, p) || g.goods[p].qty > 0)
@@ -38,35 +41,35 @@ export default function Market() {
                     <Txt variant="h2" color={color.accent} style={{ fontVariant: ["tabular-nums"] }}>{money(q.price)}</Txt>
                     {Math.round(change * 100) ? (
                       <Pill
-                        text={(change > 0 ? "+%" : "−%") + Math.abs(Math.round(change * 100))}
+                        text={(change > 0 ? a.up : a.down)(String(Math.abs(Math.round(change * 100))))}
                         tone={change > 0 ? "good" : "bad"}
                         icon={change > 0 ? "arrowUp" : "arrowDown"}
                       />
                     ) : (
-                      <Pill text="Liste fiyatı" tone="neutral" />
+                      <Pill text={a.listPrice} tone="neutral" />
                     )}
                   </View>
-                  <Txt variant="small" color={color.muted}>adet başı toptan fiyat</Txt>
+                  <Txt variant="small" color={color.muted}>{a.perUnit}</Txt>
                 </View>
               </View>
               <StatGrid>
-                <Stat label="Kalan talep" value={String(q.demand)} hint="bugün" icon="market" />
-                <Stat label="Satılabilir" value={String(stock)} hint={"nakliye " + money(r.shippingPerUnit) + " / adet"} icon="crate" />
+                <Stat label={a.demandLeft} value={String(q.demand)} hint={a.today} icon="market" />
+                <Stat label={a.sellable} value={String(stock)} hint={a.freightHint(money(r.shippingPerUnit))} icon="crate" />
               </StatGrid>
               <GameButton
                 testID={"sell-" + p}
-                label={n ? n + " " + r.acc + " sat" : "Satılacak ürün yok"}
-                sub={n ? "Kasaya +" + moneyShort(net) + " (vergi, nakliye düşülmüş)" : undefined}
+                label={n ? a.sellLabel(n, r.acc) : a.nothingToSell}
+                sub={n ? a.sellSub(moneyShort(net)) : undefined}
                 icon="money"
-                successLabel="Satış tamamlandı"
+                successLabel={a.sellDone}
                 lockIcon={stock ? "time" : "crate"}
-                locked={n ? undefined : stock ? "Toptancının bugünkü talebi doldu. Yarın yeni talep gelir." : "Depoda satılabilir " + r.short + " yok. Önce üret."}
+                locked={n ? undefined : stock ? a.demandFilled : a.noStock(r.short)}
                 onPress={() => execute("sell", { product: p, qty: n })}
               />
             </Panel>
           );
         })}
-      <GameButton label="Müşteri siparişlerine bak" variant="secondary" size="md" icon="orders" onPress={() => router.navigate(ROUTES.orders as never)} />
+      <GameButton label={a.viewOrders} variant="secondary" size="md" icon="orders" onPress={() => router.navigate(ROUTES.orders as never)} />
     </Screen>
   );
 }

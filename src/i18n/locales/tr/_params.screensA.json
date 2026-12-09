@@ -1,1 +1,167 @@
-{}
+{
+  "screensA.finans.incomeTitle": [
+    "value:string"
+  ],
+  "screensA.finans.assetsTitle": [
+    "value:string"
+  ],
+  "screensA.banka.captionDebt": [
+    "value:string"
+  ],
+  "screensA.banka.noCash": [
+    "value:string"
+  ],
+  "screensA.banka.noBank": [
+    "value:string"
+  ],
+  "screensA.banka.days": [
+    "n:number"
+  ],
+  "screensA.banka.missedNote": [
+    "n:number"
+  ],
+  "screensA.banka.limitTitle": [
+    "value:string"
+  ],
+  "screensA.banka.term": [
+    "n:number"
+  ],
+  "screensA.banka.interestTotal": [
+    "interest:string",
+    "total:string"
+  ],
+  "screensA.banka.useLoan": [
+    "value:string"
+  ],
+  "screensA.borsa.captionDiff": [
+    "value:string"
+  ],
+  "screensA.borsa.lot": [
+    "n:number"
+  ],
+  "screensA.borsa.holding": [
+    "held:number",
+    "total:number"
+  ],
+  "screensA.borsa.buy": [
+    "n:number"
+  ],
+  "screensA.borsa.maxShares": [
+    "n:number"
+  ],
+  "screensA.borsa.needCash": [
+    "value:string"
+  ],
+  "screensA.borsa.sell": [
+    "n:number"
+  ],
+  "screensA.borsa.heldShares": [
+    "n:number"
+  ],
+  "screensA.piyasa.day": [
+    "n:number"
+  ],
+  "screensA.piyasa.up": [
+    "value:string"
+  ],
+  "screensA.piyasa.down": [
+    "value:string"
+  ],
+  "screensA.piyasa.freightHint": [
+    "value:string"
+  ],
+  "screensA.piyasa.sellLabel": [
+    "n:number",
+    "name:string"
+  ],
+  "screensA.piyasa.sellSub": [
+    "value:string"
+  ],
+  "screensA.piyasa.noStock": [
+    "name:string"
+  ],
+  "screensA.siparisler.orderTitle": [
+    "n:number",
+    "name:string"
+  ],
+  "screensA.siparisler.dueDay": [
+    "n:number"
+  ],
+  "screensA.siparisler.readyLine": [
+    "ready:number",
+    "qty:number",
+    "reserved:number"
+  ],
+  "screensA.siparisler.penaltyNote": [
+    "value:string"
+  ],
+  "screensA.siparisler.deliverSub": [
+    "value:string",
+    "rep:number"
+  ],
+  "screensA.siparisler.needMore": [
+    "n:number",
+    "name:string"
+  ],
+  "screensA.siparisler.repPill": [
+    "n:number"
+  ],
+  "screensA.siparisler.shippingDue": [
+    "shipping:string",
+    "day:number"
+  ],
+  "screensA.siparisler.spotNote": [
+    "value:string",
+    "rep:number"
+  ],
+  "screensA.siparisler.maxOrders": [
+    "n:number"
+  ],
+  "screensA.depo.bannerValue": [
+    "value:string"
+  ],
+  "screensA.depo.bannerCaption": [
+    "boards:number",
+    "kits:number"
+  ],
+  "screensA.depo.rawTitle": [
+    "value:string"
+  ],
+  "screensA.depo.avg": [
+    "cost:string",
+    "unit:string"
+  ],
+  "screensA.depo.list": [
+    "price:string"
+  ],
+  "screensA.depo.materialName": [
+    "name:string"
+  ],
+  "screensA.depo.batchInfo": [
+    "boards:number",
+    "kits:number",
+    "lots:number"
+  ],
+  "screensA.depo.batchChip": [
+    "n:number"
+  ],
+  "screensA.depo.buyLabel": [
+    "n:number"
+  ],
+  "screensA.depo.needCash": [
+    "cost:string",
+    "cash:string"
+  ],
+  "screensA.depo.goodsTitle": [
+    "value:string"
+  ],
+  "screensA.depo.sellableCount": [
+    "n:number"
+  ],
+  "screensA.depo.reservedCount": [
+    "n:number"
+  ],
+  "screensA.depo.salvageNote": [
+    "value:string"
+  ]
+}

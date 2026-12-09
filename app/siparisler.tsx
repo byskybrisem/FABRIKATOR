@@ -7,6 +7,9 @@ import { money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { available, counterPrice, customers, day, itemInfo, market, offerGain, MAX_ORDERS, PENALTY_PERCENT } from "../src/workshop";
+import { screensA } from "../src/i18n/screensA.ts";
+
+const a = screensA.siparisler;
 
 export default function Orders() {
   const { g, now, execute } = useAtolye();
@@ -19,98 +22,98 @@ export default function Orders() {
   const today = day(g, now);
   const full = g.orders.length >= MAX_ORDERS;
   return (
-    <Screen title="Siparişler" overline="Müşteri sözleşmeleri" back={ROUTES.company} testID="screen-orders">
+    <Screen title={a.title} overline={a.overline} back={ROUTES.company} testID="screen-orders">
       <StatGrid>
-        <Stat label="İtibar" value={g.rep + " / 100"} tone="gold" icon="star" />
-        <Stat label="Teslim edilen" value={String(g.delivered)} tone={g.delivered ? "good" : "neutral"} icon="truck" />
-        <Stat label="Açık sipariş" value={g.orders.length + " / " + MAX_ORDERS} icon="orders" />
+        <Stat label={a.reputation} value={g.rep + " / 100"} tone="gold" icon="star" />
+        <Stat label={a.delivered} value={String(g.delivered)} tone={g.delivered ? "good" : "neutral"} icon="truck" />
+        <Stat label={a.openOrders} value={g.orders.length + " / " + MAX_ORDERS} icon="orders" />
       </StatGrid>
 
-      <Section title="Açık siparişler" />
+      <Section title={a.openSection} />
       {g.orders.length ? (
         g.orders.map((o) => {
           const r = itemInfo(o.product);
           const ready = o.reserved + available(g, o.product);
           const last = o.dueDay === today;
           return (
-            <Panel key={o.id} kind={last ? "danger" : "plate"} overline={customers[o.customer].name} title={o.qty + " " + r.short} right={<Pill text={last ? "Son gün bugün" : "Gün " + o.dueDay} tone={last ? "bad" : "accent"} icon="time" />}>
+            <Panel key={o.id} kind={last ? "danger" : "plate"} overline={customers[o.customer].name} title={a.orderTitle(o.qty, r.short)} right={<Pill text={last ? a.dueToday : a.dueDay(o.dueDay)} tone={last ? "bad" : "accent"} icon="time" />}>
               <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
                 <ProductArt id={o.product} size={56} />
                 <View style={{ flex: 1, gap: 6 }}>
                   <Txt variant="h2" style={{ fontVariant: ["tabular-nums"] }}>{money(o.price)}</Txt>
-                  <Meter value={Math.min(1, ready / o.qty)} tone="good" ticks={o.qty <= 20 ? o.qty : 10} label="Hazır stok" />
+                  <Meter value={Math.min(1, ready / o.qty)} tone="good" ticks={o.qty <= 20 ? o.qty : 10} label={a.readyStock} />
                   <Txt variant="small" color={color.muted}>
-                    Hazır {Math.min(ready, o.qty)} / {o.qty} · ayrılan {o.reserved}
+                    {a.readyLine(Math.min(ready, o.qty), o.qty, o.reserved)}
                   </Txt>
                 </View>
               </View>
-              <Note icon="alert" tone="accent">Teslim edilmezse bedelin %{PENALTY_PERCENT}’u ceza olarak ödenir ve itibar düşer.</Note>
+              <Note icon="alert" tone="accent">{a.penaltyNote(String(PENALTY_PERCENT))}</Note>
               <GameButton
                 testID={"deliver-" + o.id}
-                label="Teslim et"
-                sub={"Tahsilat " + moneyShort(o.price - Math.round(o.price * 0.05) - o.shipping) + " · itibar +" + o.rep}
+                label={a.deliver}
+                sub={a.deliverSub(moneyShort(o.price - Math.round(o.price * 0.05) - o.shipping), o.rep)}
                 icon="truck"
-                successLabel="Teslim edildi"
-                locked={ready < o.qty ? "Teslim için " + (o.qty - ready) + " " + r.short + " daha gerekli. Üretim ekranından üret." : undefined}
+                successLabel={a.deliveredDone}
+                locked={ready < o.qty ? a.needMore(o.qty - ready, r.short) : undefined}
                 onPress={() => execute("deliver", { id: o.id })}
               />
               {o.reserved < o.qty && available(g, o.product) > 0 ? (
-                <GameButton label="Hazır stoğu ayır" variant="secondary" size="md" icon="crate" onPress={() => execute("reserve", { id: o.id })} />
+                <GameButton label={a.reserve} variant="secondary" size="md" icon="crate" onPress={() => execute("reserve", { id: o.id })} />
               ) : null}
             </Panel>
           );
         })
       ) : (
-        <Empty icon="orders" title="Açık sipariş yok" text="Aşağıdaki tekliflerden birini kabul ederek itibar kazanmaya başla." />
+        <Empty icon="orders" title={a.noOrdersTitle} text={a.noOrdersText} />
       )}
 
-      <Section title="Günün teklifleri" hint="Yeni teklifler her oyun günü gelir" />
+      <Section title={a.offersSection} hint={a.offersHint} />
       {g.offers.length ? (
         g.offers.map((o) => {
           const gain = offerGain(g, o);
           const r = itemInfo(o.product);
           return (
-            <Panel key={o.id} overline={customers[o.customer].name} title={o.qty + " " + r.short} right={<Pill text={"İtibar +" + o.rep} tone="gold" icon="star" />} testID={"offer-" + o.id}>
+            <Panel key={o.id} overline={customers[o.customer].name} title={a.orderTitle(o.qty, r.short)} right={<Pill text={a.repPill(o.rep)} tone="gold" icon="star" />} testID={"offer-" + o.id}>
               <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
                 <ProductArt id={o.product} size={56} />
                 <View style={{ flex: 1 }}>
                   <StatGrid>
-                    <Stat label="Teklif" value={moneyShort(o.price)} tone="accent" />
-                    <Stat label="Tahmini net" value={moneyShort(gain, { sign: true })} tone={gain >= 0 ? "good" : "bad"} />
+                    <Stat label={a.offer} value={moneyShort(o.price)} tone="accent" />
+                    <Stat label={a.estNet} value={moneyShort(gain, { sign: true })} tone={gain >= 0 ? "good" : "bad"} />
                   </StatGrid>
                 </View>
               </View>
-              <Txt variant="small" color={color.muted}>Nakliye {money(o.shipping)} · Gün {o.dueDay} sonuna kadar teslim</Txt>
+              <Txt variant="small" color={color.muted}>{a.shippingDue(money(o.shipping), o.dueDay)}</Txt>
               <Note icon="info">
-                Bugün toptancıya aynı adet: {moneyShort(spot(o), { sign: true })} (günlük talep sınırına bağlı). Sipariş ayrıca itibar +{o.rep} kazandırır; itibar yeni ürün hatlarını açar.
+                {a.spotNote(moneyShort(spot(o), { sign: true }), o.rep)}
               </Note>
               <View style={{ flexDirection: "row", gap: space.sm }}>
                 <GameButton
                   style={{ flex: 1 }}
-                  label="Kabul et"
+                  label={a.accept}
                   icon="check"
                   size="md"
-                  successLabel="Kabul edildi"
-                  locked={full ? "Aynı anda en fazla " + MAX_ORDERS + " sipariş yürütülebilir." : undefined}
+                  successLabel={a.accepted}
+                  locked={full ? a.maxOrders(MAX_ORDERS) : undefined}
                   onPress={() => execute("accept", { id: o.id })}
                 />
                 <GameButton
                   style={{ flex: 1 }}
-                  label="Pazarlık"
+                  label={a.haggle}
                   sub={moneyShort(counterPrice(o))}
                   variant="secondary"
                   size="md"
-                  locked={full ? "Aynı anda en fazla " + MAX_ORDERS + " sipariş yürütülebilir." : undefined}
-                  hint="Müşteri ya yükseltilmiş bedeli kabul eder ya da tekliften çekilir."
+                  locked={full ? a.maxOrders(MAX_ORDERS) : undefined}
+                  hint={a.haggleHint}
                   onPress={() => execute("counter", { id: o.id })}
                 />
               </View>
-              <GameButton label="Reddet" variant="ghost" size="sm" onPress={() => execute("decline", { id: o.id })} />
+              <GameButton label={a.decline} variant="ghost" size="sm" onPress={() => execute("decline", { id: o.id })} />
             </Panel>
           );
         })
       ) : (
-        <Empty icon="time" title="Teklif kalmadı" text="Bugünün teklifleri yanıtlandı. Yeni teklifler yarın gelir." />
+        <Empty icon="time" title={a.noOffersTitle} text={a.noOffersText} />
       )}
     </Screen>
   );
