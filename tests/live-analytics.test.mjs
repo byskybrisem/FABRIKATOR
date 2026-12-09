@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { LiveAnalytics, LIVE_METRICS } from "../src/monetization/analytics/live.ts";
-import worker,{ METRICS, SCHEMA } from "../server/analytics/worker.mjs";
+import worker from "../server/live/src/index.mjs";
+import { METRICS_V1 as METRICS } from "../server/live/src/ingest.mjs";
+import { makeD1, applyMigrations } from "./fixtures/live-server-harness.mjs";
 const base="https://analytics.test";
 function fixture(t){
  const db=new DatabaseSync(":memory:");t.after(()=>db.close());
- db.exec(SCHEMA);
- const env={ADMIN_KEY:"admin-test-secret",TOKEN_KEY:"token-test-secret",RATE:{limit:async()=>({success:true})},DB:{prepare(q){return {bind(...a){return {run:async()=>db.prepare(q).run(...a),all:async()=>({results:db.prepare(q).all(...a)})};}};}}};
+ applyMigrations(db);
+ const env={ADMIN_KEY:"admin-test-secret",TOKEN_KEY:"token-test-secret",RATE:{limit:async()=>({success:true})},DB:makeD1(db)};
  const local=new DatabaseSync(":memory:");t.after(()=>local.close());
  const adapter={execSync:q=>local.exec(q),getFirstSync:(q,...a)=>local.prepare(q).get(...a),runSync:(q,...a)=>local.prepare(q).run(...a),getAllSync:(q,...a)=>local.prepare(q).all(...a)};
  const rows=[], calls=[];

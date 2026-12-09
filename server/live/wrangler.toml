@@ -1,0 +1,62 @@
+# FABRİKATÖR LIVE CONTROL CENTER. DAĞITILMADI: kurulum için README.md'ye bakın.
+# Gizli değerler BURAYA YAZILMAZ; `wrangler secret put` ile verilir (TOKEN_KEY, ADMIN_KEY, VIEWER_KEY, isteğe bağlı ADMOB_*).
+name = "fabrikator-live-analytics"
+main = "src/index.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Panel (statik): yalnızca /api/*, /v1/* ve /health önce Worker'a gider; geri kalan yollar varlıklardan sunulur.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/v1/*", "/health"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fabrikator-live-analytics"
+database_id = "4d06afd1-18ec-4095-861f-d05e8c72f986"
+migrations_dir = "migrations"
+
+# İstemci uç noktaları: IP başına dakikada 30 istek (anahtar yalnız anlık sayaçta tutulur, depoya yazılmaz).
+[[ratelimits]]
+name = "RATE"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
+# Başarısız panel kimlik denemeleri: IP başına dakikada 10.
+[[ratelimits]]
+name = "AUTH_RATE"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
+# ── Staging: ayrı Worker + ayrı D1. database_id'yi `wrangler d1 create fabrikator-live-staging` çıktısıyla DEĞİŞTİRİN. ──
+[env.staging]
+name = "fabrikator-live-analytics-staging"
+workers_dev = true
+
+[env.staging.triggers]
+crons = ["*/15 * * * *"]
+
+[env.staging.assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/v1/*", "/health"]
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "fabrikator-live-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[env.staging.ratelimits]]
+name = "RATE"
+namespace_id = "2001"
+simple = { limit = 30, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "AUTH_RATE"
+namespace_id = "2002"
+simple = { limit = 10, period = 60 }

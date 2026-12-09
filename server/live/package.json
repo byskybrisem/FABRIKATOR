@@ -1,0 +1,15 @@
+{
+  "name": "fabrikator-live-server",
+  "private": true,
+  "version": "0.0.0",
+  "description": "FABRIKATOR LIVE CONTROL CENTER Worker (Cloudflare Workers + D1). Dagitim kullanici tarafindan yapilir.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --test-scheduled",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "export-econ": "node ../../scripts/export-econ-ref.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
