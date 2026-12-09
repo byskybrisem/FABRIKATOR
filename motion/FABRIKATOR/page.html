@@ -13,6 +13,7 @@ import * as THREE from './lib/three.module.js';
 import { RoomEnvironment } from './lib/jsm/RoomEnvironment.js';
 
 // ───────────────────────── BEAT TIMES (re-time here) ─────────────────────────
+const K = 1.125;   // playback speed: scene authored on 18 s, plays in 16 s
 const B = {
   END: 18,
   line: [0.10, 0.80],    title1: [0.35, 1.70],   dot: [0.45, 1.40],
@@ -24,15 +25,15 @@ const B = {
   sIn: [9.30, 10.60],    bars: [10.00, 10.12, 10.24], num: [10.20, 11.80], sPill: 10.75, numOut: 12.35,
   barsOut: [12.10, 12.90], fan: [12.30, 13.60], gIn: [12.40, 13.70], gPill: 13.65, level: [13.20, 14.25], gOut: [14.30, 14.75],
   open: [14.30, 15.40],  gear: [14.30, 15.50],   logo: [15.00, 15.80], word: 15.75, tag: 16.20,
-  sweep: [16.00, 17.10], store: 16.75, camStop: 16.5,
+  sweep: [16.00, 17.10], store: 16.75, camStop: 16.5, flip: [9.30, 10.55],
 };
 window.EVENTS = [
   ['line', B.line[0]], ['dot_land', B.dot[1]], ['card_pop', B.grow[0]], ...B.chips.map((t, i) => ['chip' + (i + 1), t + 0.12]),
   ['card_land', B.fly[1]], ['pill_uretim', B.uPills], ['kar_done', B.kar[1]], ['pill_fabrika', B.fPill],
   ...B.boxes.map((t, i) => ['box' + (i + 1), t + B.boxRide]), ...B.bars.map((t, i) => ['bar' + (i + 1), t + 0.35]),
-  ['pill_sirket', B.sPill], ['num_hit', B.num[1]], ['fan', B.fan[1]], ['level_full', B.level[1]],
+  ['pill_sirket', B.sPill], ['flip', B.flip[0] + 0.45], ['strips', B.uOut[0]], ['ripple', B.dot[1]], ['num_hit', B.num[1]], ['fan', B.fan[1]], ['level_full', B.level[1]],
   ['gear_lock', B.gear[1]], ['logo', B.logo[1]], ['sweep', B.sweep[0]], ['store', B.store],
-].map(([name, t]) => ({ name, t: +t.toFixed(3) }));
+].map(([name, t]) => ({ name, t: +(t / K).toFixed(3) }));
 
 // ───────────────────────── setup ─────────────────────────
 const W = 1080, H = 1920, q = new URLSearchParams(location.search), S = parseFloat(q.get('scale') || '1');
@@ -88,7 +89,9 @@ async function build() {
   const screen = (im) => { const grp = new THREE.Group(); scene.add(grp);
     const sh = plane(shadowTex, SW * 1.62, SH * 1.27); scene.remove(sh); grp.add(sh); sh.position.set(28, -46, -40);
     const p = plane(shot(im), SW, SH); scene.remove(p); grp.add(p); PANELS.push(sh, p); return { grp, p, sh }; };
-  A.U = screen(u); A.F = screen(f); A.S = screen(s); A.G = screen(g); A.U2 = screen(u);
+  A.U = screen(u); A.F = screen(f);
+  A.Ustrips = []; for (let i = 0, N = 9; i < N; i++) { const m = plane(A.U.p.material.uniforms.map.value, SW, SH / N), uv = m.geometry.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setY(j, 1 - (i + 1) / N + uv.getY(j) / N); uv.needsUpdate = true; scene.remove(m); A.U.grp.add(m); m.position.set(0, SH / 2 - (i + 0.5) * SH / N, 0.3); setA(m, 0); A.Ustrips.push(m); PANELS.push(m); } A.S = screen(s); A.G = screen(g); A.U2 = screen(u);
   // orange outline on the KÂR cell of Üretim
   { const c = canvas(300, 180), x = c.getContext('2d'); x.strokeStyle = C.orange; x.lineWidth = 7; x.beginPath(); x.roundRect(8, 8, 284, 164, 18); x.stroke();
     A.karBox = plane(ctex(c), (943 - 659 + 24) * SCL, (1755 - 1594 + 24) * SCL); scene.remove(A.karBox); A.U.grp.add(A.karBox); PANELS.push(A.karBox);
@@ -99,7 +102,7 @@ async function build() {
   // line 1 + dot/card morph
   const solid = col => { const c = canvas(8, 8), x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 8, 8); const t = ctex(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
   A.line = plane(solid(C.navy), 1400, 3.2); A.line2 = plane(solid(C.navy), 2000, 3.4); PANELS.push(A.line, A.line2); A.line.renderOrder = -1;
-  A.cardC = canvas(512, 512); A.cardT = ctex(A.cardC); A.card = plane(A.cardT, 1, 1); PANELS.push(A.card);
+  A.cardC = canvas(512, 512); A.cardT = ctex(A.cardC); A.card = plane(A.cardT, 1, 1); A.card.material.side = THREE.DoubleSide; PANELS.push(A.card);
   A.cardShadow = plane(shadowTex, 1, 1); PANELS.push(A.cardShadow);
   // logo (redrawn for the light sweep and the drifting smoke)
   A.logoC = canvas(1473, 1068); A.logoT = ctex(A.logoC); A.logoW = 520; A.logoP = plane(A.logoT, A.logoW, A.logoW * 1068 / 1473); PANELS.push(A.logoP);
@@ -156,18 +159,23 @@ function camera(t) {
   const k = sine(t / B.camStop), z = camZ(t), x = lerp(-50, 30, k), y = lerp(36, 8, k);
   cam.position.set(x, y, z); cam.lookAt(x * 0.25, y * 0.2, z - 2000); cam.updateMatrixWorld();
   // focus follows the subject depth
-  const subj = t < 3.7 ? -700 : t < 7.5 ? lerp(-700, -1600, sine(prog(t, 3.7, 4.6))) : t < 9.7 ? lerp(-1600, -2200, sine(prog(t, 7.5, 8.4))) : t < 12.6 ? lerp(-2200, -2600, sine(prog(t, 9.7, 10.6))) : lerp(-2600, -2750, sine(prog(t, 12.6, 13.6)));
+  const subj = t < 3.7 ? -700 : t < 6.9 ? lerp(-700, -1600, sine(prog(t, 3.7, 4.6))) : t < 9.7 ? lerp(-1600, -2200, sine(prog(t, 6.9, 7.5))) : t < 12.6 ? lerp(-2200, -2600, sine(prog(t, 9.7, 10.6))) : lerp(-2600, -2750, sine(prog(t, 12.6, 13.6)));
   const fz = t < 14.8 ? subj : lerp(-2750, -2700, sine(prog(t, 14.8, 15.6)));
   return { focus: z - fz };
 }
 
 // ───────────────────────── scene state at time t ─────────────────────────
+const sheen = (p, t0) => { const k = prog(T_, t0, t0 + 0.75); p.material.uniforms.uSh.value = k > 0 && k < 1 ? 0.3 * Math.sin(Math.PI * k) : 0; p.material.uniforms.uShP.value = lerp(-0.25, 1.25, k); };
+let T_ = 0;
 const place = (o, p, r = [0, 0, 0], sc = 1) => { o.position.set(...p); o.rotation.set(r[0], r[1], r[2], 'YXZ'); if (o.scale) o.scale.setScalar(sc); };
 const scrA = (o, a) => { o.grp.visible = a > 0.002; setA(o.p, a); setA(o.sh, a * 0.9); };
 function screenU(t) {   // enters from the right and back, drifts, exits left (rotation only ever increases)
   const i = outCubic(prog(t, ...B.uIn)), o = inOutCubic(prog(t, ...B.uOut));
-  const p = L3(L3([420, -30, -2600], [0, -10, -1600], i), [-1250, 10, -2500], o); p[2] -= 280 * sine(prog(t, B.uIn[1], B.uOut[1])); const ry = -0.48 + 0.24 * i + 0.06 * prog(t, B.uIn[1], B.uOut[0]) + 0.5 * o;
-  place(A.U.grp, p, [lerp(0.10, 0.05, i), ry, 0]); scrA(A.U, clamp01(prog(t, B.uIn[0], B.uIn[0] + 0.6)) * (1 - prog(t, B.uOut[1] - 0.4, B.uOut[1])));
+  const p = L3(L3([420, -30, -2600], [0, -10, -1600], i), [-300, 10, -1800], o * 0.35); p[2] -= 280 * sine(prog(t, B.uIn[1], B.uOut[1])); const ry = -0.48 + 0.24 * i + 0.06 * prog(t, B.uIn[1], B.uOut[0]) + 0.12 * o;
+  place(A.U.grp, p, [lerp(0.10, 0.05, i), ry, 0]); const split = t >= B.uOut[0];
+  scrA(A.U, clamp01(prog(t, B.uIn[0], B.uIn[0] + 0.6)) * (split ? 0 : 1)); setA(A.U.sh, split ? 0.9 * (1 - prog(t, B.uOut[0], B.uOut[0] + 0.5)) : A.U.sh.material.uniforms.uA.value); A.U.grp.visible = t < B.uOut[1] + 0.5;
+  A.Ustrips.forEach((m, j) => { const k = inOutCubic(prog(t, B.uOut[0] + j * 0.045, B.uOut[0] + 0.62 + j * 0.045)); m.position.x = -1500 * k * (j % 2 ? 1 : 1.18); m.rotation.z = -0.18 * k;
+    setA(m, split ? 1 - prog(k, 0.55, 1) : 0); }); sheen(A.U.p, B.uIn[1] - 0.1);
 }
 function slide(o, t, tin, tout, from, mid, to, ry0, ry1, ry2, ry3, extra = 0) {
   const i = outCubic(prog(t, ...tin)), e = tout ? inOutCubic(prog(t, ...tout)) : 0, hold = tout ? prog(t, tin[1], tout[0]) : prog(t, tin[1], B.END);
@@ -175,7 +183,7 @@ function slide(o, t, tin, tout, from, mid, to, ry0, ry1, ry2, ry3, extra = 0) {
   place(o.grp, p, [0.05, ry, extra]); scrA(o, clamp01(prog(t, tin[0], tin[0] + 0.55)) * (tout ? 1 - prog(t, tout[1] - 0.45, tout[1]) : 1));
 }
 function state(t) {
-  const cf = camera(t);
+  T_ = t; const cf = camera(t);
   PANELS.forEach(p => { p.material.uniforms.uFocus.value = cf.focus; p.material.uniforms.uAp.value = 7; });
   // 1 · line + dot
   { const d = outExpo(prog(t, ...B.line)), out = inOutCubic(prog(t, 1.9, 3.2));
@@ -186,13 +194,14 @@ function state(t) {
     const ride = outExpo(prog(t, ...B.dot)), size = lerp(22, 250, outCubic(m)), pos0 = [lerp(-260, 0, ride), lerp(0, -20, outCubic(m)), -696];
     A.U.grp.updateMatrixWorld(true); const [sx, sy] = loc(225, 1268.5), slotW = new THREE.Vector3(sx, sy, 2).applyMatrix4(A.U.grp.matrixWorld);
     const pos = L3(pos0, slotW.toArray(), fly), sz = lerp(size, 272 * SCL, fly);
-    A.card.position.set(...pos); A.card.quaternion.copy(new THREE.Quaternion().slerp(A.U.grp.quaternion, fly)); A.card.scale.set(sz * (1 + 0.08 * sq), sz * (1 - 0.08 * sq), 1);
+    A.card.position.set(...pos); A.card.quaternion.copy(new THREE.Quaternion().slerp(A.U.grp.quaternion, fly)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * 2 * fly)); A.card.scale.set(sz * (1 + 0.08 * sq), sz * (1 - 0.08 * sq), 1);
     setA(A.card, clamp01(prog(t, B.dot[0], B.dot[0] + 0.3)) * (1 - prog(t, B.fly[1] - 0.06, B.fly[1] + 0.12)));
     A.cardShadow.position.set(pos[0] + 12, pos[1] - 22, pos[2] - 20); A.cardShadow.quaternion.copy(A.card.quaternion); A.cardShadow.scale.set(sz * 1.6, sz * 1.5, 1);
-    setA(A.cardShadow, 0.7 * prog(t, B.grow[0] + 0.2, B.grow[1]) * (1 - prog(t, B.fly[0], B.fly[0] + 0.5))); drawCard(m, fly); }
+    setA(A.cardShadow, 0.7 * prog(t, B.grow[0] + 0.2, B.grow[1]) * (1 - prog(t, B.fly[0], B.fly[0] + 0.5))); drawCard(m, fly); sheen(A.card, 2.25); }
   setA(A.karBox, sine(prog(t, B.kar[0], B.kar[0] + 0.4)) * (1 - prog(t, 6.8, 7.2)));
   // 4 · Fabrika, line 2 and boxes riding right → left
-  slide(A.F, t, B.fIn, B.fOut, [1150, 0, -2450], [0, 0, -2200], [-1150, 10, -2120], -0.50, -0.12, 0.04, 0.45);
+  slide(A.F, t, B.fIn, null, [1150, 0, -2450], [0, 0, -2200], null, -0.50, -0.12, 0.12, 0.12); sheen(A.F.p, B.fIn[1] - 0.1);
+  { const fl = prog(t, B.flip[0], B.flip[0] + 0.45), e = fl * fl * fl; A.F.grp.rotation.y = lerp(A.F.grp.rotation.y, Math.PI / 2, e); if (fl >= 1) scrA(A.F, 0); else if (fl > 0) setA(A.F.sh, 0.9 * (1 - fl)); }
   { const d = outExpo(prog(t, ...B.line2)), out = prog(t, ...B.barsOut);
     A.line2.scale.set(Math.max(0.0001, d), 1, 1); A.line2.position.set(1000 - 1000 * d - 900 * inOutCubic(out), -432, -2450); setA(A.line2, 1 - out); }
   const barX = [140, 185, 230], barH = [2.6, 4.3, 6.6];
@@ -200,7 +209,8 @@ function state(t) {
     b.position.set(lerp(620, barX[i], r), -430, -2450); b.scale.set(1, lerp(1, barH[i], g) * (1 - o) + 0.001, 1); b.rotation.set(0, -0.35 + 0.15 * r, 0);
     b.material.opacity = clamp01(prog(t, B.boxes[i], B.boxes[i] + 0.3)) * (1 - prog(t, B.barsOut[1] - 0.3, B.barsOut[1])); b.visible = b.material.opacity > 0.002; });
   // 5 · Şirket → becomes the left screen of the fan
-  slide(A.S, t, B.sIn, null, [1100, -150, -2800], [-90, -150, -2600], null, -0.50, -0.10, 0, 0);
+  { const k0 = B.flip[0] + 0.45, s = outCubic(prog(t, k0, B.flip[1])), hold = prog(t, B.flip[1], B.fan[0]);
+    place(A.S.grp, L3([0, 0, -2200], [-90, -150, -2600], s), [0.05, lerp(-Math.PI / 2, -0.10, s) + 0.10 * hold, 0]); scrA(A.S, t >= k0 ? 1 : 0); sheen(A.S.p, B.flip[1] - 0.15); }
   { const f = inOutCubic(prog(t, ...B.fan)), op = inOutCubic(prog(t, ...B.open)), s0 = A.S.grp.position.clone();
     const p = L3(L3(s0.toArray(), [-330, -10, -3000], f), [-1250, -40, -3050], op); place(A.S.grp, p, [0.05, A.S.grp.rotation.y + 0.32 * f + 0.25 * op, 0.10 * f]);
     if (op > 0) scrA(A.S, 1 - prog(t, B.open[1] - 0.4, B.open[1])); }
@@ -208,12 +218,13 @@ function state(t) {
   slide(A.U2, t, B.fan, null, [1150, 0, -3150], [330, -10, -3000], null, -0.70, -0.24, -0.20, -0.20, -0.10);
   { const op = inOutCubic(prog(t, ...B.open)); if (op > 0) { A.U2.grp.position.x += 900 * op; A.U2.grp.rotation.y -= 0.25 * op; scrA(A.U2, 1 - prog(t, B.open[1] - 0.4, B.open[1])); } }
   slide(A.G, t, B.gIn, B.gOut, [1000, 0, -2700], [0, 0, -2750], [0, -180, -3900], -0.50, -0.06, 0, 0.12);
+  A.G.grp.rotation.z += -0.32 * (1 - outCubic(prog(t, ...B.gIn))); sheen(A.G.p, B.gIn[1] - 0.1);
   drawLevel(inOutCubic(prog(t, ...B.level)));
   // gear: peeks behind everything, then grows into the logo's gear
   { const lb = A.logoBox, gx = (lb.gx - 736.5) * (A.logoW / 1473) + A.logoOff[0], gy = (534 - lb.gy) * (A.logoW / 1473) + A.logoOff[1];
     const path = [[0, [215, -20, -1250], 0.9], [4.4, [300, 330, -3000], 0.9], [12.6, [40, 90, -3350], 0.75], [B.gear[1], [gx, gy, -2690], lb.gr / 150]];
     let p = path[0][1], s = path[0][2]; for (let i = 0; i < path.length - 1; i++) { const [t0, p0, s0] = path[i], [t1, p1, s1] = path[i + 1]; if (t >= t0) { const k = sine(prog(t, t0, t1)); p = L3(p0, p1, k); s = lerp(s0, s1, k); } }
-    A.gear.position.set(...p); A.gear.scale.setScalar(s); A.gear.rotation.set(0.25 * (1 - prog(t, B.gear[0], B.gear[1])), -0.35 * (1 - prog(t, B.gear[0], B.gear[1])), -0.32 * t);
+    A.gear.position.set(...p); A.gear.scale.setScalar(s); A.gear.rotation.set(0.25 * (1 - prog(t, B.gear[0], B.gear[1])), -0.35 * (1 - prog(t, B.gear[0], B.gear[1])), -0.32 * t - 11 * outCubic(prog(t, B.gear[0], B.gear[1])));
     const ga = clamp01(prog(t, 1.9, 2.6)) * (1 - prog(t, B.logo[0] + 0.3, B.logo[1])); A.gearMat.opacity = ga; A.ring.material.opacity = ga; A.gear.visible = ga > 0.002; }
   // 7 · logo
   { const k = sine(prog(t, ...B.logo)); setA(A.logoP, k); A.logoP.position.set(A.logoOff[0], A.logoOff[1], lerp(-2760, -2700, k)); if (t > 14) drawLogo(t); }
@@ -225,7 +236,7 @@ let X = MAIN;
 function words(text, font, cx, cy, tIn, tOut, col = C.navy, track = -0.02) {
   if (t_ < tIn || t_ > tOut + 0.8) return; X.font = font; const px = parseFloat(font.match(/(\d+)px/)[1]), ws = text.split(' '), sp = X.measureText(' ').width;
   X.letterSpacing = (track * px).toFixed(2) + 'px'; const wd = ws.map(w => X.measureText(w).width + 0), tot = wd.reduce((a, b) => a + b, 0) + sp * (ws.length - 1); let x = cx - tot / 2;
-  ws.forEach((w, i) => { const a = prog(t_, tIn + i * 0.075, tIn + i * 0.075 + 0.6), o = prog(t_, tOut + i * 0.05, tOut + i * 0.05 + 0.4);
+  ws.forEach((w, i) => { const a = prog(t_, tIn + i * 0.065, tIn + i * 0.065 + 0.5), o = prog(t_, tOut + i * 0.05, tOut + i * 0.05 + 0.4);
     const al = clamp01(a * 1.6) * (1 - o), dy = (1 - spring(a)) * 34 - outCubic(o) * 26, bl = (1 - outCubic(a)) * 16 + o * 14;
     if (al > 0.003) { X.save(); X.globalAlpha = al; if (bl > 0.3) X.filter = `blur(${bl.toFixed(1)}px)`; X.fillStyle = col; X.textBaseline = 'middle';
       X.letterSpacing = (track * px).toFixed(2) + 'px'; X.fillText(w, x, cy + dy); X.restore(); }
@@ -242,8 +253,40 @@ const proj = (v) => { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5
 const anchor = (o, px, py) => proj(new THREE.Vector3(...loc(px, py), 0).applyMatrix4(o.grp.matrixWorld));
 const tl = n => Math.round(n).toLocaleString('tr-TR');
 let t_ = 0;
+// ── effects: rings, spark bursts, glints (deterministic, so every render matches)
+const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+function ring(x, y, t0, life, r0, r1, col, w = 4, sy = 1) {
+  const k = prog(t_, t0, t0 + life); if (k <= 0 || k >= 1) return; X.save(); X.globalAlpha = Math.pow(1 - k, 1.4); X.strokeStyle = col; X.lineWidth = w * (1 - 0.6 * k);
+  X.beginPath(); X.ellipse(x, y, lerp(r0, r1, outCubic(k)), lerp(r0, r1, outCubic(k)) * sy, 0, 0, Math.PI * 2); X.stroke(); X.restore();
+}
+function burst(x, y, t0, n, seed, speed, life, cols, grav = 900, size = 7, up = 0) {
+  if (t_ < t0 || t_ > t0 + life) return; const k = (t_ - t0); X.save();
+  for (let i = 0; i < n; i++) { const a = rnd(i, seed) * Math.PI * 2, v = speed * (0.45 + 0.75 * rnd(i, seed + 1)), lf = life * (0.6 + 0.4 * rnd(i, seed + 2)); if (k > lf) continue;
+    const px = x + Math.cos(a) * v * k, py = y + (Math.sin(a) * v - up) * k + 0.5 * grav * k * k, q = k / lf;
+    X.globalAlpha = 1 - q * q; X.fillStyle = cols[i % cols.length]; X.beginPath(); X.arc(px, py, size * (1 - 0.7 * q) * (0.6 + 0.6 * rnd(i, seed + 3)), 0, Math.PI * 2); X.fill(); }
+  X.restore();
+}
+function glow(x, y, r, a, col = '255,190,110') { if (a <= 0.003) return; X.save(); const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+  X.globalCompositeOperation = 'lighter'; X.fillStyle = g; X.fillRect(x - r, y - r, 2 * r, 2 * r); X.restore(); }
+function effects(t) {
+  const SP = ['#E8742A', '#F2A23A', '#F4CE5B'];
+  if (t > B.line[0] && t < B.line[1] + 0.2) { const d = outExpo(prog(t, ...B.line)), [x, y] = proj(new THREE.Vector3(-700 + 1400 * d, 0, -700)), a = 1 - prog(t, B.line[1] - 0.1, B.line[1] + 0.2);
+    glow(x, y, 70, 0.9 * a); X.save(); X.globalAlpha = a; X.fillStyle = '#FFF4E0'; X.beginPath(); X.arc(x, y, 5, 0, 7); X.fill(); X.restore(); burst(x, y, B.line[0] + 0.12, 10, 3, 260, 0.45, SP, 700, 4, 80); }
+  { const [x, y] = proj(new THREE.Vector3(0, 0, -700)); ring(x, y, B.dot[1] - 0.05, 0.7, 8, 120, C.orange, 3, 0.35); ring(x, y, B.dot[1] + 0.08, 0.7, 8, 75, C.navy, 2, 0.35);
+    ring(x, y - 10, B.grow[0], 0.6, 40, 260, 'rgba(232,116,42,0.8)', 3); }
+  if (t > B.fly[1] - 0.1 && t < B.fly[1] + 0.9) { const [x, y] = anchor(A.U, 225, 1268.5); glow(x, y, 140, 0.8 * Math.sin(Math.PI * prog(t, B.fly[1] - 0.05, B.fly[1] + 0.5)));
+    ring(x, y, B.fly[1] - 0.03, 0.6, 30, 150, C.orange, 4); burst(x, y, B.fly[1] - 0.02, 14, 7, 420, 0.55, SP, 600, 5); }
+  if (t > B.kar[1] - 0.1 && t < B.kar[1] + 1) { const [kx, ky] = anchor(A.U, 1320, 1675); burst(kx - 40, ky - 30, B.kar[1], 22, 11, 520, 0.8, SP, 1300, 7, 420); glow(kx - 40, ky - 30, 120, 0.6 * (1 - prog(t, B.kar[1], B.kar[1] + 0.5))); }
+  [140, 185, 230].forEach((bx, i) => { const t0 = B.boxes[i] + B.boxRide; if (t > t0 - 0.05 && t < t0 + 0.7) { const [x, y] = proj(new THREE.Vector3(bx, -430, -2450));
+    burst(x, y, t0 - 0.05, 9, 20 + i, 160, 0.6, ['rgba(200,180,150,0.9)', 'rgba(230,215,190,0.9)'], -60, 9, 40); } });
+  [140, 185, 230].forEach((bx, i) => { const t0 = B.bars[i] + 0.35, [x, y] = proj(new THREE.Vector3(bx, -430, -2450)); ring(x, y, t0, 0.5, 10, 70, 'rgba(232,116,42,0.7)', 3, 0.3); });
+  ring(W / 2, 338, B.num[1], 0.8, 60, 420, 'rgba(232,116,42,0.85)', 5, 0.32); burst(W / 2, 400, B.num[1], 26, 31, 700, 0.75, SP, 1100, 7, 300);
+  if (t > B.level[0] && t < B.level[1] + 0.4) { const p = inOutCubic(prog(t, ...B.level)), [x, y] = anchor(A.G, lerp(378, 969, p), 420.5), a = 1 - prog(t, B.level[1], B.level[1] + 0.4); glow(x, y, 60, 0.9 * a); }
+  if (t > B.gear[1] - 0.2 && t < B.gear[1] + 1) { const [x, y] = proj(A.gear.position), a = Math.sin(Math.PI * prog(t, B.gear[1] - 0.12, B.gear[1] + 0.6));
+    glow(x, y, 330, 0.75 * a); ring(x, y, B.gear[1] - 0.04, 0.7, 60, 330, 'rgba(232,116,42,0.9)', 5); burst(x, y, B.gear[1] - 0.02, 30, 41, 900, 0.8, SP, 500, 7); }
+}
 function overlays(t) {
-  t_ = t; X = MAIN; X.setTransform(S, 0, 0, S, 0, 0);
+  t_ = t; X = MAIN; X.setTransform(S, 0, 0, S, 0, 0); effects(t);
   words('Boş bir hat.', '600 96px Fr', W / 2, 650, B.title1[0], B.title1[1]);
   words('Tek bir ürün tarifi.', '600 88px Fr', W / 2, 560, B.title2[0], B.title2[1]);
   if (t > B.chips[0] - 0.1 && t < B.chipsOut + 0.6) { const [, cy] = proj(new THREE.Vector3(0, -150, -700)); const items = ['20 tahta', '10 bağlantı seti', '30 sn'];
@@ -271,9 +314,9 @@ function overlays(t) {
 }
 
 // ───────────────────────── frame ─────────────────────────
-const SUB = 8, SHUTTER = 0.5 / 25;   // sub-frames over a 180° shutter
+const SUB = 8, SHUTTER = 0.5 / 25 * K;   // sub-frames over a 180° shutter
 let glowKey = -1;
-async function render(t) {
+async function render(t) { t *= K;
   const glow = sine(prog(t, B.logo[0] + 0.4, B.logo[1] + 0.6)); if (Math.abs(glow - glowKey) > 0.004) { drawBG(glow); glowKey = glow; }
   const Ac = ACC.getContext('2d'); Ac.setTransform(1, 0, 0, 1, 0, 0); Ac.globalAlpha = 1; Ac.clearRect(0, 0, ACC.width, ACC.height);
   const Tc = TMP.getContext('2d');
@@ -281,7 +324,7 @@ async function render(t) {
     Tc.globalAlpha = 1; Tc.drawImage(BGC, 0, 0); Tc.drawImage(renderer.domElement, 0, 0); Ac.globalAlpha = 1 / (i + 1); Ac.drawImage(TMP, 0, 0); }
   state(t); MAIN.setTransform(1, 0, 0, 1, 0, 0); MAIN.globalAlpha = 1; MAIN.drawImage(ACC, 0, 0); overlays(t);
 }
-window.TOTAL = B.END; window.renderAt = t => render(t);
+window.TOTAL = B.END / K; window.renderAt = t => render(t);
 window.ready = (async () => {
   await Promise.all(['600 96px Fr', '400 56px Fr', '500 34px Bw', '600 34px Bw'].map(f => document.fonts.load(f, 'ĞğİıŞşÜüÖöÇç₺')));
   await build();
@@ -290,7 +333,7 @@ window.ready = (async () => {
   A.logoOff = [-((66 + 1430) / 2 - 736.5) * sc, 70 + ((63 + 1008) / 2 - 534) * sc * 0];
   A.logoOff[1] = 190 + ((63 + 1008) / 2 - 534) * sc;
   drawLogo(0);
-  if (q.has('t')) await render(parseFloat(q.get('t'))); else (function tick(n) { render((n / 1000) % B.END); requestAnimationFrame(tick); })(0);
+  if (q.has('t')) await render(parseFloat(q.get('t'))); else (function tick(n) { render((n / 1000) % (B.END / K)); requestAnimationFrame(tick); })(0);
   return true;
 })();
 </script></body></html>
