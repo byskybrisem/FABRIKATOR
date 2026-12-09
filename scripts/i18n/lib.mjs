@@ -1,18 +1,37 @@
-// Çeviri tipleri üreticisi: kaynak dil (tr) JSON'ları + `_params.json` → `src/i18n/strings.generated.ts`.
-// Parametreli iletiler fonksiyon tipi alır; `npm run i18n:types` ile yenilenir, testle güncelliği denetlenir.
+// Çeviri tipleri üreticisi: kaynak dil (tr) JSON'ları + `_params*.json` / `_types*.json`
+// → `src/i18n/generated/<adAlanı>.ts`. `npm run i18n:types [adAlanı…]` ile yenilenir;
+// testle güncelliği denetlenir. Ad alanı başına ayrı dosya, paralel çalışmada çakışmayı önler.
 import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 export const SRC_DIR = path.join(root, "src/i18n/locales/tr");
-export const OUT_FILE = path.join(root, "src/i18n/strings.generated.ts");
+export const OUT_DIR = path.join(root, "src/i18n/generated");
 
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(SRC_DIR, f), "utf8"));
 const pascal = (s) => s[0].toUpperCase() + s.slice(1);
 
+/** `_params.json` ve `_params.<ad>.json` dosyalarının birleşimi (parametreli iletilerin argüman sırası). */
+export function readParams() {
+  const out = {};
+  for (const f of fs.readdirSync(SRC_DIR).filter((x) => /^_params(\..+)?\.json$/.test(x))) Object.assign(out, readJson(f));
+  return out;
+}
+function readRecords() {
+  const out = {};
+  for (const f of fs.readdirSync(SRC_DIR).filter((x) => /^_types(\..+)?\.json$/.test(x))) Object.assign(out, readJson(f).records ?? {});
+  return out;
+}
+export const namespaces = () =>
+  fs
+    .readdirSync(SRC_DIR)
+    .filter((f) => f.endsWith(".json") && !f.startsWith("_"))
+    .map((f) => f.slice(0, -5))
+    .sort();
+
 function toType(node, ns, p, params, ind, records) {
   const pad = "  ".repeat(ind);
-  // Anahtarı koddan dinamik gelen sözlükler: tanımlı anahtarlar yanında rastgele anahtarla da indekslenebilir.
+  // Anahtarı koddan dinamik gelen sözlükler: rastgele anahtarla da indekslenebilir.
   const rec = records[ns + "." + p];
   if (rec !== undefined) return "Record<string, " + rec + ">";
   if (typeof node === "string") {
@@ -34,20 +53,21 @@ function toType(node, ns, p, params, ind, records) {
   return "{\n" + lines.join("\n") + "\n" + pad + "}";
 }
 
-export function generate() {
-  const params = readJson("_params.json");
-  const records = readJson("_types.json").records;
-  const spaces = fs
-    .readdirSync(SRC_DIR)
-    .filter((f) => f.endsWith(".json") && !f.startsWith("_"))
-    .map((f) => f.slice(0, -5))
-    .sort();
-  let out = "// OTOMATİK ÜRETİLDİ: `npm run i18n:types` (scripts/i18n/gen-types.mjs). Elle düzenleme.\n// Kaynak: src/i18n/locales/tr/*.json ve _params.json.\n\n";
-  for (const ns of spaces) out += "export type " + pascal(ns) + "Strings = " + toType(readJson(ns + ".json"), ns, "", params, 0, records) + ";\n\n";
-  return out.trimEnd() + "\n";
+export function generateFor(ns) {
+  const out =
+    "// OTOMATİK ÜRETİLDİ: `npm run i18n:types " + ns + "` (scripts/i18n/gen-types.mjs). Elle düzenleme.\n" +
+    "// Kaynak: src/i18n/locales/tr/" + ns + ".json ve _params*.json.\n\n" +
+    "export type " + pascal(ns) + "Strings = " + toType(readJson(ns + ".json"), ns, "", readParams(), 0, readRecords()) + ";\n";
+  return out;
 }
 
-export function writeTypes() {
-  fs.writeFileSync(OUT_FILE, generate());
+export function writeTypes(only) {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  for (const ns of only?.length ? only : namespaces()) fs.writeFileSync(path.join(OUT_DIR, ns + ".ts"), generateFor(ns));
 }
-export const isCurrent = () => fs.existsSync(OUT_FILE) && fs.readFileSync(OUT_FILE, "utf8") === generate();
+export function isCurrent() {
+  return namespaces().every((ns) => {
+    const f = path.join(OUT_DIR, ns + ".ts");
+    return fs.existsSync(f) && fs.readFileSync(f, "utf8") === generateFor(ns);
+  });
+}

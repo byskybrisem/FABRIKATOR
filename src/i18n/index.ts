@@ -1,7 +1,7 @@
 // Yerelleştirme girişi. `t`: arayüz metinleri (ad alanı "ui"); etkin dile göre her erişimde çevrilir.
 // Dil kaydı ve yeni dil ekleme: languages.ts. Çekirdek ve biçimler: core.ts, ../design/format.ts.
 import { strings } from "./strings.ts";
-import type { UiStrings } from "./strings.generated.ts";
+import type { UiStrings } from "./generated/ui.ts";
 
 export type Strings = UiStrings;
 export const t = strings<UiStrings>("ui");
