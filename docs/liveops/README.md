@@ -58,14 +58,14 @@ Etkinlikler · Yayın Takvimi · Sistem Sağlığı · Değişiklik Geçmişi.
 
 Onaylanmamış hiçbir değişiklik yayımlanmaz; yapay zekâ veya otomasyon kod/yapılandırma üretip canlıya göndermez.
 
-Örnek: reklam ödülü 3.000 → 30.000 TL. Şema bunu kabul eder (sınır 500–50.000 TL) ama "5 kat" uyarısı verir;
+Örnek: reklam ödülü 3.000 → 30.000 TL. Şema bunu kabul eder (sınır 500–35.000 TL) ama "5 kat" uyarısı verir;
 yayın yalnız yönetici onayıyla ve zamanlanan saatte olur. Bu değer otomatik uygulanmadı.
 
 ### Yönetilebilen alanlar
 
 Reklam ödülü, 7 günlük giriş serisi, günlük paket, günlük görevler (hedef/ödül/aktiflik), ürün satış fiyatı
 (tümü/kol/ürün), hammadde maliyeti (tümü/hammadde), üretim süresi (tümü/kol, yalnız yeni işler), yeni makine/hat/tesis
-fiyatı (tümü/makine), bakım maliyeti, özel siparişler (mevcut ürünler, ≤ 3× prim, her biri bir kez), haftalık
+fiyatı (tümü/makine), bakım maliyeti, özel siparişler (mevcut ürünler, en fazla 2 sipariş, ≤ 50 adet, ≤ 1,3× prim, her biri bir kez), haftalık
 etkinlik ve sınırlı süreli kampanyalar (fiyat/maliyet/süre/reklam ödülü/giriş ödülü etkileri, ≤ 14 gün), duyurular,
 uygulama sürüm aralığı.
 
@@ -74,7 +74,7 @@ fiyatları ve satın alma hakları, imparatorluk tesis/arazi ve geliştirme bede
 
 ### Güvenlik sınırları
 
-Çarpanlar 0,5×–2×; ödüller 0–50.000 TL; reklam ödülü 500–50.000 TL. Sınırlar istemcide de aynı koddan uygulanır:
+Çarpanlar 0,5×–2×; ödüller 0–50.000 TL; reklam ödülü 500–35.000 TL; özel sipariş en fazla 2 adet, ≤ 50 adet/sipariş, prim ≤ 1,3× (simülasyon: `npm run sim:limits`). Sınırlar istemcide de aynı koddan uygulanır:
 geçersiz belge bütünüyle reddedilir ve son geçerli yapılandırma kalır. Oyuncunun kaydı, parası, satın alınmış
 varlıkları ve satın alma hakları değişmez; yapılandırma kayda yazılmaz.
 

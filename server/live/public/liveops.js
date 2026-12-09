@@ -5,9 +5,9 @@ import { empty } from "./charts.js";
 
 const TL = 100;
 const LIM = {
-  adCoin: { min: 500 * TL, max: 50_000 * TL }, reward: { min: 0, max: 50_000 * TL }, questGoal: { min: 1, max: 500 },
-  bps: { min: 5_000, max: 20_000 }, effectBps: { min: 5_000, max: 30_000 }, orderBonusBps: { min: 10_000, max: 30_000 },
-  orderQty: { min: 1, max: 500 }, windowMs: 14 * 86_400_000, items: 200, machines: 100, orders: 10, events: 10, announcements: 5,
+  adCoin: { min: 500 * TL, max: 35_000 * TL }, reward: { min: 0, max: 50_000 * TL }, questGoal: { min: 1, max: 500 },
+  bps: { min: 5_000, max: 20_000 }, effectBps: { min: 5_000, max: 30_000 }, orderBonusBps: { min: 10_000, max: 13_000 },
+  orderQty: { min: 1, max: 50 }, windowMs: 14 * 86_400_000, items: 200, machines: 100, orders: 2, events: 10, announcements: 5,
   idLen: 40, titleLen: 60, bodyLen: 280,
 };
 const BRANCHES = { furniture: "Mobilya", textile: "Tekstil", plastics: "Plastik", food: "Gıda", metal: "Metal", building: "İnşaat", electronics: "Elektronik", automotive: "Otomotiv" };

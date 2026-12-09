@@ -20,20 +20,20 @@ export const ANNOUNCE_LEVELS = ["info", "event", "warning"] as const;
 
 /** Güvenli aralıklar. Değişiklik = ekonomi kararı (Opus) + yeni build. */
 export const LIMITS = {
-  adCoin: { min: 500 * TL, max: 50_000 * TL },
+  adCoin: { min: 500 * TL, max: 35_000 * TL },
   reward: { min: 0, max: 50_000 * TL },
   questGoal: { min: 1, max: 500 },
   /** Fiyat, hammadde, süre, makine, bakım çarpanları (0,5×–2×). */
   bps: { min: 5_000, max: 20_000 },
   /** Etkinlik etkisi tek başına; etkin toplam yine `bps` (ödüllerde ilgili tutar sınırı) ile kırpılır. */
   effectBps: { min: 5_000, max: 30_000 },
-  orderBonusBps: { min: 10_000, max: 30_000 },
-  orderQty: { min: 1, max: 500 },
+  orderBonusBps: { min: 10_000, max: 13_000 },
+  orderQty: { min: 1, max: 50 },
   /** Etkinlik/sipariş/duyuru penceresi en fazla 14 gün. */
   windowMs: 14 * 86_400_000,
   items: 200,
   machines: 100,
-  orders: 10,
+  orders: 2,
   events: 10,
   announcements: 5,
   idLen: 40,

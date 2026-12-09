@@ -3,14 +3,16 @@
 // varsayılan ekonomiyle, sonra verilen yapılandırmayla oynatır ve karşılaştırmalı özet basar. Hızlı bir ön
 // kontroldür (tam denge testi `npm run test:balance`); yayın öncesi işaretleri gösterir.
 // Etkinlik pencereleri simülasyon süresini kapsayacak şekilde [0, 14 gün] aralığına alınır (özel siparişler yok sayılır).
+// `--behaviors`: ek olarak reklam izleyen / özel sipariş teslim eden bot ile 14 günlük karşılaştırma (özel siparişler dahil).
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { advance, assets, debt, due, equity, initial, validate, market, CAPITAL } from "../src/workshop.ts";
 import { validateConfig, DEFAULT_CONFIG, diffConfig, TL } from "../src/liveops/schema.ts";
 import { gameCatalog } from "../src/liveops/catalog.ts";
 import { setActiveConfig, resetActiveConfig } from "../src/liveops/effective.ts";
-import { strategyNames } from "./sim/strategies.mjs";
+import { strategyNames, progressStrategies } from "./sim/strategies.mjs";
 import { playSeed, NETWORK_FIRST_SEED, CHECKPOINT_DAYS } from "./sim/network.mjs";
+import { LiveBot } from "./liveops-limits.mjs";
 
 const file = process.argv.find((a, i) => i >= 2 && !a.startsWith("--"));
 if (!file) {
@@ -31,6 +33,8 @@ for (const e of config.events) {
   e.from = 0;
   e.to = DAY14;
 }
+const behaviors = process.argv.includes("--behaviors");
+const specialOrders = behaviors ? structuredClone(config.orders) : [];
 config.orders = [];
 
 const checkpoints = [5, 30, 60, 600, 6000];
@@ -111,4 +115,23 @@ for (const name of strategyNames) {
   const a = base.network[name].at(-1), b = live.network[name].at(-1);
   console.log("  " + name.padEnd(12) + " özkaynak " + tl(a.equity) + " -> " + tl(b.equity) + " (" + pct(a.equity, b.equity) + ")  kâr " + tl(a.equity - CAPITAL) + " -> " + tl(b.equity - CAPITAL) +
     "  tarif " + a.unlocked + " -> " + b.unlocked + "  teslim " + a.delivered + " -> " + b.delivered + "  nakit " + pct(a.cash, b.cash));
+}
+
+if (behaviors) {
+  const DAY = 86_400_000;
+  const play = (cfg, seed, ads, orders) => {
+    const born = seed * 997;
+    const c = structuredClone(cfg);
+    for (const o of c.orders) { o.from = born; o.to = born + 14 * DAY; }
+    setActiveConfig(c);
+    const bot = new LiveBot(seed, progressStrategies.expansion, { days: 14, stepMin: 45_000, stepSpan: 30_000 }, { ads, orders });
+    bot.runTo(born + 14 * DAY);
+    resetActiveConfig();
+    return { equity: equity(bot.g), ad: bot.adGrant, orders: bot.specials.length, profit: bot.specials.reduce((a, x) => a + x.profit, 0) };
+  };
+  const n = Math.min(perRole, 10);
+  const sum = (cfg, ads, orders) => { const r = { equity: 0, ad: 0, orders: 0, profit: 0 }; for (let i = 0; i < n; i++) { const x = play(cfg, NETWORK_FIRST_SEED + i, ads, orders); for (const k in r) r[k] += x[k] / n; } return r; };
+  const a = sum({ ...DEFAULT_CONFIG, orders: [] }, false, false);
+  const b = sum({ ...config, orders: specialOrders }, true, specialOrders.length > 0);
+  console.log("\nDavranışlı bot (reklam izler, özel sipariş teslim eder), 14. gün, " + n + " tohum: özkaynak " + tl(a.equity) + " -> " + tl(b.equity) + " (" + pct(a.equity, b.equity) + ")  reklam geliri " + tl(b.ad) + " TL  özel sipariş " + b.orders.toFixed(1) + " adet, net kâr " + tl(b.profit) + " TL");
 }

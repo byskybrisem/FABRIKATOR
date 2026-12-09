@@ -2854,7 +2854,7 @@
   "limits": {
    "adCoin": {
     "min": 50000,
-    "max": 5000000
+    "max": 3500000
    },
    "reward": {
     "min": 0,
@@ -2874,16 +2874,16 @@
    },
    "orderBonusBps": {
     "min": 10000,
-    "max": 30000
+    "max": 13000
    },
    "orderQty": {
     "min": 1,
-    "max": 500
+    "max": 50
    },
    "windowMs": 1209600000,
    "items": 200,
    "machines": 100,
-   "orders": 10,
+   "orders": 2,
    "events": 10,
    "announcements": 5,
    "idLen": 40,
