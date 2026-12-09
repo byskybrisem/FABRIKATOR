@@ -1,7 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LANGUAGES, LANG_CODES, SOURCE_LANGUAGE } from "../src/i18n/languages.ts";
+import { PARAMS } from "../src/i18n/languages.ts";
+import { isCurrent } from "../scripts/i18n/lib.mjs";
 import { translate, setLanguage, getLanguage, resolveLanguage, intlLocale, subscribeLanguage } from "../src/i18n/core.ts";
+
+/**
+ * Henüz çevrilmemiş ad alanları (dil → ad alanları). Çeviri bitince buradan silinir; eksik ad alanı
+ * çalışma zamanında kaynak dile (tr) düşer. Liste boşalınca denetim tamamen sıkılaşır.
+ */
+const PENDING = { en: ["ui", "activities", "corpGroup", "corpOps"] };
 
 /** İç içe JSON'u "a.b.c" anahtarlarına açar. */
 function flat(obj, prefix = "") {
@@ -17,6 +25,7 @@ test("her dilde kaynak dilin bütün anahtarları var, fazla anahtar yok", () =>
   for (const code of LANG_CODES) {
     if (code === SOURCE_LANGUAGE) continue;
     for (const ns of Object.keys(src)) {
+      if (PENDING[code]?.includes(ns)) continue;
       const want = new Set(flat(src[ns]).map(root));
       const got = new Set(flat(LANGUAGES[code].resources[ns] ?? {}).map(root));
       assert.deepEqual([...want].filter((k) => !got.has(k)), [], `${code}/${ns}: eksik anahtar`);
@@ -31,7 +40,7 @@ test("her dilde {{değişken}} adları kaynakla aynı", () => {
   const src = LANGUAGES[SOURCE_LANGUAGE].resources;
   for (const code of LANG_CODES)
     for (const ns of Object.keys(src))
-      for (const k of flat(src[ns]))
+      for (const k of PENDING[code]?.includes(ns) ? [] : flat(src[ns]))
         assert.deepEqual(vars(get(LANGUAGES[code].resources[ns], k)), vars(get(src[ns], k)), `${code}/${ns}.${k}`);
 });
 
@@ -122,4 +131,53 @@ test("büyük harf dönüşümü dile uyar (İngilizce 'i' → 'I', Türkçe 'i'
   } finally {
     setLanguage("tr");
   }
+});
+
+test("strings.generated.ts kaynak JSON'larla güncel (npm run i18n:types)", () => {
+  assert.ok(isCurrent(), "npm run i18n:types çalıştır");
+});
+
+test("parametreli iletiler: _params.json ile metindeki {{değişken}} adları uyuşur", () => {
+  const src = LANGUAGES[SOURCE_LANGUAGE].resources;
+  const get = (o, path) => path.split(".").reduce((a, k) => a?.[k], o);
+  for (const [full, spec] of Object.entries(PARAMS)) {
+    const ns = full.slice(0, full.indexOf("."));
+    const path = full.slice(ns.length + 1);
+    const names = spec.map((p) => p.split(":")[0]).sort();
+    assert.equal(new Set(names).size, names.length, full + ": yinelenen parametre");
+    const text = get(src[ns], path);
+    if (typeof text !== "string") continue; // koşullu ileti: overrides.ts alt anahtarları seçer
+    const used = [...new Set([...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]))].sort();
+    assert.deepEqual(used, names, full);
+  }
+});
+
+test("koşullu iletilerin alt anahtarları kaynakta var ve değişkenleri parametrelerle uyumlu", async () => {
+  const { overrides } = await import("../src/i18n/overrides.ts");
+  for (const full of Object.keys(overrides)) assert.ok(PARAMS[full], full + ": _params.json'da yok");
+  setLanguage("tr");
+  assert.equal(translate("ui:net.item.sellBtnNone"), "Sat");
+});
+
+test("t / activities / corpGroup / corpOps: kaynak dilde eski metinlerle aynı çıktı (örnekler)", async () => {
+  const { t } = await import("../src/i18n/index.ts");
+  const { corpGroup } = await import("../src/i18n/corpGroup.ts");
+  const { activities } = await import("../src/i18n/activities.ts");
+  setLanguage("tr");
+  assert.equal(t.brand, "FABRİKATÖR");
+  assert.equal(t.common.level(3), "Seviye 3");
+  assert.equal(t.menu.saveFound("Demir", 12), "Demir · Gün 12");
+  assert.equal(t.net.item.trend(5), "+%5 bugün");
+  assert.equal(t.net.item.trend(-5), "−%5 bugün");
+  assert.equal(t.net.item.sellBtn(0), "Sat");
+  assert.equal(t.net.item.sellBtn(4), "4 adet sat");
+  assert.equal(t.net.supply.stockSub(0, 70), "Kalite 70");
+  assert.equal(t.net.supply.stockSub(3, 70), "Kalite 70 · 3 ayrıldı");
+  assert.equal(corpGroup.notice.crisisBody(null), "Kurumsal giderler nakitle karşılanamıyor.");
+  assert.equal(corpGroup.notice.crisisBody(4), "Nakitiniz yalnız 4 dönemlik sabit gideri karşılıyor.");
+  assert.equal(corpGroup.rivals.stakePct(12.5), "%12,5");
+  assert.equal(activities.notice.fairResultBody(2, 5, ""), "2/5. sıra");
+  assert.equal(activities.notice.fairResultBody(2, 5, "₺10"), "2/5. sıra · ödül ₺10");
+  assert.deepEqual(Object.keys(t.menu.emblems), ["gear", "factory", "crate", "machine", "energy", "crown"]);
+  assert.deepEqual({ ...t.menu.emblems }.gear, "Dişli");
 });

@@ -1,6 +1,6 @@
 // Dil kaydı. Yeni dil eklemek: `locales/<kod>/` klasörü (tr ile aynı JSON dosyaları + index.ts)
 // ve aşağıya tek satır. Başka hiçbir yere dokunmak gerekmez; ayar ekranı listeyi buradan okur.
-import { resources as tr } from "./locales/tr/index.ts";
+import { resources as tr, params } from "./locales/tr/index.ts";
 import { resources as en } from "./locales/en/index.ts";
 
 export type LanguageInfo = {
@@ -25,3 +25,6 @@ export const SOURCE_LANGUAGE: LangCode = "tr";
 /** Cihaz dili desteklenmiyorsa seçilen dil. */
 export const AUTO_FALLBACK: LangCode = "en";
 export const isLangCode = (x: unknown): x is LangCode => typeof x === "string" && x in LANGUAGES;
+
+/** Kaynak dildeki parametreli iletilerin argüman sırası ("ad.yol" → ["n:number", ...]). */
+export const PARAMS: Record<string, string[]> = params;

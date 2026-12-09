@@ -23,7 +23,8 @@
     "test:balance": "node scripts/balance.mjs",
     "test:empire-balance": "node scripts/empire-balance.mjs",
     "lint": "eslint app src web scripts tests",
-    "doctor": "expo-doctor"
+    "doctor": "expo-doctor",
+    "i18n:types": "node scripts/i18n/gen-types.mjs"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",
