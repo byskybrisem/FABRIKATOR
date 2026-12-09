@@ -1,0 +1,20 @@
+{
+  "lang": {
+    "title": "Dil",
+    "hint": "Oyunun dilini seç. Oyun kaydı değişmez.",
+    "auto": "Otomatik (cihaz dili)",
+    "autoHint": "Cihaz Türkçe ise Türkçe, değilse İngilizce.",
+    "current": "Şu an: {{name}}"
+  },
+  "units": {
+    "trillion": "Tr",
+    "billion": "Mr",
+    "million": "Mn",
+    "hourShort": "sa",
+    "minuteShort": "dk",
+    "secondShort": "sn"
+  },
+  "fmt": {
+    "percent": "%{{value}}"
+  }
+}
