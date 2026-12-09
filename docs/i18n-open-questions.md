@@ -1,0 +1,28 @@
+# İngilizce çeviri: açık sorular (sahibinin kararı gerekir)
+
+Taslak çeviri sırasında belirsiz kalan terimler. Yazılan karşılıklar geçicidir; karar verilince
+`docs/i18n-glossary.md` güncellenir ve ilgili JSON'lar düzeltilir.
+
+| Türkçe | Şu anki İngilizce | Soru |
+|---|---|---|
+| kol / sektör (üretim kolu) | branch (ui, corpOps), sector (corpGroup) | İki ad aynı kavram: tek karşılık seçilmeli (öneri: "sector" ya da "branch"). |
+| Fabrikatör (kademe adı) | the Fabrikatör tier | Kademe adları çevrilsin mi? |
+| makine kolu | machine branch | Ekran adı mı, kavram mı? |
+| Ağ / Üretim ağı / Ağ deposu | Production network / Network warehouse | Sistem adı sabit mi? |
+| Sanayi bölgesi | Industrial zone | "Region" ile karışmasın. |
+| kredi notu | credit score | |
+| nihai (ürün) | Final / Final product | "Finished product" daha doğal olabilir. |
+| Kaynak çek / Sermaye koy | Sweep funds / Inject capital | Finans terimi onayı. |
+| Büyü / Koru / Küçült (politika) | Grow / Hold / Shrink | "Koru" için Hold/Preserve/Maintain. |
+| Sök (genişletmeyi geri al) | Dismantle | |
+| Adet | pcs / units | Birim kısaltması tercihi. |
+| Alan (tesis yuvası) | slot | |
+| Yanaşma sınırı | Dock limit | |
+| Kadro düzeyi | Staffing level | |
+| Santral / Şebeke | Power plant / Grid | |
+| Hızlandırıcı | Boosts | "Boosters"? |
+| Premium altın | Premium gold | Mağaza para adı. |
+| Hat seviyesi kısaltması (S) | L | |
+| Bakım takviyesi | maintenance boost | Ödül adı olarak sabit mi? |
+| TL zayıf / güçlü | weak / strong lira | |
+| Kule (genel merkez) | tower | Oyundaki yapının adı. |

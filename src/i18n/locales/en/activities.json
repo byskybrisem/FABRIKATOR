@@ -78,6 +78,8 @@
     "condition": "Condition",
     "life": "Remaining life",
     "lifeVal": "{{n}} batches",
+    "lifeVal_one": "{{n}} batch",
+    "lifeVal_other": "{{n}} batches",
     "tier": "Level",
     "mods": "Upgrades",
     "modsNone": "None",

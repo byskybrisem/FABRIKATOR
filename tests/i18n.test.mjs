@@ -9,7 +9,7 @@ import { translate, setLanguage, getLanguage, resolveLanguage, intlLocale, subsc
  * Henüz çevrilmemiş ad alanları (dil → ad alanları). Çeviri bitince buradan silinir; eksik ad alanı
  * çalışma zamanında kaynak dile (tr) düşer. Liste boşalınca denetim tamamen sıkılaşır.
  */
-const PENDING = { en: ["ui", "activities", "corpGroup", "corpOps"] };
+const PENDING = {};
 
 /** İç içe JSON'u "a.b.c" anahtarlarına açar. */
 function flat(obj, prefix = "") {
@@ -180,4 +180,26 @@ test("t / activities / corpGroup / corpOps: kaynak dilde eski metinlerle aynı �
   assert.equal(activities.notice.fairResultBody(2, 5, "₺10"), "2/5. sıra · ödül ₺10");
   assert.deepEqual(Object.keys(t.menu.emblems), ["gear", "factory", "crate", "machine", "energy", "crown"]);
   assert.deepEqual({ ...t.menu.emblems }.gear, "Dişli");
+});
+
+test("İngilizce: çeviriler etkin, çoğul biçimleri doğru, koşullu iletiler çalışır", async () => {
+  const { t } = await import("../src/i18n/index.ts");
+  const { corpGroup } = await import("../src/i18n/corpGroup.ts");
+  const { activities } = await import("../src/i18n/activities.ts");
+  const { corpOps } = await import("../src/i18n/corpOps.ts");
+  setLanguage("en");
+  try {
+    assert.equal(t.brand, "FABRİKATÖR");
+    assert.notEqual(t.menu.start, "Şirketi kur ve başla");
+    assert.equal(activities.market.lifeVal(1), "1 batch");
+    assert.equal(activities.market.lifeVal(3), "3 batches");
+    assert.match(t.net.item.trend(5), /^\+5%|5%/);
+    assert.equal(t.net.item.sellBtn(0).length > 0, true);
+    assert.match(corpGroup.rivals.stakePct(12.5), /^12\.5%$/);
+    assert.equal(corpOps.common.periods(1), "1 period");
+    assert.equal(corpOps.common.periods(3), "3 periods");
+    assert.doesNotMatch(JSON.stringify(corpOps.common.periods(1)), /[çğışöü]/);
+  } finally {
+    setLanguage("tr");
+  }
 });
