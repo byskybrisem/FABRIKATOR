@@ -14,6 +14,7 @@ import { Icon } from "./icons";
 import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
 import { t } from "../i18n";
+import { shell as s } from "../i18n/shell.ts";
 import { intlLocale } from "../i18n/core.ts";
 
 const BG = require("../../assets/brand/hero-factory.jpg");
@@ -95,7 +96,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
           {!form ? (
             <View style={styles.panel}>
               {prefs.founded || hasProgress ? (
-                <View style={styles.save} accessible accessibilityLabel={(prefs.companyName || t.menu.defaultName) + ", gün " + day(g, now) + ", kasa " + moneyShort(g.cash)}>
+                <View style={styles.save} accessible accessibilityLabel={s.menu.saveSummary(prefs.companyName || t.menu.defaultName, day(g, now), moneyShort(g.cash))}>
                   <Emblem name={prefs.emblem} colorIndex={prefs.emblemColor} size={46} />
                   <View style={{ flex: 1 }}>
                     <Txt variant="h2" numberOfLines={1}>
@@ -160,7 +161,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
                   <Pressable
                     key={c}
                     accessibilityRole="radio"
-                    accessibilityLabel={"Renk " + (i + 1)}
+                    accessibilityLabel={s.menu.colorN(i + 1)}
                     accessibilityState={{ selected: i === tint }}
                     onPress={() => setTint(i)}
                     style={[styles.swatch, { backgroundColor: c }, i === tint && styles.swatchOn]}

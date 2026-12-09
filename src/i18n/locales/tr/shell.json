@@ -1,1 +1,45 @@
-{}
+{
+  "notice": { "unread": "Okunmadı." },
+  "hud": {
+    "company": "Şirket {{level}}",
+    "cash": "Kasa {{amount}}"
+  },
+  "a11y": {
+    "unreadBadge": ", {{badge}} okunmamış",
+    "increase": "{{label}} artır",
+    "decrease": "{{label}} azalt"
+  },
+  "menu": {
+    "saveSummary": "{{name}}, gün {{day}}, kasa {{cash}}",
+    "colorN": "Renk {{n}}"
+  },
+  "session": {
+    "recoverNotFound": "Son işlemle eşleşen yedek bulunamadı.",
+    "recoverButton": "Son işlemin doğrulanmış yedeğini kurtar",
+    "busy": "Önceki işlem sürüyor.",
+    "newDay": "Yeni gün başladı. Güncel toptancı teklifini kontrol edin.",
+    "saveFailed": "İşlem kaydedilemedi.",
+    "rewardFailed": "Ödül verilemedi.",
+    "resetFailed": "Kayıt sıfırlanamadı. Güncel atölyeyi kontrol edin."
+  },
+  "yard": {
+    "title": "MOBİLYA ATÖLYESİ",
+    "running": "● Üretimde",
+    "idle": "○ Beklemede",
+    "runningLong": "Üretim sürüyor",
+    "idleLong": "Hat hazır",
+    "a11y": "Atölye, seviye {{level}}, {{workers}} çalışan. {{state}}",
+    "caption": "Hat seviyesi {{level}}   ·   {{workers}} çalışan"
+  },
+  "scene": {
+    "a11y": "Fabrika sahnesi. Sürükleyerek gezin, iki parmakla yakınlaştırın, makineye dokunarak seçin.",
+    "overview": "Genel görünüm"
+  },
+  "graphics": {
+    "auto": "Otomatik",
+    "low": "Düşük",
+    "medium": "Orta",
+    "high": "Yüksek",
+    "off": "Kapalı"
+  }
+}

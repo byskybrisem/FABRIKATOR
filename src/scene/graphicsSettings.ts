@@ -4,6 +4,7 @@ import { PixelRatio, Platform, Dimensions } from "react-native";
 import * as Device from "expo-device";
 import Storage from "expo-sqlite/kv-store";
 import { pickTier, TIERS, type QualityTier } from "../engine/quality";
+import { shell as s } from "../i18n/shell.ts";
 
 export type GraphicsMode = QualityTier | "AUTO" | "OFF";
 export const MODES: GraphicsMode[] = ["AUTO", "LOW", "MEDIUM", "HIGH", "OFF"];
@@ -62,9 +63,19 @@ export const resolveTier = (m: GraphicsMode): QualityTier | null =>
   m === "OFF" ? null : m === "AUTO" ? deviceTier() : TIERS.includes(m) ? m : "MEDIUM";
 
 export const modeLabel: Record<GraphicsMode, string> = {
-  AUTO: "Otomatik",
-  LOW: "Düşük",
-  MEDIUM: "Orta",
-  HIGH: "Yüksek",
-  OFF: "Kapalı",
+  get AUTO() {
+    return s.graphics.auto;
+  },
+  get LOW() {
+    return s.graphics.low;
+  },
+  get MEDIUM() {
+    return s.graphics.medium;
+  },
+  get HIGH() {
+    return s.graphics.high;
+  },
+  get OFF() {
+    return s.graphics.off;
+  },
 };

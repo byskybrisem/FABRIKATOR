@@ -28,6 +28,7 @@ import { EMBLEM_COLORS, type Emblem as EmblemName } from "../prefsModel";
 import { t } from "../i18n";
 import { NET_ART } from "./productArt";
 import { intlLocale } from "../i18n/core.ts";
+import { shell as s } from "../i18n/shell.ts";
 
 // ---------- Yazı ----------
 
@@ -612,7 +613,7 @@ export function IconButton({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label + (badge ? ", " + badge + " okunmamış" : "")}
+      accessibilityLabel={label + (badge ? s.a11y.unreadBadge(badge) : "")}
       hitSlop={6}
       onPress={() => {
         if (prefs.haptics) hapticFor("select");
@@ -694,13 +695,13 @@ export function Stepper({
   );
   return (
     <View style={ui.stepper} accessible={false}>
-      {btn("minus", value - 1, label + " azalt")}
+      {btn("minus", value - 1, s.a11y.decrease(label))}
       <View style={{ flex: 1, alignItems: "center" }} accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ text: format(value) }}>
         <Txt variant="numberLg" style={tabular}>
           {format(value)}
         </Txt>
       </View>
-      {btn("plus", value + 1, label + " artır")}
+      {btn("plus", value + 1, s.a11y.increase(label))}
     </View>
   );
 }

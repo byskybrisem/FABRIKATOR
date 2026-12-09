@@ -17,6 +17,7 @@ import { sceneGate } from "./sceneGate";
 import { Txt } from "../design/components";
 import { Icon } from "../design/icons";
 import { color, radius, space } from "../design/tokens";
+import { shell as s } from "../i18n/shell.ts";
 
 const HOME: PickHit = { kind: "home", id: "home", x: 0, z: 0 };
 const STATUS_TONE = { running: color.good, idle: color.muted, blocked: color.accent, broken: color.bad } as const;
@@ -77,7 +78,7 @@ export function FactoryStage({ height: wanted }: { height?: number }) {
           {hit && tier ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Genel görünüm"
+              accessibilityLabel={s.scene.overview}
               hitSlop={8}
               onPress={() => {
                 setHit(null);
@@ -87,7 +88,7 @@ export function FactoryStage({ height: wanted }: { height?: number }) {
             >
               <Icon name="factory" size={16} color={color.accent} />
               <Txt variant="label" color={color.accent}>
-                Genel görünüm
+                {s.scene.overview}
               </Txt>
             </Pressable>
           ) : null}
