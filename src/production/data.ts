@@ -2,20 +2,16 @@
 // eklemek için bu tablolara satır eklenir. Kimlikler kalıcıdır: yayımlanmış bir kimlik değiştirilmez
 // veya başka bir ürüne verilmez (oyuncu kayıtlarında stok, hat ve sipariş anahtarıdır).
 // Tutarlar TL olarak yazılır, katalog kuruşa çevirir. Süreler saniyedir.
+// Görünen ad ve birimler locales/<dil>/names.json içindedir; tablolardaki ad/birim sütunları Türkçe kaynak
+// metindir ve katalog tarafından kullanılmaz (okunduğunda çevrilir).
+import { localized } from "../i18n/lazy.ts";
 
 /** Üretim kolu: mobilya atölyesi her zaman açıktır, diğerleri sanayi bölgesindeki fabrikayla açılır. */
 export type Branch = "furniture" | "textile" | "plastics" | "food" | "metal" | "building" | "electronics" | "automotive";
 export const branchIds: Branch[] = ["furniture", "textile", "plastics", "food", "metal", "building", "electronics", "automotive"];
-export const branchNames: Record<Branch, string> = {
-  furniture: "Mobilya",
-  textile: "Tekstil",
-  plastics: "Plastik",
-  food: "Gıda",
-  metal: "Metal",
-  building: "İnşaat malzemeleri",
-  electronics: "Elektronik",
-  automotive: "Otomotiv parçaları",
-};
+/** Kol adları: her okunuşta etkin dilde çevrilir (names.json: branch.<kol>); Object.keys/entries korunur. */
+export const branchNames = {} as Record<Branch, string>;
+for (const b of branchIds) localized(branchNames, b, `names:branch.${b}`);
 /**
  * Kolun kâr hızı (kuruş / hat saniyesi, seviye-1 hat): tarif fiyatı bu hızdan türetilir.
  * İleri sektörler daha hızlı kazandırır ama makineleri ve zincirleri pahalıdır.

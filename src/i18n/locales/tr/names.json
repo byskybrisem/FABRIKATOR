@@ -1,1 +1,752 @@
-{}
+{
+  "branch": {
+    "furniture": "Mobilya",
+    "textile": "Tekstil",
+    "plastics": "Plastik",
+    "food": "Gıda",
+    "metal": "Metal",
+    "building": "İnşaat malzemeleri",
+    "electronics": "Elektronik",
+    "automotive": "Otomotiv parçaları"
+  },
+  "raw": {
+    "tomruk": {
+      "name": "Tomruk",
+      "unit": "adet"
+    },
+    "tutkal": {
+      "name": "Tutkal",
+      "unit": "kg"
+    },
+    "vernik": {
+      "name": "Vernik",
+      "unit": "lt"
+    },
+    "pamuk": {
+      "name": "Ham pamuk",
+      "unit": "kg"
+    },
+    "tekstil-boyasi": {
+      "name": "Tekstil boyası",
+      "unit": "kg"
+    },
+    "granul": {
+      "name": "Plastik granül",
+      "unit": "kg"
+    },
+    "pigment": {
+      "name": "Renk pigmenti",
+      "unit": "kg"
+    },
+    "bugday": {
+      "name": "Buğday",
+      "unit": "kg"
+    },
+    "cig-sut": {
+      "name": "Çiğ süt",
+      "unit": "lt"
+    },
+    "seker": {
+      "name": "Şeker",
+      "unit": "kg"
+    },
+    "meyve": {
+      "name": "Meyve",
+      "unit": "kg"
+    },
+    "kakao": {
+      "name": "Kakao",
+      "unit": "kg"
+    },
+    "celik-sac": {
+      "name": "Çelik sac",
+      "unit": "kg"
+    },
+    "alasim-kutuk": {
+      "name": "Alaşım kütüğü",
+      "unit": "kg"
+    },
+    "aluminyum": {
+      "name": "Alüminyum külçe",
+      "unit": "kg"
+    },
+    "bakir": {
+      "name": "Bakır",
+      "unit": "kg"
+    },
+    "cimento": {
+      "name": "Çimento",
+      "unit": "kg"
+    },
+    "kum": {
+      "name": "Kum ve agrega",
+      "unit": "kg"
+    },
+    "kil": {
+      "name": "Kil",
+      "unit": "kg"
+    },
+    "soda": {
+      "name": "Soda külü",
+      "unit": "kg"
+    },
+    "silikon-yonga": {
+      "name": "Yarı iletken yonga",
+      "unit": "adet"
+    },
+    "pasif-bilesen": {
+      "name": "Pasif bileşen seti",
+      "unit": "set"
+    },
+    "kaucuk": {
+      "name": "Kauçuk",
+      "unit": "kg"
+    },
+    "ambalaj": {
+      "name": "Karton ambalaj",
+      "unit": "adet"
+    }
+  },
+  "machine": {
+    "hizar": {
+      "name": "Hızar hattı"
+    },
+    "panel-presi": {
+      "name": "Panel presi"
+    },
+    "ahsap-cnc": {
+      "name": "CNC ahşap işleme"
+    },
+    "doseme": {
+      "name": "Döşeme ve montaj"
+    },
+    "iplik": {
+      "name": "İplik eğirme"
+    },
+    "dokuma": {
+      "name": "Dokuma tezgâhı"
+    },
+    "boyahane": {
+      "name": "Boyahane"
+    },
+    "konfeksiyon": {
+      "name": "Konfeksiyon hattı"
+    },
+    "ekstruder": {
+      "name": "Ekstrüder"
+    },
+    "enjeksiyon": {
+      "name": "Enjeksiyon presi"
+    },
+    "sisirme": {
+      "name": "Şişirme makinesi"
+    },
+    "plastik-montaj": {
+      "name": "Plastik montaj"
+    },
+    "degirmen": {
+      "name": "Değirmen"
+    },
+    "firin": {
+      "name": "Endüstriyel fırın"
+    },
+    "sut-isleme": {
+      "name": "Süt işleme"
+    },
+    "gida-paket": {
+      "name": "Gıda paketleme"
+    },
+    "hadde": {
+      "name": "Haddehane"
+    },
+    "metal-pres": {
+      "name": "Kesim ve şekil presi"
+    },
+    "kaynak": {
+      "name": "Kaynak hücresi"
+    },
+    "torna": {
+      "name": "CNC torna"
+    },
+    "harc": {
+      "name": "Harç karıştırıcı"
+    },
+    "blok-presi": {
+      "name": "Blok presi"
+    },
+    "seramik": {
+      "name": "Seramik fırını"
+    },
+    "cam": {
+      "name": "Cam fırını"
+    },
+    "pcb": {
+      "name": "PCB üretimi"
+    },
+    "smt": {
+      "name": "SMT dizgi hattı"
+    },
+    "elektronik-montaj": {
+      "name": "Elektronik montaj"
+    },
+    "kablo": {
+      "name": "Kablo hattı"
+    },
+    "dokum": {
+      "name": "Döküm hattı"
+    },
+    "oto-cnc": {
+      "name": "CNC işleme merkezi"
+    },
+    "kaplama": {
+      "name": "Kaplama ve vulkanizasyon"
+    },
+    "oto-montaj": {
+      "name": "Otomotiv montaj"
+    }
+  },
+  "recipe": {
+    "board": {
+      "name": "Tahta",
+      "unit": "adet"
+    },
+    "ahsap-kaplama": {
+      "name": "Ahşap kaplama",
+      "unit": "levha"
+    },
+    "ahsap-palet": {
+      "name": "Ahşap palet",
+      "unit": "adet"
+    },
+    "mdf": {
+      "name": "MDF levha",
+      "unit": "levha"
+    },
+    "kontrplak": {
+      "name": "Kontrplak",
+      "unit": "levha"
+    },
+    "ahsap-panel": {
+      "name": "Ahşap panel",
+      "unit": "levha"
+    },
+    "lamine-parke": {
+      "name": "Lamine parke",
+      "unit": "m²"
+    },
+    "calisma-masasi": {
+      "name": "Çalışma masası",
+      "unit": "adet"
+    },
+    "kitaplik": {
+      "name": "Kitaplık",
+      "unit": "adet"
+    },
+    "komodin": {
+      "name": "Komodin",
+      "unit": "adet"
+    },
+    "ic-kapi": {
+      "name": "İç kapı",
+      "unit": "adet"
+    },
+    "mutfak-dolabi": {
+      "name": "Mutfak dolabı modülü",
+      "unit": "adet"
+    },
+    "gardirop": {
+      "name": "Gardırop",
+      "unit": "adet"
+    },
+    "tekli-koltuk": {
+      "name": "Tekli koltuk",
+      "unit": "adet"
+    },
+    "yatak": {
+      "name": "Yatak",
+      "unit": "adet"
+    },
+    "kanepe": {
+      "name": "Üçlü kanepe",
+      "unit": "adet"
+    },
+    "ofis-koltugu": {
+      "name": "Ofis koltuğu",
+      "unit": "adet"
+    },
+    "pamuk-ipligi": {
+      "name": "Pamuk ipliği",
+      "unit": "bobin"
+    },
+    "polyester-iplik": {
+      "name": "Polyester iplik",
+      "unit": "bobin"
+    },
+    "ham-bez": {
+      "name": "Ham bez",
+      "unit": "m"
+    },
+    "havlu": {
+      "name": "Havlu",
+      "unit": "adet"
+    },
+    "denim": {
+      "name": "Denim kumaş",
+      "unit": "m"
+    },
+    "dosemelik-kumas": {
+      "name": "Döşemelik kumaş",
+      "unit": "m"
+    },
+    "akustik-kece": {
+      "name": "Akustik keçe",
+      "unit": "levha"
+    },
+    "kemer-seridi": {
+      "name": "Emniyet kemeri şeridi",
+      "unit": "m"
+    },
+    "boyali-kumas": {
+      "name": "Boyalı kumaş",
+      "unit": "m"
+    },
+    "tisort": {
+      "name": "Tişört",
+      "unit": "adet"
+    },
+    "nevresim": {
+      "name": "Nevresim takımı",
+      "unit": "takım"
+    },
+    "perde": {
+      "name": "Perde",
+      "unit": "adet"
+    },
+    "gomlek": {
+      "name": "Gömlek",
+      "unit": "adet"
+    },
+    "kot-pantolon": {
+      "name": "Kot pantolon",
+      "unit": "adet"
+    },
+    "is-tulumu": {
+      "name": "İş tulumu",
+      "unit": "adet"
+    },
+    "canta": {
+      "name": "Çanta",
+      "unit": "adet"
+    },
+    "pe-film": {
+      "name": "PE film rulosu",
+      "unit": "rulo"
+    },
+    "pvc-boru": {
+      "name": "PVC boru",
+      "unit": "adet"
+    },
+    "sunger": {
+      "name": "Poliüretan sünger",
+      "unit": "blok"
+    },
+    "pvc-profil": {
+      "name": "PVC pencere profili",
+      "unit": "boy"
+    },
+    "kablo-kilifi": {
+      "name": "Kablo kılıfı",
+      "unit": "m"
+    },
+    "dugme": {
+      "name": "Düğme",
+      "unit": "adet"
+    },
+    "tekerlek": {
+      "name": "Plastik tekerlek",
+      "unit": "adet"
+    },
+    "plastik-govde": {
+      "name": "Plastik gövde",
+      "unit": "adet"
+    },
+    "bahce-sandalyesi": {
+      "name": "Bahçe sandalyesi",
+      "unit": "adet"
+    },
+    "tampon": {
+      "name": "Araç tamponu",
+      "unit": "adet"
+    },
+    "konsol-paneli": {
+      "name": "Araç iç paneli",
+      "unit": "adet"
+    },
+    "pet-sise": {
+      "name": "PET şişe",
+      "unit": "adet"
+    },
+    "bidon": {
+      "name": "Plastik bidon",
+      "unit": "adet"
+    },
+    "su-deposu": {
+      "name": "Su deposu",
+      "unit": "adet"
+    },
+    "fermuar": {
+      "name": "Fermuar",
+      "unit": "adet"
+    },
+    "oyuncak-seti": {
+      "name": "Oyuncak seti",
+      "unit": "kutu"
+    },
+    "un": {
+      "name": "Değirmen unu",
+      "unit": "kg"
+    },
+    "kepekli-yem": {
+      "name": "Kepekli yem",
+      "unit": "kg"
+    },
+    "irmik": {
+      "name": "İrmik",
+      "unit": "kg"
+    },
+    "makarna": {
+      "name": "Makarna",
+      "unit": "paket"
+    },
+    "ekmek": {
+      "name": "Ekmek",
+      "unit": "adet"
+    },
+    "yufka": {
+      "name": "Yufka",
+      "unit": "paket"
+    },
+    "biskuvi": {
+      "name": "Bisküvi",
+      "unit": "paket"
+    },
+    "paket-kek": {
+      "name": "Paket kek",
+      "unit": "paket"
+    },
+    "cikolata": {
+      "name": "Çikolata",
+      "unit": "paket"
+    },
+    "yogurt": {
+      "name": "Yoğurt",
+      "unit": "kova"
+    },
+    "beyaz-peynir": {
+      "name": "Beyaz peynir",
+      "unit": "teneke"
+    },
+    "tereyagi": {
+      "name": "Tereyağı",
+      "unit": "paket"
+    },
+    "meyve-suyu": {
+      "name": "Meyve suyu",
+      "unit": "koli"
+    },
+    "recel": {
+      "name": "Reçel",
+      "unit": "kavanoz"
+    },
+    "konserve": {
+      "name": "Sebze konservesi",
+      "unit": "koli"
+    },
+    "hazir-yemek": {
+      "name": "Hazır yemek paketi",
+      "unit": "koli"
+    },
+    "celik-profil": {
+      "name": "Çelik profil",
+      "unit": "boy"
+    },
+    "metal-boru": {
+      "name": "Metal boru",
+      "unit": "boy"
+    },
+    "celik-tel": {
+      "name": "Çelik tel",
+      "unit": "kangal"
+    },
+    "insaat-demiri": {
+      "name": "İnşaat demiri",
+      "unit": "boy"
+    },
+    "aluminyum-profil": {
+      "name": "Alüminyum profil",
+      "unit": "boy"
+    },
+    "civata": {
+      "name": "Cıvata seti",
+      "unit": "set"
+    },
+    "disli": {
+      "name": "Dişli çark",
+      "unit": "adet"
+    },
+    "kit": {
+      "name": "Bağlantı seti",
+      "unit": "set"
+    },
+    "teneke-kutu": {
+      "name": "Teneke kutu",
+      "unit": "adet"
+    },
+    "yay-seti": {
+      "name": "Yay seti",
+      "unit": "set"
+    },
+    "kaporta-saci": {
+      "name": "Kaporta sacı",
+      "unit": "levha"
+    },
+    "tencere-seti": {
+      "name": "Paslanmaz tencere seti",
+      "unit": "takım"
+    },
+    "metal-raf": {
+      "name": "Metal raf sistemi",
+      "unit": "adet"
+    },
+    "celik-kapi": {
+      "name": "Çelik kapı",
+      "unit": "adet"
+    },
+    "panel-radyator": {
+      "name": "Panel radyatör",
+      "unit": "adet"
+    },
+    "hazir-harc": {
+      "name": "Hazır harç",
+      "unit": "torba"
+    },
+    "yalitim-levhasi": {
+      "name": "Yalıtım levhası",
+      "unit": "levha"
+    },
+    "cephe-boyasi": {
+      "name": "Dış cephe boyası",
+      "unit": "bidon"
+    },
+    "briket": {
+      "name": "Briket",
+      "unit": "adet"
+    },
+    "parke-tasi": {
+      "name": "Kilitli parke taşı",
+      "unit": "m²"
+    },
+    "bahce-duvari": {
+      "name": "Bahçe duvarı seti",
+      "unit": "set"
+    },
+    "prekast-panel": {
+      "name": "Prekast beton panel",
+      "unit": "adet"
+    },
+    "tugla": {
+      "name": "Tuğla",
+      "unit": "adet"
+    },
+    "kiremit": {
+      "name": "Kiremit",
+      "unit": "adet"
+    },
+    "seramik-karo": {
+      "name": "Seramik karo",
+      "unit": "m²"
+    },
+    "lavabo": {
+      "name": "Seramik lavabo",
+      "unit": "adet"
+    },
+    "cam-kavanoz": {
+      "name": "Cam kavanoz",
+      "unit": "adet"
+    },
+    "duz-cam": {
+      "name": "Düz cam levha",
+      "unit": "levha"
+    },
+    "temperli-cam": {
+      "name": "Temperli cam",
+      "unit": "levha"
+    },
+    "pvc-pencere": {
+      "name": "PVC pencere",
+      "unit": "adet"
+    },
+    "oto-cami": {
+      "name": "Araç camı",
+      "unit": "adet"
+    },
+    "bos-pcb": {
+      "name": "Boş baskı devre kartı",
+      "unit": "adet"
+    },
+    "devre-karti": {
+      "name": "Dizgili devre kartı",
+      "unit": "adet"
+    },
+    "led-modul": {
+      "name": "LED modül",
+      "unit": "adet"
+    },
+    "sensor": {
+      "name": "Sıcaklık sensörü",
+      "unit": "adet"
+    },
+    "bakir-kablo": {
+      "name": "Bakır kablo",
+      "unit": "makara"
+    },
+    "konnektor": {
+      "name": "Konnektör",
+      "unit": "adet"
+    },
+    "kablo-demeti": {
+      "name": "Kablo demeti",
+      "unit": "adet"
+    },
+    "led-lamba": {
+      "name": "LED lamba",
+      "unit": "adet"
+    },
+    "sarj-cihazi": {
+      "name": "Şarj cihazı",
+      "unit": "adet"
+    },
+    "guc-kaynagi": {
+      "name": "Güç kaynağı",
+      "unit": "adet"
+    },
+    "kumanda": {
+      "name": "Uzaktan kumanda",
+      "unit": "adet"
+    },
+    "kontrol-unitesi": {
+      "name": "Kontrol ünitesi",
+      "unit": "adet"
+    },
+    "termostat": {
+      "name": "Akıllı termostat",
+      "unit": "adet"
+    },
+    "elektrik-motoru": {
+      "name": "Elektrik motoru",
+      "unit": "adet"
+    },
+    "guvenlik-kamerasi": {
+      "name": "Güvenlik kamerası",
+      "unit": "adet"
+    },
+    "jant": {
+      "name": "Alüminyum jant",
+      "unit": "adet"
+    },
+    "fren-diski": {
+      "name": "Fren diski",
+      "unit": "adet"
+    },
+    "motor-blogu": {
+      "name": "Motor bloğu",
+      "unit": "adet"
+    },
+    "aks-mili": {
+      "name": "Aks mili",
+      "unit": "adet"
+    },
+    "piston": {
+      "name": "Piston",
+      "unit": "adet"
+    },
+    "sanziman-disli": {
+      "name": "Şanzıman dişli seti",
+      "unit": "set"
+    },
+    "fren-balatasi": {
+      "name": "Fren balatası",
+      "unit": "adet"
+    },
+    "oto-lastik": {
+      "name": "Otomobil lastiği",
+      "unit": "adet"
+    },
+    "kapi-paneli": {
+      "name": "Araç kapı paneli",
+      "unit": "adet"
+    },
+    "amortisor": {
+      "name": "Amortisör",
+      "unit": "adet"
+    },
+    "egzoz": {
+      "name": "Egzoz sistemi",
+      "unit": "adet"
+    },
+    "emniyet-kemeri": {
+      "name": "Emniyet kemeri",
+      "unit": "adet"
+    },
+    "oto-koltuk": {
+      "name": "Araç koltuğu",
+      "unit": "adet"
+    },
+    "far-grubu": {
+      "name": "Far grubu",
+      "unit": "adet"
+    },
+    "motor-kontrol": {
+      "name": "Motor kontrol modülü",
+      "unit": "adet"
+    },
+    "cam-mekanizmasi": {
+      "name": "Elektrikli cam mekanizması",
+      "unit": "adet"
+    },
+    "komple-motor": {
+      "name": "Komple motor",
+      "unit": "adet"
+    }
+  },
+  "legacy": {
+    "kumas-topu": {
+      "name": "Kumaş topu",
+      "unit": "top"
+    },
+    "kasa": {
+      "name": "Plastik kasa",
+      "unit": "adet"
+    },
+    "un-cuvali": {
+      "name": "Un çuvalı",
+      "unit": "çuval"
+    },
+    "baglanti-plakasi": {
+      "name": "Bağlantı plakası",
+      "unit": "adet"
+    },
+    "yapi-blogu": {
+      "name": "Yapı bloğu",
+      "unit": "adet"
+    },
+    "kontrol-karti": {
+      "name": "Kontrol kartı",
+      "unit": "adet"
+    },
+    "mil-yatagi": {
+      "name": "Mil yatağı",
+      "unit": "adet"
+    }
+  }
+}
