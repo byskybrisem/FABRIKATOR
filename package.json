@@ -25,7 +25,9 @@
     "lint": "eslint app src web scripts tests",
     "doctor": "expo-doctor",
     "ota:preflight": "node scripts/ota-preflight.mjs",
-    "ota:fingerprint": "node scripts/ota-preflight.mjs --print-fingerprint"
+    "ota:fingerprint": "node scripts/ota-preflight.mjs --print-fingerprint",
+    "test:liveops": "node --test tests/liveops-*.test.mjs",
+    "sim:liveops": "node scripts/liveops-sim.mjs"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",

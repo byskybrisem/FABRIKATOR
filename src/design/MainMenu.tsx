@@ -14,6 +14,7 @@ import { Icon } from "./icons";
 import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
 import { t } from "../i18n";
+import { LiveBanner } from "../liveops/LiveBanner";
 import { liveAnalytics, setLiveConsent } from "../monetization/analytics/live-singleton";
 
 const BG = require("../../assets/brand/hero-factory.jpg");
@@ -93,6 +94,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
         >
           <Wordmark />
           <View style={{ flex: 1, minHeight: form ? space.lg : 250 }} />
+          {!form ? <LiveBanner now={now} /> : null}
           {!form ? (
             <View style={styles.panel}>
               {prefs.founded || hasProgress ? (

@@ -22,6 +22,7 @@ const KIND: Record<string, [string, IconName]> = {
   fire: ["Çalışan ayrıldı", "worker"],
   payroll: ["Günlük maaş ödemesi", "money"],
   expire: ["Sözleşme cezası", "alert"],
+  liveSync: ["Özel sipariş eklendi", "orders"],
   salvage: ["Malzeme elden çıkarma", "raw"],
   accept: ["Sipariş kabulü", "orders"],
   counter: ["Karşı teklif", "orders"],

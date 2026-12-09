@@ -10,6 +10,7 @@ import { FeedbackProvider } from "../src/feedback/FeedbackProvider";
 import { IapProvider } from "../src/monetization/IapProvider";
 import { AdsProvider } from "../src/monetization/AdsProvider";
 import { AnalyticsProvider } from "../src/monetization/AnalyticsProvider";
+import { LiveOpsProvider } from "../src/liveops/LiveOpsProvider";
 import { GameTabBar } from "../src/design/TabBar";
 import { MainMenu } from "../src/design/MainMenu";
 import { sceneGate } from "../src/scene/sceneGate";
@@ -47,11 +48,13 @@ export default function Layout() {
         <SessionProvider>
           <AnalyticsProvider>
             <FeedbackProvider>
-              <IapProvider>
-                <AdsProvider>
-                  <GameShell />
-                </AdsProvider>
-              </IapProvider>
+              <LiveOpsProvider>
+                <IapProvider>
+                  <AdsProvider>
+                    <GameShell />
+                  </AdsProvider>
+                </IapProvider>
+              </LiveOpsProvider>
             </FeedbackProvider>
           </AnalyticsProvider>
         </SessionProvider>

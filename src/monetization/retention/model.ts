@@ -12,8 +12,6 @@ import {
   AD_MIN_GAP,
   BOOST_MAX_MS,
   dailyTasks,
-  FREE_PACK,
-  LOGIN_REWARDS,
   localDay,
   nextLogin,
   taskIds,
@@ -22,6 +20,7 @@ import {
   type TaskId,
 } from "../rewards.ts";
 import { counters, taskProgress } from "../grant.ts";
+import { adCoin, freePack, loginRewards, quest } from "../../liveops/effective.ts";
 
 const MIN = 60_000;
 
@@ -40,9 +39,10 @@ export type LoginCell = { day: number; amount: number; state: "claimed" | "today
 export type LoginNote = "first" | "continue" | "wrapped" | "broken" | "claimed";
 
 /** 7 günlük giriş serisi: hangi gün, bugünkü tutar ve dürüst seri notu. */
-export function loginView(r: Rewards, today: number) {
-  const login = nextLogin(r, today);
-  const cells: LoginCell[] = LOGIN_REWARDS.map((amount, i) => {
+export function loginView(r: Rewards, today: number, now: number = Date.now()) {
+  const table = loginRewards(now);
+  const login = nextLogin(r, today, table);
+  const cells: LoginCell[] = table.map((amount, i) => {
     const day = i + 1;
     const state = day < login.streak || (day === login.streak && login.claimedToday) ? "claimed" : day === login.streak ? "today" : "upcoming";
     return { day, amount, state };
@@ -50,9 +50,9 @@ export function loginView(r: Rewards, today: number) {
   let note: LoginNote;
   if (login.claimedToday) note = "claimed";
   else if (r.loginDay === 0) note = "first";
-  else if (r.loginDay === today - 1) note = r.streak >= LOGIN_REWARDS.length ? "wrapped" : "continue";
+  else if (r.loginDay === today - 1) note = r.streak >= table.length ? "wrapped" : "continue";
   else note = "broken";
-  return { ...login, cells, note };
+  return { ...login, cells, note, table };
 }
 
 export type DailyTaskView = {
@@ -67,23 +67,29 @@ export type DailyTaskView = {
   claimable: boolean;
 };
 
+/** Görev açıklaması; hedef yapılandırmadan gelir (varsayılan metinle birebir aynıdır). */
+export const taskDetail = (id: TaskId, goal: number) =>
+  id === "sell" ? "Bugün " + goal + " ürün sat." : id === "deliver" ? "Bugün " + goal + " müşteri siparişi teslim et." : "Bugün sanayi hatlarında " + goal + " parti tamamla.";
+/** Tutarı (kuruş) "3.000" biçiminde TL olarak yazar. */
+const plainTl = (kurus: number) => String(Math.floor(kurus / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
 export function dailyView(g: Game, now: number, tz: number) {
   const today = localDay(now, tz);
   const rewards = projectRewards(g, today);
   const view = { ...g, rewards } as Game;
-  const login = loginView(rewards, today);
+  const login = loginView(rewards, today, now);
   const hasPlant = Object.keys(g.plants).length > 0;
   const tasks: DailyTaskView[] = taskIds
     // Sanayi vardiyası yalnız fabrikası olana gösterilir.
-    .filter((id) => id !== "batch" || hasPlant)
+    .filter((id) => (id !== "batch" || hasPlant) && quest(id, now).enabled)
     .map((id) => {
-      const rule = dailyTasks[id];
+      const rule = { ...dailyTasks[id], ...quest(id, now) };
       const raw = taskProgress(view, id);
       const claimed = rewards.tasks.includes(id);
       return {
         id,
         name: rule.name,
-        detail: rule.detail,
+        detail: taskDetail(id, rule.goal),
         goal: rule.goal,
         reward: rule.reward,
         progress: Math.min(raw, rule.goal),
@@ -93,9 +99,10 @@ export function dailyView(g: Game, now: number, tz: number) {
     });
   const freeTaken = rewards.free === 1;
   const claimable = (login.claimedToday ? 0 : 1) + (freeTaken ? 0 : 1) + tasks.filter((x) => x.claimable).length;
+  const pack = freePack(now);
   const claimableAmount =
-    (login.claimedToday ? 0 : login.amount) + (freeTaken ? 0 : FREE_PACK) + tasks.reduce((s, x) => s + (x.claimable ? x.reward : 0), 0);
-  return { today, rewards, login, freeTaken, freeAmount: FREE_PACK, tasks, claimable, claimableAmount };
+    (login.claimedToday ? 0 : login.amount) + (freeTaken ? 0 : pack) + tasks.reduce((s, x) => s + (x.claimable ? x.reward : 0), 0);
+  return { today, rewards, login, freeTaken, freeAmount: pack, tasks, claimable, claimableAmount };
 }
 
 export type AdCode = "ok" | "cap" | "total" | "login" | "task" | "boost" | "nojob" | "gap" | "disabled" | "notready";
@@ -134,9 +141,9 @@ export function adOption(g: Game, kind: AdKind, now: number, tz: number, env: Ad
   const r = projectRewards(g, today);
   const rule = adRules[kind];
   let amount: number | undefined;
-  if (kind === "coin") amount = rule.amount;
-  else if (kind === "double" && r.loginDay === today && r.streak >= 1) amount = LOGIN_REWARDS[r.streak - 1];
-  else if (kind === "taskBonus" && r.tasks.length) amount = Math.floor(r.tasks.reduce((s, t) => s + dailyTasks[t].reward, 0) / 2);
+  if (kind === "coin") amount = adCoin(now);
+  else if (kind === "double" && r.loginDay === today && r.streak >= 1) amount = loginRewards(now)[r.streak - 1];
+  else if (kind === "taskBonus" && r.tasks.length) amount = Math.floor(r.tasks.reduce((s, t) => s + quest(t, now).reward, 0) / 2);
   const runningMain = g.job > 0 && g.ready - now >= MIN;
   const runningPlant = Object.values(g.plants).some((p) => p && p.queue > 0 && p.ready - now >= MIN);
   let code: AdCode = "ok";
@@ -152,7 +159,7 @@ export function adOption(g: Game, kind: AdKind, now: number, tz: number, env: Ad
   return {
     kind,
     label: rule.label,
-    detail: rule.detail,
+    detail: kind === "coin" ? "Reklam izle, " + plainTl(adCoin(now)) + " sanal TL kazan." : rule.detail,
     left: adLeft(r, kind),
     cap: rule.cap,
     ok: code === "ok",
