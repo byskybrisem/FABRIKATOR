@@ -100,7 +100,7 @@
     "cancelStarted": "Başlamış iş iptal edilemez.",
     "pickSupplier": "Tedarikçi seçin.",
     "maxDeliveries": "Aynı anda en çok {{n}} tedarik yolda olabilir.",
-    "noRoomBuy": "Depoda yer yok. Depoyu büyütün veya stok satın.",
+    "noRoomBuy": "Depoda yer yok. Depoyu büyütün veya stoktan satış yapın.",
     "supplyCash": "Tedarik için kasa yetersiz.",
     "notSoldHere": "Bu ürün buradan satılmaz.",
     "sellShort": "Satış için stok veya günlük talep yetersiz.",

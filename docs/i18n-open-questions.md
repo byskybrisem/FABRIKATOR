@@ -44,4 +44,4 @@ Sahibi "kasa = cash" dedi ve kalanı bana bıraktı. Kararlar (hepsi taslak; cih
 - Ağ / Üretim ağı → **Production network** (sabit sistem adı); Sanayi bölgesi → **Industrial zone**.
 - Adet → **pcs** (kısa etiket), cümle içinde "units".
 - Premium altın → **Premium gold**; Kule → **tower**; nihai → **Final**; Büyü/Koru/Küçült → **Grow / Hold / Shrink**.
-- stok satın (olası yazım hatası) ve gizlilik EN metni: insan doğrulaması gerekir, değişmedi.
+- "stok satın" yazım hatası düzeltildi: TR "stoktan satış yapın", EN "sell stock". Gizlilik EN metni: hukuki gözden geçirme gerekir.
