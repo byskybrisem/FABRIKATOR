@@ -398,7 +398,7 @@
       "lockedNote": "The {{branch}} factory must be bought in the Industrial zone.",
       "openIndustry": "Industrial zone",
       "emptyTitle": "No line",
-      "emptyText": "Build a line first to produce in this branch.",
+      "emptyText": "Build a line first to produce in this sector.",
       "newLine": "Build new line",
       "queue": "Queue {{n}}/{{max}}",
       "wear": "Wear",
@@ -440,7 +440,7 @@
       "crewValue": "{{n}} staff",
       "buyMachine": "Build line",
       "built": "Line built",
-      "full": "No room for a new line in this branch."
+      "full": "No room for a new line in this sector."
     },
     "supply": {
       "title": "Network supply",

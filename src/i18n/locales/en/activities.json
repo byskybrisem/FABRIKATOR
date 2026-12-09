@@ -22,7 +22,7 @@
     "advisor": "Events: deals at the market, prizes at the fair, a maintenance boost from inspections."
   },
   "status": {
-    "marketNone": "No listings today: no machine branch unlocked",
+    "marketNone": "No listings today: no machine sector unlocked",
     "marketListings": "Listings: {{n}}",
     "auctionNone": "auction hasn't started yet",
     "auctionOpen": "auction live · bid {{bid}} · round {{round}}",
@@ -64,9 +64,9 @@
     "overline": "Events",
     "heroOverline": "Today's listings",
     "gateTitle": "Market closed",
-    "gateText": "You need an unlocked machine branch to see listings.",
+    "gateText": "You need an unlocked machine sector to see listings.",
     "gateReason": "Reason: {{r}}",
-    "gateFallback": "No machine branch is unlocked yet.",
+    "gateFallback": "No machine sector is unlocked yet.",
     "voucher": "Vouchers: {{n}}",
     "voucherHint": "A voucher halves the price of grade A and B listings.",
     "kindDirect": "Direct",

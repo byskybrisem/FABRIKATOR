@@ -151,7 +151,7 @@
   "uses": {
     "fabrika": {
       "name": "Factory building",
-      "effect": "+4 slots for the linked branch facility"
+      "effect": "+4 slots for the linked sector facility"
     },
     "depo": {
       "name": "Warehouse",
@@ -381,7 +381,7 @@
   "megas": {
     "megafabrika": {
       "name": "Fully automated mega factory",
-      "effect": "Selected branch: capacity +35%, labor −15%"
+      "effect": "Selected sector: capacity +35%, labor −15%"
     },
     "lojistikmerkezi": {
       "name": "Giant logistics center",

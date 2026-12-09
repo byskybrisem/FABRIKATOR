@@ -18,8 +18,8 @@
   },
   "block": {
     "alreadyCorp": "You are already in the corporate structure.",
-    "tierGaps": "Missing requirements for the Fabricator tier to go corporate: {{gaps}}.",
-    "noFac": "You have no corporate facility in this branch.",
+    "tierGaps": "Missing requirements for the Manufacturer tier to go corporate: {{gaps}}.",
+    "noFac": "You have no corporate facility in this sector.",
     "badMode": "Invalid production mode.",
     "sameMode": "The facility is already in this mode.",
     "premiumNeedsQc": "Premium production needs a quality control center.",
@@ -57,8 +57,8 @@
     "megaDone": "This megaproject is complete.",
     "megaBusy": "A phase of this project is in progress.",
     "megaSlots": "At most {{n}} megaproject phases can run at once.",
-    "megaPickBranch": "Pick a branch for this project.",
-    "megaNoFactory": "You do not own a factory in this branch.",
+    "megaPickBranch": "Pick a sector for this project.",
+    "megaNoFactory": "You do not own a factory in this sector.",
     "noCompany": "No such company exists.",
     "notSubsidiary": "This company is not your subsidiary.",
     "badPolicy": "Invalid policy.",
@@ -66,12 +66,12 @@
     "badAmount": "Invalid amount.",
     "subCashCap": "This would exceed the company's cash limit.",
     "sweepNeedHq": "A holding headquarters is required to withdraw funds.",
-    "sweepNone": "No excess cash to withdraw from the company (24 periods of fixed costs stay in the vault).",
+    "sweepNone": "No excess cash to withdraw from the company (24 periods of fixed costs stay in cash).",
     "sweepOver": "The amount exceeds what can be withdrawn.",
     "cashCap": "This would exceed the cash limit.",
     "restrMax": "A company can be restructured at most 3 times.",
     "mergeNeedHq": "A holding headquarters is required for a merger.",
-    "mergeNeedFac": "You need a corporate facility in the same branch to merge.",
+    "mergeNeedFac": "You need a corporate facility in the same sector to merge.",
     "mergeDebt": "You cannot merge with a company that has debt; pay it off first.",
     "stakeNotSellable": "Shares of this company cannot be sold; buy the subsidiary instead.",
     "badShareQty": "Invalid number of shares.",
@@ -237,12 +237,12 @@
     "useTier": "This building requires tier {{tier}}.",
     "noLease": "This building cannot be built on leased land.",
     "useMax": "The building is at the maximum level.",
-    "pickBranch": "Pick a branch for the factory building.",
+    "pickBranch": "Pick a sector for the factory building.",
     "buildBusy": "A parcel under construction cannot be sold.",
     "slotsInUse": "The space this factory building provides is in use; dismantle expansions first.",
     "useLocked": "The parcel's use cannot be changed.",
     "parcelBusy": "Construction is already in progress on this parcel.",
-    "branchLocked": "The branch tied to the factory building cannot change."
+    "branchLocked": "The sector tied to the factory building cannot change."
   },
   "contracts": {
     "expired": "The offer has expired.",
@@ -251,7 +251,7 @@
     "minRep": "This client requires at least {{rep}} business reputation.",
     "needCert": "You do not have the required certificate.",
     "needMarket": "You have not entered this market yet.",
-    "noCapacity": "You have no production capacity in this branch.",
+    "noCapacity": "You have no production capacity in this sector.",
     "customQuality": "Quality must be at least 80 for a custom order."
   },
   "energy": {
@@ -259,7 +259,7 @@
     "tier": "This investment requires tier {{tier}}."
   },
   "facility": {
-    "notOpened": "The corporate facility for this branch is not open yet.",
+    "notOpened": "The corporate facility for this sector is not open yet.",
     "tier": "This expansion requires tier {{tier}}.",
     "maxed": "This expansion is at the maximum level.",
     "inProgress": "This expansion is already under construction.",

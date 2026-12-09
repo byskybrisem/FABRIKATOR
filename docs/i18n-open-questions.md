@@ -1,4 +1,4 @@
-# İngilizce çeviri: açık sorular (sahibinin kararı gerekir)
+# İngilizce çeviri: terim kararları
 
 Taslak çeviri sırasında belirsiz kalan terimler. Yazılan karşılıklar geçicidir; karar verilince
 `docs/i18n-glossary.md` güncellenir ve ilgili JSON'lar düzeltilir.
@@ -32,3 +32,16 @@ Taslak çeviri sırasında belirsiz kalan terimler. Yazılan karşılıklar geç
 | stok satın (olası TR yazım hatası) | Buy stock | Kaynak metin doğrulanmalı. |
 | Hukuki metin (gizlilik EN) | taslak çeviri | Yayımlanmadan önce hukuki gözden geçirme gerekir. |
 
+
+## Karar (2026-12-09): kasa = cash, kalan terimler asistan kararı
+
+Sahibi "kasa = cash" dedi ve kalanı bana bıraktı. Kararlar (hepsi taslak; cihazda tur sonrası değişebilir):
+
+- kasa → **cash** (her yerde; "vault" kaldırıldı). Plastik "kasa" ürünü ayrı: **Crate**.
+- kol / sektör → **sector** (tüm EN metinlerde; "branch" kaldırıldı, makine kolu = "machine sector" dışında kalan özel ad değil).
+- Fabrikatör kademesi → **Manufacturer** (tier 2 adıyla aynı; üç metinde tutarlı).
+- Rakip şirket adları → özel ad, çevrilmez.
+- Ağ / Üretim ağı → **Production network** (sabit sistem adı); Sanayi bölgesi → **Industrial zone**.
+- Adet → **pcs** (kısa etiket), cümle içinde "units".
+- Premium altın → **Premium gold**; Kule → **tower**; nihai → **Final**; Büyü/Koru/Küçült → **Grow / Hold / Shrink**.
+- stok satın (olası yazım hatası) ve gizlilik EN metni: insan doğrulaması gerekir, değişmedi.
