@@ -417,8 +417,21 @@ export function lockReason(g: Game, product: ProductId) {
 export const unlocked = (g: Game, product: ProductId) =>
   !lockReason(g, product);
 /** Liste fiyatlarıyla birim üretim maliyeti (malzeme + enerji + paketleme). */
-export const unitCost = (p: Recipe) =>
-  Math.round((p.materials + p.energy + p.packaging) / p.batch);
+export const unitCost = (p: Recipe, now: number = Date.now()) =>
+  Math.round((materialBuyCost(p, 1, now) + p.energy + p.packaging) / p.batch);
+/**
+ * `qty` partilik ham maddenin liste fiyatıyla alış bedeli; etkin LiveOps çarpanı dahil. "buy" komutuyla
+ * aynı hesap (görüntüleme yardımcısı): arayüz tahmini ile tahsil edilen tutar aynıdır.
+ */
+export const materialBuyCost = (p: Pick<Recipe, "boards" | "kits">, qty: number = 1, now: number = Date.now()) =>
+  scaleMoney(qty * p.boards * materials.board.price, rawCostBps("board", now, "furniture")) +
+  scaleMoney(qty * p.kits * materials.kit.price, rawCostBps("kit", now, "furniture"));
+/** Bir ham maddenin `n` birimlik liste bedeli (etkin çarpanlı). */
+export const materialListCost = (m: MaterialId, n: number, now: number = Date.now()) =>
+  scaleMoney(n * materials[m].price, rawCostBps(m, now, "furniture"));
+/** "start" komutunun uyguladığı süre (ms, hız ödülü hariç): etkin süre çarpanı dahil çevrim. */
+export const startCycle = (level: number, lots: number, crew: number, product: ProductId = "chair", now: number = Date.now()) =>
+  scaleTime(cycle(level, lots, crew, product), timeBps("furniture", now));
 /** Bir teklifin vergi, nakliye ve üretim maliyeti sonrası tahmini net kazancı. */
 export function offerGain(
   g: Game,
@@ -428,7 +441,7 @@ export function offerGain(
   const unit = stock?.qty
     ? stock.cost / stock.qty
     : Object.hasOwn(catalog, o.product)
-      ? unitCost(catalog[o.product as ProductId])
+      ? unitCost(catalog[o.product as ProductId], g.last)
       : (items[o.product]?.ref ?? 0);
   const tax = Math.round((o.price * 5) / 100);
   return o.price - tax - o.shipping - Math.round(unit * o.qty);

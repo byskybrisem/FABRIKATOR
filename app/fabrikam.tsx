@@ -8,7 +8,7 @@ import { Icon } from "../src/design/icons";
 import { duration, money } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { cycle, loanQuote, seats, upgradePrice, workshopUpgradeFunds, MAX_STAFF, WAGE } from "../src/workshop";
+import { startCycle, loanQuote, seats, upgradePrice, workshopUpgradeFunds, MAX_STAFF, WAGE } from "../src/workshop";
 
 const MAX_LEVEL = 3;
 
@@ -93,7 +93,7 @@ export default function StaffAndMachine() {
             <Row label="Çevrimde en çok parti" value={g.level + " → " + (g.level + 1)} tone="tech" />
             <Row
               label="Tek parti süresi (mevcut ekip)"
-              value={g.workers ? duration(cycle(g.level, 1, g.workers)) + " → " + duration(cycle(g.level + 1, 1, g.workers)) : "ekip yok"}
+              value={g.workers ? duration(startCycle(g.level, 1, g.workers)) + " → " + duration(startCycle(g.level + 1, 1, g.workers)) : "ekip yok"}
               tone="tech"
             />
             <Row label="Yatırıma ayrılabilir kazanç" value={money(saved)} last />

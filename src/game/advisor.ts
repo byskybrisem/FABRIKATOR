@@ -4,14 +4,16 @@
 import {
   available,
   catalog,
-  cycle,
   day,
   lockReason,
   lotsOf,
   market,
+  materialBuyCost,
+  materialListCost,
   materials,
   maxLots,
   products,
+  startCycle,
   WAGE,
   type Game,
   type ProductId,
@@ -77,8 +79,7 @@ function materialCost(g: Game, id: ProductId, lots: number) {
     ["kit", r.kits],
   ] as const) {
     const s = g.materials[m];
-    const unit = s.qty > 0 ? s.cost / s.qty : materials[m].price;
-    sum += unit * n * lots;
+    sum += s.qty > 0 ? (s.cost / s.qty) * n * lots : materialListCost(m, n * lots);
   }
   return Math.round(sum);
 }
@@ -95,7 +96,7 @@ export function quote(g: Game, id: ProductId, lots: number, now: number) {
   const running = lots * (r.energy + r.packaging);
   const cost = material + running;
   const revenue = gross - tax - freight;
-  const time = cycle(g.level, lots, Math.max(1, g.workers), id);
+  const time = startCycle(g.level, lots, Math.max(1, g.workers), id, now);
   return {
     lots,
     units,
@@ -151,7 +152,7 @@ export function blockers(g: Game, id: ProductId): Blocker[] {
     out.push({
       status: "noMaterial",
       text: t.advisor.noMaterial(missingFor(g, id).join(", ")),
-      fix: { label: t.advisor.fixMaterial + " · " + money(r.materials), route: ROUTES.supply + "?product=" + id },
+      fix: { label: t.advisor.fixMaterial + " · " + money(materialBuyCost(r)), route: ROUTES.supply + "?product=" + id },
     });
   if (g.cash < r.energy + r.packaging)
     out.push({
@@ -250,7 +251,7 @@ export function nextStep(g: Game, now: number): NextStep {
   if (!g.workers) return step(g.staff > g.workers ? "assign" : "hire", ROUTES.staff);
   const pick = recommend(g, now)?.id ?? "chair";
   if (!products.some((p) => lotsOf(g, p) > 0)) {
-    const cheapest = Math.min(...products.map((p) => catalog[p].materials));
+    const cheapest = Math.min(...products.map((p) => materialBuyCost(catalog[p])));
     if (g.cash < cheapest) return step("broke", ROUTES.bank);
     return { ...step("buy", ROUTES.supply + "?product=" + pick) };
   }
