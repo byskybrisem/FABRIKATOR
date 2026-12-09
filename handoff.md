@@ -76,3 +76,10 @@ Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonne
 ## Devam noktası
 Ürün 3B modelleri PR #52 ile main'e birleştiriliyor; TestFlight 1.2.1 (18) gönderildi. Sonraki: build'i fiziksel cihazda dene (çuval köşe sayısı, far/buğday/kakao/kauçuk görselleri).
 İşçi anatomisi PR #53 → main → `sign-and-build` (testflight); submit kullanıcıda.
+
+## Yan görev: App Store tanıtım videosu (motion-design, 2026-12-09) — TESLİM (ses sentezi var, seslendirme yok)
+Klasör `promo/appstore-video/`, dal `claude/ecstatic-fermi-2pdcer`. Çıktı `FABRIKATOR-App-Store.mp4`: ffprobe ile 1080×1920, 24 fps, 288 kare, 12,0 sn, H.264 + AAC stereo 48 kHz, ~9 MB; ffmpeg tam çözümleme hatasız. Her 0,5 sn anahtar kare sayfası incelendi.
+- Üretim: `page.html` (3B paneller, geçişte kartın büyüyüp zemini doldurması, kelime kelime yazı), `scripts/clean_screens.py` (ham → `assets/temiz/`), `scripts/make_audio.py` (özgün numpy müzik + efektler, `out/events.json` zamanlarına oturur; -16 LUFS, tepe -1 dBFS), `scripts/render.mjs` (Linux SwiftShader bayrakları eklendi), `scripts/sheet_v.py`. Render ~11 dk (yazılım WebGL). Yeniden: `node scripts/render.mjs video page.html out/silent.mp4 --fps 24 --scale 1 --gpu`, sonra ses ve mux.
+- Doğrulanmadı: gerçek cihazda oynatma, ses-görüntü senkronu kulakla (yalnız olay zamanından hesaplandı, kaymasız), App Store önizleme kabul kontrolü, hareket akıcılığı (yalnız her 0,5 sn kare ve birkaç geçiş karesi görüldü).
+- Sınırlar: seslendirme YOK (ElevenLabs kredisi için kullanıcı onayı bekleniyor; ses ve maliyet sorulacak, metinler `TXT` bloğunda). Logonun kendi dişlisi raster, dönmez; arkada vektör dişliler döner. Düğmede Apple işareti yok. Zil ikonunda temizlikten kalan çok küçük pürüz. Geçişlerde ~0,1 sn düz renk kareleri var (şekil morph'u zemini doldururken).
+- Sonraki: kullanıcı videoyu izleyip not verir; onaylarsa VO üretimi.

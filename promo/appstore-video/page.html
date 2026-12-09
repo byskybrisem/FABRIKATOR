@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>FABRİKATÖR · App Store önizleme (12 sn, 1080×1920)</title>
+<style>
+  @font-face { font-family: BC; src: url("assets/fonts/BarlowCondensed-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: BW; src: url("assets/fonts/Barlow-SemiBold.ttf"); font-weight: 600; }
+  html,body{margin:0;background:#000;height:100%} body{display:flex;align-items:center;justify-content:center}
+  canvas{height:100vh;aspect-ratio:9/16;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script src="scripts/gl3d.js"></script>
+<script>
+// FABRİKATÖR App Store önizlemesi: 12 sn, 1080x1920, 24 fps. Ekran kartları 3B uzayda düz paneller (gl3d.js), tek sürekli kamera,
+// her sahne geçişi bir şekil morph'u (ana nesne büyüyüp bir sonraki sahnenin zeminini doldurur). Motion blur = 12 alt kare.
+// Sayfa sözleşmesi: canvas #c, renderAt(t), TOTAL, ready, EVENTS, ?t= tek kare, ?scale= çözünürlük çarpanı.
+const W = 1080, H = 1920, END = 12, D0 = 3140, FOV = 34, q = new URLSearchParams(location.search), SCALE = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c'); cv.width = W * SCALE; cv.height = H * SCALE; const MAIN = cv.getContext('2d'); let ctx = MAIN;
+const mk = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; return c; };
+const BGc = mk(), TMP = mk(), ACC = mk(), S3 = GL3D.create(W * SCALE, H * SCALE);
+const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, k) => a + (b - a) * k, prog = (t, a, b) => clamp01((t - a) / (b - a));
+const outExpo = k => (k = clamp01(k)) >= 1 ? 1 : 1 - Math.pow(2, -10 * k), outCubic = k => 1 - Math.pow(1 - clamp01(k), 3), inCubic = k => Math.pow(clamp01(k), 3);
+const inOutCubic = k => { k = clamp01(k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }, sine = k => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(k));
+const frac = v => v - Math.floor(v), hash = n => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453);
+const C = { bg: '#0B111C', card: '#141C2B', orange: '#F5B563', green: '#4FD08A', text: '#F7F9FC' };
+
+// ---- zaman çizelgesi: tüm vuruş zamanları tek blokta ------------------------------------------------------------------------------
+const SC = [[0, 1.5], [1.5, 3.0], [3.0, 4.8], [4.8, 6.5], [6.5, 8.0], [8.0, 10.0], [10.0, 12.0]];   // 7 sahne (storyboard)
+const TC = [1.5, 3.0, 4.8, 6.5, 8.0];                      // sahne geçişleri: şekil bu anda tüm kareyi doldurur
+const TS_ = tc => tc - 0.52;                               // büyüme başlar (öncesinde 0.12 sn anticipation)
+const WORD = 0.08;                                         // kelime kelime gecikme
+const TXT = [                                              // ekran yazıları = seslendirme satırları
+  { t: 0.55, out: 1.12, lines: [[['Fabrikanı'], ['sen'], ['kur.', 1]]] },
+  { t: 1.68, out: 2.50, lines: [[['Ürünü'], ['seç,']], [['hattı'], ['başlat.', 1]]] },
+  { t: 3.18, out: 4.28, lines: [[['Her'], ['parti,']], [['bir'], ['kâr.', 1]]] },
+  { t: 4.98, out: 6.00, lines: [[['Şirketini']], [['büyüt.', 1]]] },
+  { t: 6.68, out: 7.55, lines: [[['Hedefleri']], [['tamamla.', 1]]] },
+];
+const B = { anticip: 0.0, pop: 0.32, tiles: 5.16, tileStep: 0.11, days: 6.95, dayStep: 0.09, logo6: 8.0, word6: 8.28, move7: 10.0, btn: 10.34 };
+window.EVENTS = [{ name: 'logo.anticip', t: B.anticip }, { name: 'logo.pop', t: B.pop }, { name: 'logo.words', t: TXT[0].t },
+  ...TC.map((tc, i) => ({ name: `tr${i + 1}.grow`, t: TS_(tc) })), ...TC.map((tc, i) => ({ name: `tr${i + 1}.full`, t: tc })),
+  { name: 's2.explode', t: 1.95 }, { name: 's3.chips', t: 3.42 }, ...[0, 1, 2, 3].map(i => ({ name: `tile${i}`, t: B.tiles + i * B.tileStep })),
+  ...[0, 1, 2, 3, 4, 5, 6].map(i => ({ name: `day${i}`, t: B.days + i * B.dayStep })), { name: 'logo6', t: B.logo6 + 0.2 }, { name: 'word6', t: B.word6 },
+  { name: 'move7', t: B.move7 }, { name: 'btn', t: B.btn }, { name: 'end', t: END }];
+for (let i = 0; i < TXT.length; i++) window.EVENTS.push({ name: `words${i + 1}`, t: TXT[i].t });
+
+// ---- görseller ---------------------------------------------------------------------------------------------------------------------------
+const IM = {}, load = (k, src) => new Promise(r => { const i = new Image(); i.onload = () => { IM[k] = i; r(); }; i.onerror = () => { console.error('yüklenemedi', src); r(); }; i.src = src; });
+const SL = {   // ekran görüntülerinden kesitler [x, y, w, h] (gerçek piksel, 1320x2868 temiz ekranlar)
+  uHero: [49, 1288, 1222, 789], uStats: [87, 1781, 1144, 165], uCat: [99, 900, 1121, 135],
+  fView: [0, 380, 1320, 1085], fProfit: [340, 1870, 640, 140], fBtn: [99, 2344, 1121, 161],
+  sVal: [49, 449, 1222, 368], sTile: [[49, 861, 597, 439], [672, 861, 599, 439], [49, 1330, 597, 437], [672, 1330, 599, 437]],
+  gLevel: [49, 449, 1222, 329], gDay: i => [100 + i * 162.6, 1942, 146, 201],
+};
+const TS = 1.3;   // doku süper örnekleme
+function panel(w, h, pad, draw, ts = TS) {   // 2B tuval dokusu; .redraw(...args) içerik değişince çağrılır, aynı argümanlar atlanır
+  const c = document.createElement('canvas'); c.width = Math.round((w + pad * 2) * ts); c.height = Math.round((h + pad * 2) * ts);
+  const p = { c, w: w + pad * 2, h: h + pad * 2, tex: null, key: null };
+  p.redraw = (...a) => { const key = JSON.stringify(a); if (key === p.key && p.tex) return p; p.key = key; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+    g.setTransform(c.width / p.w, 0, 0, c.height / p.h, pad * c.width / p.w, pad * c.height / p.h); const keep = ctx; ctx = g; draw(...a); ctx = keep; if (p.tex) p.tex.update(); else p.tex = S3.texture(c); return p; };
+  return p;
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function slicePanel(img, s, wU, o = {}) {   // kesit kartı: yuvarlak köşe, tek ışık (sol üst) kenar parlaması, sağ-aşağı gölge
+  const [sx, sy, sw, sh] = s, h = wU * sh / sw, r = o.r ?? 22;
+  return panel(wU, h, 70, () => {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 50; ctx.shadowOffsetX = 12; ctx.shadowOffsetY = 26; rr(ctx, 0, 0, wU, h, r); ctx.fillStyle = C.bg; ctx.fill(); ctx.restore();
+    if (o.glow) { ctx.save(); ctx.shadowColor = o.glow; ctx.shadowBlur = 38; rr(ctx, 0, 0, wU, h, r); ctx.fillStyle = 'rgba(0,0,0,0.01)'; ctx.fill(); ctx.restore(); }
+    ctx.save(); rr(ctx, 0, 0, wU, h, r); ctx.clip(); ctx.drawImage(img, sx, sy, sw, sh, 0, 0, wU, h); ctx.restore();
+    const g = ctx.createLinearGradient(0, 0, wU * 0.7, h); g.addColorStop(0, 'rgba(255,226,170,0.75)'); g.addColorStop(0.35, 'rgba(255,255,255,0.10)'); g.addColorStop(1, 'rgba(255,255,255,0.02)');
+    rr(ctx, 1.2, 1.2, wU - 2.4, h - 2.4, r); ctx.lineWidth = 2.4; ctx.strokeStyle = g; ctx.stroke();
+  }).redraw();
+}
+const T = {};
+function drawGear(g, cx, cy, rOut, rIn, n, hole, tipK = 1) {   // logodaki dişli tarzı: gümüş gövde, turuncu parlak iç halka
+  g.save(); g.translate(cx, cy); g.beginPath();
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, d = Math.PI * 2 / n, ro = lerp(rIn, rOut, tipK);
+    const pts = [[a - d * 0.30, rIn], [a - d * 0.16, ro], [a + d * 0.16, ro], [a + d * 0.30, rIn]]; pts.forEach(([aa, rr_], j) => { const x = Math.cos(aa) * rr_, y = Math.sin(aa) * rr_; if (i === 0 && j === 0) g.moveTo(x, y); else g.lineTo(x, y); }); }
+  g.closePath(); const gr = g.createLinearGradient(-rOut, -rOut, rOut, rOut); gr.addColorStop(0, '#B7C2D2'); gr.addColorStop(0.45, '#6D788C'); gr.addColorStop(1, '#273041'); g.fillStyle = gr; g.fill();
+  g.beginPath(); g.arc(0, 0, hole, 0, Math.PI * 2); g.fillStyle = C.bg; g.fill();
+  g.lineWidth = 7; g.strokeStyle = C.orange; g.shadowColor = 'rgba(245,181,99,0.9)'; g.shadowBlur = 26; g.beginPath(); g.arc(0, 0, hole + 4, 0, Math.PI * 2); g.stroke(); g.restore();
+}
+let LG = null;   // logo: görünen sınır kutusu (alfa > 40) ve piksel→dünya eşlemesi
+function build() {
+  const li = IM.logo, tc = document.createElement('canvas'); tc.width = li.width; tc.height = li.height; const tg = tc.getContext('2d'); tg.drawImage(li, 0, 0);
+  const d = tg.getImageData(0, 0, tc.width, tc.height).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  for (let y = 0; y < tc.height; y += 2) for (let x = 0; x < tc.width; x += 2) if (d[(y * tc.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  LG = { x0, y0, w: x1 - x0, h: y1 - y0 };
+  const LW = 1000, LH = LW * LG.h / LG.w; LG.u = LW / LG.w;   // 1 logo pikseli = u birim (LW genişlik için)
+  T.logo = panel(LW, LH, 40, () => { ctx.drawImage(li, LG.x0, LG.y0, LG.w, LG.h, 0, 0, LW, LH); }, 1.4).redraw();
+  T.logoDims = [LW, LH];
+  T.smoke = panel(LW, LH, 40, (t) => {   // bacalardan yükselen ek duman: logodaki iki baca ucu (logo pikseli) üzerinden
+    [[868, 235, 0], [985, 292, 0.37]].forEach(([cx, cy, off]) => { for (let p = 0; p < 7; p++) { const ph = frac(t * 0.42 + p / 7 + off), x = (cx - LG.x0 + Math.sin(ph * 4 + p * 2 + off * 9) * 26 + ph * 55) * LG.u, y = (cy - LG.y0 - ph * 300) * LG.u, r = (26 + ph * 62) * LG.u * 0.6;
+      const a = 0.34 * Math.pow(Math.sin(Math.PI * ph), 1.1), g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(232,235,242,${a})`); g.addColorStop(1, 'rgba(232,235,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } });
+  }, 0.8);
+  T.gearA = panel(1100, 1100, 20, () => drawGear(ctx, 550, 550, 540, 440, 14, 230), 0.9).redraw();
+  T.gearB = panel(640, 640, 20, () => drawGear(ctx, 320, 320, 310, 252, 10, 130), 0.9).redraw();
+  T.uHero = slicePanel(IM.uretim, SL.uHero, 1040); T.uStats = slicePanel(IM.uretim, SL.uStats, 960, { r: 16 }); T.uCat = slicePanel(IM.uretim, SL.uCat, 960, { r: 24, glow: 'rgba(245,181,99,0.55)' });
+  T.fView = slicePanel(IM.fabrika, SL.fView, 1040, { r: 30 }); T.fProfit = slicePanel(IM.fabrika, SL.fProfit, 640, { r: 16 }); T.fBtn = slicePanel(IM.fabrika, SL.fBtn, 940, { r: 24, glow: 'rgba(245,181,99,0.55)' });
+  T.sVal = slicePanel(IM.sirket, SL.sVal, 1040); T.sTile = SL.sTile.map(s => slicePanel(IM.sirket, s, 506));
+  T.gLevel = slicePanel(IM.gorevler, SL.gLevel, 1040); T.gDay = [0, 1, 2, 3, 4, 5, 6].map(i => slicePanel(IM.gorevler, SL.gDay(i), 238, { r: 18 }));
+  const bgp = (img, k) => { const w = 1260, h = w * 2868 / 1320; return panel(w, h, 0, () => { ctx.drawImage(img, 0, 0, 1320, 2868, 0, 0, w, h); }, 0.55).redraw(); };
+  T.bgU = bgp(IM.uretim); T.bgF = bgp(IM.fabrika); T.bgS = bgp(IM.sirket); T.bgG = bgp(IM.gorevler);
+}
+
+// ---- kamera: sahne başına tek yönlü, sürekli (hız sıçraması ve geri dönüş yok) -------------------------------------------------------
+const CAM = [{ m: [1.00, 0.93], th: [-0.03, 0.03], ph: [0.0, 0.0] }, { m: [1.08, 0.94], th: [-0.17, 0.09], ph: [0.02, 0.07] }, { m: [1.08, 0.94], th: [0.15, -0.10], ph: [0.05, 0.02] },
+  { m: [1.08, 0.94], th: [-0.13, 0.12], ph: [0.02, 0.06] }, { m: [1.08, 0.94], th: [0.15, -0.09], ph: [0.06, 0.02] }, { m: [1.02, 0.94], th: [-0.03, 0.03], ph: [0, 0] }, { m: [1, 1], th: [0, 0], ph: [0, 0] }];
+function camera(t, i) {
+  const [a, b] = SC[i], u = clamp01((t - a) / (b - a)), k = 1 - Math.pow(1 - u, 1.7), c = CAM[i];   // önce hızlı sonra yavaş
+  const D = D0 * lerp(c.m[0], c.m[1], k), th = lerp(c.th[0], c.th[1], k), ph = lerp(c.ph[0], c.ph[1], k), tg = [0, 0, 0];
+  return { eye: [D * Math.sin(th) * Math.cos(ph), D * Math.sin(ph), D * Math.cos(th) * Math.cos(ph)], target: tg, fov: FOV, focus: D, aperture: 5, fog: { near: 4200, far: 9000, color: [0.043, 0.067, 0.11] } };
+}
+function sceneAt(t) { for (let i = 0; i < SC.length; i++) if (t < SC[i][1] - 1e-9 || i === SC.length - 1) return i; return 6; }
+
+// ---- panel yardımcıları ---------------------------------------------------------------------------------------------------------------
+const rotv = (v, [rx, ry, rz]) => { let [x, y, z] = v; let a = [x * Math.cos(rz) - y * Math.sin(rz), x * Math.sin(rz) + y * Math.cos(rz), z]; a = [a[0], a[1] * Math.cos(rx) - a[2] * Math.sin(rx), a[1] * Math.sin(rx) + a[2] * Math.cos(rx)]; return [a[0] * Math.cos(ry) + a[2] * Math.sin(ry), a[1], -a[0] * Math.sin(ry) + a[2] * Math.cos(ry)]; };
+function bbox(p, cam) {   // panelin ekrandaki sınır kutusu (dönüş dahil)
+  const sc = p.scale ?? 1, hw = p.w * sc / 2, hh = p.h * sc / 2, rot = p.rot || [0, 0, 0]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].forEach(([x, y]) => { const r = rotv([x, y, 0], rot), s = S3.project([p.pos[0] + r[0], p.pos[1] + r[1], p.pos[2] + r[2]], cam); x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); });
+  return { x: x0 / SCALE, y: y0 / SCALE, w: (x1 - x0) / SCALE, h: (y1 - y0) / SCALE };
+}
+const PN = (p, pos, o = {}) => ({ tex: p.tex, w: p.w, h: p.h, pos, ...o });
+function enter(t, tc, d = 0, len = 0.42) { const k = prog(t, tc + d, tc + d + len); return { a: sine(k), s: lerp(0.93, 1, outCubic(k)), b: 4.5 * (1 - k) }; }
+function leave(t, i) { return i < TC.length ? 1 - sine(prog(t, TS_(TC[i]), TS_(TC[i]) + 0.30)) : 1; }   // sahnenin diğer öğeleri geçişte erir
+const rot3 = (th, ph = 0) => [-0.05 + ph, th, 0.0];
+
+// ---- sahneler ----------------------------------------------------------------------------------------------------------------------------
+let HERO = null;   // aktif geçişin kahramanı: {panel, ...}
+function scene(t, i, cam) {
+  const P = [], lv = leave(t, i), tcPrev = i > 0 ? TC[i - 1] : 0, en = i > 0 ? enter(t, tcPrev, -0.07, 0.27) : { a: 1, s: 1, b: 0 };
+  const gs = (p, sc = 1) => sc * en.s;   // girişte 0.93 -> 1
+  HERO = null;
+  if (i === 0) {   // 1: logo + dönen dişliler + duman
+    const g = t * 0.9 + 0.25 * t * t, LW = T.logoDims[0], an = sine(prog(t, 0, 0.30)) * 0.10, grow = outExpo(prog(t, B.pop, B.pop + 0.9)), sq = 1 - 0.08 * sine(prog(t, TS_(TC[0]) - 0.12, TS_(TC[0])));
+    const sc = lerp(0.52, 1.0, grow) * (1 - an) * sq * (1 + 0.05 * prog(t, 1.0, 1.5));
+    const vis = sine(prog(t, 0, 0.35));
+    P.push(PN(T.gearA, [90, 120, -700], { rot: [0, 0, g], blur: 2.6, alpha: 0.85 * lv * vis, light: 0.8 }), PN(T.gearB, [-430, -560, -420], { rot: [0, 0, -g * 1.5 + 0.4], blur: 1.8, alpha: 0.85 * lv * vis, light: 0.85 }));
+    P.push(PN(T.logo, [0, 0, 0], { scale: sc, rot: [0, 0.10 * Math.sin(t * 1.4) - 0.02, 0], alpha: vis * lv + (1 - lv) * 0.0, sheen: 0.16, sheenPos: prog(t, 0.6, 1.6) * 1.6 - 0.3, bias: 20 }));
+    T.smoke.redraw(Math.round(t * 48) / 48); P.push(PN(T.smoke, [0, 0, 6], { scale: sc, rot: [0, 0.10 * Math.sin(t * 1.4) - 0.02, 0], alpha: 0.9 * vis * lv, bias: 40 }));
+  } else if (i === 1) {   // 2: Üretim — kart + patlayan katmanlar
+    const sh = grow(t, TC[1]), k = outExpo(prog(t, 1.95, 2.55)), rt = rot3(0.0);
+    P.push(PN(T.bgU, [-30, -300, -650], { rot: [0.02, 0.20, 0.03], blur: 3.4, light: 0.5, alpha: 0.9 * en.a * lv, scale: 1 }));
+    const ho = PN(T.uHero, [0, -40, 0], { rot: [-0.04, -0.12, 0], scale: en.s * sh.s, alpha: en.a, blur: en.b, sheen: 0.15, sheenPos: prog(t, 1.6, 2.8) * 1.5 - 0.2 }); P.push(ho); HERO = ho;
+    P.push(PN(T.uStats, [0, lerp(-186, -470, k), lerp(8, 300, k)], { rot: [-0.04, -0.12, 0], scale: en.s, alpha: en.a * lv, bias: 30, sheen: 0.14, sheenPos: prog(t, 2.0, 2.9) * 1.5 - 0.2 }));
+    P.push(PN(T.uCat, [0, lerp(-40, 330, k), lerp(-6, 140, k)], { rot: [-0.04, -0.12, 0], scale: en.s, alpha: en.a * lv * (0.2 + 0.8 * prog(t, 1.85, 2.15)), bias: -6, sheen: 0.14, sheenPos: prog(t, 2.0, 3.0) * 1.5 - 0.2 }));
+  } else if (i === 2) {   // 3: Fabrika — canlı iç mekân + kâr + üret düğmesi
+    const sh = grow(t, TC[2]), k = outExpo(prog(t, 3.42, 4.0));
+    P.push(PN(T.bgF, [20, -300, -650], { rot: [0.02, -0.20, -0.03], blur: 3.4, light: 0.5, alpha: 0.9 * en.a * lv }));
+    const ho = PN(T.fView, [0, 40, 0], { rot: [-0.05, 0.14, 0], scale: en.s * sh.s, alpha: en.a, blur: en.b, sheen: 0.12, sheenPos: prog(t, 3.1, 4.6) * 1.5 - 0.2 }); P.push(ho); HERO = ho;
+    P.push(PN(T.fProfit, [lerp(0, 130, k), lerp(-120, -300, k), lerp(8, 360, k)], { rot: [-0.05, 0.14, 0], scale: en.s * lerp(1, 1.0, k), alpha: en.a * lv * (0.1 + 0.9 * prog(t, 3.4, 3.7)), bias: 40 }));
+    P.push(PN(T.fBtn, [lerp(0, -20, k), lerp(-380, -510, k), lerp(8, 220, k)], { rot: [-0.05, 0.14, 0], scale: en.s, alpha: en.a * lv * (0.1 + 0.9 * prog(t, 3.36, 3.7)), bias: 30, sheen: 0.14, sheenPos: prog(t, 3.5, 4.5) * 1.5 - 0.2 }));
+  } else if (i === 3) {   // 4: Şirket — değer kartı + dört kutu
+    const sh = grow(t, TC[3]); P.push(PN(T.bgS, [-20, -300, -650], { rot: [0.02, 0.18, 0.03], blur: 3.4, light: 0.5, alpha: 0.9 * en.a * lv }));
+    const ho = PN(T.sVal, [0, 300, 0], { rot: [-0.04, -0.10, 0], scale: en.s * sh.s, alpha: en.a, blur: en.b, sheen: 0.14, sheenPos: prog(t, 4.9, 5.9) * 1.5 - 0.2 }); P.push(ho); HERO = ho;
+    const pos = [[-268, -30], [268, -30], [-268, -440], [268, -440]];
+    T.sTile.forEach((tp, j) => { const e = enter(t, B.tiles + j * B.tileStep - 0.0, 0, 0.40), kz = outCubic(prog(t, B.tiles + j * B.tileStep, B.tiles + j * B.tileStep + 0.55));
+      P.push(PN(tp, [pos[j][0], pos[j][1], lerp(-260, 70, kz)], { rot: [-0.04, -0.10, 0], scale: e.s, alpha: e.a * lv, blur: e.b, bias: 20, sheen: 0.12, sheenPos: prog(t, B.tiles + j * B.tileStep, B.tiles + j * B.tileStep + 1.2) * 1.5 - 0.2 })); });
+  } else if (i === 4) {   // 5: Görevler — seviye kartı + ödül kutuları (7 gün)
+    const sh = grow(t, TC[4]); P.push(PN(T.bgG, [20, -300, -650], { rot: [0.02, -0.18, -0.03], blur: 3.4, light: 0.5, alpha: 0.9 * en.a * lv }));
+    const ho = PN(T.gLevel, [0, 300, 0], { rot: [-0.04, 0.10, 0], scale: en.s * sh.s, alpha: en.a, blur: en.b, sheen: 0.14, sheenPos: prog(t, 6.6, 7.6) * 1.5 - 0.2 }); P.push(ho); HERO = ho;
+    const cx = [-390, -130, 130, 390], rowY = [-70, -430];
+    T.gDay.forEach((tp, j) => { const row = j < 4 ? 0 : 1, col = j < 4 ? j : j - 4, x = row === 0 ? cx[col] : cx[col] + 130, st = B.days + j * B.dayStep, e = enter(t, st, 0, 0.40), kz = outCubic(prog(t, st, st + 0.55));
+      P.push(PN(tp, [x, rowY[row], lerp(-240, 90, kz)], { rot: [-0.04, 0.10, 0], scale: e.s * 1.0, alpha: e.a * lv, blur: e.b, bias: 20, sheen: 0.12, sheenPos: prog(t, st, st + 1.1) * 1.5 - 0.2 })); });
+  }
+  return P;
+}
+function grow(t, tc) {   // geçiş: önce hafif ezilme (anticipation), sonra kahraman büyür
+  const s = TS_(tc), sq = 1 - 0.08 * sine(prog(t, s - 0.12, s)), g = inOutCubic(prog(t, s, tc));
+  return { s: t < s ? sq : lerp(0.92, 3.0, g), g };
+}
+// 6-7: logo sahneleri 2B/3B karışık (merkez bounding box ile)
+function endScenes(t, cam) {
+  const P = [], tcp = TC[4], en = enter(t, tcp, 0, 0.5), LW = T.logoDims[0], LH = T.logoDims[1];
+  const mv = sine(prog(t, B.move7, B.move7 + 0.75)), pop = outExpo(prog(t, tcp, tcp + 0.7));
+  const sc = lerp(0.96, 0.72, mv) * lerp(0.9, 1, pop) * (1 + 0.035 * prog(t, 8, 10) * (1 - mv)), y = lerp(300, 340, mv);
+  P.push(PN(T.logo, [0, y, 0], { scale: sc, rot: [0, 0, 0], alpha: en.a, blur: en.b * 0.6, sheen: 0.22, sheenPos: prog(t, 8.2, 9.4) * 1.6 - 0.3, bias: 20 }));
+  T.smoke.redraw(Math.round(t * 48) / 48); P.push(PN(T.smoke, [0, y, 6], { scale: sc, alpha: 0.9 * en.a, bias: 40 }));
+  return P;
+}
+
+// ---- 2B katmanlar: arka plan (ateş böceği/sıcak ışık), yazılar, geçiş zemini, kapanış düğmesi -------------------------------------------
+function drawBackdrop(g, t, warm) {
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  let gr = g.createRadialGradient(150, 180, 0, 150, 180, 1500); gr.addColorStop(0, `rgba(245,181,99,${0.11 * warm})`); gr.addColorStop(0.5, 'rgba(245,181,99,0.025)'); gr.addColorStop(1, 'rgba(245,181,99,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  gr = g.createLinearGradient(0, H * 0.55, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.35)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9; i++) { const x = hash(i + 1) * W, y = ((hash(i + 20) * (H + 400) - t * (14 + hash(i + 40) * 22)) % (H + 400) + H + 400) % (H + 400) - 200, r = 50 + hash(i + 60) * 90, a = 0.045 + hash(i + 80) * 0.04;   // bulanık bokeh
+    const b = g.createRadialGradient(x, y, 0, x, y, r); b.addColorStop(0, `rgba(245,181,99,${a})`); b.addColorStop(1, 'rgba(245,181,99,0)'); g.fillStyle = b; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  for (let i = 0; i < 46; i++) { const sp = 40 + hash(i + 5) * 90, x = (hash(i + 100) * W + Math.sin(t * 0.8 + i) * 14), y = (((hash(i + 140) * (H + 200) - t * sp) % (H + 200)) + H + 200) % (H + 200) - 100, r = 1.6 + hash(i + 180) * 4.2, a = (0.22 + hash(i + 220) * 0.4) * (0.6 + 0.4 * Math.sin(t * 3 + i));   // kıvılcımlar
+    const b = g.createRadialGradient(x, y, 0, x, y, r * 3); b.addColorStop(0, `rgba(255,205,130,${a})`); b.addColorStop(1, 'rgba(255,170,70,0)'); g.fillStyle = b; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); }
+}
+function drawGold(g, t, k) {   // altın ışık: radyal parıltı + yavaş dönen ışınlar (sahne 6)
+  if (k <= 0) return; const cx = W / 2, cy = lerp(840, 760, prog(t, 10, 10.8)); g.save(); g.globalAlpha = k;
+  let b = g.createRadialGradient(cx, cy, 0, cx, cy, 1100); b.addColorStop(0, 'rgba(255,200,110,0.62)'); b.addColorStop(0.35, 'rgba(245,160,60,0.22)'); b.addColorStop(1, 'rgba(245,160,60,0)'); g.fillStyle = b; g.fillRect(0, 0, W, H);
+  g.translate(cx, cy); g.rotate(t * 0.12); for (let i = 0; i < 12; i++) { g.rotate(Math.PI * 2 / 12); const a = 0.05 + 0.035 * hash(i + 3); const rg = g.createLinearGradient(0, 0, 1500, 0); rg.addColorStop(0, `rgba(255,210,140,${a * 3})`); rg.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = rg; g.beginPath(); g.moveTo(0, 0); g.lineTo(1500, -90); g.lineTo(1500, 90); g.closePath(); g.fill(); }
+  g.restore();
+}
+function wordsLayer(g, t) {
+  g.save(); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const FS = 128, LHT = 132;
+  TXT.forEach(b => { if (t < b.t - 0.1 || t > b.out + 0.9) return; g.font = `700 ${FS}px BC`; let wi = 0; const y0 = 330 - (b.lines.length - 1) * 40;
+    b.lines.forEach((ln, li) => { const ws = ln.map(w => g.measureText(w[0] + ' ').width), tot = ws.reduce((a, c) => a + c, 0) - g.measureText(' ').width; let x = W / 2 - tot / 2;
+      ln.forEach((w, wj) => { const idx = wi++, ki = prog(t, b.t + idx * WORD, b.t + idx * WORD + 0.30), ko = prog(t, b.out + idx * 0.04, b.out + idx * 0.04 + 0.26), a = sine(ki) * (1 - sine(ko)), bl = 14 * (1 - sine(ki)) + 12 * sine(ko), dy = 30 * (1 - outCubic(ki)) - 22 * sine(ko);
+        if (a > 0.003) { const y = y0 + li * LHT + dy; g.save(); g.globalAlpha = a; g.filter = bl > 0.3 ? `blur(${bl.toFixed(1)}px)` : 'none'; g.shadowColor = 'rgba(5,8,14,0.65)'; g.shadowBlur = 34;
+          const gr = g.createLinearGradient(0, y - FS * 0.72, 0, y); if (w[1]) { gr.addColorStop(0, '#FFD59A'); gr.addColorStop(1, '#F29B2E'); } else { gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.5, '#EEF2F8'); gr.addColorStop(1, '#AEBACC'); }
+          g.fillStyle = gr; g.fillText(w[0], x, y); g.restore(); } x += ws[wj]; }); });
+  }); g.restore();
+}
+function wordmark(g, t) {   // "FABRİKATÖR" yazısı: sahne 6'da kelime olarak gelir, sahne 7'de aynı yerde kalır
+  const k = prog(t, B.word6, B.word6 + 0.42); if (k <= 0) return; g.save(); g.font = '700 168px BC'; g.textAlign = 'center'; if ('letterSpacing' in g) g.letterSpacing = '4px';
+  const y = 1218 + 26 * (1 - outCubic(k)); g.globalAlpha = sine(k); g.filter = `blur(${(16 * (1 - sine(k))).toFixed(1)}px)`; g.shadowColor = 'rgba(40,20,0,0.55)'; g.shadowBlur = 40;
+  const gr = g.createLinearGradient(0, y - 125, 0, y); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.55, '#F2F5FA'); gr.addColorStop(1, '#B5C0D2'); g.fillStyle = gr; g.fillText('FABRİKATÖR', W / 2, y); g.restore();
+}
+function button(g, t) {   // "App Store'da indir" düğmesi (Apple işareti yok): turuncu hap, ışık süpürmesi, kelime kelime yazı
+  const kb = prog(t, B.btn, B.btn + 0.45); if (kb <= 0) return; const bw = 780, bh = 150, x = (W - bw) / 2, y = 1428 + 34 * (1 - outCubic(kb));
+  g.save(); g.globalAlpha = sine(kb); g.filter = `blur(${(14 * (1 - sine(kb))).toFixed(1)}px)`;
+  g.shadowColor = `rgba(245,181,99,${0.35 + 0.2 * Math.sin(t * 5)})`; g.shadowBlur = 46; rr(g, x, y, bw, bh, 40); const gr = g.createLinearGradient(0, y, 0, y + bh); gr.addColorStop(0, '#FFD08A'); gr.addColorStop(1, '#EE9A33'); g.fillStyle = gr; g.fill(); g.shadowBlur = 0;
+  g.save(); rr(g, x, y, bw, bh, 40); g.clip(); const sw = ((t - B.btn - 0.5) * 0.7 % 1.4 + 1.4) % 1.4 - 0.2; const sg = g.createLinearGradient(x + bw * (sw - 0.15), y, x + bw * (sw + 0.15), y + bh * 0.3); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.45)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(x, y, bw, bh); g.restore();
+  g.lineWidth = 3; rr(g, x + 1.5, y + 1.5, bw - 3, bh - 3, 38); const hl = g.createLinearGradient(x, y, x + bw * 0.5, y + bh); hl.addColorStop(0, 'rgba(255,255,255,0.8)'); hl.addColorStop(0.5, 'rgba(255,255,255,0.05)'); g.strokeStyle = hl; g.stroke(); g.restore();
+  // indir oku + kelimeler
+  g.save(); g.font = '700 78px BC'; g.textBaseline = 'alphabetic'; const words = ["App Store'da", 'indir.'], ws = words.map(w => g.measureText(w + ' ').width), ic = 70, tot = ic + 26 + ws.reduce((a, c) => a + c, 0) - g.measureText(' ').width; let px = W / 2 - tot / 2;
+  const ka = prog(t, B.btn + 0.18, B.btn + 0.5); g.globalAlpha = sine(ka); g.filter = `blur(${(10 * (1 - sine(ka))).toFixed(1)}px)`; g.strokeStyle = '#1A1208'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round'; const iy = y + bh / 2 + 4 + 10 * (1 - outCubic(ka));
+  g.beginPath(); g.moveTo(px + ic / 2, iy - 26); g.lineTo(px + ic / 2, iy + 14); g.moveTo(px + ic / 2 - 20, iy - 6); g.lineTo(px + ic / 2, iy + 16); g.lineTo(px + ic / 2 + 20, iy - 6); g.moveTo(px + 6, iy + 34); g.lineTo(px + ic - 6, iy + 34); g.stroke(); px += ic + 26;
+  g.restore(); words.forEach((w, j) => { const kw = prog(t, B.btn + 0.22 + j * 0.09, B.btn + 0.22 + j * 0.09 + 0.3); g.save(); g.font = '700 78px BC'; g.globalAlpha = sine(kw); g.filter = `blur(${(10 * (1 - sine(kw))).toFixed(1)}px)`; g.fillStyle = '#1A1208'; g.fillText(w, px, y + bh / 2 + 26 + 20 * (1 - outCubic(kw))); px += ws[j]; g.restore(); });
+}
+function flood(g, t, i, cam, phase) {   // geçiş zemini: kahramanın kart rengi, kahramanla birlikte büyür ve tüm kareyi doldurur
+  if (i >= TC.length) return; const tc = TC[i], s = TS_(tc); if (phase === 'A' && !(t > s && t < tc + 1e-6)) return; if (phase === 'B' && !(t >= tc && t < tc + 0.42)) return;
+  const full = { x: -90, y: -90, w: W + 180, h: H + 180 }; let col = C.card, rect = full, rad = 0, a = 1;
+  if (phase === 'A') { let r0; if (i === 0) { r0 = { cx: W / 2, cy: 800, r: 40 }; const k = inOutCubic(prog(t, s, tc)), R = 1250; const r = lerp(r0.r, R, Math.pow(k, 1.1)), al = sine(prog(t, s, s + 0.12));
+      g.save(); g.globalAlpha = al; g.beginPath(); g.arc(r0.cx, r0.cy, r, 0, 7); g.fillStyle = C.card; g.fill(); g.lineWidth = 10; g.strokeStyle = C.orange; g.shadowColor = 'rgba(245,181,99,0.9)'; g.shadowBlur = 40; g.globalAlpha = al * (1 - k * 0.9); g.stroke(); g.restore(); return; }
+    const h = HERO; if (!h) return; const bb = bbox(h, cam), k = inOutCubic(prog(t, s + 0.12, tc)); rect = { x: lerp(bb.x, full.x, k), y: lerp(bb.y, full.y, k), w: lerp(bb.w, full.w, k), h: lerp(bb.h, full.h, k) }; rad = lerp(30, 0, k); a = sine(prog(t, s + 0.10, tc - 0.02)); }
+  else { col = mixc('#141C2B', '#0B111C', sine(prog(t, tc + 0.05, tc + 0.42))); a = 1; }
+  g.save(); g.globalAlpha = a; rr(g, rect.x, rect.y, rect.w, rect.h, rad); g.fillStyle = col; g.fill();
+  if (phase === 'A') { g.lineWidth = 5 * (1 - inOutCubic(prog(t, s + 0.12, tc))); if (g.lineWidth > 0.1) { rr(g, rect.x, rect.y, rect.w, rect.h, rad); g.strokeStyle = 'rgba(245,181,99,0.8)'; g.stroke(); } }
+  g.restore();
+}
+function mixc(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), Bc = p(b); return `rgb(${A.map((v, j) => Math.round(lerp(v, Bc[j], k))).join(',')})`; }
+
+// ---- kare çizimi -------------------------------------------------------------------------------------------------------------------------
+const SUB = 12, SHUTTER = 0.5 / 24;   // 24 fps, 180° deklanşör, 12 alt kare
+let built = false;
+function frame(t, g3dOnly) {   // tek alt kare -> TMP
+  const i = sceneAt(t), cam = camera(t, i), g = BGc.getContext('2d'); g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  drawBackdrop(g, t, 1);
+  drawGold(g, t, sine(prog(t, 8.0, 8.7)));
+  flood(g, t, i - 1, cam, 'B');   // önceki geçişin zemini (faz B: kart rengi -> sahne zemini), 3B'nin altında
+  const out = TMP.getContext('2d'); out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.drawImage(BGc, 0, 0);
+  const panels = i < 5 ? scene(t, i, cam) : endScenes(t, cam); out.drawImage(S3.render(panels, cam), 0, 0);
+  out.setTransform(SCALE, 0, 0, SCALE, 0, 0); flood(out, t, i, cam, 'A');
+  wordsLayer(out, t); wordmark(out, t); button(out, t);
+  // logo sahnesinde ışık süpürmesi için parıltı noktaları
+  if (t > 8.0) { const k = sine(prog(t, 8.1, 8.9)); out.save(); out.globalCompositeOperation = 'lighter'; for (let n = 0; n < 16; n++) { const ph = frac(t * 0.5 + hash(n + 300)), x = W / 2 + (hash(n + 330) - 0.5) * 900, y = 760 - ph * 500 + (hash(n + 360) - 0.5) * 300, a = k * 0.5 * Math.sin(Math.PI * ph), r = 3 + hash(n + 390) * 5; const b = out.createRadialGradient(x, y, 0, x, y, r * 4); b.addColorStop(0, `rgba(255,222,160,${a})`); b.addColorStop(1, 'rgba(255,200,120,0)'); out.fillStyle = b; out.beginPath(); out.arc(x, y, r * 4, 0, 7); out.fill(); } out.restore(); }
+  return TMP;
+}
+function render(t) {
+  if (!built) { build(); built = true; }
+  const A = ACC.getContext('2d'); A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = 1; A.clearRect(0, 0, ACC.width, ACC.height);
+  for (let i = 0; i < SUB; i++) { const ts = Math.max(0, Math.min(END - 1e-4, t + (i / (SUB - 1) - 0.5) * SHUTTER)); const src = frame(ts); A.globalAlpha = 1 / (i + 1); A.drawImage(src, 0, 0); }
+  ctx = MAIN; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.drawImage(ACC, 0, 0);
+}
+window.TOTAL = END; window.renderAt = t => render(t);
+window.ready = Promise.all([load('logo', 'assets/logo-final-seffaf.png'), load('uretim', 'assets/temiz/uretim.png'), load('fabrika', 'assets/temiz/fabrika.png'), load('sirket', 'assets/temiz/sirket.png'), load('gorevler', 'assets/temiz/gorevler.png'),
+  document.fonts.load('700 100px BC'), document.fonts.load('600 40px BW')]).then(() => { if (q.has('t')) render(parseFloat(q.get('t'))); else (function tick(n) { render((n / 1000) % END); requestAnimationFrame(tick); })(0); return true; });
+</script></body></html>
