@@ -26,3 +26,9 @@ Taslak çeviri sırasında belirsiz kalan terimler. Yazılan karşılıklar geç
 | Bakım takviyesi | maintenance boost | Ödül adı olarak sabit mi? |
 | TL zayıf / güçlü | weak / strong lira | |
 | Kule (genel merkez) | tower | Oyundaki yapının adı. |
+| Fabrikatör (kademe adı) tutarlılığı | Manufacturer / Fabricator / Fabrikatör karışık | Tek karşılık seçilmeli; tüm EN dosyalarında aynı yapılır. |
+| Rakip şirket adları | çoğu özel ad olarak bırakıldı | Çevrilsin mi, yerelleştirilsin mi? |
+| kasa | vault / cash | Bağlama göre; tek terim seçilmeli. |
+| stok satın (olası TR yazım hatası) | Buy stock | Kaynak metin doğrulanmalı. |
+| Hukuki metin (gizlilik EN) | taslak çeviri | Yayımlanmadan önce hukuki gözden geçirme gerekir. |
+

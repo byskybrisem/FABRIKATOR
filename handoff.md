@@ -8,6 +8,16 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Aktif görev: TR + EN çok dil desteği (2026-12-09)
+Dal `claude/i18n-tr-en-3tgakq` (main'e PR yok; kullanıcı onayıyla). Rehber: `docs/i18n.md`; terimler: `docs/i18n-glossary.md`; karar bekleyen terimler: `docs/i18n-open-questions.md`.
+- Altyapı: i18next + expo-localization (yeni native modül: yeni EAS derlemesi gerekir). `src/i18n/core.ts` (`translate`, dil durumu), `strings.ts` (Proxy; eski `t.a.b` çağrı yerleri değişmedi), `lazy.ts` (`localized`: veri tablolarında görünen ad çağrı anında çevrilir; kimlikler aynı). Metinler `src/i18n/locales/<dil>/*.json` (14 ad alanı, ~3.400 metin); tipler `npm run i18n:types` ile üretilir.
+- Dil: ayarlarda Otomatik/Türkçe/English; Otomatik = cihaz Türkçe ise TR, değilse EN. Tercih `prefs` içinde (kayıt v5 değişmedi). Yeni dil = `locales/<kod>/` klasörü + `languages.ts`'e tek satır.
+- Biçim: `src/design/format.ts` Intl ile; ₺ her dilde kalır, kur dönüşümü yok. Ekonomi hesabı değişmedi; yalnız gösterim.
+- Test ortamı TR sabit; TR çıktısı eski sözlükle 2.068 yaprakta birebir doğrulandı. `tests/i18n.test.mjs` (eşlik, değişken, tip güncelliği, TR/EN örnekleri, Türkçe kalıntı, modül düzeyi yakalama taraması `scripts/i18n/check-captures.mjs`).
+- Doğrulama: typecheck temiz, `npm test` 556/556, lint 0 hata (14 uyarı = başlangıç), `gen-types --check` temiz, `expo export --platform ios` fazlar 1-2'de geçti.
+- Doğrulanmadı: simülatör/cihaz/Maestro, görsel taşma (uzun EN etiketler kod incelemesiyle), `expo export` son halde, `test:balance`.
+- Sonraki: cihazda TR/EN tur; açık terim kararları; Maestro akışlarının dil sabitlemesi; EN gizlilik sayfası hukuki gözden geçirme; PR kullanıcı onayıyla.
+
 ## Aktif görev: Oynanış çeşitliliği — Pazar · Fuar · Denetim (2026-12-07)
 Dal `claude/lucid-davinci-xgp6ft`. Plan onaylı (Opus); uygulama Sonnet `uygulayici` (A1, A2+B, C+D, E+F). Merge/EAS/TestFlight yok.
 - Motor `src/activities/` (types, state, data, commands, market, fair, audit). Kayıt: yeni tablo yok; `g.act` (v1) `upgradeAct` ile eski kayıtlara boş eklenir; `Line.used?` (grade, risk, life, defect) yalnız 2. el hatlarda. `operatingProfit` act.costs/prizes içerir.
