@@ -75,6 +75,8 @@ import { corpTick } from "./tick.ts";
 import { addFlow, addRep, corpSeed, credit, need, nextId, pay, period, type G } from "./state.ts";
 import type { Corp, CorpArg, CorpCommand, CorpLedger, CorpOffer, Rival } from "./types.ts";
 import { engineEmpire as E } from "../i18n/engineEmpire.ts";
+import { getLanguage, intlLocale } from "../i18n/core.ts";
+import { SOURCE_LANGUAGE } from "../i18n/languages.ts";
 
 /** Aynı anda açık olabilecek en fazla kredi (workshop.ts MAX_LOANS ile aynı; testte eşitlik denetlenir). */
 export const MAX_OPEN_LOANS = 3;
@@ -95,6 +97,8 @@ const refused = (note: string): CmdResult => ({ ok: false, note });
 /** Para metni (TL, binlik noktalı). */
 export const tl = (kurus: number) => {
   const v = Math.round(kurus / 100);
+  // Kaynak dil (TR) çıktısı birebir korunur; diğer dillerde ₺ öneki ve dile uygun sayı biçimi (kur dönüşümü yok).
+  if (getLanguage() !== SOURCE_LANGUAGE) return "₺" + v.toLocaleString(intlLocale());
   return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " TL";
 };
 const liquid = (g: Game) => g.cash + g.bank;

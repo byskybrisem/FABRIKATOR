@@ -109,7 +109,7 @@
     "term": "{{n}}-day term",
     "interestTotal": "Interest {{interest}} · total repayment {{total}}",
     "useLoan": "Take loan · {{value}}",
-    "noteInterest": "The first 150,000 TL of your deposit earns 0.2% interest per day. With late payments, the remaining principal can grow up to twice the original loan amount.",
+    "noteInterest": "The first ₺150,000 of your deposit earns 0.2% interest per day. With late payments, the remaining principal can grow up to twice the original loan amount.",
     "noteFictional": "A fictional game bank; not a real banking service.",
     "breakdownOverline": "Score breakdown",
     "breakdownTitle": "Score items"
