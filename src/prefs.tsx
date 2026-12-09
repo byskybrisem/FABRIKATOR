@@ -5,6 +5,7 @@ import { AccessibilityInfo } from "react-native";
 import Storage from "expo-sqlite/kv-store";
 import { parsePrefs, type Prefs } from "./prefsModel";
 import { applyLanguagePref } from "./i18n/device";
+import { engineWorkshop as w } from "./i18n/engineWorkshop";
 
 const KEY = "ui.prefs.v1";
 
@@ -65,6 +66,6 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
 export function usePrefs() {
   const v = useContext(PrefsContext);
-  if (!v) throw new Error("Tercihler açılmadı.");
+  if (!v) throw new Error(w.prefs.notReady);
   return v;
 }

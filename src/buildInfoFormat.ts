@@ -1,4 +1,5 @@
 /** Sürüm bilgisinin saf biçimleyicisi (Node testinde çalışır). Gizli veri içermez. */
+import { engineWorkshop as w } from "./i18n/engineWorkshop.ts";
 export type BuildInfo = { version: string; build: string; commit: string };
 
 const SHA = /^[0-9a-f]{7,40}$/;
@@ -15,4 +16,4 @@ export function makeBuildInfo(raw: { version?: unknown; build?: unknown; commit?
 }
 
 /** "Sürüm 1.1.0 (13) · a1b2c3d". */
-export const formatBuildInfo = (b: BuildInfo) => `Sürüm ${b.version} (${b.build}) · ${b.commit}`;
+export const formatBuildInfo = (b: BuildInfo) => w.buildInfo.format(b.version, b.build, b.commit);

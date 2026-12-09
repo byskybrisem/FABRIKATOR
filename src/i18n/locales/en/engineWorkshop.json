@@ -1,1 +1,102 @@
-{}
+{
+  "store": {
+    "previousUnreadable": "The previous save could not be read.",
+    "workshopMissing": "Workshop save is missing.",
+    "workshopRevisionMismatch": "Workshop revision is inconsistent.",
+    "noRecoverable": "No recoverable save found.",
+    "backupMissingLast": "The backup does not include the last action.",
+    "ledgerMismatch": "The movement ledger does not match the save.",
+    "purchaseRewardOnly": "Purchase rewards are only granted for verified transactions.",
+    "alreadyProcessed": "This transaction was already processed. Check your current save.",
+    "invalidTxId": "Invalid transaction ID.",
+    "mirrorFailed": "The recovery copy could not be updated.",
+    "workshopChanged": "The workshop changed."
+  },
+  "selection": {
+    "faultyLines": "{{line}} · {{n}} lines faulty",
+    "status": {
+      "running": "Producing {{value}}%",
+      "broken": "Broken, awaiting maintenance",
+      "blockedCrew": "Waiting: no employee on the line",
+      "blockedMaterial": "Waiting: not enough materials",
+      "ready": "Ready, awaiting a job"
+    },
+    "labels": {
+      "status": "Status",
+      "level": "Level",
+      "crew": "Line crew",
+      "currentJob": "Current job",
+      "onBelt": "On belt",
+      "task": "Task",
+      "line": "Line",
+      "wear": "Wear",
+      "technology": "Technology",
+      "stock": "Storage",
+      "from": "Where",
+      "unlock": "Unlock"
+    },
+    "machine": { "title": "Panel cutting machine" },
+    "belt": {
+      "benchTitle": "Assembly bench",
+      "beltTitle": "Production belt",
+      "flowing": "Moving {{value}}%",
+      "stalled": "Stopped",
+      "empty": "Empty"
+    },
+    "worker": {
+      "title": "Employee {{n}}",
+      "onLine": "On the assembly line",
+      "onBreak": "On break (idle)",
+      "producing": "Producing",
+      "waiting": "Waiting"
+    },
+    "raw": { "title": "Raw material area" },
+    "storage": {
+      "title": "Product storage",
+      "qty": "{{n}} units",
+      "qtyReserved": "{{n}} units ({{reserved}} reserved)"
+    },
+    "plant": {
+      "noRecord": "No record",
+      "broken": "Broken, awaiting maintenance",
+      "batchDone": "Batch done, moving to storage",
+      "running": "Producing {{value}}%",
+      "readyWorn": "Ready (high wear)",
+      "ready": "Ready, awaiting a job",
+      "fallbackTitle": "Industrial line: {{id}}",
+      "unitFallback": "units"
+    },
+    "plot": {
+      "title": "{{name}} plot",
+      "available": "Available to buy",
+      "availableFrom": "Company > Industrial zone",
+      "locked": "Locked",
+      "unlockProgress": "{{sold}} / {{need}} sales"
+    },
+    "factory": { "title": "Factory" }
+  },
+  "consent": {
+    "loanBody": "Amount: {{amount}}\nTotal interest: {{interest}}\nTotal repayment: {{total}}\nTerm: {{days}} game days\nMissed installments incur late fees and lower your credit rating.",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "exchange": {
+    "issuers": {
+      "pine": { "name": "Pine Furniture", "sector": "Furniture" },
+      "loom": { "name": "Loom Textile", "sector": "Textile" },
+      "forge": { "name": "Northern Foundry", "sector": "Metal" }
+    },
+    "portfolioUnreadable": "The portfolio could not be read.",
+    "ledgerInconsistent": "The share ledger is inconsistent."
+  },
+  "safeReason": {
+    "unknown": "unknown error",
+    "email": "<email>",
+    "path": "<path>",
+    "id": "<id>",
+    "number": "<number>"
+  },
+  "buildInfo": { "format": "Version {{version}} ({{build}}) · {{commit}}" },
+  "prefs": { "notReady": "Preferences are not ready." },
+  "notifications": { "productFallback": "product", "buildFallback": "Construction" }
+}

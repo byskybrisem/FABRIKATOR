@@ -1,1 +1,14 @@
-{}
+{
+  "engineWorkshop.selection.faultyLines": ["line:string", "n:number"],
+  "engineWorkshop.selection.status.running": ["value:number"],
+  "engineWorkshop.selection.belt.flowing": ["value:number"],
+  "engineWorkshop.selection.worker.title": ["n:number"],
+  "engineWorkshop.selection.storage.qty": ["n:number"],
+  "engineWorkshop.selection.storage.qtyReserved": ["n:number", "reserved:number"],
+  "engineWorkshop.selection.plant.running": ["value:number"],
+  "engineWorkshop.selection.plant.fallbackTitle": ["id:string"],
+  "engineWorkshop.selection.plot.title": ["name:string"],
+  "engineWorkshop.selection.plot.unlockProgress": ["sold:number", "need:number"],
+  "engineWorkshop.consent.loanBody": ["amount:string", "interest:string", "total:string", "days:number"],
+  "engineWorkshop.buildInfo.format": ["version:string", "build:string", "commit:string"]
+}
