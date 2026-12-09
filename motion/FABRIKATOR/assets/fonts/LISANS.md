@@ -1,0 +1,2 @@
+- Barlow: oyunun kendi fontu (assets/fonts), SIL Open Font License.
+- Fraunces: Google Fonts, SIL Open Font License 1.1 (https://fonts.google.com/specimen/Fraunces).
