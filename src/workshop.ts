@@ -3,7 +3,7 @@ import { applyGrant, rollRewards, scaleSpan, speedBps, validateRewards } from ".
 import { initialRewards, type Rewards } from "./monetization/rewards.ts";
 import type { Entitlement } from "./monetization/catalog.ts";
 import { issuers, symbols, shareQuote, bookValue, floatShares, validateHoldings, type Portfolio, type SymbolId } from "./exchange.ts";
-import { sectors, sectorIds, emptyPlant, capacity, industryMarket, shiftCost, shiftTime, plantPrice, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
+import { sectors, sectorIds, emptyPlant, capacity, industryMarket, batchCost, shiftTime, plantPrice, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
 import { activeOrders, priceBps, rawCostBps, scaleMoney, scaleTime, timeBps } from "./liveops/effective.ts";
 import {
   cloneNet,
@@ -1172,6 +1172,7 @@ export function advance(
           plant.cost += paid;
           plant.wip -= paid;
           plant.queue--;
+          if (!plant.queue) delete plant.wipBps;
           if (plant.queue) {
             const bps = speedBps(g, plant.ready);
             plant.ready += scaleSpan(shiftTime(id, plant, plant.ready), bps);
@@ -1211,10 +1212,13 @@ export function advance(
         need(!plant.queue && Number.isSafeInteger(qty) && qty >= 1 && qty <= plant.technology, "Hat dolu veya parti sayısı geçersiz.");
         need(plant.wear + qty <= 10, "Makine bakım bekliyor.");
         need(plant.qty + qty * spec.batch <= capacity(sector, plant), "Depoda yeterli yer yok.");
-        const expense = qty * shiftCost(sector, g.last);
+        const costBps = rawCostBps("", g.last, sector);
+        const expense = qty * batchCost(sector, costBps);
         need(g.cash >= expense, "Malzeme, enerji ve vardiya ekibi için bakiye yetersiz.");
         g.cash -= expense;
         plant.wip = expense;
+        if (costBps !== 10_000) plant.wipBps = costBps;
+        else delete plant.wipBps;
         plant.queue = qty;
         const bps = speedBps(g, g.last);
         plant.ready = g.last + scaleSpan(shiftTime(sector, plant, g.last), bps);

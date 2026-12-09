@@ -2,6 +2,7 @@
 // LiveOps çarpanları (src/liveops/effective.ts) yalnız kullanım anında uygulanır: yeni parti maliyeti, süre,
 // satış fiyatı, fabrika alış fiyatı ve bakım. Varsayılan yapılandırmada hepsi kimlik çarpandır.
 import { machineBps, priceBps, rawCostBps, scaleMoney, scaleTime, timeBps, upkeepBps } from "./liveops/effective.ts";
+import { LIMITS } from "./liveops/schema.ts";
 import { LEGACY_PLANT_ITEMS } from "./production/data.ts";
 export const sectors = {
   textile: sector("Tekstil", "Dokuma tezgâhı", "Pamuk ipliği", "Kumaş topu", 10, 45000, 8, 3200, 240, 1, 760, 75),
@@ -30,6 +31,8 @@ export type Plant = {
   cost: number;
   soldDay: number;
   taken: number;
+  /** Kuyruk başlatılırken uygulanan hammadde çarpanı (bps); yalnız kuyruk doluyken ve 10000'den farklıysa yazılır. */
+  wipBps?: number;
 };
 export type Industries = Partial<Record<Sector, Plant>>;
 export const emptyPlant = (): Plant => ({
@@ -38,8 +41,10 @@ export const emptyPlant = (): Plant => ({
 /** Yapılandırmasız (taban) vardiya maliyeti: kayıt doğrulaması sınırları ve ekonomi testleri için. */
 export const baseShiftCost = (id: Sector) => sectors[id].inputs + sectors[id].energy + sectors[id].crew * 18000;
 /** Yeni bir partinin maliyeti: hammadde (girdi) kalemi etkin çarpanla; enerji ve ekip sabit. */
-export const shiftCost = (id: Sector, now: number = Date.now()) =>
-  scaleMoney(sectors[id].inputs, rawCostBps("", now, id)) + sectors[id].energy + sectors[id].crew * 18000;
+export const shiftCost = (id: Sector, now: number = Date.now()) => batchCost(id, rawCostBps("", now, id));
+/** Verilen hammadde çarpanıyla parti maliyeti (saf, tam sayı kuruş); başlatma ve doğrulama aynı fonksiyonu kullanır. */
+export const batchCost = (id: Sector, bps: number) =>
+  scaleMoney(sectors[id].inputs, bps) + sectors[id].energy + sectors[id].crew * 18000;
 /** Parti süresi (ms); etkin süre çarpanı yalnız bu çağrının zamanında başlayan işe uygulanır. */
 export const shiftTime = (id: Sector, p: Plant, now: number = Date.now()) =>
   scaleTime(Math.ceil(sectors[id].duration * 4 / (3 + p.technology)), timeBps(id, now));
@@ -57,18 +62,19 @@ export function industryMarket(id: Sector, p: Plant, day: number, now: number = 
 export function industrialValue(plants: Industries) {
   return Object.values(plants).reduce((total, plant) => total + plant.wip + plant.cost, 0);
 }
-/** Kuyruktaki partilerin ödenmiş maliyeti: boşsa 0, doluysa parti başına tam sayı ve 0,4×–2,1× taban aralığında. */
+/** Kuyruktaki partilerin ödenmiş maliyeti tam eşitlik: boşsa wip=0 ve wipBps yok; doluysa wip = kuyruk × batchCost(kayıtlı çarpan).
+ * wipBps yoksa (eski kayıt / kimlik çarpan) 10000 sayılır. */
 function validWip(id: Sector, p: Plant) {
-  if (!p.queue) return p.wip === 0;
-  const per = p.wip / p.queue, base = baseShiftCost(id);
-  return Number.isInteger(per) && per >= Math.floor(base * 0.4) && per <= Math.ceil(base * 2.1);
+  if (!p.queue) return p.wip === 0 && p.wipBps === undefined;
+  const bps = p.wipBps === undefined ? 10_000 : p.wipBps;
+  return Number.isSafeInteger(bps) && bps >= LIMITS.bps.min && bps <= LIMITS.bps.max && p.wip === p.queue * batchCost(id, bps);
 }
 export function validatePlants(plants: Industries) {
   if (!plants || typeof plants !== "object" || Array.isArray(plants)) throw new Error("Fabrika kaydı okunamadı.");
   for (const [key, plant] of Object.entries(plants)) {
     const id = key as Sector;
     if (!Object.hasOwn(sectors, id) || !plant ||
-        Object.keys(emptyPlant()).some(k => !Number.isSafeInteger(plant[k as keyof Plant]) || plant[k as keyof Plant] < 0) ||
+        Object.keys(emptyPlant()).some(k => !Number.isSafeInteger(plant[k as keyof Plant]) || plant[k as keyof Plant]! < 0) ||
         plant.technology < 1 || plant.technology > 3 || plant.wear + plant.queue > 10 ||
         plant.queue > plant.technology || !!plant.queue !== !!plant.ready || !validWip(id, plant) ||
         !!plant.qty !== !!plant.cost || plant.qty + plant.queue * sectors[id].batch > capacity(id, plant) ||
