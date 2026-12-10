@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OTA yayın öncesi kontrol: kanal, temiz çalışma ağacı, mağaza build'iyle native (runtime) uyum, test/tip/denge/ihracat.
+// OTA yayın öncesi kontrol: kanal, temiz çalışma ağacı, mağaza build'iyle native uyum (@expo/fingerprint) ve runtime (app version) kaydı, test/tip/denge/ihracat.
 // Kullanım: node scripts/ota-preflight.mjs --channel staging|testflight|production
 //           node scripts/ota-preflight.mjs --print-fingerprint   (npm run ota:fingerprint)
 // Ayrıntı: docs/liveops/OTA.md
@@ -21,7 +21,7 @@ export const storeFingerprints = (data) =>
   (Array.isArray(data?.builds) ? data.builds : []).map((b) => (typeof b === "string" ? b : b?.fingerprint)).filter((f) => typeof f === "string" && f.length > 0);
 
 /** Saf karar: { ok, errors[] }. Fingerprint hesabı enjekte edilir. */
-export function evaluate({ channel, dirty, fingerprint, storeBuilds }) {
+export function evaluate({ channel, dirty, fingerprint, storeBuilds, runtime }) {
   const errors = [];
   if (!validChannel(channel)) errors.push(`Geçersiz kanal "${channel}" (staging | testflight | production).`);
   if (dirty) errors.push("Çalışma ağacı temiz değil: önce commit edin veya değişiklikleri geri alın.");
@@ -32,18 +32,37 @@ export function evaluate({ channel, dirty, fingerprint, storeBuilds }) {
       errors.push(`native değişiklik: App Store build gerekir (parmak izi ${fingerprint} ota/store-builds.json içindeki mağaza build'lerinden hiçbiriyle eşleşmiyor).`);
     }
   }
+  if (validChannel(channel) && STORE_CHANNELS.includes(channel) && runtime) {
+    const versions = storeVersions(storeBuilds);
+    if (versions.length > 0 && !versions.includes(runtime)) {
+      errors.push(`runtime (app version ${runtime}) ota/store-builds.json içindeki mağaza sürümlerinde yok (${versions.join(", ")}).`);
+    }
+  }
   return { ok: errors.length === 0, errors };
 }
 
-export function resolveFingerprint(cwd = ROOT, run = spawnSync) {
-  const r = run("npx", ["expo-updates", "runtimeversion:resolve", "--platform", "ios"], { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  if (r.status !== 0) return null;
+/** store-builds.json kayıtlarındaki sürümler (version alanı olmayanlar yok sayılır). */
+export const storeVersions = (data) =>
+  (Array.isArray(data?.builds) ? data.builds : []).map((b) => b?.version).filter((v) => typeof v === "string" && v.length > 0);
+
+/** Native parmak izi (runtimeVersion politikasından bağımsız): @expo/fingerprint, fingerprint.config.cjs ile. */
+export async function resolveFingerprint(cwd = ROOT, create) {
   try {
-    return JSON.parse(r.stdout).runtimeVersion ?? null;
+    const createFn = create ?? (await import("@expo/fingerprint")).createFingerprintAsync;
+    return (await createFn(cwd, { platforms: ["ios"] })).hash ?? null;
   } catch {
     return null;
   }
 }
+
+/** Güncellemenin runtime'ı: app.json `version` (policy appVersion). */
+export const appVersion = (cwd = ROOT) => {
+  try {
+    return JSON.parse(readFileSync(join(cwd, "app.json"), "utf8")).expo?.version ?? null;
+  } catch {
+    return null;
+  }
+};
 
 export const isDirty = (cwd = ROOT, run = spawnSync) => {
   const r = run("git", ["status", "--porcelain"], { cwd, encoding: "utf8" });
@@ -57,14 +76,14 @@ const CHECKS = (outDir) => [
   ["expo export (ios)", "npx", ["expo", "export", "--platform", "ios", "--output-dir", outDir]],
 ];
 
-export function main(argv = process.argv.slice(2), deps = {}) {
+export async function main(argv = process.argv.slice(2), deps = {}) {
   const { run = spawnSync, log = console.log, err = console.error } = deps;
   const arg = (n) => {
     const i = argv.indexOf(n);
     return i >= 0 ? argv[i + 1] : undefined;
   };
   if (argv.includes("--print-fingerprint")) {
-    const fp = (deps.fingerprint ?? resolveFingerprint)(ROOT, run);
+    const fp = await (deps.fingerprint ?? resolveFingerprint)(ROOT);
     if (!fp) {
       err("Parmak izi hesaplanamadı.");
       return 1;
@@ -73,9 +92,9 @@ export function main(argv = process.argv.slice(2), deps = {}) {
     return 0;
   }
   const channel = arg("--channel");
-  const fingerprint = STORE_CHANNELS.includes(channel) ? (deps.fingerprint ?? resolveFingerprint)(ROOT, run) : null;
+  const fingerprint = STORE_CHANNELS.includes(channel) ? await (deps.fingerprint ?? resolveFingerprint)(ROOT) : null;
   const storeBuilds = deps.storeBuilds ?? JSON.parse(readFileSync(join(ROOT, "ota", "store-builds.json"), "utf8"));
-  const verdict = evaluate({ channel, dirty: (deps.dirty ?? isDirty)(ROOT, run), fingerprint, storeBuilds });
+  const verdict = evaluate({ channel, dirty: (deps.dirty ?? isDirty)(ROOT, run), fingerprint, storeBuilds, runtime: STORE_CHANNELS.includes(channel) ? (deps.runtime ?? appVersion)(ROOT) : null });
   if (!verdict.ok) {
     for (const e of verdict.errors) err("RED: " + e);
     return 1;
@@ -97,4 +116,4 @@ export function main(argv = process.argv.slice(2), deps = {}) {
   return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(main());
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(await main());

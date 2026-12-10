@@ -80,7 +80,7 @@ varlıkları ve satın alma hakları değişmez; yapılandırma kayda yazılmaz.
 
 ## OTA
 
-`docs/liveops/OTA.md`. Özet: runtime `fingerprint`; kanallar staging → testflight → production (%10 → %100);
+`docs/liveops/OTA.md`. Özet: runtime = app `version` (native değişiklikte `version` artır; preflight fingerprint koruması); kanallar staging → testflight → production (%10 → %100);
 yalnız elle tetiklenen `EAS Update` iş akışı; indirilen güncelleme bir sonraki soğuk açılışta uygulanır.
 **İlk OTA için expo-updates içeren yeni bir App Store build'i gerekir.**
 

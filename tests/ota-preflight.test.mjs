@@ -25,22 +25,33 @@ test("evaluate: production/testflight parmak izi mağaza build'iyle eşleşmezse
   assert.deepEqual(storeFingerprints({ builds: [{ x: 1 }, null, "q"] }), ["q"]);
 });
 
-test("main: enjekte edilen parmak izi ile uçtan uca ret/kabul (testler çalıştırılmaz)", () => {
+test("main: enjekte edilen parmak izi ile uçtan uca ret/kabul (testler çalıştırılmaz)", async () => {
   const errs = [];
   const base = { err: (m) => errs.push(m), log: () => {}, dirty: () => false, storeBuilds: builds };
-  assert.equal(main(["--channel", "production", "--skip-checks"], { ...base, fingerprint: () => "zzz" }), 1);
+  assert.equal(await main(["--channel", "production", "--skip-checks"], { ...base, fingerprint: () => "zzz" }), 1);
   assert.match(errs[0], /App Store build gerekir/);
-  assert.equal(main(["--channel", "production", "--skip-checks"], { ...base, fingerprint: () => "aaa" }), 0);
-  assert.equal(main(["--channel", "staging", "--skip-checks"], { ...base, fingerprint: () => { throw new Error("staging'de hesaplanmamalı"); } }), 0);
-  assert.equal(main(["--channel", "x"], base), 1);
+  assert.equal(await main(["--channel", "production", "--skip-checks"], { ...base, fingerprint: () => "aaa" }), 0);
+  assert.equal(await main(["--channel", "staging", "--skip-checks"], { ...base, fingerprint: () => { throw new Error("staging'de hesaplanmamalı"); } }), 0);
+  assert.equal(await main(["--channel", "x"], base), 1);
   const out = [];
-  assert.equal(main(["--print-fingerprint"], { ...base, log: (m) => out.push(m), fingerprint: () => "fp1" }), 0);
+  assert.equal(await main(["--print-fingerprint"], { ...base, log: (m) => out.push(m), fingerprint: () => "fp1" }), 0);
   assert.deepEqual(out, ["fp1"]);
+});
+
+test("evaluate: store kanalında runtime, store-builds sürümlerinde olmalı", () => {
+  const sb = { builds: [{ fingerprint: "aaa", version: "1.3.0" }] };
+  assert.equal(evaluate({ channel: "production", dirty: false, fingerprint: "aaa", storeBuilds: sb, runtime: "1.3.0" }).ok, true);
+  assert.match(evaluate({ channel: "production", dirty: false, fingerprint: "aaa", storeBuilds: sb, runtime: "1.4.0" }).errors[0], /runtime/);
+  assert.equal(evaluate({ channel: "production", dirty: false, fingerprint: "bbb", storeBuilds: builds, runtime: "9.9.9" }).errors.length, 0);
+});
+
+test("app.json runtimeVersion politikası appVersion", () => {
+  assert.deepEqual(JSON.parse(read("../app.json")).expo.runtimeVersion, { policy: "appVersion" });
 });
 
 test("app.json/eas.json OTA sözleşmesi", () => {
   const app = JSON.parse(read("../app.json")).expo;
-  assert.deepEqual(app.runtimeVersion, { policy: "fingerprint" });
+  assert.deepEqual(app.runtimeVersion, { policy: "appVersion" });
   assert.equal(app.updates.url, "https://u.expo.dev/00334c2f-6895-4b85-ad89-b19d25737094");
   assert.equal(app.updates.checkAutomatically, "NEVER");
   assert.equal(app.updates.fallbackToCacheTimeout, 0);
