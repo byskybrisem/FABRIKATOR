@@ -1,0 +1,726 @@
+{
+  "generatedBy": "scripts/liveops-limits.mjs",
+  "seeds": 6,
+  "horizonDays": 30,
+  "thresholds": {
+    "earlyAccelMax": 2,
+    "orderProfitDailyMax": 1,
+    "orderTotalEquityMax": 0.25
+  },
+  "limits": {
+    "adCoinTL": [
+      500,
+      35000
+    ],
+    "orderBonusBps": [
+      10000,
+      13000
+    ],
+    "orderQty": [
+      1,
+      50
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "varsayilan",
+      "adCoinTL": 3000,
+      "watchesAds": false,
+      "orders": null,
+      "byDay": {
+        "1": {
+          "cash": 35407,
+          "equity": 260884
+        },
+        "3": {
+          "cash": 33738,
+          "equity": 671742
+        },
+        "7": {
+          "cash": 1265638,
+          "equity": 3192803
+        },
+        "14": {
+          "cash": 7102023,
+          "equity": 9391646
+        },
+        "30": {
+          "cash": 21698550,
+          "equity": 24966806
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 9866135,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 20307540,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 48420133,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        }
+      ],
+      "accelEarly": {
+        "1": 1,
+        "3": 1,
+        "7": 1
+      },
+      "accelVsDefault": {
+        "1": 1,
+        "3": 1,
+        "7": 1,
+        "14": 1,
+        "30": 1
+      },
+      "accelEarlyMax": 1,
+      "accelEarlyMaxFrom3": 1,
+      "special": {
+        "delivered": 0,
+        "accepted": 0,
+        "netProfitPerOrderTL": 0,
+        "arbitrageProfitPerUnitTL": 0,
+        "totalNetProfit14dTL": 0,
+        "totalShareOfEquity14d": 0,
+        "orderProfitVsDailyMean": 0,
+        "orderProfitVsDailyMax": 0
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    },
+    {
+      "name": "reklam-3000",
+      "adCoinTL": 3000,
+      "watchesAds": true,
+      "orders": null,
+      "byDay": {
+        "1": {
+          "cash": 40657,
+          "equity": 266884
+        },
+        "3": {
+          "cash": 35788,
+          "equity": 709686
+        },
+        "7": {
+          "cash": 1428816,
+          "equity": 3346920
+        },
+        "14": {
+          "cash": 7291173,
+          "equity": 9590083
+        },
+        "30": {
+          "cash": 22056637,
+          "equity": 25203338
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 42000,
+          "grossIncomeTL": 10280811,
+          "adShareOfRevenue": 0.0041,
+          "adShareOfEquityGain": 0.0131
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 42000,
+          "grossIncomeTL": 20365480,
+          "adShareOfRevenue": 0.0021,
+          "adShareOfEquityGain": 0.0067
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 96000,
+          "grossIncomeTL": 48445421,
+          "adShareOfRevenue": 0.002,
+          "adShareOfEquityGain": 0.0061
+        }
+      ],
+      "accelEarly": {
+        "1": 1.054,
+        "3": 1.073,
+        "7": 1.051
+      },
+      "accelVsDefault": {
+        "1": 1.054,
+        "3": 1.073,
+        "7": 1.051,
+        "14": 1.021,
+        "30": 1.01
+      },
+      "accelEarlyMax": 1.073,
+      "accelEarlyMaxFrom3": 1.073,
+      "special": {
+        "delivered": 0,
+        "accepted": 0,
+        "netProfitPerOrderTL": 0,
+        "arbitrageProfitPerUnitTL": 0,
+        "totalNetProfit14dTL": 0,
+        "totalShareOfEquity14d": 0,
+        "orderProfitVsDailyMean": 0,
+        "orderProfitVsDailyMax": 0
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    },
+    {
+      "name": "reklam-10000",
+      "adCoinTL": 10000,
+      "watchesAds": true,
+      "orders": null,
+      "byDay": {
+        "1": {
+          "cash": 21520,
+          "equity": 284443
+        },
+        "3": {
+          "cash": 75955,
+          "equity": 805824
+        },
+        "7": {
+          "cash": 1744635,
+          "equity": 3673723
+        },
+        "14": {
+          "cash": 7713654,
+          "equity": 10008680
+        },
+        "30": {
+          "cash": 22664414,
+          "equity": 25836086
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 140000,
+          "grossIncomeTL": 11159790,
+          "adShareOfRevenue": 0.0125,
+          "adShareOfEquityGain": 0.0397
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 140000,
+          "grossIncomeTL": 20452098,
+          "adShareOfRevenue": 0.0068,
+          "adShareOfEquityGain": 0.0221
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 320000,
+          "grossIncomeTL": 48651402,
+          "adShareOfRevenue": 0.0066,
+          "adShareOfEquityGain": 0.0202
+        }
+      ],
+      "accelEarly": {
+        "1": 1.212,
+        "3": 1.257,
+        "7": 1.158
+      },
+      "accelVsDefault": {
+        "1": 1.212,
+        "3": 1.257,
+        "7": 1.158,
+        "14": 1.067,
+        "30": 1.035
+      },
+      "accelEarlyMax": 1.257,
+      "accelEarlyMaxFrom3": 1.257,
+      "special": {
+        "delivered": 0,
+        "accepted": 0,
+        "netProfitPerOrderTL": 0,
+        "arbitrageProfitPerUnitTL": 0,
+        "totalNetProfit14dTL": 0,
+        "totalShareOfEquity14d": 0,
+        "orderProfitVsDailyMean": 0,
+        "orderProfitVsDailyMax": 0
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    },
+    {
+      "name": "reklam-30000",
+      "adCoinTL": 30000,
+      "watchesAds": true,
+      "orders": null,
+      "byDay": {
+        "1": {
+          "cash": 36117,
+          "equity": 331218
+        },
+        "3": {
+          "cash": 35535,
+          "equity": 1044767
+        },
+        "7": {
+          "cash": 2445717,
+          "equity": 4347848
+        },
+        "14": {
+          "cash": 8691496,
+          "equity": 10971161
+        },
+        "30": {
+          "cash": 24291554,
+          "equity": 27494654
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 420000,
+          "grossIncomeTL": 12802921,
+          "adShareOfRevenue": 0.0328,
+          "adShareOfEquityGain": 0.1001
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 420000,
+          "grossIncomeTL": 20742659,
+          "adShareOfRevenue": 0.0202,
+          "adShareOfEquityGain": 0.0634
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 960000,
+          "grossIncomeTL": 49372307,
+          "adShareOfRevenue": 0.0194,
+          "adShareOfEquityGain": 0.0581
+        }
+      ],
+      "accelEarly": {
+        "1": 1.634,
+        "3": 1.715,
+        "7": 1.38
+      },
+      "accelVsDefault": {
+        "1": 1.634,
+        "3": 1.715,
+        "7": 1.38,
+        "14": 1.171,
+        "30": 1.102
+      },
+      "accelEarlyMax": 1.715,
+      "accelEarlyMaxFrom3": 1.715,
+      "special": {
+        "delivered": 0,
+        "accepted": 0,
+        "netProfitPerOrderTL": 0,
+        "arbitrageProfitPerUnitTL": 0,
+        "totalNetProfit14dTL": 0,
+        "totalShareOfEquity14d": 0,
+        "orderProfitVsDailyMean": 0,
+        "orderProfitVsDailyMax": 0
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    },
+    {
+      "name": "reklam-uc",
+      "adCoinTL": 35000,
+      "watchesAds": true,
+      "orders": null,
+      "byDay": {
+        "1": {
+          "cash": 28057,
+          "equity": 341245
+        },
+        "3": {
+          "cash": 76126,
+          "equity": 1107367
+        },
+        "7": {
+          "cash": 2536915,
+          "equity": 4471422
+        },
+        "14": {
+          "cash": 8893734,
+          "equity": 11159099
+        },
+        "30": {
+          "cash": 24486784,
+          "equity": 27879625
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 490000,
+          "grossIncomeTL": 13045559,
+          "adShareOfRevenue": 0.0376,
+          "adShareOfEquityGain": 0.1134
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 490000,
+          "grossIncomeTL": 20798975,
+          "adShareOfRevenue": 0.0236,
+          "adShareOfEquityGain": 0.0733
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 1120000,
+          "grossIncomeTL": 49594740,
+          "adShareOfRevenue": 0.0226,
+          "adShareOfEquityGain": 0.067
+        }
+      ],
+      "accelEarly": {
+        "1": 1.725,
+        "3": 1.835,
+        "7": 1.42
+      },
+      "accelVsDefault": {
+        "1": 1.725,
+        "3": 1.835,
+        "7": 1.42,
+        "14": 1.191,
+        "30": 1.117
+      },
+      "accelEarlyMax": 1.835,
+      "accelEarlyMaxFrom3": 1.835,
+      "special": {
+        "delivered": 0,
+        "accepted": 0,
+        "netProfitPerOrderTL": 0,
+        "arbitrageProfitPerUnitTL": 0,
+        "totalNetProfit14dTL": 0,
+        "totalShareOfEquity14d": 0,
+        "orderProfitVsDailyMean": 0,
+        "orderProfitVsDailyMax": 0
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    },
+    {
+      "name": "siparis-tipik",
+      "adCoinTL": 3000,
+      "watchesAds": false,
+      "orders": {
+        "count": 2,
+        "qty": 50,
+        "bonusBps": 13000
+      },
+      "byDay": {
+        "1": {
+          "cash": 37238,
+          "equity": 274098
+        },
+        "3": {
+          "cash": 39587,
+          "equity": 709690
+        },
+        "7": {
+          "cash": 1388955,
+          "equity": 3304350
+        },
+        "14": {
+          "cash": 7184767,
+          "equity": 9497330
+        },
+        "30": {
+          "cash": 21898380,
+          "equity": 25051038
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 10292238,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 20309263,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 48401078,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        }
+      ],
+      "accelEarly": {
+        "1": 1.119,
+        "3": 1.073,
+        "7": 1.037
+      },
+      "accelVsDefault": {
+        "1": 1.119,
+        "3": 1.073,
+        "7": 1.037,
+        "14": 1.011,
+        "30": 1.003
+      },
+      "accelEarlyMax": 1.119,
+      "accelEarlyMaxFrom3": 1.073,
+      "special": {
+        "delivered": 2,
+        "accepted": 2,
+        "netProfitPerOrderTL": 5225,
+        "arbitrageProfitPerUnitTL": 104.5,
+        "totalNetProfit14dTL": 10450,
+        "totalShareOfEquity14d": 0.0011,
+        "orderProfitVsDailyMean": 0.047,
+        "orderProfitVsDailyMax": 0.094
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    },
+    {
+      "name": "siparis-uc",
+      "adCoinTL": 3000,
+      "watchesAds": false,
+      "orders": {
+        "count": 2,
+        "qty": 50,
+        "bonusBps": 13000
+      },
+      "byDay": {
+        "1": {
+          "cash": 37238,
+          "equity": 274098
+        },
+        "3": {
+          "cash": 39587,
+          "equity": 709690
+        },
+        "7": {
+          "cash": 1388955,
+          "equity": 3304350
+        },
+        "14": {
+          "cash": 7184767,
+          "equity": 9497330
+        },
+        "30": {
+          "cash": 21898380,
+          "equity": 25051038
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 10292238,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 20309263,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 0,
+          "grossIncomeTL": 48401078,
+          "adShareOfRevenue": 0,
+          "adShareOfEquityGain": 0
+        }
+      ],
+      "accelEarly": {
+        "1": 1.119,
+        "3": 1.073,
+        "7": 1.037
+      },
+      "accelVsDefault": {
+        "1": 1.119,
+        "3": 1.073,
+        "7": 1.037,
+        "14": 1.011,
+        "30": 1.003
+      },
+      "accelEarlyMax": 1.119,
+      "accelEarlyMaxFrom3": 1.073,
+      "special": {
+        "delivered": 2,
+        "accepted": 2,
+        "netProfitPerOrderTL": 5225,
+        "arbitrageProfitPerUnitTL": 104.5,
+        "totalNetProfit14dTL": 10450,
+        "totalShareOfEquity14d": 0.0011,
+        "orderProfitVsDailyMean": 0.047,
+        "orderProfitVsDailyMax": 0.094
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    },
+    {
+      "name": "birlesik-uc",
+      "adCoinTL": 35000,
+      "watchesAds": true,
+      "orders": {
+        "count": 2,
+        "qty": 50,
+        "bonusBps": 13000
+      },
+      "byDay": {
+        "1": {
+          "cash": 20655,
+          "equity": 346563
+        },
+        "3": {
+          "cash": 73023,
+          "equity": 1116375
+        },
+        "7": {
+          "cash": 2554985,
+          "equity": 4483576
+        },
+        "14": {
+          "cash": 8901165,
+          "equity": 11171013
+        },
+        "30": {
+          "cash": 24649427,
+          "equity": 27819144
+        }
+      },
+      "firstArmDay": 1,
+      "firstLineDay": 1,
+      "adRevenuePhases": [
+        {
+          "days": "1-7",
+          "adIncomeTL": 490000,
+          "grossIncomeTL": 13143384,
+          "adShareOfRevenue": 0.0373,
+          "adShareOfEquityGain": 0.1131
+        },
+        {
+          "days": "8-14",
+          "adIncomeTL": 490000,
+          "grossIncomeTL": 20792694,
+          "adShareOfRevenue": 0.0236,
+          "adShareOfEquityGain": 0.0733
+        },
+        {
+          "days": "15-30",
+          "adIncomeTL": 1120000,
+          "grossIncomeTL": 49483528,
+          "adShareOfRevenue": 0.0226,
+          "adShareOfEquityGain": 0.0673
+        }
+      ],
+      "accelEarly": {
+        "1": 1.773,
+        "3": 1.852,
+        "7": 1.424
+      },
+      "accelVsDefault": {
+        "1": 1.773,
+        "3": 1.852,
+        "7": 1.424,
+        "14": 1.193,
+        "30": 1.115
+      },
+      "accelEarlyMax": 1.852,
+      "accelEarlyMaxFrom3": 1.852,
+      "special": {
+        "delivered": 2,
+        "accepted": 2,
+        "netProfitPerOrderTL": 5225,
+        "arbitrageProfitPerUnitTL": 104.5,
+        "totalNetProfit14dTL": 10450,
+        "totalShareOfEquity14d": 0.0009,
+        "orderProfitVsDailyMean": 0.047,
+        "orderProfitVsDailyMax": 0.094
+      },
+      "flags": {
+        "earlyAccelOk": true,
+        "earlyAccelFrom3Ok": true,
+        "orderProfitDailyOk": true,
+        "orderTotalEquityOk": true,
+        "allOk": true
+      }
+    }
+  ],
+  "recommended": {
+    "strict_days_1_3_7": {
+      "adCoin_max_TL": 35000,
+      "orderQty_max_at_max_orders_max_bonus": 50,
+      "orderBonusBps_max_at_max_orders_max_qty": 13000,
+      "orderBonusBps_max_at_2orders_50qty": 13000
+    },
+    "relaxed_days_3_7": {
+      "adCoin_max_TL": 35000,
+      "orderQty_max_at_max_orders_max_bonus": 50,
+      "orderBonusBps_max_at_max_orders_max_qty": 13000,
+      "orderBonusBps_max_at_2orders_50qty": 13000
+    },
+    "note": "Arama: 14 günlük koşular, aynı tohumlar, ikili arama (ok monoton varsayılır); diğer sınırlar uçta. null = alt sınırda bile eşik aşılıyor. strict 1.-7. günlerin hepsini, relaxed 1. günü hariç tutar. Karar Opus'ta; schema.ts değiştirilmedi."
+  },
+  "elapsedSec": 48
+}

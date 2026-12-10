@@ -10,7 +10,7 @@ import { Icon } from "../src/design/icons";
 import { clock, duration, money, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { capacity, industryMarket, researchCost, sectorIds, sectors, serviceCost, shiftCost, shiftTime, type Sector } from "../src/industry";
+import { capacity, industryMarket, plantPrice, researchCost, sectorIds, sectors, serviceCost, shiftCost, shiftTime, type Sector } from "../src/industry";
 import { day } from "../src/workshop";
 
 const WEAR_MAX = 10;
@@ -73,20 +73,20 @@ export default function Industry() {
       </Panel>
 
       {!plant ? (
-        <Panel overline="Fabrika yatırımı" title={money(spec.purchase)} icon="factory" kind="accent">
+        <Panel overline="Fabrika yatırımı" title={money(plantPrice(id))} icon="factory" kind="accent">
           <Row label="Satış eşiği (atölye satışları)" value={Math.min(g.sold, spec.unlockSales) + " / " + spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "neutral"} />
           <Meter value={g.sold / spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "accent"} ticks={0} label="Satış eşiği" />
           <GameButton
             testID="plant-buy"
             label="Fabrikayı satın al"
-            sub={money(spec.purchase)}
+            sub={money(plantPrice(id))}
             icon="factory"
             successLabel="Fabrika kuruldu"
             locked={
               g.sold < spec.unlockSales
                 ? spec.unlockSales + " ürün satınca açılır (şu an " + g.sold + ")."
-                : g.cash < spec.purchase
-                  ? "Kasada " + money(spec.purchase) + " gerekli."
+                : g.cash < plantPrice(id)
+                  ? "Kasada " + money(plantPrice(id)) + " gerekli."
                   : undefined
             }
             lockIcon={g.sold < spec.unlockSales ? "lock" : "money"}

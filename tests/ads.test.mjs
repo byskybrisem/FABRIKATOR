@@ -106,8 +106,9 @@ test("eas.json: yalnız production gerçek iOS AdMob kimliklerini taşır; dev/p
   // production-local-creds production'dan türer; diğer profillerde kimlik yok.
   assert.equal(eas.build["production-local-creds"].extends, "production");
   for (const name of ["development", "preview", "simulator"]) assert.equal(eas.build[name].env, undefined, name);
-  // TestFlight profilleri test reklamı zorlar; nihai (production) profilleri zorlamaz.
-  for (const name of ["testflight", "testflight-local-creds"]) assert.equal(eas.build[name].env.EXPO_PUBLIC_ADMOB_FORCE_TEST, "1", name);
+  // Hiçbir profil derleme zamanında test reklamı zorlamaz: TestFlight/App Store ayrımı çalışma zamanında StoreKit ortamından
+  // yapılır (adsTestMode: yalnız doğrulanmış App Store kurulumu gerçek reklam gösterir). Gerçek kimlikler tüm üretim profillerinde var.
+  for (const name of ["testflight", "testflight-local-creds"]) assert.equal(eas.build[name].env?.EXPO_PUBLIC_ADMOB_FORCE_TEST, undefined, name);
   assert.equal(eas.build.testflight.extends, "production");
   assert.equal(eas.build["testflight-local-creds"].extends, "production-local-creds");
   for (const name of ["production", "production-local-creds"]) assert.equal(eas.build[name].env?.EXPO_PUBLIC_ADMOB_FORCE_TEST, undefined, name);

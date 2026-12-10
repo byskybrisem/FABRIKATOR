@@ -9,6 +9,7 @@ import type { UsedInfo } from "../activities/types.ts";
 import { USED_SERVICE_DIV, BOOST_WEAR_PCT } from "../activities/data.ts";
 import { hash32, unit } from "../empire/macro.ts";
 import type { Plant, Sector } from "../industry.ts";
+import { machineBps, priceBps, rawCostBps, rawCostNeutral, scaleMoney, scaleTime, timeBps, upkeepBps } from "../liveops/effective.ts";
 import { items, machines, machineIds, branchIds, branchNames, type Branch, type Item, type Recipe } from "./catalog.ts";
 
 export const MODULES = ["speed", "size", "power", "yield", "quality", "care"] as const;
@@ -182,9 +183,10 @@ export function lineStats(l: Pick<Line, "tier" | "mods" | "wear">) {
 export const scrapBps = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe) =>
   Math.max(50, 300 + 100 * (r.tier - 1) - 80 * l.mods.yield + Math.floor(l.wear / 4));
 export const wearPerLot = (l: Pick<Line, "mods">, r: Recipe) => Math.round(((20 + 10 * (r.tier - 1)) * (4 - l.mods.care)) / 4);
-export const jobTime = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lots: number) => {
+/** Parti süresi; etkin süre çarpanı yalnız bu çağrının zamanında planlanan işe uygulanır (kayıtlı işler değişmez). */
+export const jobTime = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lots: number, now: number = Date.now()) => {
   const s = lineStats(l);
-  return Math.ceil((r.time * Math.ceil(lots / s.parallel)) / s.speed);
+  return scaleTime(Math.ceil((r.time * Math.ceil(lots / s.parallel)) / s.speed), timeBps(machines[r.machine].branch, now));
 };
 export const jobEnergy = (l: Pick<Line, "tier" | "mods" | "wear">, r: Recipe, lots: number) =>
   Math.round((r.energy * lots * lineStats(l).energyBps) / 10_000);
@@ -195,15 +197,15 @@ export const jobLabor = (r: Recipe, lots: number) => r.labor * lots;
 /** Bakım bedeli: aşınma × makine enerjisi; bakım sistemi seviye başına %20 indirir. */
 export const serviceCost = (l: Line) => {
   const base = Math.round((l.wear * machines[l.machine].power * 2 * (5 - l.mods.care)) / 5);
-  if (!l.used) return base;
+  if (!l.used) return scaleMoney(base, upkeepBps());
   const extra = l.used.defect === "hydraulic" ? 150 : 100;
-  return Math.round((base * (1 + l.used.risk / USED_SERVICE_DIV) * extra) / 100);
+  return scaleMoney(Math.round((base * (1 + l.used.risk / USED_SERVICE_DIV) * extra) / 100), upkeepBps());
 };
 /** Üretim deneyimi: bütün hatlarda tamamlanan parti sayısı (azalmaz; hat satılamaz). */
 export const experience = (n: Net) => n.lines.reduce((s, l) => s + l.runs, 0);
 /** Bu koldaki sıradaki hattın bedeli. */
 export const linePrice = (n: Net, machine: string) =>
-  Math.round((machines[machine].price * (100 + LINE_STEP * branchLines(n, machines[machine].branch).length)) / 100);
+  scaleMoney(Math.round((machines[machine].price * (100 + LINE_STEP * branchLines(n, machines[machine].branch).length)) / 100), machineBps(machine));
 /** Kol ağ üretimine açık mı: fabrika (mobilya hariç) ve deneyim eşiği. */
 export const branchOpen = (g: Game, b: Branch) => branchOwned(g, b) && experience(netOf(g)) >= BRANCH_EXP[b];
 /** Kol kilidinin nedeni; açıksa "". */
@@ -341,12 +343,12 @@ const hash = (s: string) => {
 };
 /** Kalite fiyat çarpanı (onbinde): kalite 100 → tam fiyat, 60 → %90. */
 export const qualityBps = (q: number) => Math.round(((300 + q) * 10_000) / 400);
-export function netMarket(g: Game, id: string, today: number) {
+export function netMarket(g: Game, id: string, today: number, now: number = Date.now()) {
   const it = items[id];
   const slot = (today + (hash(id) % 5)) % 5;
   const n = netOf(g);
   const taken = n.saleDay === today ? (n.sales[id] ?? 0) : 0;
-  const base = Math.round((it.price * PRICE_CYCLE[slot]) / 100);
+  const base = Math.round((scaleMoney(it.price, priceBps(id, it.branch, now)) * PRICE_CYCLE[slot]) / 100);
   const quality = qualityOf(g, id);
   return {
     base,
@@ -361,13 +363,32 @@ export function netMarket(g: Game, id: string, today: number) {
 
 /** Ara mamulün tedarik baz fiyatı: kendi üretim maliyetinin ve satış fiyatının belirgin üstünde. */
 /** Ara mamul tedarik tabanı: kendi maliyetinin ve satış fiyatının üstünde (tedarik malı kalite 70: al-sat zarar). */
-export const partBase = (it: Item) => Math.max(Math.ceil((it.ref * 115) / 100), Math.ceil((it.price * 105) / 100));
-export function supplyQuote(id: string, supplier: SupplierId, qty: number) {
+export const partBase = (it: Item, now: number = Date.now()) =>
+  Math.max(Math.ceil((refAt(it.id, now) * 115) / 100), Math.ceil((scaleMoney(it.price, priceBps(it.id, it.branch, now)) * 105) / 100));
+/**
+ * Etkin hammadde çarpanlarıyla kendi üretim maliyeti: tedarik tabanı bu değerin ve etkin satış fiyatının
+ * üstünde kalır (al-sat arbitrajı yok). Çarpan yoksa tablodaki `ref` aynen döner.
+ */
+export function refAt(id: string, now: number, depth = 0): number {
+  const it = items[id];
+  if (rawCostNeutral(now) || depth > 8) return it.ref;
+  if (it.kind === "raw") return scaleMoney(it.ref, rawCostBps(id, now, it.branch));
+  if (!it.recipe || it.store === "material") return scaleMoney(it.ref, rawCostBps(id, now, it.branch));
+  const r = it.recipe;
+  return Math.round((r.inputs.reduce((s, i) => s + refAt(i.item, now, depth + 1) * i.qty, 0) + r.energy + r.labor) / r.out);
+}
+export function supplyQuote(id: string, supplier: SupplierId, qty: number, now: number = Date.now()) {
   const it = items[id],
     s = SUPPLIERS[supplier];
   const legacy = it?.store === "material";
   const mul = !it || !it.buyable ? null : it.kind === "raw" || legacy ? s.raw : s.part;
-  const base = !it ? 0 : it.kind === "raw" ? it.ref : legacy ? legacyList(id) : partBase(it);
+  const base = !it
+    ? 0
+    : it.kind === "raw"
+      ? scaleMoney(it.ref, rawCostBps(id, now, it.branch))
+      : legacy
+        ? scaleMoney(legacyList(id), rawCostBps(id, now, "furniture"))
+        : partBase(it, now);
   const bulk = it?.kind === "raw" && qty >= BULK_QTY ? 95 : 100;
   const unit = mul === null ? 0 : Math.ceil((base * mul * bulk) / 10_000);
   const reason =
@@ -427,7 +448,7 @@ export function planJob(g: Game, lineId: string | undefined, id: string, lots: n
   if (!l || l.machine !== r.machine) return { ...empty, inputs, reason: machines[r.machine].name + " hattı seçin." };
   const s = lineStats(l);
   const material = inputs.reduce((sum, i) => sum + Math.round(unitCostOf(g, i.item) * i.need), 0);
-  const time = jobTime(l, r, lots),
+  const time = jobTime(l, r, lots, Math.max(now, g.last)),
     energy = boostEnergy(g, jobEnergy(l, r, lots), Math.max(now, g.last)),
     labor = jobLabor(r, lots);
   const start = lineFreeAt(l, Math.max(now, g.last));
@@ -493,8 +514,8 @@ export function estimate(g: Game, id: string, today: number, line?: Line | null)
   const material = r.inputs.reduce((s, i) => s + Math.round(unitCostOf(g, i.item) * i.qty), 0);
   const energy = boostEnergy(g, jobEnergy(l, r, lots), g.last),
     labor = jobLabor(r, lots),
-    time = jobTime(l, r, lots);
-  const m = netMarket(g, id, today);
+    time = jobTime(l, r, lots, g.last);
+  const m = netMarket(g, id, today, g.last);
   const units = r.out - Math.floor((r.out * scrapBps(l, r)) / 10_000);
   const quality = Math.round(lineStats(l).quality * 0.7 + BASE_QUALITY * 0.3);
   const unit = Math.round((m.base * qualityBps(quality)) / 10_000);
@@ -682,7 +703,7 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
       need(isKnown(id), "Ürün seçin.");
       const supplier = a.supplier ?? "bolge";
       need(Object.hasOwn(SUPPLIERS, supplier), "Tedarikçi seçin.");
-      const q = supplyQuote(id, supplier, qty);
+      const q = supplyQuote(id, supplier, qty, now);
       need(!q.reason, q.reason);
       need(n.deliveries.length < MAX_DELIVERIES, "Aynı anda en çok " + MAX_DELIVERIES + " tedarik yolda olabilir.");
       need(depotUsed(n) + volOf(id, qty) <= depotCapacity(n), "Depoda yer yok. Depoyu büyütün veya stok satın.");
@@ -701,7 +722,7 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
         n.saleDay = today;
         n.sales = {};
       }
-      const m = netMarket(g, id, today);
+      const m = netMarket(g, id, today, now);
       need(Number.isSafeInteger(qty) && qty >= 1 && qty <= haveOf(g, id) && qty <= m.demand, "Satış için stok veya günlük talep yetersiz.");
       const unit = items[id].store === "net" ? m.price : Math.round((m.base * qualityBps(BASE_QUALITY)) / 10_000);
       const { cost } = take(g, id, qty);

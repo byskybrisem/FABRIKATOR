@@ -12,7 +12,7 @@ import { ROUTES } from "../src/game/advisor";
 import { depotCapacity, depotUsed, netOf } from "../src/production/engine";
 import { stockRows } from "../src/screens/network";
 import { t } from "../src/i18n";
-import { available, catalog, lotsOf, materials, products, unlocked, SALVAGE_PERCENT, type MaterialId, type ProductId } from "../src/workshop";
+import { available, catalog, lotsOf, materialBuyCost, materialListCost, materials, products, unlocked, SALVAGE_PERCENT, type MaterialId, type ProductId } from "../src/workshop";
 
 const QTY = [1, 2, 5];
 
@@ -26,7 +26,7 @@ function MaterialTile({ id }: { id: MaterialId }) {
         <Txt variant="micro" color={color.muted}>{materials[id].name.toLocaleUpperCase("tr-TR")}</Txt>
         <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{count(s.qty)}</Txt>
         <Txt variant="small" color={color.muted}>
-          {s.qty ? "ort. " + money(Math.round(s.cost / s.qty)) + " / " + materials[id].unit : "liste " + money(materials[id].price)}
+          {s.qty ? "ort. " + money(Math.round(s.cost / s.qty)) + " / " + materials[id].unit : "liste " + money(materialListCost(id, 1))}
         </Txt>
       </View>
     </View>
@@ -37,7 +37,7 @@ function Supply({ id, highlight }: { id: ProductId; highlight: boolean }) {
   const { g, execute } = useAtolye();
   const [qty, setQty] = useState(1);
   const r = catalog[id];
-  const cost = qty * r.materials;
+  const cost = materialBuyCost(r, qty);
   return (
     <Panel kind={highlight ? "accent" : "plate"} testID={"supply-" + id}>
       <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>

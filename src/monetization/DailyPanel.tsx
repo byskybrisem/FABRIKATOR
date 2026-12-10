@@ -10,7 +10,7 @@ import { money, moneyShort } from "../design/format";
 import { color, radius, space } from "../design/tokens";
 import { track } from "./analytics";
 import { RewardAdRow } from "./RewardAdRow";
-import { adKinds, LOGIN_REWARDS, localDay } from "./rewards";
+import { adKinds, localDay } from "./rewards";
 import { adTotalLeft, claimTxId, dailyView, deviceTz, type LoginCell } from "./retention/model";
 import { R } from "./retention/strings";
 
@@ -56,7 +56,7 @@ export function DailyPanel() {
   const { login } = v;
   const noteText =
     login.note === "claimed"
-      ? R.notes.claimed(money(LOGIN_REWARDS[login.streak % LOGIN_REWARDS.length]))
+      ? R.notes.claimed(money(login.table[login.streak % login.table.length]))
       : login.note === "continue"
         ? R.notes.continue(login.streak)
         : R.notes[login.note];

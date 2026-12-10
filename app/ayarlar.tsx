@@ -18,8 +18,10 @@ import { privacyUrl, supportUrl } from "../src/links";
 import { ProductionNotifyRow } from "../src/monetization/ProductionNotifier";
 import { t } from "../src/i18n";
 import { buildInfoText } from "../src/buildInfo";
+import { otaInfoText } from "../src/ota/updates";
 import { useAds } from "../src/monetization/contracts";
 import { adText } from "../src/monetization/ads/strings";
+import { liveAnalytics, setLiveConsent } from "../src/monetization/analytics/live-singleton";
 
 /** Seviye değişince yeni ayarla örnek ses (karıştırıcı bir sonraki karede güncellenir). */
 const preview = (id: SoundId) => setTimeout(() => sfx(id), 80);
@@ -30,6 +32,8 @@ export default function Settings() {
   const { prefs, update } = usePrefs();
   const { reset } = useAtolye();
   const ads = useAds();
+  const analyticsConsent = useSyncExternalStore(liveAnalytics.subscribe, liveAnalytics.getConsent, liveAnalytics.getConsent);
+  const analyticsAvailable = useSyncExternalStore(liveAnalytics.subscribe, liveAnalytics.getAvailable, liveAnalytics.getAvailable);
   /** Sıfırlama yalnız açık onayla (geri alınamaz). */
   const confirmReset = () => {
     Alert.alert(
@@ -137,7 +141,8 @@ export default function Settings() {
       <Panel overline="Çevrimdışı kayıt ve gizlilik" icon="shield">
         <Note>Atölyen ve oyun tercihlerin cihazda saklanır. Temel oyun hesap açmadan ve internet olmadan çalışır. Uygulamanın verilerini silmek yerel kaydı kaldırır.</Note>
         <GameButton label="Gizlilik politikası (uygulama içi)" variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
-        <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Oyun sayaçların yalnız bu cihazda tutulur; neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
+        <GameButton testID="settings-device-stats" label="Cihaz içi sayaçlar" variant="secondary" size="md" icon="info" hint="Cihazdaki oyun sayaçlarını ve neyin sayıldığını gör." onPress={() => router.navigate("/gelir" as never)} />
+        {analyticsAvailable ? <ToggleRow icon="shield" label="İsteğe bağlı oyun analizi" hint="Günlük oyun sayaçları ve oynama süresi paylaşılır. Günlük rastgele kimlik 30 gün içinde silinir. Oyun bu izne bağlı değildir." value={analyticsConsent===true} onChange={setLiveConsent} /> : null}
         {ads.privacyOptionsRequired ? (
           <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
         ) : null}
@@ -151,7 +156,7 @@ export default function Settings() {
           Barlow yazı tipi SIL OFL 1.1
         </Txt>
         <Txt testID="settings-build-info" variant="micro" color={color.faint} selectable style={{ textAlign: "center" }}>
-          {buildInfoText()}
+          {buildInfoText()} · {otaInfoText()}
         </Txt>
       </Panel>
     </Screen>

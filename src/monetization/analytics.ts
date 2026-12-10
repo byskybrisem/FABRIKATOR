@@ -1,6 +1,6 @@
 // Cihaz içi, gizlilik uyumlu analitik: ortak giriş noktası (`track` sözleşmesi).
 //
-// - Ağ çağrısı YOK. Yalnız toplu sayaç: (olay, UTC gün, varyant, sayaç).
+// - Bu kayıt katmanı ağ çağrısı yapmaz. Ayrı, açık onaylı canlı analiz yalnız günlük toplu sayıları iletir.
 // - `track` senkron-güvenlidir: kuyruğa yazar, asla fırlatmaz; yazma toplu ve sessizdir.
 // - SQLite bağlanmadan (AnalyticsProvider) yapılan çağrılar kuyrukta bekler (en fazla 200).
 // Tasarım ve KPI kaynak eşlemesi: docs/monetization/ANALYTICS.md
@@ -17,6 +17,21 @@ const recorder = new Recorder();
  */
 export function track(event: AnalyticsEvent, params?: AnalyticsParams): void {
   recorder.track(event, params);
+  for (const fn of [...taps]) {
+    try {
+      fn(event, params);
+    } catch {
+      // Dinleyici hatası oyunu etkilemez.
+    }
+  }
+}
+
+type Tap = (event: AnalyticsEvent, params?: AnalyticsParams) => void;
+const taps = new Set<Tap>();
+/** `track` çağrılarını dinler (canlı analitik bağlayıcısı). Dönüş: dinlemeyi bırak. */
+export function onTrack(fn: Tap): () => void {
+  taps.add(fn);
+  return () => void taps.delete(fn);
 }
 
 /** AnalyticsProvider tarafından çağrılır. Başarısızsa analitik sessizce kapalı kalır. */

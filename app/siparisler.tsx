@@ -6,6 +6,7 @@ import { Empty, GameButton, Meter, Note, Panel, Pill, ProductArt, Section, Stat,
 import { money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
+import { liveops } from "../src/i18n/liveops";
 import { available, counterPrice, customers, day, itemInfo, market, offerGain, MAX_ORDERS, PENALTY_PERCENT } from "../src/workshop";
 
 export default function Orders() {
@@ -33,7 +34,7 @@ export default function Orders() {
           const ready = o.reserved + available(g, o.product);
           const last = o.dueDay === today;
           return (
-            <Panel key={o.id} kind={last ? "danger" : "plate"} overline={customers[o.customer].name} title={o.qty + " " + r.short} right={<Pill text={last ? "Son gün bugün" : "Gün " + o.dueDay} tone={last ? "bad" : "accent"} icon="time" />}>
+            <Panel key={o.id} kind={last ? "danger" : "plate"} overline={(o.special ? liveops.special + " · " : "") + customers[o.customer].name} title={o.qty + " " + r.short} right={<Pill text={last ? "Son gün bugün" : "Gün " + o.dueDay} tone={last ? "bad" : "accent"} icon="time" />}>
               <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
                 <ProductArt id={o.product} size={56} />
                 <View style={{ flex: 1, gap: 6 }}>
@@ -44,6 +45,7 @@ export default function Orders() {
                   </Txt>
                 </View>
               </View>
+              {o.special ? <Pill text={liveops.special} tone="gold" icon="star" /> : null}
               <Note icon="alert" tone="accent">Teslim edilmezse bedelin %{PENALTY_PERCENT}’u ceza olarak ödenir ve itibar düşer.</Note>
               <GameButton
                 testID={"deliver-" + o.id}
@@ -70,7 +72,7 @@ export default function Orders() {
           const gain = offerGain(g, o);
           const r = itemInfo(o.product);
           return (
-            <Panel key={o.id} overline={customers[o.customer].name} title={o.qty + " " + r.short} right={<Pill text={"İtibar +" + o.rep} tone="gold" icon="star" />} testID={"offer-" + o.id}>
+            <Panel key={o.id} overline={(o.special ? liveops.special + " · " : "") + customers[o.customer].name} title={o.qty + " " + r.short} right={<Pill text={o.special ? liveops.special : "İtibar +" + o.rep} tone="gold" icon="star" />} testID={"offer-" + o.id}>
               <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
                 <ProductArt id={o.product} size={56} />
                 <View style={{ flex: 1 }}>
@@ -80,6 +82,7 @@ export default function Orders() {
                   </StatGrid>
                 </View>
               </View>
+              {o.special ? <Note icon="star" tone="gold">{liveops.specialNote}</Note> : null}
               <Txt variant="small" color={color.muted}>Nakliye {money(o.shipping)} · Gün {o.dueDay} sonuna kadar teslim</Txt>
               <Note icon="info">
                 Bugün toptancıya aynı adet: {moneyShort(spot(o), { sign: true })} (günlük talep sınırına bağlı). Sipariş ayrıca itibar +{o.rep} kazandırır; itibar yeni ürün hatlarını açar.
@@ -94,7 +97,7 @@ export default function Orders() {
                   locked={full ? "Aynı anda en fazla " + MAX_ORDERS + " sipariş yürütülebilir." : undefined}
                   onPress={() => execute("accept", { id: o.id })}
                 />
-                <GameButton
+                {o.special ? null : <GameButton
                   style={{ flex: 1 }}
                   label="Pazarlık"
                   sub={moneyShort(counterPrice(o))}
@@ -103,7 +106,7 @@ export default function Orders() {
                   locked={full ? "Aynı anda en fazla " + MAX_ORDERS + " sipariş yürütülebilir." : undefined}
                   hint="Müşteri ya yükseltilmiş bedeli kabul eder ya da tekliften çekilir."
                   onPress={() => execute("counter", { id: o.id })}
-                />
+                />}
               </View>
               <GameButton label="Reddet" variant="ghost" size="sm" onPress={() => execute("decline", { id: o.id })} />
             </Panel>

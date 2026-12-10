@@ -1,0 +1,59 @@
+# FABRİKATÖR LIVE CONTROL CENTER. Dağıtım planı: ../../docs/liveops/DEPLOY.md
+# Gizli değerler BURAYA YAZILMAZ; `wrangler secret put` ile verilir (TOKEN_KEY, ADMIN_KEY, VIEWER_KEY, isteğe bağlı ADMOB_*).
+name = "fabrikator-live-analytics"
+main = "src/worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Panel (statik): [assets] yüklemesi YOK (yükleme JWT'si bazı ağ vekillerinde bozuluyor); dosyalar src/panel-files.mjs ile
+# Worker paketine metin modülü olarak gömülür ve src/panel.mjs sunar.
+# Not: glob, import belirtecine (src/panel-files.mjs içindeki "../public/...") karşı eşleşir.
+[[rules]]
+type = "Text"
+globs = ["../public/*.html", "../public/*.css", "../public/*.js"]
+fallthrough = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fabrikator-live-analytics"
+database_id = "4d06afd1-18ec-4095-861f-d05e8c72f986"
+migrations_dir = "migrations"
+
+# İstemci uç noktaları: IP başına dakikada 30 istek (anahtar yalnız anlık sayaçta tutulur, depoya yazılmaz).
+[[ratelimits]]
+name = "RATE"
+namespace_id = "807120"
+simple = { limit = 30, period = 60 }
+
+# Başarısız panel kimlik denemeleri: IP başına dakikada 10.
+[[ratelimits]]
+name = "AUTH_RATE"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
+# ── Staging: ayrı Worker + ayrı D1. database_id'yi `wrangler d1 create fabrikator-live-staging` çıktısıyla DEĞİŞTİRİN. ──
+[env.staging]
+name = "fabrikator-live-analytics-staging"
+workers_dev = true
+
+[env.staging.triggers]
+crons = ["*/15 * * * *"]
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "fabrikator-live-staging"
+database_id = "144d70be-445b-4b76-91c5-4c6d69a480ff"
+migrations_dir = "migrations"
+
+[[env.staging.ratelimits]]
+name = "RATE"
+namespace_id = "2001"
+simple = { limit = 30, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "AUTH_RATE"
+namespace_id = "2002"
+simple = { limit = 10, period = 60 }

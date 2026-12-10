@@ -11,8 +11,6 @@ import {
   AD_MIN_GAP,
   BOOST_MAX_MS,
   dailyTasks,
-  FREE_PACK,
-  LOGIN_REWARDS,
   localDay,
   nextLogin,
   taskIds,
@@ -21,6 +19,7 @@ import {
   type Rewards,
   type TaskId,
 } from "./rewards.ts";
+import { adCoin, freePack, loginRewards, quest } from "../liveops/effective.ts";
 import { entitlementIds, iapProducts, isIapId, PREMIUM_SPEED_BPS, type Entitlement } from "./catalog.ts";
 
 const MIN = 60_000;
@@ -117,7 +116,7 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
     else drop.add("empire");
     g.owned = g.owned.filter((e) => !drop.has(e));
   } else if (id === "login") {
-    const login = nextLogin(r, today);
+    const login = nextLogin(r, today, loginRewards(g.last));
     if (login.claimedToday) fail("Bugünkü giriş ödülü alındı.");
     r.loginDay = today;
     r.streak = login.streak;
@@ -125,10 +124,11 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
   } else if (id === "free") {
     if (r.free) fail("Günlük ücretsiz paket bugün alındı.");
     r.free = 1;
-    amount = FREE_PACK;
+    amount = freePack(g.last);
   } else if (kind === "task") {
     if (!taskIds.includes(sub as TaskId)) return fail("Görev bulunamadı.");
-    const task = dailyTasks[sub as TaskId];
+    const task = quest(sub as TaskId, g.last);
+    if (!task.enabled) fail("Görev şu an kapalı.");
     if (r.tasks.includes(sub as TaskId)) fail("Görev ödülü alındı.");
     if (taskProgress(g, sub as TaskId) < task.goal) fail("Görev henüz tamamlanmadı.");
     r.tasks.push(sub as TaskId);
@@ -146,12 +146,12 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
     if (ad === "boost" && r.boostUntil - g.last > BOOST_MAX_MS - (rule.minutes ?? 0) * MIN) fail("Üretim bonusu zaten yeterince uzun.");
     if (ad === "speedup" && !runningAt(g)) fail("Hızlandırılacak ve en az 1 dakikası kalan bir iş yok.");
     adGate(g, ad);
-    if (ad === "coin") amount = rule.amount ?? 0;
+    if (ad === "coin") amount = adCoin(g.last);
     else if (ad === "double") {
       r.doubled = 1;
-      amount = LOGIN_REWARDS[r.streak - 1];
+      amount = loginRewards(g.last)[r.streak - 1];
     } else if (ad === "taskBonus") {
-      amount = Math.floor(r.tasks.reduce((s, t) => s + dailyTasks[t].reward, 0) / 2);
+      amount = Math.floor(r.tasks.reduce((s, t) => s + quest(t, g.last).reward, 0) / 2);
     } else if (ad === "boost") {
       r.boostUntil = Math.max(r.boostUntil, g.last) + (rule.minutes ?? 0) * MIN;
     } else if (ad === "efficiency") {
