@@ -60,8 +60,9 @@ Yeni tablolar eski Worker'ı bozmaz (eski kod onları kullanmaz).
 3. [ ] Expo: `staging`, `testflight`, `production` kanallarını oluştur ve branch'lere bağla (EAS hesabı).
 4. [ ] Yeni build (expo-updates native modül içerir): önce `testflight` profili → TestFlight → cihazda: açılış süresi,
        analitik onayı, LiveOps 30 dk eşitleme, çevrimdışı oyun, OTA staging denemesi.
-5. [ ] Build commit'inde `npm run ota:fingerprint` → `ota/store-builds.json`'a kayıt (OTA ön kontrolü için).
-6. [ ] App Store sürümü kullanıcı onayıyla gönderilir. OTA yalnız uyumlu düzeltmeler için (`docs/liveops/OTA.md`).
+5. [ ] Native değişiklik varsa build öncesi `version` artırıldı (runtime = app version).
+6. [ ] Build commit'inde `npm run ota:fingerprint` → `ota/store-builds.json`'a kayıt (OTA ön kontrolü için).
+7. [ ] App Store sürümü kullanıcı onayıyla gönderilir. OTA yalnız uyumlu düzeltmeler için (`docs/liveops/OTA.md`).
 
 ## Panel (statik) sunumu
 
