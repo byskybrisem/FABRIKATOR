@@ -71,6 +71,8 @@ Panel `[assets]` ile yüklenmez: `public/*.html|css|js` dosyaları `wrangler.tom
 
 ## Smoke test (uçtan uca)
 
+> `wrangler secret put` sonrası en az 60 sn bekleyin: yeni gizli değer tüm uç noktalara birkaç saniyede yayılır; erken istekler eski değerle 401 alabilir (staging'de 2026-12-10'da yeniden üretildi; kod hatası değil).
+
 `server/live/dev/smoke.mjs` dağıtılmış Worker'a (staging) ya da yerel `wrangler dev --local --test-scheduled`'e karşı koşar. Anahtarlar yalnız
 ortam değişkeninden okunur ve yazdırılmaz. Depo kökünden:
 
@@ -100,3 +102,7 @@ SMOKE_ADMIN_KEY=… SMOKE_VIEWER_KEY=… node server/live/dev/smoke.mjs --base h
 | 1 | Staging D1 + Worker + secrets | Kullanıcı (veya kullanıcının açıkça yetkilendirdiği oturum) |
 | 2 | Production migrations + deploy + VIEWER_KEY | Kullanıcı |
 | 3 | main merge, EAS kanalları, build, TestFlight/App Store, App Privacy | Kullanıcı |
+
+## Dağıtım kaydı
+- 2026-12-10 staging: `fabrikator-live-analytics-staging` (D1 `fabrikator-live-staging`, EU, 0001–0005), sürüm `aaac1573`; smoke empty 37/37, full 19/19 (gerçek istemci sınıfları, cron yayını, 304, geri alma, denetim, temizlik).
+- 2026-12-10 production: migrations 0001–0005 uygulandı, `VIEWER_KEY` eklendi (ADMIN_KEY/TOKEN_KEY korunmuş), sürüm `066b52a0`, cron `*/15`. Geri dönüş: `wrangler rollback 94f44ffd-0523-454a-b691-6090bda97cac`; D1 yer imi dağıtım öncesi alındı (`wrangler d1 time-travel info`). Salt okunur kontroller: health 200, `/v1/config` 204, panel 200, `/me` anahtarsız 401 / izleyici `viewer`, stats boş (sahte veri yazılmadı).
