@@ -1,0 +1,55 @@
+{
+  "engineProduction.block.branchFactory": [
+    "branch:string"
+  ],
+  "engineProduction.block.branchExp": [
+    "branch:string",
+    "need:number",
+    "have:number"
+  ],
+  "engineProduction.block.tierRuns": [
+    "level:number",
+    "need:number",
+    "have:number"
+  ],
+  "engineProduction.take.short": [
+    "item:string"
+  ],
+  "engineProduction.quote.notSold": [
+    "supplier:string"
+  ],
+  "engineProduction.quote.minQty": [
+    "supplier:string",
+    "min:number"
+  ],
+  "engineProduction.plan.pickLine": [
+    "machine:string"
+  ],
+  "engineProduction.plan.tierNeeded": [
+    "tier:number"
+  ],
+  "engineProduction.plan.maxLots": [
+    "n:number"
+  ],
+  "engineProduction.plan.queueFull": [
+    "n:number"
+  ],
+  "engineProduction.plan.missing": [
+    "item:string",
+    "qty:number",
+    "unit:string"
+  ],
+  "engineProduction.status.factoryNeeded": [
+    "branch:string"
+  ],
+  "engineProduction.status.buildLine": [
+    "machine:string"
+  ],
+  "engineProduction.status.tierLow": [
+    "machine:string",
+    "tier:number"
+  ],
+  "engineProduction.cmd.maxDeliveries": [
+    "n:number"
+  ]
+}

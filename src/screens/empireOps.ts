@@ -44,14 +44,16 @@ import type { Build, FacMode } from "../empire/types.ts";
 import { count, moneyShort } from "../design/format.ts";
 import type { Tone } from "../design/tokens.ts";
 import { corpOps as o } from "../i18n/corpOps.ts";
+import { intlLocale, translate } from "../i18n/core.ts";
+import { engineEmpire as ee } from "../i18n/engineEmpire.ts";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const tr = (v: number, d = 1) => v.toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: d });
+const tr = (v: number, d = 1) => v.toLocaleString(intlLocale(), { minimumFractionDigits: 0, maximumFractionDigits: d });
 
 /** Baz puan → "%12,5". */
 export const bpsPct = (bps: number, digits = 1) => "%" + tr(bps / 100, digits);
 /** Endeks (10000 = 1,0) → "1,05". */
-export const idx = (bps: number) => (bps / 10_000).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const idx = (bps: number) => (bps / 10_000).toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** Endeksin 1,0'dan farkı → "+%5,0" / "−%3,2". */
 export const idxDelta = (bps: number) => {
   const d = (bps - 10_000) / 100;
@@ -606,7 +608,7 @@ export function indicators(g: Game, now: number): Indicator[] {
   const d = avg(m, m.demand);
   const i = avg(m, m.infl);
   return [
-    mk("demand", o.eco.demand, o.eco.demandHint, d, avg(p, p.demand), "%" + Math.round(d / 100), true),
+    mk("demand", o.eco.demand, o.eco.demandHint, d, avg(p, p.demand), pctText(Math.round(d / 100)), true),
     mk("infl", o.eco.inflation, o.eco.inflationHint, i, avg(p, p.infl), idxDelta(i), false),
     mk("energy", o.eco.energy, o.eco.energyHint, m.energy, p.energy, "×" + idx(m.energy), false),
     mk("wage", o.eco.wage, o.eco.wageHint, m.wage, p.wage, "×" + idx(m.wage), false),
@@ -662,7 +664,7 @@ export function forecastChart(g: Game, now: number, metric: ForecastMetric, n = 
   }
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const f = (v: number) => (metric === "demand" ? "%" + Math.round(v * 100) : "×" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const f = (v: number) => (metric === "demand" ? pctText(Math.round(v * 100)) : "×" + v.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   return {
     metric,
     values,
@@ -676,7 +678,10 @@ export function forecastChart(g: Game, now: number, metric: ForecastMetric, n = 
   };
 }
 export const forecastFormat = (metric: ForecastMetric) => (v: number) =>
-  metric === "demand" ? "%" + Math.round(v * 100) : "×" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  metric === "demand" ? pctText(Math.round(v * 100)) : "×" + v.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Yüzde metni (dile göre "%25" / "25%"). */
+const pctText = (n: number) => translate("fmt.percent", { value: String(n) });
 
 export type EventRow = {
   key: string;
@@ -701,7 +706,7 @@ export function eventRows(g: Game, now: number): EventRow[] {
   const m = macroAt(g, pd);
   const rows: EventRow[] = [];
   const add = (e: MacroEvent, state: EventRow["state"]) => {
-    const down = e.kind === "kurSoku" && e.label.includes("kazanıyor");
+    const down = e.kind === "kurSoku" && e.label === ee.macro.event.kurYukselis;
     const ik = e.kind === "kurSoku" ? (down ? "kurSokuDown" : "kurSokuUp") : e.kind;
     const scope: EventRow["scope"] = e.branch ? (branchOwned(g, e.branch) ? "mine" : "other") : "all";
     const good = e.kind === "ihracatPatlamasi";

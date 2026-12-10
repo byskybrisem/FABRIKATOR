@@ -1,3 +1,5 @@
+import { intlLocale } from "../i18n/core.ts";
+import { monetization as s } from "../i18n/monetization.ts";
 // Gerçek uygulama içi ürünlerin tek kaynağı. Tutarlar kuruştur (1 TL = 100).
 // Fiyat burada YOKTUR: gerçek yerelleştirilmiş fiyat her zaman App Store'dan (StoreKit) çekilir.
 // `targetTRY` yalnız App Store Connect'te girilecek başlangıç fiyat hedefidir (docs/monetization).
@@ -32,12 +34,17 @@ export interface IapProduct {
 const TL = 100;
 export const SKU_PREFIX = "com.fabrikator.oyun.";
 
-const cash = (id: IapId, tl: number, name: string, target: number): IapProduct => ({
+type CashId = "cash_250k" | "cash_750k" | "cash_2500k" | "cash_5000k" | "cash_10000k";
+const cash = (id: IapId, tl: number, target: number): IapProduct => ({
   id,
   sku: SKU_PREFIX + id.replace("_", "."),
   kind: "consumable",
-  name,
-  description: tl.toLocaleString("tr-TR") + " sanal TL kasaya eklenir. Süresi dolmaz.",
+  get name() {
+    return s.catalog.name[id as CashId];
+  },
+  get description() {
+    return s.catalog.cashDescription(tl.toLocaleString(intlLocale()));
+  },
   cash: tl * TL,
   entitlements: [],
   targetTRY: target,
@@ -47,17 +54,21 @@ const cash = (id: IapId, tl: number, name: string, target: number): IapProduct =
 export const PREMIUM_SPEED_BPS = 2500;
 
 export const iapProducts: Record<IapId, IapProduct> = {
-  cash_250k: cash("cash_250k", 250_000, "Atölye Sermayesi", 49.99),
-  cash_750k: cash("cash_750k", 750_000, "Sanayi Sermayesi", 99.99),
-  cash_2500k: cash("cash_2500k", 2_500_000, "Holding Sermayesi", 249.99),
-  cash_5000k: cash("cash_5000k", 5_000_000, "Büyük Holding Sermayesi", 399.99),
-  cash_10000k: cash("cash_10000k", 10_000_000, "İmparatorluk Sermayesi", 599.99),
+  cash_250k: cash("cash_250k", 250_000, 49.99),
+  cash_750k: cash("cash_750k", 750_000, 99.99),
+  cash_2500k: cash("cash_2500k", 2_500_000, 249.99),
+  cash_5000k: cash("cash_5000k", 5_000_000, 399.99),
+  cash_10000k: cash("cash_10000k", 10_000_000, 599.99),
   premium_production: {
     id: "premium_production",
     sku: SKU_PREFIX + "premium.production",
     kind: "nonConsumable",
-    name: "Premium Üretim",
-    description: "Bütün hatlarda kalıcı %25 üretim hızı avantajı.",
+    get name() {
+      return s.catalog.name.premium_production;
+    },
+    get description() {
+      return s.catalog.description.premium_production;
+    },
     cash: 0,
     entitlements: ["production"],
     targetTRY: 199.99,
@@ -66,8 +77,12 @@ export const iapProducts: Record<IapId, IapProduct> = {
     id: "luxury_factory",
     sku: SKU_PREFIX + "luxury.factory",
     kind: "nonConsumable",
-    name: "Lüks Fabrika",
-    description: "Fabrikanız için özel altın detaylı görünüm. Oynanışı değiştirmez.",
+    get name() {
+      return s.catalog.name.luxury_factory;
+    },
+    get description() {
+      return s.catalog.description.luxury_factory;
+    },
     cash: 0,
     entitlements: ["luxury"],
     targetTRY: 149.99,
@@ -76,8 +91,12 @@ export const iapProducts: Record<IapId, IapProduct> = {
     id: "premium_empire",
     sku: SKU_PREFIX + "premium.empire",
     kind: "nonConsumable",
-    name: "Premium İmparatorluk",
-    description: "Lüks Fabrika görünümü ve Premium Üretim: kalıcı üretim hızı avantajı.",
+    get name() {
+      return s.catalog.name.premium_empire;
+    },
+    get description() {
+      return s.catalog.description.premium_empire;
+    },
     cash: 0,
     entitlements: ["production", "luxury", "empire"],
     targetTRY: 299.99,

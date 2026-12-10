@@ -6,6 +6,7 @@ import { ENERGY, ENERGY_PRICE, FEED_IN_CAP_PERCENT, FEED_IN_PERCENT, PLANT_FUEL_
 import { buildSlotsFree, megaDone, unitCosts } from "./facility.ts";
 import { hash32, macro, type Macro } from "./macro.ts";
 import { corpSeed, type G } from "./state.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 /** Enerji yatırımı yapım süresi (dönem). */
 export const ENERGY_BUILD: Record<EnergyId, number> = { depolama: 4, santral: 36, verim: 2 };
@@ -113,12 +114,12 @@ export function energyReport(g: G): EnergyReport {
 export function energyBlock(g: G, id: EnergyId): string {
   const c = g.corp;
   const spec = ENERGY[id];
-  if (!spec || !energyIds.includes(id)) return "Böyle bir enerji yatırımı yok.";
-  if (!c.on) return "Önce kurumsal yapıya geçin.";
-  if (c.tier < spec.tier) return `Bu yatırım için ${spec.tier}. kademe gerekir.`;
+  if (!spec || !energyIds.includes(id)) return E.block.noEnergyInvest;
+  if (!c.on) return E.common.needCorp;
+  if (c.tier < spec.tier) return E.energy.tier(spec.tier);
   const pending = c.builds.filter((b) => b.kind === "energy" && b.key === id).length;
-  if (c.energy[id] + pending >= spec.max) return "Bu yatırım en üst sınırda.";
-  if (buildSlotsFree(g) <= 0) return "Aynı anda yapılabilecek yapım sınırına ulaştınız.";
-  if (g.cash + g.bank < spec.price) return "Nakit yetersiz.";
+  if (c.energy[id] + pending >= spec.max) return E.energy.maxed;
+  if (buildSlotsFree(g) <= 0) return E.block.noSlots;
+  if (g.cash + g.bank < spec.price) return E.common.noCash;
   return "";
 }

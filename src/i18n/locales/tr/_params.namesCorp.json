@@ -1,0 +1,20 @@
+{
+  "namesCorp.workshop.lockRep": [
+    "n:number"
+  ],
+  "namesCorp.workshop.lockLevel": [
+    "n:number"
+  ],
+  "namesCorp.workshop.loanMax": [
+    "n:number"
+  ],
+  "namesCorp.workshop.loanLowScore": [
+    "n:number"
+  ],
+  "namesCorp.workshop.orderMax": [
+    "n:number"
+  ],
+  "namesCorp.workshop.deliverMore": [
+    "n:number"
+  ]
+}

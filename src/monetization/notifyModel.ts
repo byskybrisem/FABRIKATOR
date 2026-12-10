@@ -2,6 +2,7 @@
 // Kurallar: sessiz saat 22:00–08:00 (yerel) sabaha ertelenir, günde en fazla 3 bildirim,
 // metinler Türkçe ve baskıcı değildir. expo-notifications çağrıları `notify.ts` adaptöründe.
 import { catalog, type Game } from "../workshop.ts";
+import { monetization as s } from "../i18n/monetization.ts";
 import { machines } from "../production/catalog.ts";
 import { sectors } from "../industry.ts";
 
@@ -79,13 +80,13 @@ export type Plan = {
 };
 
 export const notificationText = (job: Pick<ProductionJob, "name" | "kind">) => ({
-  title: "Üretim tamamlandı",
+  title: s.notification.title,
   body:
     job.kind === "plant"
-      ? job.name + " fabrikasında parti hazır."
+      ? s.notification.plant(job.name)
       : job.kind === "line"
-        ? job.name + " hattının kuyruğu tamamlandı. Ürünler depoda."
-        : job.name + " partisi hazır. Depoya girdi.",
+        ? s.notification.line(job.name)
+        : s.notification.batch(job.name),
 });
 
 /**

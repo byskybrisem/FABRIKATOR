@@ -24,6 +24,7 @@ import {
 import { bpsPct } from "../src/screens/empireOps";
 import { Gate, HeaderPanel, LinkRow } from "../src/screens/groupParts";
 import { corpGroup as o } from "../src/i18n/corpGroup";
+import { intlLocale } from "../src/i18n/core.ts";
 
 type SheetState = { id: RivalId; action: SubAction } | null;
 const PAYOUTS = [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
@@ -53,7 +54,7 @@ export default function Holding() {
       <HeaderPanel overline={o.holding.heroOverline} />
 
       <Panel kind={hv.hq ? "gold" : "accent"} title={hv.hq ? o.holding.hqLevel(hv.hq) : o.holding.hqNone} icon="office" testID="holding-hq" right={<Pill text={o.holding.subsCount(hv.subs, hv.limit)} tone="neutral" icon="sector" />}>
-        <Row label={o.holding.synergy} value={hv.synergyBps ? "%" + (hv.synergyBps / 100).toLocaleString("tr-TR") : o.common.none} tone={hv.synergyBps ? "good" : "neutral"} />
+        <Row label={o.holding.synergy} value={hv.synergyBps ? "%" + (hv.synergyBps / 100).toLocaleString(intlLocale()) : o.common.none} tone={hv.synergyBps ? "good" : "neutral"} />
         <Txt variant="small" color={color.muted}>{o.holding.synergyHint}</Txt>
         {hv.maxed ? (
           <Note icon="check" tone="good">{o.holding.hqMax}</Note>
@@ -131,7 +132,7 @@ export default function Holding() {
 function Cell({ label, value, tone = color.text }: { label: string; value: string; tone?: string }) {
   return (
     <View style={{ flexBasis: "47%", flexGrow: 1 }}>
-      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="micro" color={color.muted}>{label.toLocaleUpperCase(intlLocale())}</Txt>
       <Txt variant="small" color={tone} style={{ fontVariant: ["tabular-nums"] }}>{value}</Txt>
     </View>
   );

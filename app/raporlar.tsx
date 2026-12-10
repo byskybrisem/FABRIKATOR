@@ -16,6 +16,7 @@ import { bpsPct } from "../src/screens/empireOps";
 import { cashFlowChart, costRows, crisisView, rescueOffer, reports } from "../src/screens/empireGroup";
 import { Gate, HeaderPanel, LinkRow } from "../src/screens/groupParts";
 import { corpGroup as o } from "../src/i18n/corpGroup";
+import { intlLocale } from "../src/i18n/core.ts";
 
 type Tab = "crisis" | "balance" | "income" | "cash" | "segments" | "capital" | "roi" | "value" | "cost";
 const TABS: Tab[] = ["crisis", "balance", "income", "cash", "segments", "cost", "capital", "roi", "value"];
@@ -178,7 +179,7 @@ function Capital() {
       <Row label={o.reports.currentTotal} value={moneyShort(w.currentTotal)} strong />
       <Row label={o.reports.shortDebt} value={moneyShort(w.shortDebt)} tone={w.shortDebt > 0 ? "bad" : "neutral"} />
       <Row label={o.reports.netCapital} value={moneyShort(w.net, { sign: true })} tone={w.net >= 0 ? "good" : "bad"} strong />
-      <Row label={o.reports.ratio} value={w.ratio === null ? o.reports.ratioNone : "×" + (w.ratio / 10_000).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} last />
+      <Row label={o.reports.ratio} value={w.ratio === null ? o.reports.ratioNone : "×" + (w.ratio / 10_000).toLocaleString(intlLocale(), { maximumFractionDigits: 2 })} last />
     </Panel>
   );
 }

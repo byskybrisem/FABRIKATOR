@@ -14,6 +14,7 @@ import { chainRows, sellChips, sellQuote, STATUS_TONE } from "../src/screens/net
 import { itemRoute, useClock } from "../src/screens/networkUi";
 import { ROUTES } from "../src/game/advisor";
 import { t } from "../src/i18n";
+import { intlLocale } from "../src/i18n/core.ts";
 
 const go = (route: string) => router.navigate(route as never);
 
@@ -139,7 +140,7 @@ function RecipeBlock({ id, now, today }: { id: string; now: number; today: numbe
         <Row label={t.net.item.lineLevel} value={topTier ? t.common.level(topTier) + " / " + t.net.item.needTier(r.tier) : t.net.item.noLine} tone={topTier >= r.tier ? "good" : "bad"} />
         <Row label={t.net.item.output} value={r.out + " " + it.unit} />
         <Row label={t.net.item.time} value={duration(r.time)} last />
-        <Txt variant="overline" color={color.muted}>{t.net.item.inputs.toLocaleUpperCase("tr-TR")}</Txt>
+        <Txt variant="overline" color={color.muted}>{t.net.item.inputs.toLocaleUpperCase(intlLocale())}</Txt>
         {r.inputs.map((i) => {
           const inp = items[i.item];
           const h = haveOf(g, i.item);
@@ -182,7 +183,7 @@ function RecipeBlock({ id, now, today }: { id: string; now: number; today: numbe
       <Panel kind="plate" testID="item-production">
         {line && plan && stats ? (
           <>
-            <Txt variant="overline" color={color.muted}>{t.net.item.pickLine.toLocaleUpperCase("tr-TR")}</Txt>
+            <Txt variant="overline" color={color.muted}>{t.net.item.pickLine.toLocaleUpperCase(intlLocale())}</Txt>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
               {lines.map((l) => (
                 <Chip key={l.id} label={t.net.item.lineChip(l.id, l.tier, l.jobs.length)} active={l.id === line.id} onPress={() => setPick(l.id)} />

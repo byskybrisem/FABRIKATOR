@@ -13,7 +13,10 @@ import { depotCapacity, depotUsed, netOf } from "../src/production/engine";
 import { stockRows } from "../src/screens/network";
 import { t } from "../src/i18n";
 import { available, catalog, lotsOf, materialBuyCost, materialListCost, materials, products, unlocked, SALVAGE_PERCENT, type MaterialId, type ProductId } from "../src/workshop";
+import { intlLocale } from "../src/i18n/core.ts";
+import { screensA } from "../src/i18n/screensA.ts";
 
+const a = screensA.depo;
 const QTY = [1, 2, 5];
 
 function MaterialTile({ id }: { id: MaterialId }) {
@@ -23,10 +26,10 @@ function MaterialTile({ id }: { id: MaterialId }) {
     <View style={styles.tile} accessible accessibilityLabel={materials[id].name + ": " + s.qty + " " + materials[id].unit}>
       <ProductArt id={id} size={64} />
       <View style={{ flex: 1 }}>
-        <Txt variant="micro" color={color.muted}>{materials[id].name.toLocaleUpperCase("tr-TR")}</Txt>
+        <Txt variant="micro" color={color.muted}>{materials[id].name.toLocaleUpperCase(intlLocale())}</Txt>
         <Txt variant="numberLg" style={{ fontVariant: ["tabular-nums"] }}>{count(s.qty)}</Txt>
         <Txt variant="small" color={color.muted}>
-          {s.qty ? "ort. " + money(Math.round(s.cost / s.qty)) + " / " + materials[id].unit : "liste " + money(materialListCost(id, 1))}
+          {s.qty ? a.avg(money(Math.round(s.cost / s.qty)), materials[id].unit) : a.list(money(materialListCost(id, 1)))}
         </Txt>
       </View>
     </View>
@@ -43,26 +46,26 @@ function Supply({ id, highlight }: { id: ProductId; highlight: boolean }) {
       <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
         <ProductArt id={id} size={64} />
         <View style={{ flex: 1, gap: 2 }}>
-          {highlight ? <Pill text="Bu ürün için gerekli" tone="accent" icon="production" /> : null}
-          <Txt variant="h3">{r.name} malzemesi</Txt>
+          {highlight ? <Pill text={a.required} tone="accent" icon="production" /> : null}
+          <Txt variant="h3">{a.materialName(r.name)}</Txt>
           <Txt variant="small" color={color.muted}>
-            Parti başına {r.boards} tahta + {r.kits} bağlantı seti · stokla {lotsOf(g, id)} parti
+            {a.batchInfo(r.boards, r.kits, lotsOf(g, id))}
           </Txt>
         </View>
       </View>
       <View style={styles.chips}>
         {QTY.map((n) => (
-          <Chip key={n} label={n + " parti"} active={qty === n} onPress={() => setQty(n)} />
+          <Chip key={n} label={a.batchChip(n)} active={qty === n} onPress={() => setQty(n)} />
         ))}
       </View>
       <GameButton
         testID={"buy-" + id}
-        label={qty + " partilik malzeme al"}
+        label={a.buyLabel(qty)}
         sub={money(cost)}
         icon="raw"
-        successLabel="Ham madde alındı"
+        successLabel={a.bought}
         lockIcon="money"
-        locked={g.cash < cost ? "Kasada " + money(cost) + " gerekli; kasa " + money(g.cash) + "." : undefined}
+        locked={g.cash < cost ? a.needCash(money(cost), money(g.cash)) : undefined}
         onPress={() => execute("buy", { product: id, qty })}
       />
     </Panel>
@@ -77,9 +80,9 @@ export default function Stock() {
   const ordered = focus ? [focus, ...open.filter((p) => p !== focus)] : open;
   const goods = products.filter((p) => g.goods[p].qty > 0);
   return (
-    <Screen title="Tedarik ve depo" overline="Ham madde · stok" back={ROUTES.production} testID="screen-supply">
-      <ScreenBanner art="supply" overline="Depodaki ürün" value={count(products.reduce((n, p) => n + g.goods[p].qty, 0)) + " adet"} caption={g.materials.board.qty + " tahta · " + g.materials.kit.qty + " bağlantı seti hammaddede"} />
-      <Panel overline="Ham madde deposu" title={"Stok değeri " + moneyShort(g.materials.board.cost + g.materials.kit.cost)} icon="warehouse">
+    <Screen title={a.title} overline={a.overline} back={ROUTES.production} testID="screen-supply">
+      <ScreenBanner art="supply" overline={a.bannerOverline} value={a.bannerValue(count(products.reduce((n, p) => n + g.goods[p].qty, 0)))} caption={a.bannerCaption(g.materials.board.qty, g.materials.kit.qty)} />
+      <Panel overline={a.rawOverline} title={a.rawTitle(moneyShort(g.materials.board.cost + g.materials.kit.cost))} icon="warehouse">
         <View style={{ flexDirection: "row", gap: space.sm }}>
           <MaterialTile id="board" />
           <MaterialTile id="kit" />
@@ -88,7 +91,7 @@ export default function Stock() {
       {ordered.map((p) => (
         <Supply key={p} id={p} highlight={p === focus} />
       ))}
-      <Panel overline="Mamul deposu" title={count(goods.reduce((s, p) => s + g.goods[p].qty, 0)) + " ürün"} icon="crate">
+      <Panel overline={a.goodsOverline} title={a.goodsTitle(count(goods.reduce((s, p) => s + g.goods[p].qty, 0)))} icon="crate">
         {goods.length ? (
           goods.map((p) => (
             <View key={p} style={styles.good}>
@@ -96,7 +99,7 @@ export default function Stock() {
               <View style={{ flex: 1 }}>
                 <Txt variant="bodyStrong">{catalog[p].name}</Txt>
                 <Txt variant="small" color={color.muted}>
-                  {available(g, p)} satılabilir{g.goods[p].reserved ? " · " + g.goods[p].reserved + " siparişe ayrıldı" : ""}
+                  {a.sellableCount(available(g, p))}{g.goods[p].reserved ? " · " + a.reservedCount(g.goods[p].reserved) : ""}
                 </Txt>
               </View>
               <View style={{ alignItems: "flex-end" }}>
@@ -106,19 +109,19 @@ export default function Stock() {
             </View>
           ))
         ) : (
-          <Empty icon="crate" title="Depo boş" text="Üretim bitince ürünler burada görünür." />
+          <Empty icon="crate" title={a.emptyTitle} text={a.emptyText} />
         )}
       </Panel>
-      <Panel overline="Nakit sıkışırsa" title="Malzemeyi elden çıkar" icon="money" kind="danger">
+      <Panel overline={a.cashOverline} title={a.salvageTitle} icon="money" kind="danger">
         <Note icon="alert" tone="bad">
-          Bir sandalye partisi malzemesi kayıtlı maliyetinin %{SALVAGE_PERCENT}’ına satılır. Aradaki fark zarar yazılır.
+          {a.salvageNote(String(SALVAGE_PERCENT))}
         </Note>
         <GameButton
-          label="Bir partiyi elden çıkar"
+          label={a.salvageBtn}
           variant="danger"
           size="md"
           icon="close"
-          locked={lotsOf(g, "chair") < 1 ? "Elden çıkarılacak sandalye partisi malzemesi yok." : undefined}
+          locked={lotsOf(g, "chair") < 1 ? a.noChairLot : undefined}
           onPress={() => execute("salvage", { product: "chair" })}
         />
       </Panel>

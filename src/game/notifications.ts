@@ -8,6 +8,8 @@ import { t } from "../i18n/index.ts";
 import { ROUTES } from "./advisor.ts";
 import { corpGroup as cg } from "../i18n/corpGroup.ts";
 import { activities as act } from "../i18n/activities.ts";
+import { intlLocale } from "../i18n/core.ts";
+import { engineWorkshop as w } from "../i18n/engineWorkshop.ts";
 
 export type NoticeTone = "good" | "accent" | "bad" | "tech" | "gold" | "neutral";
 /** Ses ve titreşim türü; katmanlar bu anahtara göre çalar. */
@@ -46,8 +48,8 @@ const name = (p: unknown) =>
   typeof p === "string" && p in catalog
     ? catalog[p as ProductId].short
     : typeof p === "string" && Object.hasOwn(items, p)
-      ? items[p].name.toLocaleLowerCase("tr-TR")
-      : "ürün";
+      ? items[p].name.toLocaleLowerCase(intlLocale())
+      : w.notifications.productFallback;
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
 /** Olay → bildirim. İlerleme olayı bildirim üretmez (ilerleme çubuğu gösterir). */
@@ -80,7 +82,7 @@ export function noticeFor(e: GameEvent): Notice | null {
         ...base,
         group: e.rev + ":MATERIAL_PURCHASED",
         title: t.notice.materialPurchased,
-        parts: ["+" + num(d.qty) + " " + materials[d.material === "kit" ? "kit" : "board"].name.toLocaleLowerCase("tr-TR")],
+        parts: ["+" + num(d.qty) + " " + materials[d.material === "kit" ? "kit" : "board"].name.toLocaleLowerCase(intlLocale())],
         tone: "neutral",
         icon: "raw",
         route: ROUTES.supply,
@@ -174,7 +176,7 @@ export function noticeFor(e: GameEvent): Notice | null {
     case "BUILD_COMPLETED": {
       const kind = String(d.kind ?? "");
       const route = kind === "parcel" ? ROUTES.land : kind === "energy" ? ROUTES.energy : kind === "research" || kind === "prestige" ? ROUTES.growth : ROUTES.facilities;
-      return { ...base, group: e.rev + ":BUILD_COMPLETED", title: cg.notice.buildDone, parts: [cg.notice.buildDoneBody(cg.notice.buildKind[kind] ?? "Yapım")], tone: "good", icon: "machine", route, cue: "success" };
+      return { ...base, group: e.rev + ":BUILD_COMPLETED", title: cg.notice.buildDone, parts: [cg.notice.buildDoneBody(cg.notice.buildKind[kind] ?? w.notifications.buildFallback)], tone: "good", icon: "machine", route, cue: "success" };
     }
     case "COMPANY_ACQUIRED":
       return { ...base, title: cg.notice.acquired, parts: [cg.notice.acquiredBody(String(d.name ?? ""))], tone: "gold", icon: "unlock", route: ROUTES.holding, cue: "levelUp" };

@@ -14,6 +14,8 @@ import { Icon } from "./icons";
 import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
 import { t } from "../i18n";
+import { shell as s } from "../i18n/shell.ts";
+import { intlLocale } from "../i18n/core.ts";
 import { LiveBanner } from "../liveops/LiveBanner";
 import { liveAnalytics, setLiveConsent } from "../monetization/analytics/live-singleton";
 
@@ -33,7 +35,7 @@ export function Wordmark({ size = 52 }: { size?: number }) {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <View style={styles.rule} />
         <Txt variant="overline" color={color.accent} style={{ letterSpacing: 4 }}>
-          {t.tagline.toLocaleUpperCase("tr-TR")}
+          {t.tagline.toLocaleUpperCase(intlLocale())}
         </Txt>
         <View style={styles.rule} />
       </View>
@@ -98,7 +100,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
           {!form ? (
             <View style={styles.panel}>
               {prefs.founded || hasProgress ? (
-                <View style={styles.save} accessible accessibilityLabel={(prefs.companyName || t.menu.defaultName) + ", gün " + day(g, now) + ", kasa " + moneyShort(g.cash)}>
+                <View style={styles.save} accessible accessibilityLabel={s.menu.saveSummary(prefs.companyName || t.menu.defaultName, day(g, now), moneyShort(g.cash))}>
                   <Emblem name={prefs.emblem} colorIndex={prefs.emblemColor} size={46} />
                   <View style={{ flex: 1 }}>
                     <Txt variant="h2" numberOfLines={1}>
@@ -126,7 +128,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
             <View style={styles.panel} testID="menu-form">
               <Txt variant="h2">{t.menu.newCompany}</Txt>
               <Txt variant="overline" color={color.muted}>
-                {t.menu.nameLabel.toLocaleUpperCase("tr-TR")}
+                {t.menu.nameLabel.toLocaleUpperCase(intlLocale())}
               </Txt>
               <TextInput
                 testID="menu-name"
@@ -142,7 +144,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
                 style={styles.input}
               />
               <Txt variant="overline" color={color.muted}>
-                {t.menu.emblemLabel.toLocaleUpperCase("tr-TR")}
+                {t.menu.emblemLabel.toLocaleUpperCase(intlLocale())}
               </Txt>
               <View style={styles.pickRow}>
                 {EMBLEMS.map((e) => (
@@ -163,7 +165,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
                   <Pressable
                     key={c}
                     accessibilityRole="radio"
-                    accessibilityLabel={"Renk " + (i + 1)}
+                    accessibilityLabel={s.menu.colorN(i + 1)}
                     accessibilityState={{ selected: i === tint }}
                     onPress={() => setTint(i)}
                     style={[styles.swatch, { backgroundColor: c }, i === tint && styles.swatchOn]}
@@ -190,9 +192,9 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
           )}
           {needsChoice && !form ? (
             <View style={[styles.panel,{marginTop:space.sm}]} testID="analytics-consent">
-              <Txt variant="small" color={color.muted}>İsteğe bağlı oyun analizi / Optional analytics: günlük oyun sayaçları ve oynama süresi paylaşılır. Hesap, reklam kimliği veya kayıt dosyası gönderilmez. Ayarlardan kapatabilirsin. / Share daily gameplay counts and play time, no account or ad ID. Opt out in Settings.</Txt>
-              <GameButton testID="analytics-share" label="Paylaş / Share" variant="secondary" size="md" onPress={()=>setLiveConsent(true)} />
-              <GameButton testID="analytics-decline" label="Hayır / No" variant="ghost" size="md" onPress={()=>setLiveConsent(false)} />
+              <Txt variant="small" color={color.muted}>{s.menu.analytics.body}</Txt>
+              <GameButton testID="analytics-share" label={s.menu.analytics.share} variant="secondary" size="md" onPress={()=>setLiveConsent(true)} />
+              <GameButton testID="analytics-decline" label={s.menu.analytics.decline} variant="ghost" size="md" onPress={()=>setLiveConsent(false)} />
             </View>
           ) : null}
           <Txt variant="micro" color={color.faint} style={{ textAlign: "center", marginTop: space.lg }}>

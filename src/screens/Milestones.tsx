@@ -5,12 +5,13 @@ import { GameButton, Meter, Panel, Pill, Txt } from "../design/components";
 import { money } from "../design/format";
 import { color, space } from "../design/tokens";
 import { milestoneIds, milestones } from "../milestones";
+import { screensB as sb } from "../i18n/screensB";
 
 export function MilestonePanel() {
   const { g, execute } = useAtolye();
   const done = milestoneIds.filter((id) => g.claimed.includes(id)).length;
   return (
-    <Panel overline="Ödüllü görevler" title={done + " / " + milestoneIds.length + " ödül alındı"} icon="achievement" kind="gold" testID="milestones">
+    <Panel overline={sb.milestones.overline} title={sb.milestones.title(done, milestoneIds.length)} icon="achievement" kind="gold" testID="milestones">
       {milestoneIds.map((id) => {
         const rule = milestones[id];
         const claimed = g.claimed.includes(id);
@@ -23,19 +24,19 @@ export function MilestonePanel() {
                 <Txt variant="bodyStrong">{rule.name}</Txt>
                 <Txt variant="small" color={color.muted}>{rule.detail}</Txt>
               </View>
-              {claimed ? <Pill text="Alındı" tone="good" icon="check" /> : <Pill text={money(rule.reward)} tone="gold" icon="money" />}
+              {claimed ? <Pill text={sb.milestones.claimed} tone="good" icon="check" /> : <Pill text={money(rule.reward)} tone="gold" icon="money" />}
             </View>
             {!claimed ? <Meter value={value / rule.goal} tone={ready ? "gold" : "accent"} height={6} ticks={0} label={rule.name} /> : null}
             {!claimed ? (
               <GameButton
                 testID={"reward-" + id}
-                label={ready ? "Ödülü al" : value + " / " + rule.goal}
-                sub={ready ? money(rule.reward) + " kasaya" : undefined}
+                label={ready ? sb.milestones.claim : value + " / " + rule.goal}
+                sub={ready ? sb.milestones.toCash(money(rule.reward)) : undefined}
                 variant={ready ? "premium" : "secondary"}
                 size="sm"
                 icon={ready ? "gift" : undefined}
-                successLabel="Ödül alındı"
-                locked={ready ? undefined : rule.detail + " İlerleme: " + value + " / " + rule.goal + "."}
+                successLabel={sb.milestones.rewardClaimed}
+                locked={ready ? undefined : sb.milestones.lockedDetail(rule.detail, value, rule.goal)}
                 lockIcon="time"
                 onPress={() => execute("reward", { id })}
               />

@@ -1,0 +1,79 @@
+{
+  "monetization.iap.restoreDone": [
+    "n:number"
+  ],
+  "monetization.iap.grantedCash": [
+    "amount:string"
+  ],
+  "monetization.store.valueOf": [
+    "pct:number"
+  ],
+  "monetization.store.valueOver": [
+    "times:string"
+  ],
+  "monetization.store.region": [
+    "r:string"
+  ],
+  "monetization.ad.left": [
+    "n:number",
+    "cap:number"
+  ],
+  "monetization.retention.daily.series": [
+    "day:number"
+  ],
+  "monetization.retention.daily.taskLocked": [
+    "a:number",
+    "b:number"
+  ],
+  "monetization.retention.daily.dayLabel": [
+    "n:number"
+  ],
+  "monetization.retention.daily.dayShort": [
+    "n:number"
+  ],
+  "monetization.retention.notes.continue": [
+    "streak:number"
+  ],
+  "monetization.retention.notes.claimed": [
+    "nextAmount:string"
+  ],
+  "monetization.retention.ads.totalLeft": [
+    "n:number"
+  ],
+  "monetization.retention.ads.left": [
+    "a:number",
+    "b:number"
+  ],
+  "monetization.retention.ads.given": [
+    "money:string"
+  ],
+  "monetization.retention.steps.title": [
+    "a:number",
+    "b:number"
+  ],
+  "monetization.retention.hint.sub": [
+    "n:number",
+    "amount:string"
+  ],
+  "monetization.catalog.cashDescription": [
+    "tl:string"
+  ],
+  "monetization.notification.plant": [
+    "name:string"
+  ],
+  "monetization.notification.line": [
+    "name:string"
+  ],
+  "monetization.notification.batch": [
+    "name:string"
+  ],
+  "monetization.tasks.detailSell": [
+    "goal:number"
+  ],
+  "monetization.tasks.detailDeliver": [
+    "goal:number"
+  ],
+  "monetization.tasks.detailBatch": [
+    "goal:number"
+  ]
+}

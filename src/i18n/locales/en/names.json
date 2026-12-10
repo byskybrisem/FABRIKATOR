@@ -1,0 +1,752 @@
+{
+  "branch": {
+    "furniture": "Furniture",
+    "textile": "Textiles",
+    "plastics": "Plastics",
+    "food": "Food",
+    "metal": "Metal",
+    "building": "Building materials",
+    "electronics": "Electronics",
+    "automotive": "Auto parts"
+  },
+  "raw": {
+    "tomruk": {
+      "name": "Log",
+      "unit": "pcs"
+    },
+    "tutkal": {
+      "name": "Wood glue",
+      "unit": "kg"
+    },
+    "vernik": {
+      "name": "Varnish",
+      "unit": "L"
+    },
+    "pamuk": {
+      "name": "Raw cotton",
+      "unit": "kg"
+    },
+    "tekstil-boyasi": {
+      "name": "Textile dye",
+      "unit": "kg"
+    },
+    "granul": {
+      "name": "Plastic granules",
+      "unit": "kg"
+    },
+    "pigment": {
+      "name": "Color pigment",
+      "unit": "kg"
+    },
+    "bugday": {
+      "name": "Wheat",
+      "unit": "kg"
+    },
+    "cig-sut": {
+      "name": "Raw milk",
+      "unit": "L"
+    },
+    "seker": {
+      "name": "Sugar",
+      "unit": "kg"
+    },
+    "meyve": {
+      "name": "Fruit",
+      "unit": "kg"
+    },
+    "kakao": {
+      "name": "Cocoa",
+      "unit": "kg"
+    },
+    "celik-sac": {
+      "name": "Steel sheet",
+      "unit": "kg"
+    },
+    "alasim-kutuk": {
+      "name": "Alloy billet",
+      "unit": "kg"
+    },
+    "aluminyum": {
+      "name": "Aluminum ingot",
+      "unit": "kg"
+    },
+    "bakir": {
+      "name": "Copper",
+      "unit": "kg"
+    },
+    "cimento": {
+      "name": "Cement",
+      "unit": "kg"
+    },
+    "kum": {
+      "name": "Sand and aggregate",
+      "unit": "kg"
+    },
+    "kil": {
+      "name": "Clay",
+      "unit": "kg"
+    },
+    "soda": {
+      "name": "Soda ash",
+      "unit": "kg"
+    },
+    "silikon-yonga": {
+      "name": "Semiconductor chip",
+      "unit": "pcs"
+    },
+    "pasif-bilesen": {
+      "name": "Passive component kit",
+      "unit": "set"
+    },
+    "kaucuk": {
+      "name": "Rubber",
+      "unit": "kg"
+    },
+    "ambalaj": {
+      "name": "Cardboard packaging",
+      "unit": "pcs"
+    }
+  },
+  "machine": {
+    "hizar": {
+      "name": "Sawmill line"
+    },
+    "panel-presi": {
+      "name": "Panel press"
+    },
+    "ahsap-cnc": {
+      "name": "CNC woodworking"
+    },
+    "doseme": {
+      "name": "Upholstery and assembly"
+    },
+    "iplik": {
+      "name": "Yarn spinning"
+    },
+    "dokuma": {
+      "name": "Weaving loom"
+    },
+    "boyahane": {
+      "name": "Dye house"
+    },
+    "konfeksiyon": {
+      "name": "Garment line"
+    },
+    "ekstruder": {
+      "name": "Extruder"
+    },
+    "enjeksiyon": {
+      "name": "Injection press"
+    },
+    "sisirme": {
+      "name": "Blow molding machine"
+    },
+    "plastik-montaj": {
+      "name": "Plastic assembly"
+    },
+    "degirmen": {
+      "name": "Mill"
+    },
+    "firin": {
+      "name": "Industrial oven"
+    },
+    "sut-isleme": {
+      "name": "Dairy processing"
+    },
+    "gida-paket": {
+      "name": "Food packaging"
+    },
+    "hadde": {
+      "name": "Rolling mill"
+    },
+    "metal-pres": {
+      "name": "Cutting and forming press"
+    },
+    "kaynak": {
+      "name": "Welding cell"
+    },
+    "torna": {
+      "name": "CNC lathe"
+    },
+    "harc": {
+      "name": "Mortar mixer"
+    },
+    "blok-presi": {
+      "name": "Block press"
+    },
+    "seramik": {
+      "name": "Ceramic kiln"
+    },
+    "cam": {
+      "name": "Glass furnace"
+    },
+    "pcb": {
+      "name": "PCB production"
+    },
+    "smt": {
+      "name": "SMT assembly line"
+    },
+    "elektronik-montaj": {
+      "name": "Electronics assembly"
+    },
+    "kablo": {
+      "name": "Cable line"
+    },
+    "dokum": {
+      "name": "Casting line"
+    },
+    "oto-cnc": {
+      "name": "CNC machining center"
+    },
+    "kaplama": {
+      "name": "Coating and vulcanizing"
+    },
+    "oto-montaj": {
+      "name": "Automotive assembly"
+    }
+  },
+  "recipe": {
+    "board": {
+      "name": "Plank",
+      "unit": "pcs"
+    },
+    "ahsap-kaplama": {
+      "name": "Wood veneer",
+      "unit": "sheet"
+    },
+    "ahsap-palet": {
+      "name": "Wooden pallet",
+      "unit": "pcs"
+    },
+    "mdf": {
+      "name": "MDF board",
+      "unit": "sheet"
+    },
+    "kontrplak": {
+      "name": "Plywood",
+      "unit": "sheet"
+    },
+    "ahsap-panel": {
+      "name": "Wood panel",
+      "unit": "sheet"
+    },
+    "lamine-parke": {
+      "name": "Laminate flooring",
+      "unit": "m²"
+    },
+    "calisma-masasi": {
+      "name": "Work desk",
+      "unit": "pcs"
+    },
+    "kitaplik": {
+      "name": "Bookcase",
+      "unit": "pcs"
+    },
+    "komodin": {
+      "name": "Nightstand",
+      "unit": "pcs"
+    },
+    "ic-kapi": {
+      "name": "Interior door",
+      "unit": "pcs"
+    },
+    "mutfak-dolabi": {
+      "name": "Kitchen cabinet module",
+      "unit": "pcs"
+    },
+    "gardirop": {
+      "name": "Wardrobe",
+      "unit": "pcs"
+    },
+    "tekli-koltuk": {
+      "name": "Armchair",
+      "unit": "pcs"
+    },
+    "yatak": {
+      "name": "Mattress",
+      "unit": "pcs"
+    },
+    "kanepe": {
+      "name": "Three-seat sofa",
+      "unit": "pcs"
+    },
+    "ofis-koltugu": {
+      "name": "Office chair",
+      "unit": "pcs"
+    },
+    "pamuk-ipligi": {
+      "name": "Cotton yarn",
+      "unit": "spool"
+    },
+    "polyester-iplik": {
+      "name": "Polyester yarn",
+      "unit": "spool"
+    },
+    "ham-bez": {
+      "name": "Greige cloth",
+      "unit": "m"
+    },
+    "havlu": {
+      "name": "Towel",
+      "unit": "pcs"
+    },
+    "denim": {
+      "name": "Denim fabric",
+      "unit": "m"
+    },
+    "dosemelik-kumas": {
+      "name": "Upholstery fabric",
+      "unit": "m"
+    },
+    "akustik-kece": {
+      "name": "Acoustic felt",
+      "unit": "sheet"
+    },
+    "kemer-seridi": {
+      "name": "Seat belt webbing",
+      "unit": "m"
+    },
+    "boyali-kumas": {
+      "name": "Dyed fabric",
+      "unit": "m"
+    },
+    "tisort": {
+      "name": "T-shirt",
+      "unit": "pcs"
+    },
+    "nevresim": {
+      "name": "Duvet cover set",
+      "unit": "set"
+    },
+    "perde": {
+      "name": "Curtain",
+      "unit": "pcs"
+    },
+    "gomlek": {
+      "name": "Shirt",
+      "unit": "pcs"
+    },
+    "kot-pantolon": {
+      "name": "Jeans",
+      "unit": "pcs"
+    },
+    "is-tulumu": {
+      "name": "Work overalls",
+      "unit": "pcs"
+    },
+    "canta": {
+      "name": "Bag",
+      "unit": "pcs"
+    },
+    "pe-film": {
+      "name": "PE film roll",
+      "unit": "roll"
+    },
+    "pvc-boru": {
+      "name": "PVC pipe",
+      "unit": "pcs"
+    },
+    "sunger": {
+      "name": "Polyurethane foam",
+      "unit": "block"
+    },
+    "pvc-profil": {
+      "name": "PVC window profile",
+      "unit": "length"
+    },
+    "kablo-kilifi": {
+      "name": "Cable sheathing",
+      "unit": "m"
+    },
+    "dugme": {
+      "name": "Button",
+      "unit": "pcs"
+    },
+    "tekerlek": {
+      "name": "Plastic wheel",
+      "unit": "pcs"
+    },
+    "plastik-govde": {
+      "name": "Plastic housing",
+      "unit": "pcs"
+    },
+    "bahce-sandalyesi": {
+      "name": "Garden chair",
+      "unit": "pcs"
+    },
+    "tampon": {
+      "name": "Car bumper",
+      "unit": "pcs"
+    },
+    "konsol-paneli": {
+      "name": "Car interior panel",
+      "unit": "pcs"
+    },
+    "pet-sise": {
+      "name": "PET bottle",
+      "unit": "pcs"
+    },
+    "bidon": {
+      "name": "Plastic jerrycan",
+      "unit": "pcs"
+    },
+    "su-deposu": {
+      "name": "Water tank",
+      "unit": "pcs"
+    },
+    "fermuar": {
+      "name": "Zipper",
+      "unit": "pcs"
+    },
+    "oyuncak-seti": {
+      "name": "Toy set",
+      "unit": "box"
+    },
+    "un": {
+      "name": "Mill flour",
+      "unit": "kg"
+    },
+    "kepekli-yem": {
+      "name": "Bran feed",
+      "unit": "kg"
+    },
+    "irmik": {
+      "name": "Semolina",
+      "unit": "kg"
+    },
+    "makarna": {
+      "name": "Pasta",
+      "unit": "pack"
+    },
+    "ekmek": {
+      "name": "Bread",
+      "unit": "pcs"
+    },
+    "yufka": {
+      "name": "Flatbread sheets",
+      "unit": "pack"
+    },
+    "biskuvi": {
+      "name": "Biscuits",
+      "unit": "pack"
+    },
+    "paket-kek": {
+      "name": "Packaged cake",
+      "unit": "pack"
+    },
+    "cikolata": {
+      "name": "Chocolate",
+      "unit": "pack"
+    },
+    "yogurt": {
+      "name": "Yogurt",
+      "unit": "tub"
+    },
+    "beyaz-peynir": {
+      "name": "White cheese",
+      "unit": "tin"
+    },
+    "tereyagi": {
+      "name": "Butter",
+      "unit": "pack"
+    },
+    "meyve-suyu": {
+      "name": "Fruit juice",
+      "unit": "case"
+    },
+    "recel": {
+      "name": "Jam",
+      "unit": "jar"
+    },
+    "konserve": {
+      "name": "Canned vegetables",
+      "unit": "case"
+    },
+    "hazir-yemek": {
+      "name": "Ready meal pack",
+      "unit": "case"
+    },
+    "celik-profil": {
+      "name": "Steel profile",
+      "unit": "length"
+    },
+    "metal-boru": {
+      "name": "Metal pipe",
+      "unit": "length"
+    },
+    "celik-tel": {
+      "name": "Steel wire",
+      "unit": "coil"
+    },
+    "insaat-demiri": {
+      "name": "Rebar",
+      "unit": "length"
+    },
+    "aluminyum-profil": {
+      "name": "Aluminum profile",
+      "unit": "length"
+    },
+    "civata": {
+      "name": "Bolt set",
+      "unit": "set"
+    },
+    "disli": {
+      "name": "Gear wheel",
+      "unit": "pcs"
+    },
+    "kit": {
+      "name": "Fastener set",
+      "unit": "set"
+    },
+    "teneke-kutu": {
+      "name": "Tin can",
+      "unit": "pcs"
+    },
+    "yay-seti": {
+      "name": "Spring set",
+      "unit": "set"
+    },
+    "kaporta-saci": {
+      "name": "Body sheet",
+      "unit": "sheet"
+    },
+    "tencere-seti": {
+      "name": "Stainless steel cookware set",
+      "unit": "set"
+    },
+    "metal-raf": {
+      "name": "Metal shelving system",
+      "unit": "pcs"
+    },
+    "celik-kapi": {
+      "name": "Steel door",
+      "unit": "pcs"
+    },
+    "panel-radyator": {
+      "name": "Panel radiator",
+      "unit": "pcs"
+    },
+    "hazir-harc": {
+      "name": "Ready-mix mortar",
+      "unit": "bag"
+    },
+    "yalitim-levhasi": {
+      "name": "Insulation board",
+      "unit": "sheet"
+    },
+    "cephe-boyasi": {
+      "name": "Exterior wall paint",
+      "unit": "jerrycan"
+    },
+    "briket": {
+      "name": "Concrete block",
+      "unit": "pcs"
+    },
+    "parke-tasi": {
+      "name": "Interlocking paving stone",
+      "unit": "m²"
+    },
+    "bahce-duvari": {
+      "name": "Garden wall kit",
+      "unit": "set"
+    },
+    "prekast-panel": {
+      "name": "Precast concrete panel",
+      "unit": "pcs"
+    },
+    "tugla": {
+      "name": "Brick",
+      "unit": "pcs"
+    },
+    "kiremit": {
+      "name": "Roof tile",
+      "unit": "pcs"
+    },
+    "seramik-karo": {
+      "name": "Ceramic tile",
+      "unit": "m²"
+    },
+    "lavabo": {
+      "name": "Ceramic sink",
+      "unit": "pcs"
+    },
+    "cam-kavanoz": {
+      "name": "Glass jar",
+      "unit": "pcs"
+    },
+    "duz-cam": {
+      "name": "Flat glass sheet",
+      "unit": "sheet"
+    },
+    "temperli-cam": {
+      "name": "Tempered glass",
+      "unit": "sheet"
+    },
+    "pvc-pencere": {
+      "name": "PVC window",
+      "unit": "pcs"
+    },
+    "oto-cami": {
+      "name": "Car glass",
+      "unit": "pcs"
+    },
+    "bos-pcb": {
+      "name": "Bare printed circuit board",
+      "unit": "pcs"
+    },
+    "devre-karti": {
+      "name": "Assembled circuit board",
+      "unit": "pcs"
+    },
+    "led-modul": {
+      "name": "LED module",
+      "unit": "pcs"
+    },
+    "sensor": {
+      "name": "Temperature sensor",
+      "unit": "pcs"
+    },
+    "bakir-kablo": {
+      "name": "Copper cable",
+      "unit": "spool"
+    },
+    "konnektor": {
+      "name": "Connector",
+      "unit": "pcs"
+    },
+    "kablo-demeti": {
+      "name": "Wiring harness",
+      "unit": "pcs"
+    },
+    "led-lamba": {
+      "name": "LED lamp",
+      "unit": "pcs"
+    },
+    "sarj-cihazi": {
+      "name": "Charger",
+      "unit": "pcs"
+    },
+    "guc-kaynagi": {
+      "name": "Power supply",
+      "unit": "pcs"
+    },
+    "kumanda": {
+      "name": "Remote control",
+      "unit": "pcs"
+    },
+    "kontrol-unitesi": {
+      "name": "Control unit",
+      "unit": "pcs"
+    },
+    "termostat": {
+      "name": "Smart thermostat",
+      "unit": "pcs"
+    },
+    "elektrik-motoru": {
+      "name": "Electric motor",
+      "unit": "pcs"
+    },
+    "guvenlik-kamerasi": {
+      "name": "Security camera",
+      "unit": "pcs"
+    },
+    "jant": {
+      "name": "Aluminum wheel rim",
+      "unit": "pcs"
+    },
+    "fren-diski": {
+      "name": "Brake disc",
+      "unit": "pcs"
+    },
+    "motor-blogu": {
+      "name": "Engine block",
+      "unit": "pcs"
+    },
+    "aks-mili": {
+      "name": "Axle shaft",
+      "unit": "pcs"
+    },
+    "piston": {
+      "name": "Piston",
+      "unit": "pcs"
+    },
+    "sanziman-disli": {
+      "name": "Transmission gear set",
+      "unit": "set"
+    },
+    "fren-balatasi": {
+      "name": "Brake pad",
+      "unit": "pcs"
+    },
+    "oto-lastik": {
+      "name": "Car tire",
+      "unit": "pcs"
+    },
+    "kapi-paneli": {
+      "name": "Car door panel",
+      "unit": "pcs"
+    },
+    "amortisor": {
+      "name": "Shock absorber",
+      "unit": "pcs"
+    },
+    "egzoz": {
+      "name": "Exhaust system",
+      "unit": "pcs"
+    },
+    "emniyet-kemeri": {
+      "name": "Seat belt",
+      "unit": "pcs"
+    },
+    "oto-koltuk": {
+      "name": "Car seat",
+      "unit": "pcs"
+    },
+    "far-grubu": {
+      "name": "Headlight assembly",
+      "unit": "pcs"
+    },
+    "motor-kontrol": {
+      "name": "Engine control module",
+      "unit": "pcs"
+    },
+    "cam-mekanizmasi": {
+      "name": "Power window mechanism",
+      "unit": "pcs"
+    },
+    "komple-motor": {
+      "name": "Complete engine",
+      "unit": "pcs"
+    }
+  },
+  "legacy": {
+    "kumas-topu": {
+      "name": "Fabric bolt",
+      "unit": "bolt"
+    },
+    "kasa": {
+      "name": "Plastic crate",
+      "unit": "pcs"
+    },
+    "un-cuvali": {
+      "name": "Flour sack",
+      "unit": "sack"
+    },
+    "baglanti-plakasi": {
+      "name": "Connection plate",
+      "unit": "pcs"
+    },
+    "yapi-blogu": {
+      "name": "Building block",
+      "unit": "pcs"
+    },
+    "kontrol-karti": {
+      "name": "Control board",
+      "unit": "pcs"
+    },
+    "mil-yatagi": {
+      "name": "Shaft bearing",
+      "unit": "pcs"
+    }
+  }
+}

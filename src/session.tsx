@@ -16,6 +16,7 @@ import { CommandFeed } from "./game/commandFeed";
 import { progress, snapshot } from "./game/factoryState";
 import { color } from "./design/tokens";
 import { t } from "./i18n";
+import { shell as s } from "./i18n/shell.ts";
 import { safeReason } from "./safeReason";
 import { buildInfoText } from "./buildInfo";
 
@@ -191,12 +192,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                     recoverWorkshop(db);
                     setRetry((v) => v + 1);
                   } catch {
-                    setError("Son işlemle eşleşen yedek bulunamadı.");
+                    setError(s.session.recoverNotFound);
                   }
                 }}
                 style={{ borderWidth: 1, borderColor: color.lineHi, borderRadius: 6, paddingVertical: 12, paddingHorizontal: 20 }}
               >
-                <Text style={{ color: color.text, fontWeight: "700", fontSize: 15 }}>Son işlemin doğrulanmış yedeğini kurtar</Text>
+                <Text style={{ color: color.text, fontWeight: "700", fontSize: 15 }}>{s.session.recoverButton}</Text>
               </Pressable>
             ) : null}
             {error ? <Text accessibilityRole="alert" style={{ color: color.bad, textAlign: "center" }}>{error}</Text> : null}
@@ -225,14 +226,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     );
   function execute(cmd: Command, arg: number | Arg = {}): ExecResult {
     if (!db || !g) return { ok: false, error: t.menu.loading };
-    if (busy.current) return { ok: false, error: "Önceki işlem sürüyor." };
+    if (busy.current) return { ok: false, error: s.session.busy };
     busy.current = true;
     try {
       const time = Date.now();
       if ((cmd === "sell" || cmd === "plantSell") && day(g, time) !== day(g, now)) {
         setNow(time);
         throw new Error(
-          "Yeni gün başladı. Güncel toptancı teklifini kontrol edin.",
+          s.session.newDay,
         );
       }
       show(db, apply(db, cmd, g.rev, time, arg));
@@ -241,7 +242,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       commands.emit({ kind: "command", cmd, ok: true });
       return { ok: true };
     } catch (e) {
-      const message = e instanceof Error ? e.message : "İşlem kaydedilemedi.";
+      const message = e instanceof Error ? e.message : s.session.saveFailed;
       setError(message);
       try {
         show(db, resume(db));
@@ -256,7 +257,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }
   function grant(source: GrantSource, txId: string, id: string): GrantOutcome {
     if (!db || !g) return { ok: false, error: t.menu.loading };
-    if (busy.current) return { ok: false, error: "Önceki işlem sürüyor." };
+    if (busy.current) return { ok: false, error: s.session.busy };
     busy.current = true;
     try {
       const time = Date.now();
@@ -266,7 +267,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       commands.emit({ kind: "grant", source, ok: true, duplicate: r.duplicate });
       return { ok: true, duplicate: r.duplicate, amount: r.amount };
     } catch (e) {
-      return { ok: false, error: e instanceof Error ? e.message : "Ödül verilemedi." };
+      return { ok: false, error: e instanceof Error ? e.message : s.session.rewardFailed };
     } finally {
       busy.current = false;
     }
@@ -282,7 +283,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setError("");
       return { ok: true };
     } catch {
-      const message = "Kayıt sıfırlanamadı. Güncel atölyeyi kontrol edin.";
+      const message = s.session.resetFailed;
       setError(message);
       return { ok: false, error: message };
     }

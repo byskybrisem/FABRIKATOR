@@ -22,6 +22,7 @@ import type { Macro } from "./macro.ts";
 import { mulDiv } from "./money.ts";
 import { slotsCap, slotsUsed, type G } from "./state.ts";
 import type { Corp, Facility } from "./types.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 export const branchOwnedCorp = branchOwned;
 
@@ -160,18 +161,18 @@ export function employeesOf(f: Facility, b: Branch): number {
 export function expBlock(g: G, b: Branch, e: ExpansionId): string {
   const c = g.corp;
   const spec = EXPANSIONS[e];
-  if (!spec) return "Böyle bir genişletme yok.";
-  if (!c.on) return "Önce kurumsal yapıya geçin.";
-  if (!branchOwned(g, b)) return "Bu kolun fabrikası sizde değil.";
+  if (!spec) return E.block.noExpansion;
+  if (!c.on) return E.common.needCorp;
+  if (!branchOwned(g, b)) return E.block.megaNoFactory;
   const f = c.fac[b];
-  if (!f) return "Bu kolun kurumsal tesisi henüz açılmadı.";
-  if (c.tier < spec.tier) return `Bu genişletme için ${spec.tier}. kademe gerekir.`;
-  if (f.lv[e] >= spec.max) return "Bu genişletme en üst seviyede.";
+  if (!f) return E.facility.notOpened;
+  if (c.tier < spec.tier) return E.facility.tier(spec.tier);
+  if (f.lv[e] >= spec.max) return E.facility.maxed;
   const key = b + ":" + e;
-  if (c.builds.some((x) => x.kind === "exp" && x.key === key)) return "Bu genişletme zaten yapılıyor.";
-  if (spec.slots > slotsFree(g, b)) return "Tesiste yeterli alan yok; fabrika binası arsası alın.";
-  if (buildSlotsFree(g) <= 0) return "Aynı anda yapılabilecek yapım sınırına ulaştınız.";
-  if (g.cash + g.bank < expCost(b, e, f.lv[e])) return "Nakit yetersiz.";
+  if (c.builds.some((x) => x.kind === "exp" && x.key === key)) return E.facility.inProgress;
+  if (spec.slots > slotsFree(g, b)) return E.facility.noSpace;
+  if (buildSlotsFree(g) <= 0) return E.block.noSlots;
+  if (g.cash + g.bank < expCost(b, e, f.lv[e])) return E.common.noCash;
   return "";
 }
 

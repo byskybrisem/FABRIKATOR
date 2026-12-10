@@ -1,0 +1,156 @@
+{
+  "engineEmpire.block.tierGaps": [
+    "gaps:string"
+  ],
+  "engineEmpire.block.researchTier": [
+    "tier:number"
+  ],
+  "engineEmpire.block.certTier": [
+    "tier:number"
+  ],
+  "engineEmpire.block.marketTier": [
+    "tier:number"
+  ],
+  "engineEmpire.block.marketCert": [
+    "cert:string"
+  ],
+  "engineEmpire.block.prestigeTier": [
+    "tier:number"
+  ],
+  "engineEmpire.block.hqTier": [
+    "next:number",
+    "tier:number"
+  ],
+  "engineEmpire.block.megaTier": [
+    "tier:number"
+  ],
+  "engineEmpire.block.megaSlots": [
+    "n:number"
+  ],
+  "engineEmpire.block.restructureEvery": [
+    "n:number"
+  ],
+  "engineEmpire.block.maxLoans": [
+    "n:number"
+  ],
+  "engineEmpire.block.rescueMin": [
+    "min:string"
+  ],
+  "engineEmpire.block.rescueMaxed": [
+    "max:string"
+  ],
+  "engineEmpire.block.bidFloor": [
+    "floor:string"
+  ],
+  "engineEmpire.cmd.counterRefused": [
+    "client:string"
+  ],
+  "engineEmpire.cmd.takeoverNoCash": [
+    "total:string"
+  ],
+  "engineEmpire.cmd.takenOver": [
+    "name:string"
+  ],
+  "engineEmpire.cmd.counterAsk": [
+    "name:string",
+    "price:string"
+  ],
+  "engineEmpire.cmd.tooLow": [
+    "name:string"
+  ],
+  "engineEmpire.fin.opt.exp": [
+    "branch:string",
+    "name:string",
+    "level:number"
+  ],
+  "engineEmpire.fin.opt.parcelBuy": [
+    "region:string"
+  ],
+  "engineEmpire.fin.opt.parcelLease": [
+    "region:string"
+  ],
+  "engineEmpire.fin.opt.parcelUse": [
+    "region:string",
+    "use:string"
+  ],
+  "engineEmpire.fin.opt.fleet": [
+    "name:string"
+  ],
+  "engineEmpire.fin.opt.research": [
+    "name:string"
+  ],
+  "engineEmpire.fin.opt.market": [
+    "name:string"
+  ],
+  "engineEmpire.fin.opt.takeover": [
+    "name:string"
+  ],
+  "engineEmpire.fin.opt.stake": [
+    "name:string"
+  ],
+  "engineEmpire.fin.opt.holding": [
+    "level:number"
+  ],
+  "engineEmpire.fin.opt.mega": [
+    "name:string",
+    "phase:string"
+  ],
+  "engineEmpire.fin.sell.parcel": [
+    "region:string"
+  ],
+  "engineEmpire.fin.sell.parcelUse": [
+    "region:string",
+    "use:string"
+  ],
+  "engineEmpire.fin.sell.fleet": [
+    "name:string",
+    "n:number"
+  ],
+  "engineEmpire.fin.sell.sub": [
+    "name:string"
+  ],
+  "engineEmpire.fin.sell.stake": [
+    "name:string"
+  ],
+  "engineEmpire.fin.sell.exp": [
+    "branch:string",
+    "name:string"
+  ],
+  "engineEmpire.fin.advice.cover": [
+    "n:number"
+  ],
+  "engineEmpire.fin.advice.rescue": [
+    "max:string"
+  ],
+  "engineEmpire.fin.advice.sell": [
+    "total:string"
+  ],
+  "engineEmpire.fin.advice.losing": [
+    "branch:string",
+    "saving:string"
+  ],
+  "engineEmpire.land.regionTier": [
+    "tier:number"
+  ],
+  "engineEmpire.land.useTier": [
+    "tier:number"
+  ],
+  "engineEmpire.contracts.minRep": [
+    "rep:number"
+  ],
+  "engineEmpire.energy.tier": [
+    "tier:number"
+  ],
+  "engineEmpire.facility.tier": [
+    "tier:number"
+  ],
+  "engineEmpire.logistics.tier": [
+    "tier:number"
+  ],
+  "engineEmpire.macro.event.sektorKrizi": [
+    "branch:string"
+  ],
+  "engineEmpire.macro.event.tedarik": [
+    "branch:string"
+  ]
+}

@@ -11,6 +11,7 @@ import { useAds } from "./contracts";
 import type { AdKind } from "./rewards";
 import { adOption, deviceTz } from "./retention/model";
 import { R } from "./retention/strings";
+import { adText } from "./ads/strings";
 
 /** Bu nedenlerle sıkıştırılmış (compact) satır hiç gösterilmez; geçici nedenlerde (hazırlanıyor) kilitli görünür. */
 const HIDE_WHEN = new Set(["cap", "total", "nojob", "boost", "login", "task"]);
@@ -50,7 +51,7 @@ export function RewardAdRow({ kind, compact = false }: { kind: AdKind; compact?:
         if (r.ok) setMsg({ ok: true, text: r.amount > 0 ? R.ads.given(money(r.amount)) : R.ads.givenPlain });
         else if (r.reason !== "dismissed") setMsg({ ok: false, text: r.message });
       })
-      .catch(() => alive.current && setMsg({ ok: false, text: "Reklam şu an gösterilemedi." }))
+      .catch(() => alive.current && setMsg({ ok: false, text: adText.showFailedNow }))
       .finally(() => {
         busyRef.current = false;
         if (alive.current) setBusy(false);

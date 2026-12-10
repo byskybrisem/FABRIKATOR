@@ -2,29 +2,31 @@
 import { catalog, materials, products, type Game } from "../workshop.ts";
 import { plantProgress, progress, snapshot, WEAR_LIMIT } from "./factoryState.ts";
 import { sectors, type Sector } from "../industry.ts";
+import { intlLocale } from "../i18n/core.ts";
+import { engineWorkshop as w } from "../i18n/engineWorkshop.ts";
 
 export type Selected = { kind: string; id: string };
 export type Description = { title: string; lines: [string, string][] };
 
-const percent = (r: number) => "%" + Math.round(r * 100);
+const pct = (r: number) => Math.round(r * 100);
 
 export function statusText(g: Game, now: number) {
   const s = snapshot(g);
   const line = lineStatus(g, now);
-  return s.faults ? line + " · " + s.faults + " hat arızalı" : line;
+  return s.faults ? w.selection.faultyLines(line, s.faults) : line;
 }
 
 function lineStatus(g: Game, now: number) {
   const s = snapshot(g);
   switch (s.status) {
     case "running":
-      return "Üretimde " + percent(progress(s, now));
+      return w.selection.status.running(pct(progress(s, now)));
     case "broken":
-      return "Arızalı, bakım bekliyor";
+      return w.selection.status.broken;
     case "blocked":
-      return s.reason === "crew" ? "Bekliyor: hatta çalışan yok" : "Bekliyor: malzeme yetersiz";
+      return s.reason === "crew" ? w.selection.status.blockedCrew : w.selection.status.blockedMaterial;
     default:
-      return "Hazır, iş bekliyor";
+      return w.selection.status.ready;
   }
 }
 
@@ -33,38 +35,38 @@ export function describe(hit: Selected, g: Game, now: number): Description {
   switch (hit.kind) {
     case "machine":
       return {
-        title: "Panel ebatlama makinesi",
+        title: w.selection.machine.title,
         lines: [
-          ["Durum", lineStatus(g, now)],
-          ["Seviye", String(s.level)],
-          ["Hattaki ekip", s.crew + " / " + s.seats],
+          [w.selection.labels.status, lineStatus(g, now)],
+          [w.selection.labels.level, String(s.level)],
+          [w.selection.labels.crew, s.crew + " / " + s.seats],
           ...(s.units
-            ? ([["Süren iş", s.units + " " + catalog[s.product || "chair"].short]] as [string, string][])
+            ? ([[w.selection.labels.currentJob, s.units + " " + catalog[s.product || "chair"].short]] as [string, string][])
             : []),
         ],
       };
     case "conveyor":
     case "bench":
       return {
-        title: hit.kind === "bench" ? "Montaj tezgâhı" : "Üretim bandı",
+        title: hit.kind === "bench" ? w.selection.belt.benchTitle : w.selection.belt.beltTitle,
         lines: [
-          ["Durum", s.status === "running" ? "Akıyor " + percent(progress(s, now)) : "Durgun"],
-          ["Bantta", s.units ? s.units + " " + catalog[s.product || "chair"].short : "Boş"],
+          [w.selection.labels.status, s.status === "running" ? w.selection.belt.flowing(pct(progress(s, now))) : w.selection.belt.stalled],
+          [w.selection.labels.onBelt, s.units ? s.units + " " + catalog[s.product || "chair"].short : w.selection.belt.empty],
         ],
       };
     case "worker": {
       const i = Number(hit.id);
       return {
-        title: "Çalışan " + (i + 1),
+        title: w.selection.worker.title(i + 1),
         lines: [
-          ["Görev", i < s.crew ? "Montaj hattında" : "Molada (boşta)"],
-          ["Hat", s.status === "running" && i < s.crew ? "Üretimde" : "Bekliyor"],
+          [w.selection.labels.task, i < s.crew ? w.selection.worker.onLine : w.selection.worker.onBreak],
+          [w.selection.labels.line, s.status === "running" && i < s.crew ? w.selection.worker.producing : w.selection.worker.waiting],
         ],
       };
     }
     case "raw":
       return {
-        title: "Ham madde alanı",
+        title: w.selection.raw.title,
         lines: [
           [materials.board.name, g.materials.board.qty + " " + materials.board.unit],
           [materials.kit.name, g.materials.kit.qty + " " + materials.kit.unit],
@@ -72,53 +74,53 @@ export function describe(hit: Selected, g: Game, now: number): Description {
       };
     case "storage":
       return {
-        title: "Ürün deposu",
+        title: w.selection.storage.title,
         lines: products.map((p) => [
           catalog[p].name,
-          g.goods[p].qty + " adet" + (g.goods[p].reserved ? " (" + g.goods[p].reserved + " ayrılmış)" : ""),
+          g.goods[p].reserved ? w.selection.storage.qtyReserved(g.goods[p].qty, g.goods[p].reserved) : w.selection.storage.qty(g.goods[p].qty),
         ]),
       };
     case "plant": {
       const p = s.plants.find((x) => x.id === hit.id);
       const sec = sectors[hit.id as Sector];
       const state = !p
-        ? "Kayıt yok"
+        ? w.selection.plant.noRecord
         : p.broken
-          ? "Arızalı, bakım bekliyor"
+          ? w.selection.plant.broken
           : p.running && now >= p.readyAt
-            ? "Parti bitti, depoya alınıyor"
+            ? w.selection.plant.batchDone
             : p.running
-              ? "Üretimde " + percent(plantProgress(p, now))
+              ? w.selection.plant.running(pct(plantProgress(p, now)))
               : p.worn
-                ? "Hazır (aşınma yüksek)"
-                : "Hazır, iş bekliyor";
+                ? w.selection.plant.readyWorn
+                : w.selection.plant.ready;
       return {
-        title: sec ? sec.name + ": " + sec.machine : "Sanayi hattı: " + hit.id,
+        title: sec ? sec.name + ": " + sec.machine : w.selection.plant.fallbackTitle(hit.id),
         lines: p
           ? [
-              ["Durum", state],
-              ["Aşınma", p.wear + " / " + WEAR_LIMIT],
-              ["Teknoloji", String(p.technology)],
-              ["Depo", p.qty + " " + (sec ? sec.product.toLocaleLowerCase("tr") : "adet")],
+              [w.selection.labels.status, state],
+              [w.selection.labels.wear, p.wear + " / " + WEAR_LIMIT],
+              [w.selection.labels.technology, String(p.technology)],
+              [w.selection.labels.stock, p.qty + " " + (sec ? sec.product.toLocaleLowerCase(intlLocale()) : w.selection.plant.unitFallback)],
             ]
-          : [["Durum", state]],
+          : [[w.selection.labels.status, state]],
       };
     }
     case "plot": {
       const plot = s.plots.find((x) => x.id === hit.id);
       const sec = sectors[hit.id as Sector];
       return {
-        title: (sec?.name ?? hit.id) + " parseli",
+        title: w.selection.plot.title(sec?.name ?? hit.id),
         lines:
           plot?.state === "available"
-            ? [["Durum", "Satın alınabilir"], ["Nereden", "Şirket > Sanayi bölgesi"]]
+            ? [[w.selection.labels.status, w.selection.plot.available], [w.selection.labels.from, w.selection.plot.availableFrom]]
             : [
-                ["Durum", "Kilitli"],
-                ["Açılış", g.sold + " / " + (sec?.unlockSales ?? 0) + " satış"],
+                [w.selection.labels.status, w.selection.plot.locked],
+                [w.selection.labels.unlock, w.selection.plot.unlockProgress(g.sold, sec?.unlockSales ?? 0)],
               ],
       };
     }
     default:
-      return { title: "Fabrika", lines: [["Durum", statusText(g, now)]] };
+      return { title: w.selection.factory.title, lines: [[w.selection.labels.status, statusText(g, now)]] };
   }
 }

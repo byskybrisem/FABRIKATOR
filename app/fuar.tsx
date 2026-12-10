@@ -9,6 +9,8 @@ import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { entryRows, fairOverview, fairPreview, catName, type FairCard } from "../src/screens/activities";
 import { activities as o } from "../src/i18n/activities";
+import { intlLocale } from "../src/i18n/core.ts";
+import { screensB as sb } from "../src/i18n/screensB";
 
 export default function Fair() {
   const { g, now, execute } = useAtolye();
@@ -62,7 +64,7 @@ export default function Fair() {
             icon="trophy"
             label={o.fair.enter}
             sub={moneyShort(pv.cost)}
-            locked={pv.check || (g.cash < pv.cost ? "Fuar bütçesi için kasa yetersiz." : undefined)}
+            locked={pv.check || (g.cash < pv.cost ? sb.fuar.cashShort : undefined)}
             onPress={() => execute("actFairEnter", { act: { id: ov.info.id, cat: chosen, q, d, i, tier } })}
           />
         </Panel>
@@ -85,7 +87,7 @@ export default function Fair() {
             <>
               <Row label={o.fair.prize} value={moneyShort(e.prize)} tone={e.prize > e.spent ? "good" : "neutral"} />
               <Row label={o.fair.reward} value={e.reward} />
-              <Txt variant="overline" color={color.muted}>{o.fair.compare.toLocaleUpperCase("tr-TR")}</Txt>
+              <Txt variant="overline" color={color.muted}>{o.fair.compare.toLocaleUpperCase(intlLocale())}</Txt>
               {e.gaps.map((gp) => (
                 <Row key={gp.key} label={gp.label + " (×" + gp.weight + ")"} value={o.fair.you + " " + gp.mine + " · " + o.fair.winner + " " + gp.best} tone={gp.gap > 0 ? "bad" : "neutral"} />
               ))}
@@ -105,12 +107,12 @@ function FairPanel({ c, title, left, hero }: { c: FairCard; title: string; left?
       kind={hero ? "hero" : "inset"}
       testID={hero ? "fair-current" : "fair-next"}
       overline={title}
-      title={c.themeLabel + " " + o.fair.theme.toLocaleLowerCase("tr-TR")}
+      title={c.themeLabel + " " + o.fair.theme.toLocaleLowerCase(intlLocale())}
       icon="trophy"
       right={<Pill text={c.prestige ? o.fair.prestige : o.fair.level(c.level)} tone={c.prestige ? "gold" : "tech"} icon="level" />}
     >
       {left !== undefined ? <Row label={o.fair.closes} value={duration(left)} tone="accent" /> : null}
-      <Txt variant="overline" color={color.muted}>{o.fair.weights.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="overline" color={color.muted}>{o.fair.weights.toLocaleUpperCase(intlLocale())}</Txt>
       {c.weights.map((w) => (
         <View key={w.key} style={{ gap: 2 }}>
           <View style={styles.between}>
@@ -120,7 +122,7 @@ function FairPanel({ c, title, left, hero }: { c: FairCard; title: string; left?
           <Meter value={w.weight / 50} tone={w.weight >= 40 ? "accent" : "tech"} />
         </View>
       ))}
-      <Txt variant="overline" color={color.muted}>{o.fair.prizes.toLocaleUpperCase("tr-TR")}</Txt>
+      <Txt variant="overline" color={color.muted}>{o.fair.prizes.toLocaleUpperCase(intlLocale())}</Txt>
       {c.prizes.map((p, idx) => (
         <Row key={p.place} label={o.fair.place(p.place)} value={moneyShort(p.amount)} last={idx === c.prizes.length - 1} />
       ))}

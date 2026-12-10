@@ -26,6 +26,7 @@ import { branchList, rawList, shortfallFor, stockRows, supplyBlock } from "../sr
 import { Thumb, useClock } from "../src/screens/networkUi";
 import { ROUTES } from "../src/game/advisor";
 import { t } from "../src/i18n";
+import { intlLocale } from "../src/i18n/core.ts";
 
 const QTY = [10, 50, 200, 500];
 
@@ -91,7 +92,7 @@ function Focus({ id }: { id: string }) {
         {it.recipe ? (
           <GameButton testID="supply-make" variant="secondary" size="md" label={t.net.supply.makeOwn} icon="production" onPress={() => router.navigate(("/kalem?id=" + id) as never)} />
         ) : null}
-        <Txt variant="overline" color={color.muted}>{t.net.supply.qty.toLocaleUpperCase("tr-TR")}</Txt>
+        <Txt variant="overline" color={color.muted}>{t.net.supply.qty.toLocaleUpperCase(intlLocale())}</Txt>
         <View style={styles.wrap}>
           {chips.map((v) => (
             <Chip key={v} label={v === need && !QTY.includes(v) ? t.net.supply.needChip(count(v)) : count(v)} active={qty === v} onPress={() => setQty(v)} />

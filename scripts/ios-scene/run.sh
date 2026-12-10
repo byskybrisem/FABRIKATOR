@@ -14,6 +14,12 @@ for rt in sorted((k for k in d if ".iOS-" in k), reverse=True):
 sys.exit("iPhone simülatörü yok")')
 xcrun simctl boot "$device" || true
 xcrun simctl bootstatus "$device" -b
+# Arayüz dili cihaz diline uyar (i18n); akış ve OCR denetimi Türkçe metinlere dayanır: simülatörü Türkçeye sabitle.
+xcrun simctl spawn "$device" defaults write -g AppleLanguages -array tr
+xcrun simctl spawn "$device" defaults write -g AppleLocale -string tr_TR
+xcrun simctl shutdown "$device"
+xcrun simctl boot "$device"
+xcrun simctl bootstatus "$device" -b
 # Genel simülatör hedefiyle derle: belirli model adı gerekmez.
 xcodebuild -workspace ios/FABRIKATOR.xcworkspace -scheme FABRIKATOR -configuration Release \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \

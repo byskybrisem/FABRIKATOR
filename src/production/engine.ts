@@ -4,6 +4,8 @@
 // iş bitince stok maliyetine, satılınca satılan malın maliyetine yazılır. Yoldaki tedarik peşin
 // ödenmiş varlıktır. Hat, geliştirme ve depo bedeli makine yatırımıdır. Böylece
 // varlıklar − borçlar = özkaynak eşitliği her adımda korunur (workshop.ts validate).
+import { localized } from "../i18n/lazy.ts";
+import { engineProduction as P } from "../i18n/engineProduction.ts";
 import type { Game } from "../workshop.ts";
 import type { UsedInfo } from "../activities/types.ts";
 import { USED_SERVICE_DIV, BOOST_WEAR_PCT } from "../activities/data.ts";
@@ -14,13 +16,15 @@ import { items, machines, machineIds, branchIds, branchNames, type Branch, type 
 
 export const MODULES = ["speed", "size", "power", "yield", "quality", "care"] as const;
 export type ModuleId = (typeof MODULES)[number];
+const modInfo = (k: ModuleId) =>
+  localized(localized({ name: "", effect: "" }, "name", `engineProduction:modules.${k}.name`), "effect", `engineProduction:modules.${k}.effect`);
 export const MODULE_INFO: Record<ModuleId, { name: string; effect: string }> = {
-  speed: { name: "Hız", effect: "Parti süresi kısalır (seviye başına %20 daha hızlı)." },
-  size: { name: "Kapasite", effect: "Aynı anda işlenen parti sayısı artar." },
-  power: { name: "Enerji verimi", effect: "Enerji gideri seviye başına %15 düşer." },
-  yield: { name: "Fire kontrolü", effect: "Hatalı ürün oranı düşer." },
-  quality: { name: "Kalite", effect: "Ürün kalitesi ve satış fiyatı artar." },
-  care: { name: "Bakım sistemi", effect: "Aşınma ve bakım gideri azalır." },
+  speed: modInfo("speed"),
+  size: modInfo("size"),
+  power: modInfo("power"),
+  yield: modInfo("yield"),
+  quality: modInfo("quality"),
+  care: modInfo("care"),
 };
 /** Geliştirme bedeli: makine fiyatının bu payı (seviye 1, 2, 3). */
 const MODULE_COST = [25, 50, 100];
@@ -74,10 +78,12 @@ export type Supplier = {
   risk: number;
   delay: number;
 };
+const sup = (k: SupplierId, rest: Omit<Supplier, "name" | "note">): Supplier =>
+  localized(localized({ name: "", note: "", ...rest }, "name", `engineProduction:suppliers.${k}.name`), "note", `engineProduction:suppliers.${k}.note`);
 export const SUPPLIERS: Record<SupplierId, Supplier> = {
-  yerel: { name: "Yerel toptancı", note: "Hızlı teslim, yüksek fiyat.", lead: 20_000, raw: 115, part: 115, min: 1, risk: 0, delay: 0 },
-  bolge: { name: "Bölge distribütörü", note: "Liste fiyatı, orta teslim süresi.", lead: 150_000, raw: 100, part: 100, min: 1, risk: 0, delay: 0 },
-  ithal: { name: "Toplu ithalat", note: "En ucuz, uzun ve bazen gecikmeli teslim; yalnız ham madde.", lead: 600_000, raw: 85, part: null, min: 100, risk: 15, delay: 300_000 },
+  yerel: sup("yerel", { lead: 20_000, raw: 115, part: 115, min: 1, risk: 0, delay: 0 }),
+  bolge: sup("bolge", { lead: 150_000, raw: 100, part: 100, min: 1, risk: 0, delay: 0 }),
+  ithal: sup("ithal", { lead: 600_000, raw: 85, part: null, min: 100, risk: 15, delay: 300_000 }),
 };
 export const supplierIds = Object.keys(SUPPLIERS) as SupplierId[];
 /** Bu adetten itibaren ham maddede %5 toplu alım indirimi. */
@@ -210,25 +216,25 @@ export const linePrice = (n: Net, machine: string) =>
 export const branchOpen = (g: Game, b: Branch) => branchOwned(g, b) && experience(netOf(g)) >= BRANCH_EXP[b];
 /** Kol kilidinin nedeni; açıksa "". */
 export function branchBlock(g: Game, b: Branch): string {
-  if (!branchOwned(g, b)) return branchNames[b] + " fabrikasını önce sanayi bölgesinden alın.";
+  if (!branchOwned(g, b)) return P.block.branchFactory(branchNames[b]);
   const have = experience(netOf(g));
-  if (have < BRANCH_EXP[b]) return branchNames[b] + " hatları için " + BRANCH_EXP[b] + " parti üretim deneyimi gerekir (şu an " + have + ").";
+  if (have < BRANCH_EXP[b]) return P.block.branchExp(branchNames[b], BRANCH_EXP[b], have);
   return "";
 }
 /** Hat kurma engeli; yoksa "". Motor (`lineBuy`), arayüz ve denge botları aynı kuralı kullanır. */
 export function lineBuyBlock(g: Game, machine: string): string {
   const m = machines[machine];
-  if (!m) return "Makine seçin.";
+  if (!m) return P.block.pickMachine;
   const n = netOf(g);
   const b = branchBlock(g, m.branch);
   if (b) return b;
-  if (branchLines(n, m.branch).length >= MAX_LINES_PER_BRANCH || n.lines.length >= MAX_LINES) return "Bu fabrikada yeni hat için yer yok.";
-  if (g.cash < linePrice(n, machine)) return "Makine yatırımı için kasa yetersiz.";
+  if (branchLines(n, m.branch).length >= MAX_LINES_PER_BRANCH || n.lines.length >= MAX_LINES) return P.block.noRoom;
+  if (g.cash < linePrice(n, machine)) return P.block.cashMachine;
   return "";
 }
 /** Hat seviyesi engeli (deneyim); yoksa "". Kasa ayrıca denetlenir. */
 export const tierBlock = (l: Line) =>
-  l.tier >= MAX_TIER ? "Hat en yüksek seviyede." : l.runs < TIER_RUNS[l.tier + 1] ? "Seviye " + (l.tier + 1) + " için bu hatta " + TIER_RUNS[l.tier + 1] + " parti deneyimi gerekir (şu an " + l.runs + ")." : "";
+  l.tier >= MAX_TIER ? P.block.tierMax : l.runs < TIER_RUNS[l.tier + 1] ? P.block.tierRuns(l.tier + 1, TIER_RUNS[l.tier + 1], l.runs) : "";
 export const tierCost = (l: Line) => (l.tier >= MAX_TIER ? 0 : Math.round((machines[l.machine].price * TIER_COST[l.tier + 1]) / 100));
 export const moduleCost = (l: Line, m: ModuleId) =>
   l.mods[m] >= MAX_MODULE ? 0 : Math.round((machines[l.machine].price * MODULE_COST[l.mods[m]]) / 100);
@@ -271,7 +277,7 @@ export const qualityOf = (g: Game, id: string) => {
 /** Stoktan düşer; maliyet ve kalite puanı orantılı ayrılır. Ayrılmış stok çekilemez. */
 function take(g: Game & { net: Net }, id: string, qty: number): { cost: number; qp: number } {
   const it = items[id];
-  if (haveOf(g, id) < qty) throw new Error(it.name + " stoğu yetersiz.");
+  if (haveOf(g, id) < qty) throw new Error(P.take.short(it.name));
   if (it.store === "net") {
     const s = g.net.stock[id];
     const cost = Math.round((s.cost * qty) / s.qty);
@@ -308,7 +314,7 @@ function put(g: Game & { net: Net }, id: string, qty: number, cost: number, qp: 
     const s = g.materials[id as "board"];
     s.qty += qty;
     s.cost += cost;
-  } else throw new Error("Bu ürün ağ deposuna alınamaz.");
+  } else throw new Error(P.take.noNetDepot);
 }
 /**
  * Sipariş için ayrılabilir mal kaydı (atölye mamulü veya ağ stoğu). Ağ kaydı yoksa boş kayıt
@@ -393,11 +399,11 @@ export function supplyQuote(id: string, supplier: SupplierId, qty: number, now: 
   const unit = mul === null ? 0 : Math.ceil((base * mul * bulk) / 10_000);
   const reason =
     mul === null
-      ? s.name + " bu ürünü satmıyor."
+      ? P.quote.notSold(s.name)
       : !Number.isSafeInteger(qty) || qty < s.min
-        ? s.name + " en az " + s.min + " birim satar."
+        ? P.quote.minQty(s.name, s.min)
         : qty > 5000
-          ? "Tek siparişte en çok 5000 birim."
+          ? P.quote.maxQty
           : "";
   return { unit, total: unit * (Number.isSafeInteger(qty) ? qty : 0), lead: s.lead, bulk: bulk < 100, reason };
 }
@@ -442,10 +448,10 @@ export function planJob(g: Game, lineId: string | undefined, id: string, lots: n
   const it = items[id];
   const r = it?.recipe;
   const empty: Plan = { ok: false, reason: "", time: 0, energy: 0, labor: 0, material: 0, units: 0, start: now, ready: now, inputs: [] };
-  if (!r) return { ...empty, reason: "Bu ürün üretim hattında üretilmez." };
+  if (!r) return { ...empty, reason: P.plan.notProduced };
   const inputs = r.inputs.map((i) => ({ item: i.item, need: i.qty * Math.max(1, lots), have: haveOf(g, i.item) }));
   const l = n.lines.find((x) => x.id === lineId);
-  if (!l || l.machine !== r.machine) return { ...empty, inputs, reason: machines[r.machine].name + " hattı seçin." };
+  if (!l || l.machine !== r.machine) return { ...empty, inputs, reason: P.plan.pickLine(machines[r.machine].name) };
   const s = lineStats(l);
   const material = inputs.reduce((sum, i) => sum + Math.round(unitCostOf(g, i.item) * i.need), 0);
   const time = jobTime(l, r, lots, Math.max(now, g.last)),
@@ -455,18 +461,18 @@ export function planJob(g: Game, lineId: string | undefined, id: string, lots: n
   const plan: Plan = { ...empty, time, energy, labor, material, units: r.out * lots, start, ready: start + time, inputs };
   const missing = inputs.find((i) => i.have < i.need);
   const fail = (reason: string, fix?: Fix): Plan => ({ ...plan, ok: false, reason, fix });
-  if (l.tier < r.tier) return fail("Hat seviyesi " + r.tier + " gerekli.", { label: "Hattı geliştir", route: ROUTE.lines });
-  if (!Number.isSafeInteger(lots) || lots < 1 || lots > s.maxLots) return fail("Bu hat bir işte en çok " + s.maxLots + " parti alır.");
-  if (l.jobs.length >= QUEUE_MAX) return fail("Kuyruk dolu (" + QUEUE_MAX + " iş).", { label: "Hatları gör", route: ROUTE.lines });
-  if (projectedWear(l) >= WEAR_STOP) return fail("Makine bakım bekliyor.", { label: "Bakım yap", route: ROUTE.lines });
+  if (l.tier < r.tier) return fail(P.plan.tierNeeded(r.tier), { label: P.fix.upgradeLine, route: ROUTE.lines });
+  if (!Number.isSafeInteger(lots) || lots < 1 || lots > s.maxLots) return fail(P.plan.maxLots(s.maxLots));
+  if (l.jobs.length >= QUEUE_MAX) return fail(P.plan.queueFull(QUEUE_MAX), { label: P.fix.seeLines, route: ROUTE.lines });
+  if (projectedWear(l) >= WEAR_STOP) return fail(P.plan.needsMaintenance, { label: P.fix.doMaintenance, route: ROUTE.lines });
   if (missing)
-    return fail(items[missing.item].name + " eksik: " + (missing.need - missing.have) + " " + items[missing.item].unit, {
-      label: items[missing.item].recipe ? "Üret veya satın al" : "Satın al",
+    return fail(P.plan.missing(items[missing.item].name, missing.need - missing.have, items[missing.item].unit), {
+      label: items[missing.item].recipe ? P.fix.makeOrBuy : P.fix.buy,
       route: ROUTE.supply(missing.item),
     });
   if (depotUsed(n) - inputs.reduce((v, i) => v + volOf(i.item, i.need), 0) + volOf(id, r.out * lots) > depotCapacity(n))
-    return fail("Depoda yer yok.", { label: "Depoyu büyüt", route: ROUTE.depot });
-  if (g.cash < energy + labor) return fail("Enerji ve işçilik için kasa yetersiz.", { label: "Satış yap", route: ROUTE.item(id) });
+    return fail(P.plan.noRoom, { label: P.fix.growDepot, route: ROUTE.depot });
+  if (g.cash < energy + labor) return fail(P.plan.cashEnergy, { label: P.fix.sell, route: ROUTE.item(id) });
   return { ...plan, ok: true };
 }
 
@@ -483,21 +489,21 @@ export type ItemStatus = "locked" | "noLine" | "tier" | "ready" | "noMaterial" |
 /** Ürünün üretilebilirlik durumu ve çözümü (arayüz ve danışman). */
 export function itemStatus(g: Game, id: string, now: number): { status: ItemStatus; reason: string; fix?: Fix; line?: string } {
   const it = items[id];
-  if (!it.recipe) return it.kind === "raw" ? { status: "raw", reason: "Ham madde: tedarikçiden alınır.", fix: { label: "Satın al", route: ROUTE.supply(id) } } : { status: "legacy", reason: "Kendi hattında üretilir." };
+  if (!it.recipe) return it.kind === "raw" ? { status: "raw", reason: P.status.raw, fix: { label: P.fix.buy, route: ROUTE.supply(id) } } : { status: "legacy", reason: P.status.legacy };
   const r = it.recipe;
   const m = machines[r.machine];
   if (!branchOwned(g, m.branch))
-    return { status: "locked", reason: branchNames[m.branch] + " fabrikası gerekli.", fix: { label: "Sanayi bölgesi", route: ROUTE.industry } };
+    return { status: "locked", reason: P.status.factoryNeeded(branchNames[m.branch]), fix: { label: P.fix.industry, route: ROUTE.industry } };
   const own0 = netOf(g).lines.some((l) => l.machine === r.machine);
-  if (!own0 && !branchOpen(g, m.branch)) return { status: "locked", reason: branchBlock(g, m.branch), fix: { label: "Hatları gör", route: ROUTE.lines } };
+  if (!own0 && !branchOpen(g, m.branch)) return { status: "locked", reason: branchBlock(g, m.branch), fix: { label: P.fix.seeLines, route: ROUTE.lines } };
   const own = netOf(g).lines.filter((l) => l.machine === r.machine);
-  if (!own.length) return { status: "noLine", reason: m.name + " hattı kurun.", fix: { label: "Hat kur", route: ROUTE.lines } };
+  if (!own.length) return { status: "noLine", reason: P.status.buildLine(m.name), fix: { label: P.fix.buildLine, route: ROUTE.lines } };
   if (!own.some((l) => l.tier >= r.tier))
-    return { status: "tier", reason: m.name + " hattı seviye " + r.tier + " olmalı.", fix: { label: "Hattı geliştir", route: ROUTE.lines } };
+    return { status: "tier", reason: P.status.tierLow(m.name, r.tier), fix: { label: P.fix.upgradeLine, route: ROUTE.lines } };
   const l = bestLine(g, id, now);
-  if (!l) return { status: "busy", reason: "Uygun hatların kuyruğu dolu veya bakım bekliyor.", fix: { label: "Hatları gör", route: ROUTE.lines } };
+  if (!l) return { status: "busy", reason: P.status.busy, fix: { label: P.fix.seeLines, route: ROUTE.lines } };
   const p = planJob(g, l.id, id, 1, now);
-  if (p.ok) return { status: "ready", reason: "Üretime hazır.", line: l.id };
+  if (p.ok) return { status: "ready", reason: P.status.ready, line: l.id };
   const status: ItemStatus = p.reason.includes("eksik") ? "noMaterial" : p.reason.includes("kasa") ? "noCash" : p.reason.includes("Depo") ? "noSpace" : "busy";
   return { status, reason: p.reason, fix: p.fix, line: l.id };
 }
@@ -534,7 +540,7 @@ function need(ok: unknown, message: string): asserts ok {
 type G = Game & { net: Net };
 const findLine = (g: G, id?: string) => {
   const l = g.net.lines.find((x) => x.id === id);
-  need(l, "Hat bulunamadı.");
+  need(l, P.cmd.lineNotFound);
   return l;
 };
 
@@ -636,11 +642,11 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
     }
     case "lineUpgrade": {
       const l = findLine(g, a.line);
-      need(!l.jobs.length, "Geliştirme için hattın kuyruğu boş olmalı.");
+      need(!l.jobs.length, P.cmd.upgradeQueue);
       if (a.module === "tier") need(!tierBlock(l), tierBlock(l));
       const cost = a.module === "tier" ? tierCost(l) : a.module && Object.hasOwn(MODULE_INFO, a.module) ? moduleCost(l, a.module) : 0;
-      need(cost > 0, "Bu geliştirme yapılamıyor.");
-      need(g.cash >= cost, "Geliştirme için kasa yetersiz.");
+      need(cost > 0, P.cmd.upgradeNo);
+      need(g.cash >= cost, P.cmd.upgradeCash);
       g.cash -= cost;
       g.investment += cost;
       if (a.module === "tier") l.tier++;
@@ -650,8 +656,8 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
     case "lineService": {
       const l = findLine(g, a.line);
       const cost = serviceCost(l);
-      need(!l.jobs.length && l.wear > 0, "Bakım için hat boş ve aşınmış olmalı.");
-      need(g.cash >= cost, "Bakım için kasa yetersiz.");
+      need(!l.jobs.length && l.wear > 0, P.cmd.maintState);
+      need(g.cash >= cost, P.cmd.maintCash);
       g.cash -= cost;
       g.maintenance += cost;
       l.wear = 0;
@@ -659,9 +665,9 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
     }
     case "lineQueue": {
       const id = a.item ?? "";
-      need(items[id]?.recipe, "Ürün seçin.");
+      need(items[id]?.recipe, P.cmd.pickProduct);
       const p = planJob(g, a.line, id, qty, now);
-      need(p.ok, p.reason || "Üretim başlatılamıyor.");
+      need(p.ok, p.reason || P.cmd.cannotStart);
       const l = findLine(g, a.line);
       const parts: Job["parts"] = [];
       let material = 0,
@@ -683,7 +689,7 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
       // Yalnız başlamamış son iş iptal edilir: malzeme kalitesi ve maliyetiyle depoya, gider kasaya döner.
       const l = findLine(g, a.line);
       const j = l.jobs[l.jobs.length - 1];
-      need(j && j.start > now, "Başlamış iş iptal edilemez.");
+      need(j && j.start > now, P.cmd.cancelStarted);
       l.jobs.pop();
       for (const [item, q, cost, points] of j.parts) {
         if (items[item].store === "plant") {
@@ -700,14 +706,14 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
     }
     case "supply": {
       const id = a.item ?? "";
-      need(isKnown(id), "Ürün seçin.");
+      need(isKnown(id), P.cmd.pickProduct);
       const supplier = a.supplier ?? "bolge";
-      need(Object.hasOwn(SUPPLIERS, supplier), "Tedarikçi seçin.");
+      need(Object.hasOwn(SUPPLIERS, supplier), P.cmd.pickSupplier);
       const q = supplyQuote(id, supplier, qty, now);
       need(!q.reason, q.reason);
-      need(n.deliveries.length < MAX_DELIVERIES, "Aynı anda en çok " + MAX_DELIVERIES + " tedarik yolda olabilir.");
-      need(depotUsed(n) + volOf(id, qty) <= depotCapacity(n), "Depoda yer yok. Depoyu büyütün veya stok satın.");
-      need(g.cash >= q.total, "Tedarik için kasa yetersiz.");
+      need(n.deliveries.length < MAX_DELIVERIES, P.cmd.maxDeliveries(MAX_DELIVERIES));
+      need(depotUsed(n) + volOf(id, qty) <= depotCapacity(n), P.cmd.noRoomBuy);
+      need(g.cash >= q.total, P.cmd.supplyCash);
       n.seq++;
       const did = "T" + n.seq;
       const s = SUPPLIERS[supplier];
@@ -717,13 +723,13 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
     }
     case "netSell": {
       const id = a.item ?? "";
-      need(isKnown(id) && items[id].sellable, "Bu ürün buradan satılmaz.");
+      need(isKnown(id) && items[id].sellable, P.cmd.notSoldHere);
       if (n.saleDay !== today) {
         n.saleDay = today;
         n.sales = {};
       }
       const m = netMarket(g, id, today, now);
-      need(Number.isSafeInteger(qty) && qty >= 1 && qty <= haveOf(g, id) && qty <= m.demand, "Satış için stok veya günlük talep yetersiz.");
+      need(Number.isSafeInteger(qty) && qty >= 1 && qty <= haveOf(g, id) && qty <= m.demand, P.cmd.sellShort);
       const unit = items[id].store === "net" ? m.price : Math.round((m.base * qualityBps(BASE_QUALITY)) / 10_000);
       const { cost } = take(g, id, qty);
       const gross = unit * qty,
@@ -740,8 +746,8 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
     }
     case "depotUpgrade": {
       const next = n.depot + 1;
-      need(next < DEPOT_CAPACITY.length, "Depo en büyük seviyede.");
-      need(g.cash >= DEPOT_PRICE[next], "Depo genişletmesi için kasa yetersiz.");
+      need(next < DEPOT_CAPACITY.length, P.cmd.depotMax);
+      need(g.cash >= DEPOT_PRICE[next], P.cmd.depotCash);
       g.cash -= DEPOT_PRICE[next];
       g.investment += DEPOT_PRICE[next];
       n.depot = next;
@@ -770,7 +776,7 @@ const int = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0;
 export function validateNet(g: Game, reserved: Record<string, number>) {
   const n = (g as Game & { net?: Net }).net;
   const bad = (): never => {
-    throw new Error("Üretim ağı kaydı tutarsız.");
+    throw new Error(P.validate.inconsistent);
   };
   if (!n || typeof n !== "object" || Array.isArray(n)) bad();
   const nn = n as Net;

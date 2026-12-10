@@ -7,6 +7,7 @@ import { buildSlotsFree, megaDone } from "./facility.ts";
 import type { Macro } from "./macro.ts";
 import { slotsCap, slotsUsed, type G } from "./state.ts";
 import type { Corp, Parcel } from "./types.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 /** Bölgede sahip olunan ve kiralanan parsel sayısı. */
 export const regionCount = (c: Corp, region: RegionId) => c.parcels.reduce((n, p) => n + (p.region === region ? 1 : 0), 0);
@@ -25,14 +26,14 @@ export function parcelValue(p: Parcel, pd: number, m: Macro): number {
 export function parcelBlock(g: G, region: RegionId, how: "buy" | "lease" = "buy"): string {
   const c = g.corp;
   const spec = REGIONS[region];
-  if (!spec) return "Böyle bir bölge yok.";
-  if (!c.on) return "Önce kurumsal yapıya geçin.";
-  if (c.tier < spec.tier) return `Bu bölge için ${spec.tier}. kademe gerekir.`;
-  if (c.parcels.length >= MAX_PARCELS) return "Parsel sınırına ulaştınız.";
+  if (!spec) return E.land.noRegion;
+  if (!c.on) return E.common.needCorp;
+  if (c.tier < spec.tier) return E.land.regionTier(spec.tier);
+  if (c.parcels.length >= MAX_PARCELS) return E.land.parcelCap;
   const n = regionCount(c, region);
-  if (n >= regionMax(c, region)) return "Bu bölgede alınabilecek parsel sınırına ulaştınız.";
+  if (n >= regionMax(c, region)) return E.land.regionCap;
   const cost = how === "buy" ? parcelPrice(region, n) : spec.rent;
-  if (g.cash + g.bank < cost) return "Nakit yetersiz.";
+  if (g.cash + g.bank < cost) return E.common.noCash;
   return "";
 }
 /** Bir sonraki seviyenin bedeli: `lv` mevcut seviye (0..2). */
@@ -44,22 +45,22 @@ export function parcelUseBlock(g: G, parcelId: string, use: ParcelUse, branch: B
   const c = g.corp;
   const p = c.parcels.find((x) => x.id === parcelId);
   const spec = USES[use];
-  if (!p) return "Böyle bir parsel yok.";
-  if (!spec) return "Böyle bir yapı yok.";
-  if (!c.on) return "Önce kurumsal yapıya geçin.";
-  if (c.tier < spec.tier) return `Bu yapı için ${spec.tier}. kademe gerekir.`;
-  if (p.use !== "" && p.use !== use) return "Parselin kullanımı değiştirilemez.";
-  if (p.own === "lease" && !spec.leaseOk) return "Bu yapı kiralık arsaya yapılamaz.";
-  if (p.lv >= 3) return "Yapı en üst seviyede.";
-  if (c.builds.some((x) => x.kind === "parcel" && x.key === p.id)) return "Bu parselde yapım sürüyor.";
+  if (!p) return E.land.noParcel;
+  if (!spec) return E.land.noUse;
+  if (!c.on) return E.common.needCorp;
+  if (c.tier < spec.tier) return E.land.useTier(spec.tier);
+  if (p.use !== "" && p.use !== use) return E.land.useLocked;
+  if (p.own === "lease" && !spec.leaseOk) return E.land.noLease;
+  if (p.lv >= 3) return E.land.useMax;
+  if (c.builds.some((x) => x.kind === "parcel" && x.key === p.id)) return E.land.parcelBusy;
   if (use === "fabrika") {
     const b = (p.use === "fabrika" ? p.branch : branch) as Branch | "";
-    if (!b) return "Fabrika binası için bir kol seçin.";
-    if (!branchOwned(g, b)) return "Bu kolun fabrikası sizde değil.";
-    if (p.use === "fabrika" && branch && branch !== p.branch) return "Fabrika binasının bağlı olduğu kol değişmez.";
+    if (!b) return E.land.pickBranch;
+    if (!branchOwned(g, b)) return E.block.megaNoFactory;
+    if (p.use === "fabrika" && branch && branch !== p.branch) return E.land.branchLocked;
   }
-  if (buildSlotsFree(g) <= 0) return "Aynı anda yapılabilecek yapım sınırına ulaştınız.";
-  if (g.cash + g.bank < parcelUseCost(use, p.lv)) return "Nakit yetersiz.";
+  if (buildSlotsFree(g) <= 0) return E.block.noSlots;
+  if (g.cash + g.bank < parcelUseCost(use, p.lv)) return E.common.noCash;
   return "";
 }
 /** Parsel satışının getirisi: satın alınmışsa piyasa × (1 − komisyon) + yapı × %50; kiralıkta yapı × %30. */
@@ -71,12 +72,12 @@ export function parcelProceeds(p: Parcel, pd: number, m: Macro): number {
 export function parcelSellBlock(g: G, parcelId: string): string {
   const c = g.corp;
   const p = c.parcels.find((x) => x.id === parcelId);
-  if (!p) return "Böyle bir parsel yok.";
-  if (c.builds.some((x) => x.kind === "parcel" && x.key === p.id)) return "Yapımı süren parsel satılamaz.";
+  if (!p) return E.land.noParcel;
+  if (c.builds.some((x) => x.kind === "parcel" && x.key === p.id)) return E.land.buildBusy;
   if (p.use === "fabrika" && p.branch && p.lv > 0) {
     const b = p.branch;
     const cap = slotsCap(c, b) - FACTORY_SLOTS * p.lv;
-    if (slotsUsed(c, b) > cap) return "Bu fabrika binasının sağladığı alan kullanımda; önce genişletmeleri sökün.";
+    if (slotsUsed(c, b) > cap) return E.land.slotsInUse;
   }
   return "";
 }

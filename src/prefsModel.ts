@@ -1,6 +1,7 @@
 // Oyuncu tercihleri ve şirket profili: ekonomi kaydından ayrı tutulur (kv-store).
 // Ad/amblem yalnızca görünümdür; değiştirmek oyun kaydını etkilemez veya sıfırlamaz.
 import { cleanVolume } from "./audio/mixer.ts";
+import { isLanguagePref, type LanguagePref } from "./i18n/core.ts";
 export const EMBLEMS = ["factory", "gear", "crate", "machine", "energy", "crown"] as const;
 export type Emblem = (typeof EMBLEMS)[number];
 export const EMBLEM_COLORS = ["#F2A23A", "#5AA9FF", "#4FD08A", "#F4CE5B", "#E8742A", "#B7C3D3"] as const;
@@ -43,6 +44,8 @@ export type Prefs = {
   /** Son teklifin gösterildiği yerel gün ve teklif (gün başına en fazla bir). */
   offerDay: number;
   offerShown: string;
+  /** Oyun dili: "auto" cihaz diline bakar (Türkçe ise tr, değilse en). Oyun kaydını etkilemez. */
+  language: LanguagePref;
 };
 
 export const DEFAULT_PREFS: Prefs = {
@@ -68,6 +71,7 @@ export const DEFAULT_PREFS: Prefs = {
   offerDismissed: [],
   offerDay: 0,
   offerShown: "",
+  language: "auto",
 };
 
 export const NAME_MAX = 24;
@@ -134,6 +138,7 @@ export function parsePrefs(raw: string | null): Prefs {
     offerDismissed: ids(v.offerDismissed),
     offerDay: day(v.offerDay),
     offerShown: typeof v.offerShown === "string" && ID.test(v.offerShown) ? v.offerShown : "",
+    language: isLanguagePref(v.language) ? v.language : DEFAULT_PREFS.language,
   };
 }
 

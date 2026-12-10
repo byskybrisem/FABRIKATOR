@@ -83,6 +83,7 @@ import { quoteStake, rivalAsset, rivalValue, reservation, stakeBlock, takeoverBl
 import { earningsAvg } from "./tier.ts";
 import { corpSeed, type G } from "./state.ts";
 import type { CorpCommand, PeriodFlow } from "./types.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 export type Line = { id: string; label: string; amount: number };
 const L = (id: string, label: string, amount: number): Line => ({ id, label, amount });
@@ -129,31 +130,31 @@ export function balanceSheet(game: Game): BalanceSheet {
     else stakes += r.paid + r.inj;
   }
   const a: Line[] = [
-    L("cash", "Kasa", g.cash),
-    L("bank", "Banka mevduatı", g.bank),
-    L("stock", "Atölye stokları", stockValue(g)),
-    L("wip", "Atölye yarı mamul", g.wip),
-    L("plants", "Sanayi fabrikaları (stok ve yarı mamul)", industrialValue(g.plants)),
-    L("portfolio", "Borsa portföyü (maliyet)", bookValue(g.portfolio)),
-    L("invest", "Makine yatırımı", g.investment),
-    L("net", "Üretim ağı (stok, yarı mamul, yoldaki mal)", netValue(netOf(g))),
-    L("facBook", "Kurumsal tesis genişletmeleri", facBook),
-    L("facStock", "Kurumsal tesis stoku", facStock),
-    L("land", "Arsalar", land),
-    L("buildings", "Arsa yapıları", buildings),
-    L("fleet", "Filo", c.fbook),
-    L("energy", "Enerji yatırımları", c.ebook),
-    L("hq", "Holding genel merkezi", c.hqbook),
-    L("mega", "Mega projeler", megaBook),
-    L("prestige", "Prestij yatırımları", c.pbook),
-    L("subs", "Bağlı şirketler", subs),
-    L("stakes", "Rakip payları", stakes),
+    L("cash", E.fin.cash, g.cash),
+    L("bank", E.fin.bank, g.bank),
+    L("stock", E.fin.stock, stockValue(g)),
+    L("wip", E.fin.wip, g.wip),
+    L("plants", E.fin.plants, industrialValue(g.plants)),
+    L("portfolio", E.fin.portfolio, bookValue(g.portfolio)),
+    L("invest", E.fin.invest, g.investment),
+    L("net", E.fin.net, netValue(netOf(g))),
+    L("facBook", E.fin.facBook, facBook),
+    L("facStock", E.fin.facStock, facStock),
+    L("land", E.fin.land, land),
+    L("buildings", E.fin.buildings, buildings),
+    L("fleet", E.fin.fleet, c.fbook),
+    L("energy", E.fin.energy, c.ebook),
+    L("hq", E.fin.hq, c.hqbook),
+    L("mega", E.fin.mega, megaBook),
+    L("prestige", E.fin.prestige, c.pbook),
+    L("subs", E.fin.subs, subs),
+    L("stakes", E.fin.stakes, stakes),
   ];
-  const liab: Line[] = [L("loans", "Kredi borcu", debt(g))];
+  const liab: Line[] = [L("loans", E.fin.loans, debt(g))];
   const eq: Line[] = [
-    L("capital", "Başlangıç sermayesi", CAPITAL),
-    L("profit", "Birikmiş net kâr", profit(g)),
-    L("grants", "Dış kaynak (satın alma, ödül)", g.grants),
+    L("capital", E.fin.capital, CAPITAL),
+    L("profit", E.fin.profit, profit(g)),
+    L("grants", E.fin.grants, g.grants),
   ];
   const tl_ = sum(liab);
   const te = sum(eq);
@@ -170,46 +171,46 @@ export function incomeStatement(game: Game): IncomeStatement {
   const l = g.corp.pl;
   const sec = (id: string, title: string, lines: Line[]): IncomeSection => ({ id, title, lines, total: sum(lines) });
   const sections = [
-    sec("atolye", "Atölye, üretim ağı ve sanayi fabrikaları", [
-      L("income", "Satış hasılatı", g.income),
-      L("cogs", "Satılan malın maliyeti", -g.cogs),
-      L("tax", "Satış vergisi", -g.tax),
-      L("freight", "Nakliye", -g.freight),
-      L("wages", "Maaşlar", -g.wages),
-      L("penalties", "Sipariş cezaları", -g.penalties),
-      L("writeoffs", "Stok değer kaybı", -g.writeoffs),
-      L("maintenance", "Bakım ve servis", -g.maintenance),
+    sec("atolye", E.fin.secWorkshop, [
+      L("income", E.fin.income, g.income),
+      L("cogs", E.fin.cogs, -g.cogs),
+      L("tax", E.fin.tax, -g.tax),
+      L("freight", E.fin.freight, -g.freight),
+      L("wages", E.fin.wages, -g.wages),
+      L("penalties", E.fin.penalties, -g.penalties),
+      L("writeoffs", E.fin.writeoffs, -g.writeoffs),
+      L("maintenance", E.fin.maintenance, -g.maintenance),
     ]),
-    sec("kurumsal", "Kurumsal tesisler", [
-      L("rev", "İç pazar hasılatı", l.rev),
-      L("con", "Sözleşme hasılatı", l.con),
-      L("exp", "İhracat hasılatı", l.exp),
-      L("cogs", "Satılan malın maliyeti", -l.cogs),
-      L("tax", "Satış vergisi ve gümrük", -l.tax),
-      L("opex", "Tesis sabit giderleri", -l.opex),
-      L("logi", "Nakliye ve lojistik", -l.logi),
-      L("rent", "Arsa kirası", -l.rent),
-      L("emaint", "Enerji tesisi işletmesi", -l.emaint),
-      L("esale", "Enerji fazlası satışı", l.esale),
-      L("res", "Ar-Ge giderleri", -l.res),
-      L("cert", "Sertifika ve pazara giriş", -l.cert),
-      L("restr", "Yeniden yapılandırma ve birleşme", -l.restr),
-      L("pen", "Sözleşme cezaları", -l.pen),
+    sec("kurumsal", E.fin.secCorp, [
+      L("rev", E.fin.rev, l.rev),
+      L("con", E.fin.con, l.con),
+      L("exp", E.fin.exp, l.exp),
+      L("cogs", E.fin.cogs, -l.cogs),
+      L("tax", E.fin.taxCustoms, -l.tax),
+      L("opex", E.fin.opex, -l.opex),
+      L("logi", E.fin.logi, -l.logi),
+      L("rent", E.fin.rent, -l.rent),
+      L("emaint", E.fin.emaint, -l.emaint),
+      L("esale", E.fin.esale, l.esale),
+      L("res", E.fin.res, -l.res),
+      L("cert", E.fin.cert, -l.cert),
+      L("restr", E.fin.restr, -l.restr),
+      L("pen", E.fin.pen, -l.pen),
     ]),
-    sec("yatirim", "Temettü ve varlık satışları", [
-      L("div", "Alınan temettü ve kaynak transferi", l.div),
-      L("gain", "Varlık satış kazancı", l.gain),
-      L("loss", "Varlık satış zararı", -l.loss),
-      L("dividends", "Borsa temettüsü", g.dividends),
-      L("tradingIncome", "Borsa satış geliri", g.tradingIncome),
-      L("tradingCost", "Borsa maliyeti", -g.tradingCost),
+    sec("yatirim", E.fin.secInvest, [
+      L("div", E.fin.div, l.div),
+      L("gain", E.fin.gain, l.gain),
+      L("loss", E.fin.loss, -l.loss),
+      L("dividends", E.fin.dividends, g.dividends),
+      L("tradingIncome", E.fin.tradingIncome, g.tradingIncome),
+      L("tradingCost", E.fin.tradingCost, -g.tradingCost),
     ]),
-    sec("finans", "Finansman", [
-      L("interest", "Kredi faizi", -g.interest),
-      L("lateFees", "Gecikme bedeli", -g.lateFees),
-      L("interestIncome", "Mevduat faizi", g.interestIncome),
+    sec("finans", E.fin.secFinance, [
+      L("interest", E.fin.interest, -g.interest),
+      L("lateFees", E.fin.lateFees, -g.lateFees),
+      L("interestIncome", E.fin.interestIncome, g.interestIncome),
     ]),
-    sec("odul", "Görev ödülleri", [L("rewards", "Görev ödülleri", rewardTotal(g.claimed))]),
+    sec("odul", E.fin.rewards, [L("rewards", E.fin.rewards, rewardTotal(g.claimed))]),
   ];
   return { sections, net: sections.reduce((s, x) => s + x.total, 0) };
 }
@@ -291,13 +292,13 @@ export function workingCapital(game: Game): WorkingCapital {
   let facStock = 0;
   for (const b of branchIds) facStock += c.fac[b]?.cost ?? 0;
   const cur: Line[] = [
-    L("cash", "Kasa", g.cash),
-    L("bank", "Banka mevduatı", g.bank),
-    L("stock", "Atölye stokları", stockValue(g)),
-    L("wip", "Atölye yarı mamul", g.wip),
-    L("plants", "Sanayi stok ve yarı mamul", industrialValue(g.plants)),
-    L("net", "Üretim ağı stok ve yarı mamul", netValue(netOf(g))),
-    L("facStock", "Kurumsal tesis stoku", facStock),
+    L("cash", E.fin.cash, g.cash),
+    L("bank", E.fin.bank, g.bank),
+    L("stock", E.fin.stock, stockValue(g)),
+    L("wip", E.fin.wip, g.wip),
+    L("plants", E.fin.plantsShort, industrialValue(g.plants)),
+    L("net", E.fin.netShort, netValue(netOf(g))),
+    L("facStock", E.fin.facStock, facStock),
   ];
   const days = Math.floor((HIST * PERIOD_MS) / DAY);
   let shortDebt = 0;
@@ -363,14 +364,14 @@ export function roi(game: Game): RoiRow[] {
   const lr = logisticsReport(g);
   const er = energyReport(g);
   return [
-    row("fac", "Tesis genişletmeleri", facBook, facBook, facProfit),
-    row("land", "Arsalar ve yapılar", land, landMarket, 0),
-    row("fleet", "Filo", c.fbook, c.fbook, Math.max(0, lr.saving) * HIST),
-    row("energy", "Enerji yatırımları", c.ebook, c.ebook, Math.max(0, er.saving) * HIST),
-    row("subs", "Bağlı şirketler", subBook, subValue, subProfit),
-    row("stakes", "Rakip payları", stakeBook, stakeValue, 0),
-    row("hq", "Holding ve mega projeler", c.hqbook + megaBook, c.hqbook + megaBook, 0),
-    row("prestige", "Prestij", c.pbook, c.pbook, 0),
+    row("fac", E.fin.facExp, facBook, facBook, facProfit),
+    row("land", E.fin.landBuildings, land, landMarket, 0),
+    row("fleet", E.fin.fleet, c.fbook, c.fbook, Math.max(0, lr.saving) * HIST),
+    row("energy", E.fin.energy, c.ebook, c.ebook, Math.max(0, er.saving) * HIST),
+    row("subs", E.fin.subs, subBook, subValue, subProfit),
+    row("stakes", E.fin.stakes, stakeBook, stakeValue, 0),
+    row("hq", E.fin.hqMega, c.hqbook + megaBook, c.hqbook + megaBook, 0),
+    row("prestige", E.fin.prestigeShort, c.pbook, c.pbook, 0),
   ];
 }
 
@@ -384,7 +385,7 @@ export function consolidated(game: Game): Consolidated {
   const m = mac(g);
   const l = c.pl;
   const parent: ConsolidatedRow = {
-    id: "ana", name: "Ana şirket", revenue: g.income + l.rev + l.con + l.exp, profit24: total(branchIds.map((b) => total(c.fac[b]?.hist ?? []))),
+    id: "ana", name: E.fin.parent, revenue: g.income + l.rev + l.con + l.exp, profit24: total(branchIds.map((b) => total(c.fac[b]?.hist ?? []))),
     assets: assets(g), debt: debt(g),
   };
   const subs: ConsolidatedRow[] = [];
@@ -399,7 +400,7 @@ export function consolidated(game: Game): Consolidated {
   }
   // Konsolidasyon: ana şirketteki defter yatırımı yerine bağlı şirketlerin varlık ve borçları.
   const tot: ConsolidatedRow = {
-    id: "toplam", name: "Konsolide", revenue: parent.revenue + total(subs.map((x) => x.revenue)),
+    id: "toplam", name: E.fin.consolidated, revenue: parent.revenue + total(subs.map((x) => x.revenue)),
     profit24: parent.profit24 + total(subs.map((x) => x.profit24)),
     assets: parent.assets - heldBook + total(subs.map((x) => x.assets)), debt: parent.debt + total(subs.map((x) => x.debt)),
   };
@@ -424,11 +425,11 @@ export function valuation(game: Game): Valuation {
   }
   const earn = c.on ? EARN_MULT * Math.max(0, earningsAvg(g)) : 0;
   const lines = [
-    L("equity", "Özkaynak (defter)", equity(g)),
-    L("land", "Arsa değer artışı", land),
-    L("subs", "Bağlı şirket değer farkı", subs),
-    L("stakes", "Rakip payı değer farkı", stakes),
-    L("earn", "Kazanç çarpanı (72 dönem)", earn),
+    L("equity", E.fin.equity, equity(g)),
+    L("land", E.fin.landGain, land),
+    L("subs", E.fin.subsGap, subs),
+    L("stakes", E.fin.stakesGap, stakes),
+    L("earn", E.fin.earn, earn),
   ];
   return { lines, total: Math.max(0, Math.round(sum(lines))) };
 }
@@ -450,10 +451,10 @@ export type InvestOption = {
   cmd: CorpCommand;
   arg: CmdArg;
 };
-const branchNames: Record<Branch, string> = {
-  furniture: "Mobilya", textile: "Tekstil", plastics: "Plastik", food: "Gıda",
-  metal: "Metal", building: "İnşaat malzemeleri", electronics: "Elektronik", automotive: "Otomotiv",
-};
+const branchNames = (): Record<Branch, string> => ({
+  furniture: E.branch.furniture, textile: E.branch.textile, plastics: E.branch.plastics, food: E.branch.food,
+  metal: E.branch.metal, building: E.branch.building, electronics: E.branch.electronics, automotive: E.branch.automotive,
+});
 /** Oyuncunun yapabileceği ve kilitli bütün yatırımlar; her biri `block` ile yapılabilirliğini söyler. */
 export function investmentOptions(game: Game): InvestOption[] {
   const g = game as G;
@@ -470,18 +471,18 @@ export function investmentOptions(game: Game): InvestOption[] {
       if (c.on && lv >= spec.max) continue;
       const q = c.on && c.fac[b] ? expansionQuote(g, b, e, m) : null;
       add({
-        id: `exp:${b}:${e}`, category: spec.group, name: `${branchNames[b]}: ${spec.name} (${lv + 1}. seviye)`, cost: expCost(b, e, lv),
+        id: `exp:${b}:${e}`, category: spec.group, name: E.fin.opt.exp(branchNames()[b], spec.name, lv + 1), cost: expCost(b, e, lv),
         block: expBlock(g, b, e), payback: q?.payback ?? null, cmd: "expBuild", arg: { branch: b, exp: e },
       });
     }
   }
   for (const r of regionIds as RegionId[]) {
     add({
-      id: `parcel:${r}`, category: "yatirim", name: `Arsa satın al: ${REGIONS[r].name}`, cost: parcelPrice(r, regionCount(c, r)),
+      id: `parcel:${r}`, category: "yatirim", name: E.fin.opt.parcelBuy(REGIONS[r].name), cost: parcelPrice(r, regionCount(c, r)),
       block: parcelBlock(g, r, "buy"), payback: null, cmd: "parcelBuy", arg: { region: r },
     });
     add({
-      id: `lease:${r}`, category: "operasyon", name: `Arsa kirala: ${REGIONS[r].name}`, cost: REGIONS[r].rent,
+      id: `lease:${r}`, category: "operasyon", name: E.fin.opt.parcelLease(REGIONS[r].name), cost: REGIONS[r].rent,
       block: parcelBlock(g, r, "lease"), payback: null, cmd: "parcelLease", arg: { region: r },
     });
   }
@@ -491,20 +492,20 @@ export function investmentOptions(game: Game): InvestOption[] {
       if (p.lv >= 3) continue;
       const branch = u === "fabrika" ? (p.branch || branchIds.find((b) => branchOwned(g, b)) || "") : "";
       add({
-        id: `build:${p.id}:${u}`, category: "yatirim", name: `${REGIONS[p.region].name} parseli: ${USES[u].name}`, cost: parcelUseCost(u, p.lv),
+        id: `build:${p.id}:${u}`, category: "yatirim", name: E.fin.opt.parcelUse(REGIONS[p.region].name, USES[u].name), cost: parcelUseCost(u, p.lv),
         block: parcelUseBlock(g, p.id, u, branch), payback: null, cmd: "parcelBuild", arg: { parcel: p.id, use: u, branch: branch || undefined },
       });
     }
   }
   for (const v of vehicleIds as VehicleId[]) {
-    add({ id: `fleet:${v}`, category: "yatirim", name: `Filo: ${VEHICLES[v].name}`, cost: VEHICLES[v].price, block: fleetBlock(g, v, 1), payback: null, cmd: "fleetBuy", arg: { vehicle: v, qty: 1 } });
+    add({ id: `fleet:${v}`, category: "yatirim", name: E.fin.opt.fleet(VEHICLES[v].name), cost: VEHICLES[v].price, block: fleetBlock(g, v, 1), payback: null, cmd: "fleetBuy", arg: { vehicle: v, qty: 1 } });
   }
   for (const e of energyIds as EnergyId[]) {
     add({ id: `energy:${e}`, category: "yatirim", name: ENERGY[e].name, cost: ENERGY[e].price, block: energyBlock(g, e), payback: null, cmd: "energyBuild", arg: { energy: e } });
   }
   for (const r of researchIds as ResearchId[]) {
     add({
-      id: `research:${r}`, category: "operasyon", name: `Ar-Ge: ${RESEARCH[r].name}`, cost: researchCost(c, r),
+      id: `research:${r}`, category: "operasyon", name: E.fin.opt.research(RESEARCH[r].name), cost: researchCost(c, r),
       block: researchBlock(g, r), payback: null, cmd: "research", arg: { research: r },
     });
   }
@@ -512,29 +513,29 @@ export function investmentOptions(game: Game): InvestOption[] {
     add({ id: `cert:${id}`, category: "operasyon", name: CERTS[id].name, cost: CERTS[id].price, block: certBlock(g, id), payback: null, cmd: "certBuy", arg: { cert: id } });
   }
   for (const id of marketIds as MarketId[]) {
-    add({ id: `market:${id}`, category: "stratejik", name: `İhracat pazarı: ${MARKETS[id].name}`, cost: MARKETS[id].entry, block: marketBlock(g, id), payback: null, cmd: "marketEnter", arg: { market: id } });
+    add({ id: `market:${id}`, category: "stratejik", name: E.fin.opt.market(MARKETS[id].name), cost: MARKETS[id].entry, block: marketBlock(g, id), payback: null, cmd: "marketEnter", arg: { market: id } });
   }
   for (const r of c.rivals) {
     if (r.status !== "bagimsiz") continue;
     const cost = (SHARES - r.own) * reservation(r, m);
     add({
-      id: `takeover:${r.id}`, category: "stratejik", name: `Devral: ${RIVALS[r.id as RivalId].name}`, cost,
-      block: takeoverBlock(g, r.id) || (g.cash + g.bank < cost ? "Nakit yetersiz." : ""), payback: null, cmd: "takeover", arg: { rival: r.id, price: reservation(r, m) },
+      id: `takeover:${r.id}`, category: "stratejik", name: E.fin.opt.takeover(RIVALS[r.id as RivalId].name), cost,
+      block: takeoverBlock(g, r.id) || (g.cash + g.bank < cost ? E.common.noCash : ""), payback: null, cmd: "takeover", arg: { rival: r.id, price: reservation(r, m) },
     });
     add({
-      id: `stake:${r.id}`, category: "stratejik", name: `Pay al: ${RIVALS[r.id as RivalId].name} (%1)`, cost: quoteStake(r, m).ask * (SHARES / 100),
-      block: stakeBlock(g, r.id, SHARES / 100) || (g.cash + g.bank < quoteStake(r, m).ask * (SHARES / 100) ? "Nakit yetersiz." : ""),
+      id: `stake:${r.id}`, category: "stratejik", name: E.fin.opt.stake(RIVALS[r.id as RivalId].name), cost: quoteStake(r, m).ask * (SHARES / 100),
+      block: stakeBlock(g, r.id, SHARES / 100) || (g.cash + g.bank < quoteStake(r, m).ask * (SHARES / 100) ? E.common.noCash : ""),
       payback: null, cmd: "stakeBuy", arg: { rival: r.id, qty: SHARES / 100, quote: quoteStake(r, m).ask },
     });
   }
-  add({ id: "holding", category: "stratejik", name: `Holding genel merkezi (seviye ${Math.min(3, c.hq + 1)})`, cost: HQ_COST[Math.min(3, c.hq + 1)], block: holdingBlock(g), payback: null, cmd: "holdingFound", arg: {} });
+  add({ id: "holding", category: "stratejik", name: E.fin.opt.holding(Math.min(3, c.hq + 1)), cost: HQ_COST[Math.min(3, c.hq + 1)], block: holdingBlock(g), payback: null, cmd: "holdingFound", arg: {} });
   for (const id of megaIds as MegaId[]) {
     const st = c.mega[id];
     if ((st?.ph ?? 0) >= 5) continue;
     const ph = megaPhase(c, id);
     const branch = MEGAS[id].branch ? (st?.branch || branchIds.find((b) => c.fac[b]) || "") : "";
     add({
-      id: `mega:${id}`, category: "stratejik", name: `${MEGAS[id].name} (${ph.name} aşaması)`, cost: ph.cost,
+      id: `mega:${id}`, category: "stratejik", name: E.fin.opt.mega(MEGAS[id].name, ph.name), cost: ph.cost,
       block: megaBlockOf(g, id, branch), payback: null, cmd: "megaStart", arg: { mega: id, branch: branch || undefined },
     });
   }
@@ -590,20 +591,20 @@ export function crisisStatus(game: Game): CrisisStatus {
   const installments = g.loans.reduce((s, l) => s + nextInstallment(l).total, 0);
   const rb = loanRestructureBlock(g);
   const max = c.on ? rescueMax(g) : 0;
-  const rescueBlk = !c.on ? "Önce kurumsal yapıya geçin." : max < 1 ? "Teminat yok: arsa veya tesis sahibi olmalısınız." : rescueBlock(g, max);
+  const rescueBlk = !c.on ? E.common.needCorp : max < 1 ? E.block.rescueNoCollateral : rescueBlock(g, max);
 
   const sellable: SellableAsset[] = [];
   if (c.on) {
     for (const p of c.parcels) {
       sellable.push({
-        id: `parcel:${p.id}`, name: `${REGIONS[p.region].name} parseli${p.use ? " (" + USES[p.use].name + ")" : ""}`, cmd: "parcelSell", arg: { parcel: p.id },
+        id: `parcel:${p.id}`, name: p.use ? E.fin.sell.parcelUse(REGIONS[p.region].name, USES[p.use].name) : E.fin.sell.parcel(REGIONS[p.region].name), cmd: "parcelSell", arg: { parcel: p.id },
         proceeds: parcelProceeds(p, c.pd, m), book: p.paid + p.bbook, block: parcelSellBlock(g, p.id),
       });
     }
     for (const v of vehicleIds as VehicleId[]) {
       if (c.fleet[v] < 1) continue;
       sellable.push({
-        id: `fleet:${v}`, name: `${VEHICLES[v].name} (${c.fleet[v]} adet)`, cmd: "fleetSell", arg: { vehicle: v, qty: c.fleet[v] },
+        id: `fleet:${v}`, name: E.fin.sell.fleet(VEHICLES[v].name, c.fleet[v]), cmd: "fleetSell", arg: { vehicle: v, qty: c.fleet[v] },
         proceeds: mulDiv(VEHICLES[v].price * c.fleet[v], VEHICLES[v].resale, 100), book: VEHICLES[v].price * c.fleet[v], block: "",
       });
     }
@@ -617,12 +618,12 @@ export function crisisStatus(game: Game): CrisisStatus {
     for (const r of c.rivals) {
       if (r.status === "bagli") {
         sellable.push({
-          id: `sub:${r.id}`, name: `Bağlı şirket: ${RIVALS[r.id as RivalId].name}`, cmd: "subSell", arg: { rival: r.id },
+          id: `sub:${r.id}`, name: E.fin.sell.sub(RIVALS[r.id as RivalId].name), cmd: "subSell", arg: { rival: r.id },
           proceeds: mulDiv(rivalValue(r, m), SUB_SALE_PERCENT, 100), book: r.paid + r.inj, block: "",
         });
       } else if (r.own > 0) {
         sellable.push({
-          id: `stake:${r.id}`, name: `Pay: ${RIVALS[r.id as RivalId].name}`, cmd: "stakeSell", arg: { rival: r.id, qty: r.own, quote: quoteStake(r, m).bid },
+          id: `stake:${r.id}`, name: E.fin.sell.stake(RIVALS[r.id as RivalId].name), cmd: "stakeSell", arg: { rival: r.id, qty: r.own, quote: quoteStake(r, m).bid },
           proceeds: r.own * quoteStake(r, m).bid, book: r.paid, block: "",
         });
       }
@@ -634,7 +635,7 @@ export function crisisStatus(game: Game): CrisisStatus {
         if (f.lv[e] < 1) continue;
         const cost = expCost(b, e, f.lv[e] - 1);
         sellable.push({
-          id: `exp:${b}:${e}`, name: `${branchNames[b]}: ${EXPANSIONS[e].name} (söküm)`, cmd: "expSell", arg: { branch: b, exp: e },
+          id: `exp:${b}:${e}`, name: E.fin.sell.exp(branchNames()[b], EXPANSIONS[e].name), cmd: "expSell", arg: { branch: b, exp: e },
           proceeds: mulDiv(cost, 40, 100), book: cost, block: expSellBlock(g, b, e),
         });
       }
@@ -654,17 +655,17 @@ export function crisisStatus(game: Game): CrisisStatus {
   let level: 0 | 1 | 2 = 0;
   if (lateInstallments > 0) {
     level = 2;
-    advice.push("Geciken kredi taksitiniz var: borç yapılandırma vadeyi uzatır ve gecikmeyi sıfırlar.");
+    advice.push(E.fin.advice.late);
   }
   if (coverPeriods !== null && coverPeriods < 24) {
     level = Math.max(level, coverPeriods < 6 ? 2 : 1) as 0 | 1 | 2;
-    advice.push(`Nakitiniz yalnız ${coverPeriods} dönemlik sabit gideri karşılıyor.`);
+    advice.push(E.fin.advice.cover(coverPeriods));
   }
-  if (!rb && g.loans.length > 0 && level > 0) advice.push("Borç yapılandırma şu an yapılabilir.");
-  if (c.on && !rescueBlk && level > 0) advice.push(`Teminatlı kurtarma kredisi alabilirsiniz (en çok ${tl(max)}).`);
-  if (sellableTotal > 0 && level > 0) advice.push(`Satılabilir varlıklardan yaklaşık ${tl(sellableTotal)} tahsil edilebilir.`);
-  for (const x of losing) advice.push(`${branchNames[x.branch]} tesisi son 24 dönemde zarar etti; geçici kapatmak dönemde ${tl(x.saving)} sabit gider tasarrufu sağlar.`);
-  if (!advice.length) advice.push("Nakit durumunuz sağlıklı.");
+  if (!rb && g.loans.length > 0 && level > 0) advice.push(E.fin.advice.restructure);
+  if (c.on && !rescueBlk && level > 0) advice.push(E.fin.advice.rescue(tl(max)));
+  if (sellableTotal > 0 && level > 0) advice.push(E.fin.advice.sell(tl(sellableTotal)));
+  for (const x of losing) advice.push(E.fin.advice.losing(branchNames()[x.branch], tl(x.saving)));
+  if (!advice.length) advice.push(E.fin.advice.healthy);
   return {
     fixedPerPeriod: fixed, liquid, coverPeriods, lateLoans: late.length, lateInstallments, installments,
     restructure: { available: !rb, block: rb }, rescue: { max, block: rescueBlk }, sellable, sellableTotal, losing, advice, level,

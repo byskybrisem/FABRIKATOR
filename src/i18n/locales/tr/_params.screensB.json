@@ -1,0 +1,288 @@
+{
+  "screensB.gelir.device.daysAgo": [
+    "n:number"
+  ],
+  "screensB.gelir.device.activeHint": [
+    "d7:number",
+    "d30:number"
+  ],
+  "screensB.gelir.pay.purchaseVariant": [
+    "variant:string"
+  ],
+  "screensB.sirket.hub.ordersHintNew": [
+    "n:number"
+  ],
+  "screensB.sirket.hub.ordersHint": [
+    "open:number"
+  ],
+  "screensB.sirket.hub.supplyHint": [
+    "boards:number",
+    "kits:number"
+  ],
+  "screensB.sirket.hub.staffHint": [
+    "staff:number",
+    "level:number"
+  ],
+  "screensB.sirket.hub.industryHint": [
+    "owned:number",
+    "total:number"
+  ],
+  "screensB.sirket.hub.bankHint": [
+    "score:number",
+    "debt:string"
+  ],
+  "screensB.ayarlar.linkFail.body": [
+    "url:string"
+  ],
+  "screensB.ayarlar.colorN": [
+    "n:number"
+  ],
+  "screensB.index.panel.units": [
+    "n:string"
+  ],
+  "screensB.index.panel.progressLine": [
+    "value:number"
+  ],
+  "screensB.index.panel.profitPerBatch": [
+    "amount:string"
+  ],
+  "screensB.index.panel.sellable": [
+    "n:string"
+  ],
+  "screensB.index.panel.idleCount": [
+    "n:number"
+  ],
+  "screensB.index.panel.produce": [
+    "product:string"
+  ],
+  "screensB.index.quick.supplyValue": [
+    "n:number"
+  ],
+  "screensB.index.quick.salesValue": [
+    "n:string"
+  ],
+  "screensB.index.quick.ordersValue": [
+    "n:number"
+  ],
+  "screensB.index.quick.staffValue": [
+    "n:number"
+  ],
+  "screensB.gorevler.reputation": [
+    "rep:number",
+    "next:number",
+    "rest:string"
+  ],
+  "screensB.gorevler.unlockPct": [
+    "value:number"
+  ],
+  "screensB.gorevler.industry.title": [
+    "owned:number",
+    "total:number"
+  ],
+  "screensB.gorevler.industry.sales": [
+    "sold:number",
+    "need:number"
+  ],
+  "screensB.gorevler.goals.title": [
+    "done:number",
+    "total:number"
+  ],
+  "screensB.uretim.a11yProfit": [
+    "amount:string"
+  ],
+  "screensB.uretim.orderN": [
+    "n:number"
+  ],
+  "screensB.uretim.capacity": [
+    "cap:number",
+    "max:number"
+  ],
+  "screensB.milestones.title": [
+    "done:number",
+    "total:number"
+  ],
+  "screensB.milestones.toCash": [
+    "amount:string"
+  ],
+  "screensB.milestones.lockedDetail": [
+    "detail:string",
+    "value:number",
+    "goal:number"
+  ],
+  "screensB.lockSheet.need": [
+    "name:string",
+    "need:number",
+    "have:number"
+  ],
+  "screensB.activities.usedBadge": [
+    "grade:string",
+    "life:number"
+  ],
+  "screensB.sanayi.overline": [
+    "owned:number",
+    "total:number"
+  ],
+  "screensB.sanayi.crewIncluded": [
+    "n:number"
+  ],
+  "screensB.sanayi.invest.unlockAt": [
+    "n:number",
+    "sold:number"
+  ],
+  "screensB.sanayi.cashNeeded": [
+    "amount:string"
+  ],
+  "screensB.sanayi.line.inProduction": [
+    "n:number"
+  ],
+  "screensB.sanayi.line.technology": [
+    "n:number"
+  ],
+  "screensB.sanayi.line.needService": [
+    "max:number"
+  ],
+  "screensB.sanayi.line.produce": [
+    "n:number"
+  ],
+  "screensB.sanayi.wholesale.perUnit": [
+    "price:string"
+  ],
+  "screensB.sanayi.wholesale.sell": [
+    "n:number"
+  ],
+  "screensB.sanayi.tech.wearTitle": [
+    "n:number",
+    "max:number"
+  ],
+  "screensB.sanayi.tech.upgradeSub": [
+    "cost:string"
+  ],
+  "screensB.common.cashNeeded": [
+    "amount:string"
+  ],
+  "screensB.urun.wholesalePrice": [
+    "price:string"
+  ],
+  "screensB.urun.openOrder": [
+    "n:number"
+  ],
+  "screensB.urun.check.lineBusy": [
+    "time:string"
+  ],
+  "screensB.urun.check.machineDetail": [
+    "level:number",
+    "max:number"
+  ],
+  "screensB.urun.check.crewDetail": [
+    "workers:number",
+    "lots:number",
+    "need:number"
+  ],
+  "screensB.urun.check.materialOk": [
+    "n:number"
+  ],
+  "screensB.urun.check.materialMissing": [
+    "list:string"
+  ],
+  "screensB.urun.check.energyDetail": [
+    "amount:string"
+  ],
+  "screensB.urun.batch.format": [
+    "n:number"
+  ],
+  "screensB.urun.batch.info": [
+    "size:number",
+    "level:number",
+    "max:number"
+  ],
+  "screensB.urun.result.profit": [
+    "amount:string"
+  ],
+  "screensB.urun.result.material": [
+    "boards:number",
+    "board:string",
+    "kits:number"
+  ],
+  "screensB.urun.result.revenue": [
+    "units:number",
+    "price:string"
+  ],
+  "screensB.urun.queue.title": [
+    "n:number",
+    "product:string"
+  ],
+  "screensB.urun.start": [
+    "units:number",
+    "product:string"
+  ],
+  "screensB.fabrikam.line.seatsFull": [
+    "workers:number",
+    "n:number"
+  ],
+  "screensB.fabrikam.line.seat": [
+    "n:number"
+  ],
+  "screensB.fabrikam.line.seatOn": [
+    "seat:string"
+  ],
+  "screensB.fabrikam.line.seatOff": [
+    "seat:string"
+  ],
+  "screensB.fabrikam.staff.title": [
+    "n:number",
+    "max:number"
+  ],
+  "screensB.fabrikam.staff.perPerson": [
+    "amount:string"
+  ],
+  "screensB.fabrikam.staff.hireSub": [
+    "amount:string"
+  ],
+  "screensB.fabrikam.staff.maxStaff": [
+    "max:number"
+  ],
+  "screensB.fabrikam.staff.firstWage": [
+    "amount:string"
+  ],
+  "screensB.fabrikam.staff.wageNote": [
+    "amount:string"
+  ],
+  "screensB.fabrikam.machine.title": [
+    "level:number"
+  ],
+  "screensB.fabrikam.machine.levelOf": [
+    "level:number",
+    "max:number"
+  ],
+  "screensB.fabrikam.machine.needSavings": [
+    "price:string",
+    "saved:string"
+  ],
+  "screensB.fabrikam.machine.financeSub": [
+    "amount:string"
+  ],
+  "screensB.liveops.remaining.minutes": [
+    "m:number"
+  ],
+  "screensB.liveops.remaining.hours": [
+    "h:number"
+  ],
+  "screensB.liveops.remaining.hoursMin": [
+    "h:number",
+    "m:number"
+  ],
+  "screensB.liveops.remaining.days": [
+    "d:number"
+  ],
+  "screensB.liveops.remaining.daysHours": [
+    "d:number",
+    "h:number"
+  ],
+  "screensB.ayarlar.ota.line": [
+    "channel:string",
+    "state:string"
+  ],
+  "screensB.ayarlar.ota.update": [
+    "id:string"
+  ]
+}

@@ -15,6 +15,8 @@ import { track } from "../src/monetization/analytics";
 import { entitlementIds, iapProducts, type Entitlement, type IapId, type IapProduct } from "../src/monetization/catalog";
 import { packRatio } from "../src/monetization/iap/economy";
 import { iapText, storeText as T } from "../src/monetization/iap/strings";
+import { intlLocale } from "../src/i18n/core.ts";
+import { screensB as sb } from "../src/i18n/screensB";
 
 const PACKS: { id: IapId; art: ImageSourcePropType; glow: string }[] = [
   { id: "cash_250k", art: FINANCE.cash, glow: color.good },
@@ -29,7 +31,7 @@ const ADVANTAGES: { id: IapId; art: ImageSourcePropType; glow: string; covers?: 
   { id: "premium_empire", art: FINANCE.bank, glow: color.gold },
 ];
 
-const pct = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+const pct = { format: (v: number) => v.toLocaleString(intlLocale(), { maximumFractionDigits: 1 }) };
 /** Paketin oyun içi karşılığı: gerçek yatırım kalemleri toplamına göre, abartısız. */
 function valueLine(cash: number) {
   const ratio = packRatio(cash);
@@ -92,7 +94,7 @@ export default function Store() {
             {entitlementIds
               .filter((e) => g.owned.includes(e))
               .map((e) => (
-                <Pill key={e} tone="gold" icon="check" text={e === "production" ? "Premium Üretim" : e === "luxury" ? "Lüks Fabrika" : "Premium İmparatorluk"} />
+                <Pill key={e} tone="gold" icon="check" text={e === "production" ? sb.magaza.entitlement.production : e === "luxury" ? sb.magaza.entitlement.luxury : sb.magaza.entitlement.empire} />
               ))}
           </View>
         ) : null}

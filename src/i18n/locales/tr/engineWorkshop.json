@@ -1,0 +1,102 @@
+{
+  "store": {
+    "previousUnreadable": "Önceki kayıt okunamadı.",
+    "workshopMissing": "Atölye kaydı eksik.",
+    "workshopRevisionMismatch": "Atölye sürümü tutarsız.",
+    "noRecoverable": "Kurtarılabilir kayıt bulunamadı.",
+    "backupMissingLast": "Yedek son işlemi içermiyor.",
+    "ledgerMismatch": "Hareket defteri kayıtla eşleşmiyor.",
+    "purchaseRewardOnly": "Satın alma ödülü yalnız doğrulanmış işlemle verilir.",
+    "alreadyProcessed": "Bu işlem zaten işlendi. Güncel kaydı kontrol edin.",
+    "invalidTxId": "Geçersiz işlem kimliği.",
+    "mirrorFailed": "Kurtarma kopyası güncellenemedi.",
+    "workshopChanged": "Atölye değişti."
+  },
+  "selection": {
+    "faultyLines": "{{line}} · {{n}} hat arızalı",
+    "status": {
+      "running": "Üretimde %{{value}}",
+      "broken": "Arızalı, bakım bekliyor",
+      "blockedCrew": "Bekliyor: hatta çalışan yok",
+      "blockedMaterial": "Bekliyor: malzeme yetersiz",
+      "ready": "Hazır, iş bekliyor"
+    },
+    "labels": {
+      "status": "Durum",
+      "level": "Seviye",
+      "crew": "Hattaki ekip",
+      "currentJob": "Süren iş",
+      "onBelt": "Bantta",
+      "task": "Görev",
+      "line": "Hat",
+      "wear": "Aşınma",
+      "technology": "Teknoloji",
+      "stock": "Depo",
+      "from": "Nereden",
+      "unlock": "Açılış"
+    },
+    "machine": { "title": "Panel ebatlama makinesi" },
+    "belt": {
+      "benchTitle": "Montaj tezgâhı",
+      "beltTitle": "Üretim bandı",
+      "flowing": "Akıyor %{{value}}",
+      "stalled": "Durgun",
+      "empty": "Boş"
+    },
+    "worker": {
+      "title": "Çalışan {{n}}",
+      "onLine": "Montaj hattında",
+      "onBreak": "Molada (boşta)",
+      "producing": "Üretimde",
+      "waiting": "Bekliyor"
+    },
+    "raw": { "title": "Ham madde alanı" },
+    "storage": {
+      "title": "Ürün deposu",
+      "qty": "{{n}} adet",
+      "qtyReserved": "{{n}} adet ({{reserved}} ayrılmış)"
+    },
+    "plant": {
+      "noRecord": "Kayıt yok",
+      "broken": "Arızalı, bakım bekliyor",
+      "batchDone": "Parti bitti, depoya alınıyor",
+      "running": "Üretimde %{{value}}",
+      "readyWorn": "Hazır (aşınma yüksek)",
+      "ready": "Hazır, iş bekliyor",
+      "fallbackTitle": "Sanayi hattı: {{id}}",
+      "unitFallback": "adet"
+    },
+    "plot": {
+      "title": "{{name}} parseli",
+      "available": "Satın alınabilir",
+      "availableFrom": "Şirket > Sanayi bölgesi",
+      "locked": "Kilitli",
+      "unlockProgress": "{{sold}} / {{need}} satış"
+    },
+    "factory": { "title": "Fabrika" }
+  },
+  "consent": {
+    "loanBody": "Tutar: {{amount}}\nToplam faiz: {{interest}}\nToplam geri ödeme: {{total}}\nVade: {{days}} oyun günü\nÖdenemeyen taksit gecikme bedeli doğurur ve kredi notunu düşürür.",
+    "cancel": "Vazgeç",
+    "confirm": "Onayla"
+  },
+  "exchange": {
+    "issuers": {
+      "pine": { "name": "Çamlı Mobilya", "sector": "Mobilya" },
+      "loom": { "name": "Mekik Tekstil", "sector": "Tekstil" },
+      "forge": { "name": "Kuzey Döküm", "sector": "Metal" }
+    },
+    "portfolioUnreadable": "Portföy okunamadı.",
+    "ledgerInconsistent": "Pay defteri tutarsız."
+  },
+  "safeReason": {
+    "unknown": "bilinmeyen hata",
+    "email": "<e-posta>",
+    "path": "<yol>",
+    "id": "<kimlik>",
+    "number": "<sayı>"
+  },
+  "buildInfo": { "format": "Sürüm {{version}} ({{build}}) · {{commit}}" },
+  "prefs": { "notReady": "Tercihler açılmadı." },
+  "notifications": { "productFallback": "ürün", "buildFallback": "Yapım" }
+}

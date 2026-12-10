@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { useAtolye } from "../session";
+import { shell as s } from "../i18n/shell.ts";
 import { usePrefs } from "../prefs";
 import { useFeedback } from "../feedback/FeedbackProvider";
 import { NOTICE_ICON } from "../feedback/noticeIcons";
@@ -16,6 +17,7 @@ import { ArtIcon, FINANCE } from "./art";
 import { moneyShort } from "./format";
 import { color, radius, space, tone as tones } from "./tokens";
 import { t } from "../i18n";
+import { intlLocale } from "../i18n/core.ts";
 
 /** Bildirim zili + bildirim merkezi penceresi. */
 export function NoticeBell() {
@@ -32,7 +34,7 @@ export function NoticeBell() {
         {critical.length ? (
           <>
             <Txt variant="overline" color={color.bad}>
-              {t.notice.critical.toLocaleUpperCase("tr-TR")}
+              {t.notice.critical.toLocaleUpperCase(intlLocale())}
             </Txt>
             {critical.map((n) => (
               <NoticeRow key={n.id} n={n} onPress={() => go(n)} />
@@ -41,7 +43,7 @@ export function NoticeBell() {
         ) : null}
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Txt variant="overline" color={color.muted} style={{ flex: 1 }}>
-            {t.notice.recent.toLocaleUpperCase("tr-TR")}
+            {t.notice.recent.toLocaleUpperCase(intlLocale())}
           </Txt>
           {log.unread ? (
             <Pressable accessibilityRole="button" onPress={readAll} hitSlop={8}>
@@ -67,7 +69,7 @@ function NoticeRow({ n, onPress }: { n: Notice; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={(n.read ? "" : "Okunmadı. ") + n.title + ". " + noticeBody(n)}
+      accessibilityLabel={(n.read ? "" : s.notice.unread + " ") + n.title + ". " + noticeBody(n)}
       onPress={onPress}
       style={({ pressed }) => [styles.notice, n.critical && { borderColor: c.line }, pressed && { backgroundColor: color.surfaceHi }]}
     >
@@ -162,14 +164,14 @@ export function GameHud() {
             {prefs.companyName || t.menu.defaultName}
           </Txt>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Pill text={"Şirket " + lv.level} tone="gold" icon="level" />
+            <Pill text={s.hud.company(lv.level)} tone="gold" icon="level" />
             <View style={{ flex: 1, maxWidth: 70 }}>
               <Meter value={lv.progress} tone="gold" height={6} ticks={0} label={t.progression.companyLevel} />
             </View>
           </View>
         </View>
       </Pressable>
-      <View style={styles.cash} accessible accessibilityLabel={"Kasa " + moneyShort(g.cash)}>
+      <View style={styles.cash} accessible accessibilityLabel={s.hud.cash(moneyShort(g.cash))}>
         <ArtIcon source={FINANCE.cash} size={30} style={{ marginLeft: -4 }} />
         <AnimatedNumber value={g.cash} format={moneyShort} variant="h3" color={color.text} />
         <CashPop cash={g.cash} />
@@ -232,16 +234,16 @@ export function Screen({
           <View style={{ flex: 1, minWidth: 0 }}>
             {overline ? (
               <Txt variant="overline" color={color.accent} numberOfLines={1}>
-                {overline.toLocaleUpperCase("tr-TR")}
+                {overline.toLocaleUpperCase(intlLocale())}
               </Txt>
             ) : null}
             <Txt variant={back ? "h2" : "h1"} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
-              {back ? title : title?.toLocaleUpperCase("tr-TR")}
+              {back ? title : title?.toLocaleUpperCase(intlLocale())}
             </Txt>
           </View>
           {right ?? (
             <>
-              <View style={styles.cashSmall} accessible accessibilityLabel={"Kasa " + moneyShort(g.cash)}>
+              <View style={styles.cashSmall} accessible accessibilityLabel={s.hud.cash(moneyShort(g.cash))}>
                 <ArtIcon source={FINANCE.cash} size={26} style={{ marginLeft: -3 }} />
                 <AnimatedNumber value={g.cash} format={moneyShort} variant="bodyStrong" />
                 <CashPop cash={g.cash} />

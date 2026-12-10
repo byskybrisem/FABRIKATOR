@@ -21,6 +21,7 @@ import {
 import { hash32, type Macro } from "./macro.ts";
 import { mulDiv } from "./money.ts";
 import type { Corp, Rival } from "./types.ts";
+import { engineEmpire as E } from "../i18n/engineEmpire.ts";
 
 type G = Game & { corp: Corp };
 
@@ -120,21 +121,21 @@ export const subsLimit = (c: Corp) => {
 /** Pay alımı engeli (boş = serbest). Fiyat/bakiye kontrolü komutta. */
 export function stakeBlock(g: G, id: RivalId, qty: number, tier = g.corp.tier): string {
   const r = rivalOf(g.corp, id);
-  if (!r) return "Böyle bir şirket yok.";
-  if (tier < 3) return "Rakip paylarına yatırım için Sanayici kademesi gerekir.";
-  if (r.status !== "bagimsiz") return "Bu şirkette pay alınamaz.";
-  if (!Number.isSafeInteger(qty) || qty < 1) return "Pay adedi geçersiz.";
-  if (r.own + qty > MARKET_STAKE_MAX) return "Piyasadan en çok %49 pay alınabilir; çoğunluk için devralma teklifi verin.";
+  if (!r) return E.block.noCompany;
+  if (tier < 3) return E.rivals.stakeTier;
+  if (r.status !== "bagimsiz") return E.rivals.noStake;
+  if (!Number.isSafeInteger(qty) || qty < 1) return E.block.badShareQty;
+  if (r.own + qty > MARKET_STAKE_MAX) return E.rivals.stakeMax;
   return "";
 }
 /** Devralma engeli (boş = serbest). */
 export function takeoverBlock(g: G, id: RivalId, tier = g.corp.tier): string {
   const c = g.corp;
   const r = rivalOf(c, id);
-  if (!r) return "Böyle bir şirket yok.";
-  if (tier < 4) return "Şirket devralmak için Büyük sanayici kademesi gerekir.";
-  if (r.status !== "bagimsiz") return "Bu şirket zaten devralındı.";
-  if (subsCount(c) >= subsLimit(c)) return "Bağlı şirket sınırına ulaştınız; holding genel merkezi sınırı artırır.";
+  if (!r) return E.block.noCompany;
+  if (tier < 4) return E.rivals.takeoverTier;
+  if (r.status !== "bagimsiz") return E.rivals.alreadyTaken;
+  if (subsCount(c) >= subsLimit(c)) return E.rivals.subCap;
   return "";
 }
 

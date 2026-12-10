@@ -9,6 +9,7 @@ import {
   type Command,
   type Game,
 } from "./workshop.ts";
+import { engineWorkshop as w } from "./i18n/engineWorkshop.ts";
 
 type DB = {
   execSync(sql: string): void;
@@ -62,7 +63,7 @@ function legacy(db: DB, now: number): Game {
     old.kits % 10 ||
     old.profit !== old.sold * 5000
   )
-    throw new Error("Önceki kayıt okunamadı.");
+    throw new Error(w.store.previousUnreadable);
   // İlk prototipin tablosu tek ürünlü biçime çevrilip ortak taşıma adımından geçer.
   const lots = old.kits / 10;
   const running = old.ready_at !== null;
@@ -94,11 +95,11 @@ export function read(db: DB) {
   const row = db.getFirstSync<{ data: string; revision: number }>(
     "SELECT data,revision FROM factory_save WHERE id=1",
   );
-  if (!row) throw new Error("Atölye kaydı eksik.");
+  if (!row) throw new Error(w.store.workshopMissing);
   // Çalışan sistemi öncesindeki kayıtlar okunurken tamamlanır; ilk işlemde yeni biçimle yazılır.
   const game: Game = upgradeGame(JSON.parse(row.data));
   validate(game);
-  if (game.rev !== row.revision) throw new Error("Atölye sürümü tutarsız.");
+  if (game.rev !== row.revision) throw new Error(w.store.workshopRevisionMismatch);
   return game;
 }
 function record(db: DB, g: Game, kind: string, movement: number) {
@@ -121,11 +122,11 @@ export function recoverWorkshop(db: DB) {
   return transaction(db, () => {
     const row = db.getFirstSync<{revision: number; data: string}>("SELECT revision,data FROM factory_checkpoint WHERE id=1");
     const log = db.getFirstSync<Entry>("SELECT * FROM factory_log ORDER BY revision DESC LIMIT 1");
-    if (!row || !log) throw new Error("Kurtarılabilir kayıt bulunamadı.");
+    if (!row || !log) throw new Error(w.store.noRecoverable);
     const g = upgradeGame(JSON.parse(row.data));
     validate(g);
     if (row.revision !== g.rev || log.revision !== g.rev || log.balance !== g.cash)
-      throw new Error("Yedek son işlemi içermiyor.");
+      throw new Error(w.store.backupMissingLast);
     db.runSync("INSERT OR REPLACE INTO factory_save VALUES(1,?,?)", g.rev, JSON.stringify(g));
     return g;
   });
@@ -143,7 +144,7 @@ export function openWorkshop(db: DB, now = Date.now()) {
         "SELECT * FROM factory_log ORDER BY revision DESC LIMIT 1",
       );
       if (entry?.revision !== g.rev || entry.balance !== g.cash)
-        throw new Error("Hareket defteri kayıtla eşleşmiyor.");
+        throw new Error(w.store.ledgerMismatch);
       ensureCheckpoint(db, g);
       return;
     }
@@ -171,11 +172,11 @@ export function apply(
   // Mağaza kaynaklı ödül/avantaj değişimi (`iap:`, `restore:`, `revoke:`) yalnız grantReward üzerinden,
   // doğrulanmış işlem kimliğiyle yapılır: arayüz bunları doğrudan yazamaz.
   if (cmd === "grant" && typeof arg === "object" && /^(iap|restore|revoke):/.test(String(arg.id ?? "")))
-    throw new Error("Satın alma ödülü yalnız doğrulanmış işlemle verilir.");
+    throw new Error(w.store.purchaseRewardOnly);
   return transaction(db, () => {
     let prev = read(db);
     if (prev.rev !== rev)
-      throw new Error("Bu işlem zaten işlendi. Güncel kaydı kontrol edin.");
+      throw new Error(w.store.alreadyProcessed);
     // Biten üretim ve yeni günün maaşı, oyuncunun işleminden önce ayrı satırlar olarak yazılır.
     for (
       let auto = due(prev, now);
@@ -204,7 +205,7 @@ export function grantReward(
   now = Date.now(),
   tz?: number,
 ): GrantResult {
-  if (!txId || txId.length > 200) throw new Error("Geçersiz işlem kimliği.");
+  if (!txId || txId.length > 200) throw new Error(w.store.invalidTxId);
   return transaction(db, () => {
     db.execSync(LEDGER_SQL);
     let prev = read(db);
@@ -242,7 +243,7 @@ function save(db: DB, g: Game, kind: string, movement: number) {
     JSON.stringify(g),
   );
   const mirrored = db.runSync("UPDATE factory_checkpoint SET revision=?, data=? WHERE id=1", g.rev, JSON.stringify(g));
-  if (mirrored.changes !== 1) throw new Error("Kurtarma kopyası güncellenemedi.");
+  if (mirrored.changes !== 1) throw new Error(w.store.mirrorFailed);
   record(db, g, kind, movement);
 }
 export function resume(db: DB, now = Date.now()) {
@@ -257,7 +258,7 @@ export function resume(db: DB, now = Date.now()) {
 export function resetWorkshop(db: DB, revision: number, now = Date.now()) {
   return transaction(db, () => {
     const prev = read(db);
-    if (prev.rev !== revision) throw new Error("Atölye değişti.");
+    if (prev.rev !== revision) throw new Error(w.store.workshopChanged);
     const g = initial(now);
     // Satın alınan kalıcı avantajlar ve günlük ödül sınırları sıfırlamayla geri alınmaz/yenilenmez.
     g.owned = [...prev.owned];

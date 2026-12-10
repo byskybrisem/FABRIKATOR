@@ -18,6 +18,8 @@ Aktif devam noktası ve görev listesi: `handoff.md` (her oturumun başında oku
 - Gelir sistemi main'de (PR #28, #30): StoreKit/Play satın alma (expo-iap), kalıcı ödül defteri (`reward_ledger`), ödüllü reklam (AdMob, ATT), günlük ödül ve analitik. Yayın belgeleri ve sizden gereken işler: `docs/monetization/`. Oyunun web sürümü yok; Pages yalnız gizlilik/destek sayfalarını yayımlar.
 - CI: `FABRIKATOR Web` (lint, denge, tip, testler, expo check, doctor, iOS/Android paketleme, 3B sahne testi) ve tek iOS iş akışı `iOS 3D Scene` (Release simülatör derlemesi, Maestro oyuncu akışı, OCR ekran denetimi).
 
-Kalan (bu aşamanın dışında): fiziksel cihazda satın alma/geri yükleme doğrulaması, ikinci dil sözlükleri, fiziksel iPhone'da görsel/hız/pil ölçümü, imzalı App Store derlemesi (Apple hesabı ve imza girdileri gerekir).
+Kalan (bu aşamanın dışında): fiziksel cihazda satın alma/geri yükleme doğrulaması, fiziksel iPhone'da görsel/hız/pil ölçümü, imzalı App Store derlemesi (Apple hesabı ve imza girdileri gerekir).
+
+**Çok dil (TR + EN, dal `claude/i18n-tr-en-3tgakq`):** i18next + JSON (`src/i18n/locales/<dil>/`), cihaz diline göre otomatik seçim ve ayarlardan elle değiştirme, Intl sayı/tarih biçimi (₺ sabit), içerik adları dahil çeviri; kimlikler ve ekonomi değişmedi. Rehber: `docs/i18n.md`.
 
 Doğrulama kanıtları: `QA_REPORT.md`.

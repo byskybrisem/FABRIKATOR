@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Easing, Image, StyleSheet, Text, View } from "react-native";
 import { useIsFocused } from "expo-router";
 import { color, radius } from "./design/tokens";
+import { shell as s } from "./i18n/shell.ts";
 
 export function FactoryYard({ running, workers, level }: {running: boolean; workers: number; level: number}) {
   const [position] = useState(() => new Animated.Value(0));
@@ -22,15 +23,15 @@ export function FactoryYard({ running, workers, level }: {running: boolean; work
     return () => { mounted = false; loop?.stop(); motion.remove(); app.remove(); };
   }, [focused, running, position]);
   const offset = (a: number,b: number) => position.interpolate({inputRange:[0,1],outputRange:[a,b]});
-  return <View style={styles.yard} accessible accessibilityLabel={`Atölye, seviye ${level}, ${workers} çalışan. ${running ? "Üretim sürüyor" : "Hat hazır"}`}>
-    <View style={styles.top}><Text style={styles.label}>MOBİLYA ATÖLYESİ</Text><Text style={styles.status}>{running ? "● Üretimde" : "○ Beklemede"}</Text></View>
+  return <View style={styles.yard} accessible accessibilityLabel={s.yard.a11y(level, workers, running ? s.yard.runningLong : s.yard.idleLong)}>
+    <View style={styles.top}><Text style={styles.label}>{s.yard.title}</Text><Text style={styles.status}>{running ? s.yard.running : s.yard.idle}</Text></View>
     <View style={styles.scene}>
       <Image resizeMode="contain" source={require("../web/workshop.png")} style={styles.building}/>
       <View style={styles.belt}/>
       {running && <Animated.View style={[styles.crate,{transform:[{translateX:offset(0,40)},{translateY:offset(0,-18)}]}]}/>}
       {Array.from({length:Math.min(workers,4)},(_,i)=><Animated.View key={i} style={[styles.worker,{left:86+i*13, bottom:27+i*5, transform:[{translateY: position.interpolate({inputRange:[0,0.5,1],outputRange:[0,-2,0]})}]}]}><View style={styles.helmet}/></Animated.View>)}
     </View>
-    <Text style={styles.caption}>Hat seviyesi {level}   ·   {workers} çalışan</Text>
+    <Text style={styles.caption}>{s.yard.caption(level, workers)}</Text>
   </View>;
 }
 const styles = StyleSheet.create({

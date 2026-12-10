@@ -37,7 +37,7 @@
         (mobilde yerel SQLite veritabanı). Oyun bu kayıtları geliştiriciye
         göndermez. Aşağıda anlatılan reklam yazılımı dışında üçüncü taraf analitik
         veya çökme raporu hizmeti kullanılmaz; cihaz içi sayaçlar yalnız oyunun
-        işleyişi içindir.
+        işleyişi içindir. Hatırlatma bildirimleri yerel olarak cihazda planlanır; bildirim izni yalnız ayarlardan anahtarı açtığında istenir, sunucuya gönderilen bir bildirim belirteci yoktur.
       </p>
 
       <h2>İsteğe bağlı oyun analizi</h2>
@@ -131,7 +131,7 @@
       <div lang="en">
         <p>FABRİKATÖR is a fictional workshop simulation game. It needs no account or sign-in. The game is free to play and offers optional rewarded ads and optional in-app purchases.</p>
         <h2>Data that stays on your device</h2>
-        <p>Your game progress, economy and bank records, daily reward and ad counters, purchase records (transaction ID, product, amount, time) and sound/settings preferences are stored in your device's local storage (a local SQLite database in the mobile app). The game does not send these records to the developer. Apart from the advertising software described below, no third-party analytics or crash-reporting service is used; on-device counters exist only for the game to work.</p>
+        <p>Your game progress, economy and bank records, daily reward and ad counters, purchase records (transaction ID, product, amount, time) and sound/settings preferences are stored in your device's local storage (a local SQLite database in the mobile app). The game does not send these records to the developer. Apart from the advertising software described below, no third-party analytics or crash-reporting service is used; on-device counters exist only for the game to work. Reminder notifications are scheduled locally on the device; notification permission is requested only when you switch them on in settings, and no push token is sent to any server.</p>
         <h2>Optional gameplay analytics</h2>
         <p>Optional gameplay analytics: with your explicit consent, daily counts of production, sales, shop, rewarded ads and purchase events, session counts, approximate foreground play time and last activity time, together with the app version and build number, platform, update channel, a shortened update ID, the LiveOps configuration version, a progress tier, a cash bucket, product and machine usage counts, earning and spending categories, technical error codes and the event stream, are sent to the developer via Cloudflare. A random daily identifier rotates on the next UTC day and is not linked across days. No account, advertising/device ID, saved game, payment transaction ID or free text is sent. The network provider processes IP addresses for connectivity and rate limiting; the analytics database does not store IP addresses. Analytics records are retained for 30 days. Disabling sharing in Settings stops new uploads and deletes today's data once you withdraw consent; remaining records expire after 30 days. The game works the same without consent. The live game-configuration (LiveOps) request is made without consent but carries no identifier; only the app version, platform and channel are sent. The app may download updates (EAS Update) from Expo's servers for bug fixes; that request carries the version, platform, channel and runtime version, and the IP address reaches Expo for connectivity. Your saved game stays on the device and is not affected by updates.</p>
         <h2>Ads (Google AdMob)</h2>

@@ -1,0 +1,453 @@
+{
+  "gelir": {
+    "events": {
+      "first_open": "First open",
+      "tutorial_complete": "First-game path complete",
+      "first_production": "First production",
+      "first_sale": "First sale/delivery",
+      "store_visit": "Store visit",
+      "purchase_start": "Purchase started",
+      "purchase_complete": "Purchase complete",
+      "purchase_fail": "Purchase failed",
+      "restore_start": "Restore started",
+      "restore_complete": "Restore complete",
+      "ad_offer_view": "Ad offer viewed",
+      "ad_offer_start": "Ad started",
+      "ad_offer_complete": "Ad completed",
+      "ad_offer_fail": "Ad failed",
+      "daily_login": "Active day",
+      "offer_view": "Offer viewed",
+      "production_started": "Production started",
+      "sale_completed": "Sale / delivery",
+      "session_start": "Session"
+    },
+    "ret": {
+      "tooEarly": "Too early",
+      "returned": "Returned",
+      "notReturned": "Did not return"
+    },
+    "title": "Revenue summary",
+    "overline": "Admin",
+    "device": {
+      "overline": "This device",
+      "title": "Local counters only",
+      "note": "This screen shows only the counters on this device. If optional analytics is turned on, daily aggregate counters are sent to the developer. For real revenue, see the App Store Connect and AdMob reports.",
+      "daysAgo": "{{n}} days ago (UTC)",
+      "activeToday": "Active today",
+      "yes": "Yes",
+      "no": "No",
+      "activeHint": "Last 7 days: {{d7}} · 30 days: {{d30}}"
+    },
+    "retention": {
+      "overline": "Retention (this device)",
+      "note": "Counts as “Returned” if the device was active on the UTC day exactly N days after first open."
+    },
+    "pay": {
+      "overline": "Payments (event count)",
+      "title": "A counter, not money",
+      "payer": "Paying (this device)",
+      "purchaseRate": "Purchase completion rate",
+      "adRate": "Ad completion rate",
+      "purchaseVariant": "Purchase · {{variant}}"
+    },
+    "table": {
+      "title": "Event table",
+      "hint": "Today · 7 days · 30 days · total (up to 400 days)",
+      "empty": "No records yet"
+    },
+    "refresh": "Refresh"
+  },
+  "sirket": {
+    "hub": {
+      "orders": "Orders",
+      "ordersHintNew": "{{n}} new offers · ",
+      "ordersHint": "{{open}} open orders",
+      "sales": "Sales",
+      "salesHint": "Wholesale price and demand",
+      "supply": "Supply and storage",
+      "supplyHint": "{{boards}} boards · {{kits}} kits",
+      "staff": "Staff and machine",
+      "staffHint": "{{staff}} employees · machine level {{level}}",
+      "industry": "Industrial zone",
+      "industryHint": "{{owned}} / {{total}} factories",
+      "exchange": "Stock exchange",
+      "exchangeHint": "Virtual shares and portfolio",
+      "finance": "Finance",
+      "financeHint": "Profit, loss, transactions",
+      "bank": "Bank and loans",
+      "bankHint": "Score {{score}} · debt {{debt}}",
+      "settingsHint": "Sound, vibration, graphics, profile"
+    },
+    "value": {
+      "overline": "Company value",
+      "netProfit": "Net profit",
+      "cashBank": "Cash + bank",
+      "debt": "Debt"
+    }
+  },
+  "ayarlar": {
+    "linkFail": {
+      "title": "Couldn't open link",
+      "body": "Address: {{url}}"
+    },
+    "reset": {
+      "title": "Start a new workshop?",
+      "body": "Progress and the transaction ledger on this device will be deleted. You will start the new game with ₺150,000. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Reset save"
+    },
+    "overline": "Game preferences",
+    "colorN": "Color {{n}}",
+    "saved": "Saved",
+    "feedback": "Feedback",
+    "graphicsHint": "Auto picks by device and lowers quality if the frame rate drops. Off: 2D drawing, lowest battery use.",
+    "guide": {
+      "overline": "Game guide",
+      "title": "First production",
+      "body": "Buy materials for a batch of chairs on the Supply screen. Assign an employee to the line on the Staff screen. Start the first batch from Production. Sell finished products on the Sales screen and claim your reward from Tasks."
+    },
+    "privacy": {
+      "overline": "Offline save and privacy",
+      "note": "Your workshop and game preferences are stored on the device. The core game works without an account and without internet. Deleting the app's data removes the local save.",
+      "policy": "Privacy policy (in app)",
+      "counters": "On-device counters",
+      "countersHint": "See the game counters on this device and what is counted.",
+      "analyticsLabel": "Optional gameplay analytics",
+      "analyticsHint": "Daily game counters and play time are shared. The daily random ID is deleted within 30 days. The game does not depend on this permission."
+    },
+    "newGame": "Start a new game",
+    "info": "Info",
+    "font": "Barlow typeface, SIL OFL 1.1",
+    "ota": {
+      "line": "channel {{channel}} · {{state}}",
+      "update": "update {{id}}",
+      "embedded": "embedded"
+    }
+  },
+  "index": {
+    "panel": {
+      "overline": "Production line",
+      "idle": "Line idle",
+      "running": "Running",
+      "waiting": "Waiting",
+      "ready": "Ready",
+      "units": "{{n}} units",
+      "progress": "Production progress",
+      "progressLine": "{{value}}% · Goes to storage when done · Queue 1/1 batch",
+      "recommended": "Recommended",
+      "profitPerBatch": "Estimated profit per batch {{amount}}",
+      "pickProduct": "Pick a product on the Production screen.",
+      "inStorage": "In storage",
+      "sellable": "{{n}} sellable",
+      "crew": "Line crew",
+      "idleCount": "{{n}} idle",
+      "blockers": "Blocking production",
+      "produce": "Produce {{product}}",
+      "productionScreen": "Production screen"
+    },
+    "nextStep": "Next step",
+    "quick": {
+      "supply": "Supply",
+      "supplyValue": "{{n}} boards",
+      "sales": "Sales",
+      "salesValue": "{{n}} ready",
+      "orders": "Orders",
+      "ordersValue": "{{n}} open",
+      "staff": "Staff",
+      "staffValue": "{{n}} people"
+    },
+    "nextGoal": "NEXT GOAL"
+  },
+  "gorevler": {
+    "overline": "Progress and goals",
+    "reputation": "Reputation {{rep}} / {{next}} · {{rest}}",
+    "unlockPct": "{{value}}%",
+    "unlockProgress": "Unlock progress",
+    "go": "Go",
+    "sector": "Sector",
+    "open": "Open",
+    "openA11y": ", open",
+    "lockedA11y": ", locked",
+    "industry": {
+      "overline": "Industrial zone",
+      "title": "{{owned}} / {{total}} sectors",
+      "hasPlant": ", factory built",
+      "sales": ", {{sold}} / {{need}} sales",
+      "built": "Built"
+    },
+    "goals": {
+      "title": "{{done}} / {{total}} completed",
+      "doneA11y": ", completed",
+      "note": "Goals are guidance only; they give no reward."
+    }
+  },
+  "gizlilik": {
+    "title": "Privacy policy",
+    "overline": "Summary",
+    "data": {
+      "overline": "Your game data",
+      "body": "Your production, money, portfolio, task and sound preferences are kept on your device. You don't need an identity, email or account to play. The app doesn't send these records to the developer. Your game save stays on the device. Analytics counters are not sent unless you give permission. Reminder notifications are scheduled locally on the device; notification permission is requested only when you switch them on in settings, and no push token is sent to any server."
+    },
+    "analytics": {
+      "overline": "Optional gameplay analytics",
+      "body": "Optional gameplay analytics: with your explicit consent, daily counts of production, sales, store, rewarded ad and purchase events, the number of sessions, approximate foreground play time and the time of last activity are sent to the developer via Cloudflare, along with the app version and build number, platform, update channel, a shortened update ID, the LiveOps configuration version, progression tier, cash bucket, product and machine usage counts, income and spending categories, technical error codes and the event stream. The daily random ID is renewed on the next UTC day; days are not linked to each other. No account, advertising/device ID, game save file, payment transaction ID or free text is sent. The network service processes your IP address to make the connection; the analytics database does not store IP addresses. Analytics data is kept for 30 days. Turning sharing off in Settings stops new submissions and deletes the data of the day you withdraw consent; remaining records are deleted after 30 days. The game works the same without your permission. The live game configuration (LiveOps) request is made without requiring consent, but it contains no identifier; only the app version, platform and channel are sent. The app may download updates for bug fixes from Expo (EAS Update) servers; this request sends the version, platform, channel and runtime version, and your IP address reaches Expo servers as the network requires. Your game save stays on the device and is not affected by updates."
+    },
+    "ads": {
+      "overline": "Ads",
+      "body": "Rewarded ads are entirely optional and are shown only when you choose. Ads are served by Google AdMob; Google may process device and advertising identifiers for ads. Depending on your region you are asked for consent (UMP form) and iOS tracking permission (ATT); if you decline, the game works the same. You can change your consent from the ad privacy option on the Settings screen."
+    },
+    "purchases": {
+      "overline": "Purchases",
+      "body": "Purchases are processed by the Apple App Store (or Google Play); the developer never sees your card or payment details. Purchase records are kept only on your device with a transaction ID. Permanent benefits can be recovered on a new device with “Restore purchases”."
+    },
+    "manage": {
+      "overline": "Manage your data",
+      "body": "The “Start a new game” option on the Settings screen resets progress after your explicit confirmation. When you remove the app's data on your device, local records and preferences are removed too. Operating system backups depend on your device settings."
+    },
+    "support": {
+      "overline": "Support and links",
+      "body": "Support and privacy pages open in the browser. The external services' own privacy terms apply. Don't share personal information in a support request."
+    }
+  },
+  "uretim": {
+    "onLine": "On line",
+    "progress": "Production progress",
+    "a11yProfit": ", estimated profit {{amount}}",
+    "recommended": "Recommended",
+    "orderN": "Order {{n}}",
+    "why": "Why?",
+    "cost": "Cost",
+    "netRevenue": "Net revenue",
+    "profit": "Profit",
+    "time": "Time",
+    "capacity": "Capacity: {{cap}} units per cycle · Up to {{max}} batches now",
+    "footnote": "Revenue is today's wholesale price minus tax (5%) and freight. The price is fixed within a day and changes from day to day."
+  },
+  "fuar": {
+    "cashShort": "Not enough cash for the fair budget."
+  },
+  "hedefler": {
+    "title": "Goals",
+    "overline": "Reward tasks"
+  },
+  "magaza": {
+    "entitlement": {
+      "production": "Premium Production",
+      "luxury": "Luxury Factory",
+      "empire": "Premium Empire"
+    }
+  },
+  "milestones": {
+    "overline": "Reward tasks",
+    "title": "{{done}} / {{total}} rewards claimed",
+    "claimed": "Claimed",
+    "claim": "Claim reward",
+    "toCash": "{{amount}} to cash",
+    "rewardClaimed": "Reward claimed",
+    "lockedDetail": "{{detail}} Progress: {{value}} / {{goal}}."
+  },
+  "lockSheet": {
+    "need": "{{name}}: {{need}} needed, {{have}} in stock",
+    "autoOpen": "This product line opens automatically once the conditions below are met.",
+    "goOrders": "Go to orders",
+    "upgradeMachine": "Upgrade machine",
+    "onUnlock": "WHEN UNLOCKED"
+  },
+  "activities": {
+    "usedBadge": "Used · {{grade}} · life {{life}}",
+    "ownsHighest": "You already hold the highest bid."
+  },
+  "sanayi": {
+    "title": "Industrial zone",
+    "overline": "{{owned}} / {{total}} factories",
+    "a11y": {
+      "hasPlant": ", factory built",
+      "canBuild": ", can be built",
+      "locked": ", locked"
+    },
+    "stage": {
+      "running": "FACTORY RUNNING",
+      "canBuild": "CAN BE BUILT",
+      "locked": "LOCKED"
+    },
+    "listPrice": "List price",
+    "perUnit": "per unit",
+    "shiftCost": "Shift cost",
+    "crewIncluded": "Includes {{n}}-person shift",
+    "invest": {
+      "overline": "Factory investment",
+      "threshold": "Sales threshold (workshop sales)",
+      "thresholdShort": "Sales threshold",
+      "buy": "Buy factory",
+      "built": "Factory built",
+      "unlockAt": "Unlocks after selling {{n}} products (now {{sold}})."
+    },
+    "cashNeeded": "You need {{amount}} in cash.",
+    "line": {
+      "overline": "Production line",
+      "inProduction": "{{n}} batches in production",
+      "ready": "Line ready",
+      "technology": "Technology {{n}}",
+      "storage": "Storage",
+      "batchTime": "Batch time",
+      "needService": "Maintenance needed: this batch would push wear past {{max}}.",
+      "storageFull": "Storage full. Sell products first.",
+      "produce": "Produce {{n}} batches",
+      "started": "Shift started"
+    },
+    "wholesale": {
+      "overline": "Wholesaler",
+      "perUnit": "{{price}} / unit",
+      "demand": "Today's demand",
+      "sell": "Sell {{n}} units",
+      "nothing": "Nothing to sell",
+      "done": "Sale completed",
+      "demandFilled": "Today's demand is filled.",
+      "noStock": "No products in storage."
+    },
+    "tech": {
+      "overline": "Maintenance and technology",
+      "wearTitle": "Wear {{n}} / {{max}}",
+      "wear": "Wear",
+      "note": "From the 8th batch on, one product per batch is scrapped in quality control. Maintenance is required after the 10th batch.",
+      "service": "Service line",
+      "serviceDone": "Maintenance completed",
+      "noServiceWhileRunning": "Can't service while production is running.",
+      "freshlyServiced": "Line was just serviced.",
+      "upgrade": "Upgrade technology",
+      "upgradeSub": "Speed, storage and batch queue · {{cost}}",
+      "upgradeDone": "Technology upgraded",
+      "noUpgradeWhileRunning": "Can't upgrade while production is running.",
+      "max": "Top technology"
+    }
+  },
+  "common": {
+    "cashNeeded": "You need {{amount}} in cash.",
+    "maxLevel": "Max level"
+  },
+  "urun": {
+    "overline": "Assembly line",
+    "wholesalePrice": "Today's wholesale price {{price}} / unit",
+    "openOrder": "{{n}} units for open orders",
+    "why": "Why locked?",
+    "check": {
+      "lineBusy": "Line busy · {{time}}",
+      "lineFree": "Line free",
+      "lineBusyDetail": "You can start a new batch when the current one finishes",
+      "lineFreeDetail": "Line is waiting for a new job",
+      "watch": "Watch in factory",
+      "machine": "Machine capacity",
+      "machineDetail": "Level {{level}} · up to {{max}} batches per cycle",
+      "crew": "Line crew",
+      "crewDetail": "{{workers}} employees on the line · {{need}} needed for {{lots}} batches",
+      "staff": "Staff",
+      "material": "Raw material",
+      "materialOk": "Storage holds material for {{n}} batches",
+      "materialMissing": "Missing: {{list}}",
+      "buyMaterial": "Buy raw material",
+      "energy": "Energy and packaging",
+      "energyDetail": "{{amount}} is paid from cash",
+      "sell": "Sell"
+    },
+    "batch": {
+      "overline": "Batch quantity",
+      "label": "Batch",
+      "format": "{{n}} batches",
+      "info": "1 batch = {{size}} units · Machine level {{level}}: up to {{max}} batches per cycle"
+    },
+    "result": {
+      "overline": "Estimated result",
+      "profit": "{{amount}} profit",
+      "material": "Raw material ({{boards}} {{board}}, {{kits}} sets)",
+      "energy": "Energy and packaging",
+      "freight": "Freight and 5% tax",
+      "revenue": "Sales revenue ({{units}} × {{price}})",
+      "time": "Production time",
+      "perUnit": "Profit per unit"
+    },
+    "conditions": {
+      "next": "For the next batch",
+      "title": "Conditions",
+      "ready": "Ready to produce",
+      "running": "Line is running",
+      "missing": "A condition is missing"
+    },
+    "queue": {
+      "overline": "Production queue",
+      "title": "{{n}} {{product}} on the line",
+      "progress": "Production progress",
+      "note": "The workshop has a single line; a new batch starts when this job finishes."
+    },
+    "start": "Produce {{units}} {{product}}",
+    "started": "Production started"
+  },
+  "fabrikam": {
+    "title": "Staff and machine",
+    "line": {
+      "overline": "Assembly line",
+      "seatsFull": "{{workers}} / {{n}} seats filled",
+      "seat": "Seat {{n}}",
+      "seatOn": "{{seat}}, employee assigned",
+      "seatOff": "{{seat}}, empty",
+      "onLine": "ON LINE",
+      "empty": "EMPTY",
+      "note": "Each employee on the line speeds up the cycle; the machine level sets the number of seats.",
+      "busy": "The line crew and machine can't change while production is running.",
+      "assign": "Assign to line",
+      "noIdle": "No idle employees. Hire one first.",
+      "seatsAllFull": "All seats on the line are filled.",
+      "unassign": "Remove from line",
+      "noWorkers": "No employees on the line."
+    },
+    "staff": {
+      "overline": "Staff",
+      "title": "{{n}} / {{max}} employees",
+      "idle": "Idle",
+      "dailyWage": "Daily wage",
+      "perPerson": "{{amount}} per person",
+      "hire": "Hire assembly worker",
+      "hireSub": "First day's wage paid upfront · {{amount}}",
+      "hired": "Employee hired",
+      "maxStaff": "The workshop can have at most {{max}} employees.",
+      "firstWage": "You need {{amount}} for the first day's wage.",
+      "fire": "Dismiss idle employee",
+      "fireLocked": "Only idle employees can be dismissed; remove from the line first.",
+      "wageNote": "Every employee gets a daily wage of {{amount}} even when not on the line."
+    },
+    "machine": {
+      "overline": "Machine",
+      "title": "Panel cutting · Level {{level}}",
+      "levelOf": "Level {{level}} / {{max}}",
+      "seats": "Line seats",
+      "batches": "Max batches per cycle",
+      "batchTime": "Single batch time (current crew)",
+      "noCrew": "no crew",
+      "savings": "Earnings available for investment",
+      "upgrade": "Upgrade machine",
+      "upgraded": "Machine upgraded",
+      "needSavings": "Accumulated earnings must be {{price}} (now {{saved}}). You can use the financing option.",
+      "finance": "Upgrade with machine financing",
+      "financeSub": "Total repayment {{amount}}"
+    }
+  },
+  "liveops": {
+    "banner": {
+      "events": "Events",
+      "announcements": "Announcements"
+    },
+    "kind": {
+      "event": "Event",
+      "campaign": "Campaign"
+    },
+    "special": "Special order",
+    "specialNote": "Limited-time special order: high premium, delivered once. Not open to negotiation.",
+    "remaining": {
+      "soon": "Ending soon",
+      "minutes": "{{m}} min left",
+      "hours": "{{h}} h left",
+      "hoursMin": "{{h}} h {{m}} min left",
+      "days": "{{d}} d left",
+      "daysHours": "{{d}} d {{h}} h left"
+    }
+  }
+}

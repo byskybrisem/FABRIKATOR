@@ -4,6 +4,7 @@ import { Txt } from "../design/components";
 import { Icon } from "../design/icons";
 import { color, radius, space } from "../design/tokens";
 import { liveops } from "../i18n/liveops";
+import { intlLocale } from "../i18n/core.ts";
 import { useLiveOpsRevision } from "./LiveOpsProvider";
 import { bannerView, remainingText } from "./ui";
 
@@ -28,7 +29,7 @@ export function LiveBanner({ now }: { now: number }) {
         <View key={e.id} style={[styles.card, { borderColor: color.gold }]} accessible accessibilityLabel={liveops.kind[e.type] + ": " + e.title + ". " + e.body + ". " + remainingText(e.to, now)} testID={"live-event-" + e.id}>
           <Icon name="star" size={16} color={color.gold} />
           <View style={{ flex: 1 }}>
-            <Txt variant="overline" color={color.gold}>{liveops.kind[e.type].toLocaleUpperCase("tr-TR")} · {remainingText(e.to, now)}</Txt>
+            <Txt variant="overline" color={color.gold}>{liveops.kind[e.type].toLocaleUpperCase(intlLocale())} · {remainingText(e.to, now)}</Txt>
             <Txt variant="bodyStrong" numberOfLines={2}>{e.title}</Txt>
             <Txt variant="small" color={color.muted}>{e.body}</Txt>
           </View>

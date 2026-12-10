@@ -1,0 +1,20 @@
+{
+  "lang": {
+    "title": "Language",
+    "hint": "Choose the game language. Your save is not affected.",
+    "auto": "Automatic (device language)",
+    "autoHint": "Turkish if the device is Turkish, otherwise English.",
+    "current": "Current: {{name}}"
+  },
+  "units": {
+    "trillion": "T",
+    "billion": "B",
+    "million": "M",
+    "hourShort": "h",
+    "minuteShort": "m",
+    "secondShort": "s"
+  },
+  "fmt": {
+    "percent": "{{value}}%"
+  }
+}

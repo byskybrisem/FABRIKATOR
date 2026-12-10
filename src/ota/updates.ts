@@ -3,6 +3,7 @@
 //  - İndirilen güncelleme ASLA oyun ortasında uygulanmaz (reloadAsync çağrılmaz): sonraki soğuk açılışta devreye girer.
 //  - Tüm hatalar yutulur, yalnız `error` durumu bildirilir; oyun etkilenmez. Kayıtlar (SQLite/Documents) OTA'dan etkilenmez.
 // Updates modülü ve saat enjekte edilebilir (Node testi expo-updates yüklemez).
+import { screensB } from "../i18n/screensB.ts";
 
 export type OtaKind = "checked" | "none" | "downloaded" | "error" | "emergency";
 export type OtaStatus = { kind: OtaKind; code?: string };
@@ -51,7 +52,8 @@ export function makeOtaInfo(updates: UpdatesLike | null): OtaInfo {
 }
 
 /** "kanal production · güncelleme a1b2c3d4" / "kanal - · gömülü". */
-export const formatOtaInfo = (i: OtaInfo) => `kanal ${i.channel ?? "-"} · ${i.updateId && !i.isEmbeddedLaunch ? `güncelleme ${i.updateId}` : "gömülü"}`;
+export const formatOtaInfo = (i: OtaInfo) =>
+  screensB.ayarlar.ota.line(i.channel ?? "-", i.updateId && !i.isEmbeddedLaunch ? screensB.ayarlar.ota.update(i.updateId) : screensB.ayarlar.ota.embedded);
 
 let cachedDefault: UpdatesLike | null | undefined;
 /** expo-updates'i tembel yükler; yüklenemezse (Node/Expo Go) null. */

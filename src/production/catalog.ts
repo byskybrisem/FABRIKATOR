@@ -3,6 +3,7 @@
 // Saf modüldür (React/Expo yok); motor, arayüz, denge simülasyonu ve testler aynı tabloyu okur.
 import { catalog as legacyCatalog, materials as legacyMaterials } from "../catalog.ts";
 import { sectors } from "../industry.ts";
+import { localized } from "../i18n/lazy.ts";
 import {
   branchIds,
   branchNames,
@@ -93,7 +94,10 @@ const TIER_RATE = [0, 1, 1.22, 1.48];
 export const LABOR_RATE = 150;
 
 export const machines: Record<string, Machine> = Object.fromEntries(
-  MACHINES.map(([id, branch, name, price, power, crew]) => [id, { id, branch, name, price: price * 100, power, crew }]),
+  MACHINES.map(([id, branch, name, price, power, crew]) => [
+    id,
+    localized({ id, branch, name, price: price * 100, power, crew }, "name", `names:machine.${id}.name`),
+  ]),
 );
 export const machineIds = MACHINES.map((m) => m[0]);
 
@@ -184,6 +188,23 @@ function build(): Record<string, Item> {
     return items[id].ref;
   };
   for (const id of Object.keys(items)) visit(id);
+  // Görünen ad/birim okunduğunda çevrilir (visit içindeki yayılım getter'ı dondurduğundan sonda uygulanır).
+  const rawIds = new Set(RAW.map((row) => row[0]));
+  const recipeKeys = new Set(RECIPES.map((row) => row[0]));
+  for (const id of Object.keys(items)) {
+    const it = items[id];
+    const ns = rawIds.has(id) ? "raw" : id in LEGACY_PLANT_ITEMS ? "legacy" : recipeKeys.has(id) && it.store === "net" ? "recipe" : "";
+    if (ns) {
+      localized(it, "name", `names:${ns}.${id}.name`);
+      localized(it, "unit", `names:${ns}.${id}.unit`);
+    } else if (it.store === "material") {
+      // Eski atölye malzemesi: ad/birim eski katalogdan (kendi çevirisi orada) okunur.
+      Object.defineProperty(it, "name", { get: () => legacyMaterials[id as "board" | "kit"].name, enumerable: true, configurable: true });
+      Object.defineProperty(it, "unit", { get: () => legacyMaterials[id as "board" | "kit"].unit, enumerable: true, configurable: true });
+    } else if (it.store === "goods") {
+      Object.defineProperty(it, "name", { get: () => legacyCatalog[id as "chair"].name, enumerable: true, configurable: true });
+    }
+  }
   return items;
 }
 

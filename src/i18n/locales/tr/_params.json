@@ -1,0 +1,796 @@
+{
+  "ui.common.units": [
+    "n:string"
+  ],
+  "ui.common.level": [
+    "n:number"
+  ],
+  "ui.common.day": [
+    "n:number"
+  ],
+  "ui.menu.saveFound": [
+    "name:string",
+    "day:number"
+  ],
+  "ui.advisor.recommendedOrder": [
+    "n:number"
+  ],
+  "ui.advisor.busy": [
+    "name:string"
+  ],
+  "ui.advisor.noMaterial": [
+    "missing:string"
+  ],
+  "ui.advisor.noCash": [
+    "need:string"
+  ],
+  "ui.progression.repToNext": [
+    "n:number"
+  ],
+  "ui.progression.benefitPrice": [
+    "p:string"
+  ],
+  "ui.progression.benefitBatch": [
+    "n:number"
+  ],
+  "ui.notice.productionStartedBody": [
+    "n:number",
+    "name:string",
+    "t:string"
+  ],
+  "ui.notice.productionCompletedBody": [
+    "n:number",
+    "name:string"
+  ],
+  "ui.notice.orderDeliveredBody": [
+    "n:number"
+  ],
+  "ui.notice.soldBody": [
+    "n:number"
+  ],
+  "ui.notice.upgradedBody": [
+    "n:number"
+  ],
+  "ui.notice.levelUpBody": [
+    "n:number"
+  ],
+  "ui.notice.dueToday": [
+    "who:string"
+  ],
+  "ui.notice.dueTodayBody": [
+    "n:number"
+  ],
+  "ui.notice.lowCashBody": [
+    "need:string"
+  ],
+  "ui.settings.version": [
+    "v:string"
+  ],
+  "ui.net.hub.catalog": [
+    "n:number"
+  ],
+  "ui.net.catalog.count": [
+    "shown:number",
+    "all:number"
+  ],
+  "ui.net.catalog.stock": [
+    "qty:string",
+    "unit:string"
+  ],
+  "ui.net.catalog.more": [
+    "n:number"
+  ],
+  "ui.net.item.stock": [
+    "qty:string",
+    "unit:string"
+  ],
+  "ui.net.item.reserved": [
+    "n:string"
+  ],
+  "ui.net.item.trend": [
+    "pct:number"
+  ],
+  "ui.net.item.needTier": [
+    "n:number"
+  ],
+  "ui.net.item.inputLabel": [
+    "name:string",
+    "have:string",
+    "need:string"
+  ],
+  "ui.net.item.scrapValue": [
+    "lost:number",
+    "out:number"
+  ],
+  "ui.net.item.lineChip": [
+    "id:string",
+    "tier:number",
+    "jobs:number"
+  ],
+  "ui.net.item.lotsValue": [
+    "lots:number",
+    "units:number",
+    "unit:string"
+  ],
+  "ui.net.item.startsIn": [
+    "c:string"
+  ],
+  "ui.net.item.queueSub": [
+    "lots:number",
+    "cost:string"
+  ],
+  "ui.net.item.noLineNote": [
+    "machine:string"
+  ],
+  "ui.net.item.sellHint": [
+    "demand:string",
+    "have:string",
+    "unit:string"
+  ],
+  "ui.net.item.sellMax": [
+    "n:number"
+  ],
+  "ui.net.item.sellBtn": [
+    "n:number"
+  ],
+  "ui.net.item.chainQty": [
+    "q:number",
+    "unit:string"
+  ],
+  "ui.net.item.usedByHint": [
+    "n:number"
+  ],
+  "ui.net.lines.lineCount": [
+    "n:number"
+  ],
+  "ui.net.lines.lockedNote": [
+    "branch:string"
+  ],
+  "ui.net.lines.queue": [
+    "n:number",
+    "max:number"
+  ],
+  "ui.net.lines.wearText": [
+    "now:number",
+    "projected:number"
+  ],
+  "ui.net.lines.wearStop": [
+    "pct:number"
+  ],
+  "ui.net.lines.activeLabel": [
+    "item:string",
+    "left:string"
+  ],
+  "ui.net.lines.waiting": [
+    "c:string"
+  ],
+  "ui.net.lines.queued": [
+    "lots:number",
+    "item:string",
+    "wait:string"
+  ],
+  "ui.net.lines.tierNeed": [
+    "n:number"
+  ],
+  "ui.net.lines.cashShort": [
+    "m:string"
+  ],
+  "ui.net.lines.recipeCount": [
+    "n:number"
+  ],
+  "ui.net.lines.crewValue": [
+    "n:number"
+  ],
+  "ui.net.supply.depotLevel": [
+    "n:number"
+  ],
+  "ui.net.supply.depotText": [
+    "used:string",
+    "cap:string"
+  ],
+  "ui.net.supply.upgradeSub": [
+    "cap:string",
+    "price:string"
+  ],
+  "ui.net.supply.cashShort": [
+    "m:string"
+  ],
+  "ui.net.supply.have": [
+    "qty:string",
+    "unit:string"
+  ],
+  "ui.net.supply.shortfall": [
+    "qty:string",
+    "unit:string"
+  ],
+  "ui.net.supply.needChip": [
+    "n:string"
+  ],
+  "ui.net.supply.risk": [
+    "pct:number",
+    "delay:string"
+  ],
+  "ui.net.supply.bulkHint": [
+    "n:number"
+  ],
+  "ui.net.supply.rawLabel": [
+    "name:string",
+    "qty:string",
+    "unit:string"
+  ],
+  "ui.net.supply.transitCount": [
+    "n:number"
+  ],
+  "ui.net.supply.transitLabel": [
+    "item:string",
+    "qty:number",
+    "left:string"
+  ],
+  "ui.net.supply.stockCount": [
+    "n:number"
+  ],
+  "ui.net.supply.stockSub": [
+    "reserved:number",
+    "quality:number"
+  ],
+  "ui.net.supply.stockLabel": [
+    "name:string",
+    "qty:number",
+    "reserved:number",
+    "quality:number",
+    "value:string"
+  ],
+  "activities.status.marketListings": [
+    "n:number"
+  ],
+  "activities.status.auctionOpen": [
+    "bid:string",
+    "round:number"
+  ],
+  "activities.status.fairOpen": [
+    "theme:string",
+    "left:string"
+  ],
+  "activities.status.fairEntered": [
+    "theme:string",
+    "left:string"
+  ],
+  "activities.status.fairResult": [
+    "rank:number",
+    "field:number"
+  ],
+  "activities.status.auditOngoing": [
+    "points:number",
+    "actions:number"
+  ],
+  "activities.status.auditDone": [
+    "score:number"
+  ],
+  "activities.status.auditLast": [
+    "score:number"
+  ],
+  "activities.status.vouchers": [
+    "n:number"
+  ],
+  "activities.market.gateReason": [
+    "r:string"
+  ],
+  "activities.market.voucher": [
+    "n:number"
+  ],
+  "activities.market.priceVsNew": [
+    "pct:number"
+  ],
+  "activities.market.lifeVal": [
+    "n:number"
+  ],
+  "activities.market.riskRange": [
+    "a:string",
+    "b:string"
+  ],
+  "activities.market.riskExact": [
+    "a:string"
+  ],
+  "activities.market.inspectSub": [
+    "fee:string"
+  ],
+  "activities.fair.level": [
+    "n:number"
+  ],
+  "activities.fair.place": [
+    "n:number"
+  ],
+  "activities.fair.tierVal": [
+    "n:number",
+    "cost:string"
+  ],
+  "activities.fair.points": [
+    "left:number",
+    "cap:number"
+  ],
+  "activities.fair.rank": [
+    "r:number",
+    "f:number"
+  ],
+  "activities.fair.why": [
+    "crit:string",
+    "mine:number",
+    "best:number"
+  ],
+  "activities.audit.findings": [
+    "n:number"
+  ],
+  "activities.audit.sev": [
+    "n:number"
+  ],
+  "activities.audit.cost": [
+    "m:string"
+  ],
+  "activities.audit.areaPlant": [
+    "n:string"
+  ],
+  "activities.audit.areaLine": [
+    "n:string"
+  ],
+  "activities.notice.auctionWonBody": [
+    "m:string"
+  ],
+  "activities.notice.fairResultBody": [
+    "rank:number",
+    "field:number",
+    "prize:string"
+  ],
+  "activities.notice.auditClosedBody": [
+    "score:number"
+  ],
+  "corpGroup.notice.tierUpBody": [
+    "n:number",
+    "name:string"
+  ],
+  "corpGroup.notice.buildDoneBody": [
+    "kind:string"
+  ],
+  "corpGroup.notice.acquiredBody": [
+    "name:string"
+  ],
+  "corpGroup.notice.contractDoneBody": [
+    "client:string"
+  ],
+  "corpGroup.notice.contractShortBody": [
+    "client:string"
+  ],
+  "corpGroup.notice.megaPhaseBody": [
+    "name:string",
+    "phase:number"
+  ],
+  "corpGroup.notice.megaDoneBody": [
+    "name:string"
+  ],
+  "corpGroup.notice.crisisBody": [
+    "cover:number | null"
+  ],
+  "corpGroup.common.periods": [
+    "n:number"
+  ],
+  "corpGroup.common.level": [
+    "n:number",
+    "max:number"
+  ],
+  "corpGroup.common.tierLabel": [
+    "n:number",
+    "name:string"
+  ],
+  "corpGroup.common.tierShort": [
+    "n:number"
+  ],
+  "corpGroup.common.nextGaps": [
+    "gaps:string"
+  ],
+  "corpGroup.common.cashShort": [
+    "need:string"
+  ],
+  "corpGroup.invest.paybackVal": [
+    "n:number"
+  ],
+  "corpGroup.invest.more": [
+    "n:number"
+  ],
+  "corpGroup.trade.perPeriodPieces": [
+    "n:string"
+  ],
+  "corpGroup.trade.totalPieces": [
+    "n:string"
+  ],
+  "corpGroup.trade.riskLogiVal": [
+    "extra:string",
+    "fleet:string"
+  ],
+  "corpGroup.trade.leftPeriods": [
+    "n:number"
+  ],
+  "corpGroup.trade.progressLabel": [
+    "client:string",
+    "pct:number"
+  ],
+  "corpGroup.trade.marketBranchLine": [
+    "demand:string",
+    "price:string",
+    "freight:string",
+    "tariff:string"
+  ],
+  "corpGroup.trade.marketNet": [
+    "net:string"
+  ],
+  "corpGroup.trade.marketBranchLabel": [
+    "name:string",
+    "demand:string",
+    "price:string",
+    "freight:string",
+    "tariff:string",
+    "net:string"
+  ],
+  "corpGroup.rivals.shareLabel": [
+    "sector:string",
+    "demand:string",
+    "parts:string"
+  ],
+  "corpGroup.rivals.listTitle": [
+    "n:number"
+  ],
+  "corpGroup.rivals.capVal": [
+    "n:string"
+  ],
+  "corpGroup.rivals.stakePct": [
+    "n:number"
+  ],
+  "corpGroup.rivals.triesVal": [
+    "n:number"
+  ],
+  "corpGroup.rivals.counterNote": [
+    "price:string",
+    "total:string",
+    "left:number"
+  ],
+  "corpGroup.rivals.counterShort": [
+    "price:string",
+    "left:number"
+  ],
+  "corpGroup.holding.hqLevel": [
+    "n:number"
+  ],
+  "corpGroup.holding.hqNext": [
+    "n:number"
+  ],
+  "corpGroup.holding.subsCount": [
+    "n:number",
+    "max:number"
+  ],
+  "corpGroup.holding.capVal": [
+    "n:string"
+  ],
+  "corpGroup.holding.policyText": [
+    "name:string",
+    "policy:string",
+    "payout:string"
+  ],
+  "corpGroup.holding.injectText": [
+    "name:string",
+    "amount:string"
+  ],
+  "corpGroup.holding.sweepText": [
+    "name:string",
+    "amount:string",
+    "back:string",
+    "div:string"
+  ],
+  "corpGroup.holding.restructureText": [
+    "name:string",
+    "cost:string",
+    "left:number"
+  ],
+  "corpGroup.holding.sellText": [
+    "name:string",
+    "proceeds:string",
+    "book:string",
+    "gain:boolean"
+  ],
+  "corpGroup.holding.mergeText": [
+    "name:string",
+    "cost:string",
+    "cap:string",
+    "cash:string"
+  ],
+  "corpGroup.holding.consLabel": [
+    "name:string",
+    "rev:string",
+    "profit:string",
+    "assets:string",
+    "debt:string"
+  ],
+  "corpGroup.megas.intro": [
+    "done:number",
+    "total:number"
+  ],
+  "corpGroup.megas.tierLabel": [
+    "n:number"
+  ],
+  "corpGroup.megas.phaseOf": [
+    "n:number"
+  ],
+  "corpGroup.megas.timelineLabel": [
+    "name:string",
+    "parts:string"
+  ],
+  "corpGroup.megas.building": [
+    "phase:string",
+    "left:string"
+  ],
+  "corpGroup.megas.nextPhase": [
+    "name:string"
+  ],
+  "corpGroup.megas.chosenBranch": [
+    "b:string"
+  ],
+  "corpGroup.reports.cashStart": [
+    "n:number"
+  ],
+  "corpGroup.reports.cashLabel": [
+    "n:number",
+    "op:string",
+    "capex:string",
+    "disp:string",
+    "net:string"
+  ],
+  "corpGroup.reports.capVal": [
+    "n:string"
+  ],
+  "corpGroup.reports.costLabel": [
+    "name:string",
+    "unit:string",
+    "price:string"
+  ],
+  "corpGroup.reports.margin": [
+    "p:string"
+  ],
+  "corpGroup.reports.lateHint": [
+    "n:number"
+  ],
+  "corpGroup.reports.daysVal": [
+    "n:number"
+  ],
+  "corpGroup.reports.sellHint": [
+    "total:string"
+  ],
+  "corpGroup.reports.sellLine": [
+    "proceeds:string",
+    "book:string"
+  ],
+  "corpGroup.reports.losingLine": [
+    "name:string",
+    "p:string"
+  ],
+  "corpGroup.reports.losingSaving": [
+    "s:string"
+  ],
+  "corpGroup.growth.pipsLabel": [
+    "name:string",
+    "lv:number",
+    "max:number"
+  ],
+  "corpOps.common.periods": [
+    "n:number"
+  ],
+  "corpOps.common.cashShort": [
+    "need:string"
+  ],
+  "corpOps.common.unitPieces": [
+    "n:string"
+  ],
+  "corpOps.common.kwh": [
+    "n:string"
+  ],
+  "corpOps.common.m3": [
+    "n:string"
+  ],
+  "corpOps.common.level": [
+    "n:number",
+    "max:number"
+  ],
+  "corpOps.corp.tierLabel": [
+    "n:number",
+    "name:string"
+  ],
+  "corpOps.corp.reqMet": [
+    "a:number",
+    "b:number"
+  ],
+  "corpOps.corp.reqLabelOf": [
+    "label:string",
+    "have:string",
+    "need:string"
+  ],
+  "corpOps.corp.foundNeed": [
+    "list:string"
+  ],
+  "corpOps.corp.onText": [
+    "n:number"
+  ],
+  "corpOps.corp.nextTitle": [
+    "name:string"
+  ],
+  "corpOps.fac.capacityVal": [
+    "n:string"
+  ],
+  "corpOps.fac.slotsVal": [
+    "used:number",
+    "cap:number"
+  ],
+  "corpOps.fac.stockVal": [
+    "n:string",
+    "cap:string"
+  ],
+  "corpOps.fac.capEffectVal": [
+    "a:string",
+    "b:string",
+    "d:string"
+  ],
+  "corpOps.fac.paybackVal": [
+    "n:number"
+  ],
+  "corpOps.fac.slotsNeed": [
+    "n:number"
+  ],
+  "corpOps.fac.tierNeed": [
+    "n:number"
+  ],
+  "corpOps.fac.sellSub": [
+    "v:string"
+  ],
+  "corpOps.fac.sellText": [
+    "name:string",
+    "back:string",
+    "loss:string"
+  ],
+  "corpOps.fac.buildLeft": [
+    "n:number"
+  ],
+  "corpOps.fac.buildSlots": [
+    "free:number"
+  ],
+  "corpOps.fac.staffLabel": [
+    "n:number"
+  ],
+  "corpOps.land.rentVal": [
+    "v:string"
+  ],
+  "corpOps.land.apprVal": [
+    "v:string"
+  ],
+  "corpOps.land.capVal": [
+    "n:number",
+    "max:number"
+  ],
+  "corpOps.land.perkFreight": [
+    "v:string"
+  ],
+  "corpOps.land.perkExport": [
+    "v:string"
+  ],
+  "corpOps.land.perkResearch": [
+    "v:string"
+  ],
+  "corpOps.land.perkEnergy": [
+    "v:string"
+  ],
+  "corpOps.land.tierNeed": [
+    "n:number"
+  ],
+  "corpOps.land.buildLevel": [
+    "name:string",
+    "lv:number"
+  ],
+  "corpOps.land.sellSub": [
+    "v:string"
+  ],
+  "corpOps.land.sellText": [
+    "name:string",
+    "v:string"
+  ],
+  "corpOps.land.missed": [
+    "n:number"
+  ],
+  "corpOps.land.pcount": [
+    "n:number"
+  ],
+  "corpOps.logi.savingPct": [
+    "p:string"
+  ],
+  "corpOps.logi.docksVal": [
+    "used:number",
+    "limit:number"
+  ],
+  "corpOps.logi.capVal": [
+    "v:string"
+  ],
+  "corpOps.logi.fuelVal": [
+    "v:string"
+  ],
+  "corpOps.logi.resaleVal": [
+    "p:number"
+  ],
+  "corpOps.logi.buySub": [
+    "v:string"
+  ],
+  "corpOps.logi.sellSub": [
+    "v:string"
+  ],
+  "corpOps.logi.hubLine": [
+    "region:string",
+    "lv:number"
+  ],
+  "corpOps.logi.hubTotal": [
+    "n:number",
+    "lv:number"
+  ],
+  "corpOps.energy.perKwhVal": [
+    "v:string"
+  ],
+  "corpOps.energy.soldVal": [
+    "kwh:string",
+    "money:string"
+  ],
+  "corpOps.energy.renewNow": [
+    "kwh:string"
+  ],
+  "corpOps.energy.solarLine": [
+    "n:number",
+    "lv:number"
+  ],
+  "corpOps.energy.windLine": [
+    "n:number",
+    "lv:number"
+  ],
+  "corpOps.energy.pending": [
+    "n:number"
+  ],
+  "corpOps.energy.maintVal": [
+    "v:string"
+  ],
+  "corpOps.energy.capacityVal": [
+    "v:string"
+  ],
+  "corpOps.energy.buildSub": [
+    "v:string"
+  ],
+  "corpOps.energy.sellSub": [
+    "v:string"
+  ],
+  "corpOps.energy.sellText": [
+    "name:string",
+    "v:string"
+  ],
+  "corpOps.energy.tierNeed": [
+    "n:number"
+  ],
+  "corpOps.eco.metricLabel": [
+    "name:string",
+    "from:string",
+    "to:string",
+    "lo:string",
+    "hi:string"
+  ],
+  "corpOps.eco.eventEnds": [
+    "n:number"
+  ],
+  "corpOps.eco.eventStarts": [
+    "n:number"
+  ],
+  "corpOps.hub.tierLine": [
+    "n:number",
+    "name:string"
+  ],
+  "corpOps.hub.nextLine": [
+    "name:string",
+    "pct:number"
+  ]
+}

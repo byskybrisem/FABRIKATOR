@@ -17,6 +17,7 @@ import { PROFILES, type QualityTier } from "../engine/quality";
 import { canvasShim, SceneManager } from "../engine/sceneManager";
 import { snapshot } from "../game/factoryState";
 import { useAtolye } from "../session";
+import { shell as s } from "../i18n/shell.ts";
 import { MAX_STAFF, products } from "../workshop";
 
 type Props = {
@@ -189,7 +190,7 @@ export function FactoryView3D({ tier, height, onSelect, onDowngrade, focus, fall
       onResponderRelease={(e) => input.current?.end(touchesOf(e), e.nativeEvent.timestamp)}
       onResponderTerminate={() => input.current?.cancel()}
       accessible
-      accessibilityLabel="Fabrika sahnesi. Sürükleyerek gezin, iki parmakla yakınlaştırın, makineye dokunarak seçin."
+      accessibilityLabel={s.scene.a11y}
     >
       {layout && (
         <GLView

@@ -1,6 +1,7 @@
 import { Alert } from "react-native";
 import { cash } from "./ui";
 import { loanProducts, loanQuote, type Arg, type Command } from "./workshop";
+import { engineWorkshop as w } from "./i18n/engineWorkshop";
 
 type Quote = ReturnType<typeof loanQuote>;
 /**
@@ -15,19 +16,11 @@ export function askLoan(
 ) {
   Alert.alert(
     loanProducts[q.kind].name,
-    "Tutar: " +
-      cash(q.amount) +
-      "\nToplam faiz: " +
-      cash(q.interest) +
-      "\nToplam geri ödeme: " +
-      cash(q.total) +
-      "\nVade: " +
-      q.days +
-      " oyun günü\nÖdenemeyen taksit gecikme bedeli doğurur ve kredi notunu düşürür.",
+    w.consent.loanBody(cash(q.amount), cash(q.interest), cash(q.total), q.days),
     [
-      { text: "Vazgeç", style: "cancel" },
+      { text: w.consent.cancel, style: "cancel" },
       {
-        text: "Onayla",
+        text: w.consent.confirm,
         onPress: () =>
           execute(
             cmd,

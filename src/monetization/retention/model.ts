@@ -3,6 +3,7 @@
 // Motor (rollRewards/applyGrant) günlük sayaçları yalnız bir komut işlenince sıfırlar; ekran bu yüzden
 // "bugün" için aynı sıfırlamayı kayda yazmadan gösterir (`projectRewards`).
 import type { Game } from "../../workshop.ts";
+import { monetization as s } from "../../i18n/monetization.ts";
 import {
   adCount,
   adKinds,
@@ -69,7 +70,7 @@ export type DailyTaskView = {
 
 /** Görev açıklaması; hedef yapılandırmadan gelir (varsayılan metinle birebir aynıdır). */
 export const taskDetail = (id: TaskId, goal: number) =>
-  id === "sell" ? "Bugün " + goal + " ürün sat." : id === "deliver" ? "Bugün " + goal + " müşteri siparişi teslim et." : "Bugün sanayi hatlarında " + goal + " parti tamamla.";
+  id === "sell" ? s.tasks.detailSell(goal) : id === "deliver" ? s.tasks.detailDeliver(goal) : s.tasks.detailBatch(goal);
 /** Tutarı (kuruş) "3.000" biçiminde TL olarak yazar. */
 const plainTl = (kurus: number) => String(Math.floor(kurus / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
@@ -124,15 +125,15 @@ export type AdOption = {
 export type AdEnv = { enabled: boolean; ready: boolean };
 
 export const AD_REASONS: Record<Exclude<AdCode, "ok">, string> = {
-  cap: "Bu ödülün bugünkü hakkı doldu. Yarın yenilenir.",
-  total: "Bugünkü reklam ödülü sınırına ulaşıldı. Yarın yenilenir.",
-  login: "Önce günlük giriş ödülünü al.",
-  task: "Önce bir görev ödülü al.",
-  boost: "Üretim bonusu zaten yeterince uzun sürüyor.",
-  nojob: "Hızlandırılacak ve en az 1 dakikası kalan bir iş yok.",
-  gap: "Birkaç saniye sonra tekrar dene.",
-  disabled: "Reklam bu cihazda şu an kullanılamıyor. Ödül olmadan da oynayabilirsin.",
-  notready: "Reklam hazırlanıyor. Biraz sonra tekrar dene.",
+  get cap() { return s.adReasons.cap; },
+  get total() { return s.adReasons.total; },
+  get login() { return s.adReasons.login; },
+  get task() { return s.adReasons.task; },
+  get boost() { return s.adReasons.boost; },
+  get nojob() { return s.adReasons.nojob; },
+  get gap() { return s.adReasons.gap; },
+  get disabled() { return s.adReasons.disabled; },
+  get notready() { return s.adReasons.notready; },
 };
 
 /** Motorun `applyGrant` önkoşullarının (grant.ts) arayüz karşılığı: reklam izletmeden önce reddedilecek durumu yakalar. */

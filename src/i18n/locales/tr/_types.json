@@ -1,0 +1,30 @@
+{
+  "records": {
+    "activities.grade": "string",
+    "activities.defect": "string",
+    "activities.mods": "string",
+    "activities.market.style": "string",
+    "activities.fair.themeName": "string",
+    "activities.fair.crit": "string",
+    "activities.fair.rewards": "string",
+    "activities.audit.decided": "string",
+    "activities.audit.kind": "string",
+    "corpGroup.notice.buildKind": "string",
+    "corpGroup.invest.cat": "string",
+    "corpGroup.invest.catHint": "string",
+    "corpGroup.invest.sort": "string",
+    "corpGroup.trade.kind": "string",
+    "corpGroup.trade.verdict": "string",
+    "corpGroup.trade.verdictText": "string",
+    "corpGroup.trade.sheetTitle": "string",
+    "corpGroup.trade.confirm": "string",
+    "corpGroup.rivals.strategy": "string",
+    "corpGroup.rivals.status": "string",
+    "corpGroup.rivals.sheetTitle": "string",
+    "corpGroup.holding.policy": "{ name: string; hint: string }",
+    "corpGroup.holding.actionTitle": "string",
+    "corpGroup.holding.actionConfirm": "string",
+    "corpGroup.megas.phaseState": "string",
+    "corpGroup.reports.tab": "string"
+  }
+}

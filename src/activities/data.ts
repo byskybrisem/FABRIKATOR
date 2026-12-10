@@ -1,3 +1,5 @@
+import { translate } from "../i18n/core.ts";
+
 /** İkinci el makine servis bedeli bölücüsü. */
 export const USED_SERVICE_DIV = 2000;
 /** Bakım takviyesi etkinken aşınma yüzdesi. */
@@ -19,7 +21,13 @@ export const START_BID_PCT = 35;
 export const BID_STEP_PCT = 5;
 export const VOUCHER_PCT = 50;
 export const LOSS_REP = 2;
-export const RIVAL_NAMES = ["Kuzey Makine", "Demirhan Ticaret", "Anadolu Sanayi", "Yıldız Hurda", "Boğaz Metal", "Ege Üretim"];
+/** Rakip adları: dizi şekli sabit, her öğe okunduğunda etkin dilde çevrilir. */
+const lazyNames = (group: string, n: number): string[] => {
+  const a = Array.from({ length: n }, () => "");
+  for (let i = 0; i < n; i++) Object.defineProperty(a, i, { get: () => translate(`engineProduction:rivals.${group}.${i}`), enumerable: true, configurable: true });
+  return a;
+};
+export const RIVAL_NAMES = lazyNames("used", 6);
 
 // ── Fuar ────────────────────────────────────────────────────────────────────────
 export const FAIR_DAYS = 3;
@@ -42,7 +50,7 @@ export const FAIR_SALVAGE_PCT = 20;
 /** Ödül çarpanı (x10): 1. sıra 3,0 x ikinci kademe bütçe, 2. 1,0, 3. 0,5. */
 export const FAIR_PRIZE_X10 = [0, 30, 10, 5];
 export const FAIR_REP = [0, 6, 4, 2];
-export const FAIR_RIVAL_NAMES = ["Kuzey Tasarım", "Demirhan Atölye", "Anadolu Ar-Ge", "Yıldız Üretim", "Boğaz Endüstri", "Ege Mühendislik"];
+export const FAIR_RIVAL_NAMES = lazyNames("fair", 6);
 
 // ── Denetim ─────────────────────────────────────────────────────────────────────
 export const AUDIT_POINTS = 6;

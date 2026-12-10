@@ -1,0 +1,52 @@
+{
+  "notice": {
+    "unread": "Unread."
+  },
+  "hud": {
+    "company": "Company {{level}}",
+    "cash": "Cash {{amount}}"
+  },
+  "a11y": {
+    "unreadBadge": ", {{badge}} unread",
+    "increase": "Increase {{label}}",
+    "decrease": "Decrease {{label}}"
+  },
+  "menu": {
+    "saveSummary": "{{name}}, day {{day}}, cash {{cash}}",
+    "colorN": "Color {{n}}",
+    "analytics": {
+      "body": "Optional analytics: daily game counters and play time are shared. No account, advertising ID or save file is sent. You can turn it off in Settings.",
+      "share": "Share",
+      "decline": "No"
+    }
+  },
+  "session": {
+    "recoverNotFound": "No backup matching the last action was found.",
+    "recoverButton": "Recover verified backup of last action",
+    "busy": "Previous action in progress.",
+    "newDay": "A new day has started. Check the current wholesaler offer.",
+    "saveFailed": "Action could not be saved.",
+    "rewardFailed": "Reward could not be granted.",
+    "resetFailed": "Save could not be reset. Check the current workshop."
+  },
+  "yard": {
+    "title": "FURNITURE WORKSHOP",
+    "running": "● Producing",
+    "idle": "○ Idle",
+    "runningLong": "Production running",
+    "idleLong": "Line ready",
+    "a11y": "Workshop, level {{level}}, {{workers}} employees. {{state}}",
+    "caption": "Line level {{level}}   ·   {{workers}} employees"
+  },
+  "scene": {
+    "a11y": "Factory scene. Drag to look around, pinch to zoom, tap a machine to select it.",
+    "overview": "Overview"
+  },
+  "graphics": {
+    "auto": "Auto",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "off": "Off"
+  }
+}

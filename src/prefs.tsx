@@ -4,15 +4,21 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { AccessibilityInfo } from "react-native";
 import Storage from "expo-sqlite/kv-store";
 import { parsePrefs, type Prefs } from "./prefsModel";
+import { applyLanguagePref } from "./i18n/device";
+import { engineWorkshop as w } from "./i18n/engineWorkshop";
 
 const KEY = "ui.prefs.v1";
 
 function load(): Prefs {
+  let p: Prefs;
   try {
-    return parsePrefs(Storage.getItemSync(KEY));
+    p = parsePrefs(Storage.getItemSync(KEY));
   } catch {
-    return parsePrefs(null);
+    p = parsePrefs(null);
   }
+  // Dil, ilk çizimden önce ayarlanır (ekranlar yanlış dilde bir kare göstermez).
+  applyLanguagePref(p.language);
+  return p;
 }
 
 type Ctx = {
@@ -37,6 +43,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       sub.remove();
     };
   }, []);
+  useEffect(() => {
+    applyLanguagePref(prefs.language);
+  }, [prefs.language]);
   const update = useCallback((patch: Partial<Prefs>) => {
     setPrefs((p) => {
       const next = { ...p, ...patch };
@@ -57,6 +66,6 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
 export function usePrefs() {
   const v = useContext(PrefsContext);
-  if (!v) throw new Error("Tercihler açılmadı.");
+  if (!v) throw new Error(w.prefs.notReady);
   return v;
 }

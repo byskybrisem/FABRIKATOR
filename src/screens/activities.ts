@@ -11,10 +11,13 @@ import {
   BID_STEP_PCT, FAIR_CRITERIA, FAIR_WEIGHTS, INSPECT_MIN, INSPECT_PCT, START_BID_PCT, VOUCHER_PCT, type FairCriterion,
 } from "../activities/data.ts";
 import { activities as o } from "../i18n/activities.ts";
+import { screensB as sb } from "../i18n/screensB.ts";
+import { engineProduction as ep } from "../i18n/engineProduction.ts";
 import { duration, moneyShort } from "../design/format.ts";
 import type { Tone } from "../design/tokens.ts";
 
-const CASH_BLOCK = "Makine yatırımı için kasa yetersiz.";
+// Motorun hat kurma engeli (kasa yetersiz); dil değişince eskimesin diye okunurken alınır.
+const cashBlock = () => ep.block.cashMachine;
 const pctText = (bp: number) => "%" + (bp / 100).toFixed(1).replace(".", ",");
 
 // ── Pazar ───────────────────────────────────────────────────────────────────────
@@ -53,7 +56,7 @@ export function listingView(g: Game, l: Listing): ListingView {
   const bought = g.act.market.bought.includes(l.id);
   const mods = (Object.keys(l.mods) as ModuleId[]).filter((m) => (l.mods[m] ?? 0) > 0).map((m) => o.mods[m] + " " + l.mods[m]).join(", ");
   let block = lineBuyBlock(g, l.machine);
-  if (block === CASH_BLOCK) block = "";
+  if (block === cashBlock()) block = "";
   if (!block && g.cash < l.price) block = o.market.cashBlock;
   const vOk = g.act.market.vouchers > 0 && (l.grade === "A" || l.grade === "B") && l.kind !== "auction";
   return {
@@ -108,7 +111,7 @@ export function auctionView(g: Game, now: number, l: Listing): AuctionView {
   const mine = !!a && a.leader === "me";
   let block = "";
   if (a?.done) block = o.market.lost;
-  else if (mine) block = "En yüksek teklif zaten sizde.";
+  else if (mine) block = sb.activities.ownsHighest;
   else if (g.cash < next) block = o.market.cashBlock;
   return {
     id: l.id,
@@ -128,7 +131,7 @@ export function auctionView(g: Game, now: number, l: Listing): AuctionView {
 
 export type MarketView = { gate: string; listings: ListingView[]; auction: { listing: ListingView; view: AuctionView } | null; vouchers: number };
 export function marketGate(g: Game): string {
-  const blocks = machineIds.map((m) => lineBuyBlock(g, m)).filter((b) => b && b !== CASH_BLOCK);
+  const blocks = machineIds.map((m) => lineBuyBlock(g, m)).filter((b) => b && b !== cashBlock());
   return blocks[0] ?? o.market.gateFallback;
 }
 export function marketView(g: Game, now: number): MarketView {
@@ -163,7 +166,7 @@ export function compareRows(picks: ListingView[]): { heads: string[]; rows: Comp
 }
 
 /** Hat rozeti: "2. el · B · ömür N" (yalnız ikinci el hatlarda). */
-export const usedBadge = (used?: { grade: string; life: number }) => (used ? "2. el · " + used.grade + " · ömür " + used.life : "");
+export const usedBadge = (used?: { grade: string; life: number }) => (used ? sb.activities.usedBadge(used.grade, used.life) : "");
 
 // ── Fuar ────────────────────────────────────────────────────────────────────────
 
