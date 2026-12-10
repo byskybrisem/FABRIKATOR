@@ -32,6 +32,8 @@ export function evaluate({ channel, dirty, fingerprint, storeBuilds, runtime }) 
       errors.push(`native değişiklik: App Store build gerekir (parmak izi ${fingerprint} ota/store-builds.json içindeki mağaza build'lerinden hiçbiriyle eşleşmiyor).`);
     }
   }
+  // runtime === null: main app.json `version`ı okuyamadı (undefined = çağıran runtime vermedi).
+  if (validChannel(channel) && STORE_CHANNELS.includes(channel) && runtime === null) errors.push("Runtime (app.json `version`) okunamadı.");
   if (validChannel(channel) && STORE_CHANNELS.includes(channel) && runtime) {
     const versions = storeVersions(storeBuilds);
     if (versions.length > 0 && !versions.includes(runtime)) {
@@ -94,7 +96,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   const channel = arg("--channel");
   const fingerprint = STORE_CHANNELS.includes(channel) ? await (deps.fingerprint ?? resolveFingerprint)(ROOT) : null;
   const storeBuilds = deps.storeBuilds ?? JSON.parse(readFileSync(join(ROOT, "ota", "store-builds.json"), "utf8"));
-  const verdict = evaluate({ channel, dirty: (deps.dirty ?? isDirty)(ROOT, run), fingerprint, storeBuilds, runtime: STORE_CHANNELS.includes(channel) ? (deps.runtime ?? appVersion)(ROOT) : null });
+  const verdict = evaluate({ channel, dirty: (deps.dirty ?? isDirty)(ROOT, run), fingerprint, storeBuilds, runtime: STORE_CHANNELS.includes(channel) ? ((deps.runtime ?? appVersion)(ROOT) || null) : undefined });
   if (!verdict.ok) {
     for (const e of verdict.errors) err("RED: " + e);
     return 1;

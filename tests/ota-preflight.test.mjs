@@ -43,6 +43,8 @@ test("evaluate: store kanalında runtime, store-builds sürümlerinde olmalı", 
   assert.equal(evaluate({ channel: "production", dirty: false, fingerprint: "aaa", storeBuilds: sb, runtime: "1.3.0" }).ok, true);
   assert.match(evaluate({ channel: "production", dirty: false, fingerprint: "aaa", storeBuilds: sb, runtime: "1.4.0" }).errors[0], /runtime/);
   assert.equal(evaluate({ channel: "production", dirty: false, fingerprint: "bbb", storeBuilds: builds, runtime: "9.9.9" }).errors.length, 0);
+  assert.match(evaluate({ channel: "testflight", dirty: false, fingerprint: "bbb", storeBuilds: builds, runtime: null }).errors.join(), /okunamadı/);
+  assert.equal(evaluate({ channel: "staging", dirty: false, runtime: null }).ok, true);
 });
 
 test("app.json runtimeVersion politikası appVersion", () => {
