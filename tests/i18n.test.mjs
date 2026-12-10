@@ -241,3 +241,10 @@ test("modül düzeyinde çevrilmiş metin yakalanmaz (dil değişince eskirdi)",
   const { findCaptures } = await import("../scripts/i18n/check-captures.mjs");
   assert.deepEqual(findCaptures(), []);
 });
+
+test("bozuk kayıtlı dil (miras alınan özellik adı) geçerli dil sayılmaz", async () => {
+  const { isLangCode } = await import("../src/i18n/languages.ts");
+  for (const bad of ["toString", "constructor", "__proto__", "hasOwnProperty", "xx", "", 5, null]) assert.equal(isLangCode(bad), false, String(bad));
+  assert.equal(isLangCode("tr"), true);
+  assert.equal(resolveLanguage("toString", ["tr-TR"]), "tr");
+});

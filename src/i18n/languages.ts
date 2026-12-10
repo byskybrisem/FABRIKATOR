@@ -24,7 +24,7 @@ export const LANG_CODES = Object.keys(LANGUAGES) as LangCode[];
 export const SOURCE_LANGUAGE: LangCode = "tr";
 /** Cihaz dili desteklenmiyorsa seçilen dil. */
 export const AUTO_FALLBACK: LangCode = "en";
-export const isLangCode = (x: unknown): x is LangCode => typeof x === "string" && x in LANGUAGES;
+export const isLangCode = (x: unknown): x is LangCode => typeof x === "string" && Object.hasOwn(LANGUAGES, x);
 
 /** Kaynak dildeki parametreli iletilerin argüman sırası ("ad.yol" → ["n:number", ...]). */
 export const PARAMS: Record<string, string[]> = params;
