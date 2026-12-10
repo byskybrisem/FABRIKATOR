@@ -161,7 +161,7 @@ appId: com.fabrikator.oyun
     centerElement: true
 - tapOn:
     id: "settings-audio-reset"
-# Kalite değişimi elle "Orta" seçilerek sınanır (sahne yeni profille yeniden kurulur).
+# Kalite değişimi elle "Orta" seçilerek sınanır (simülatör Türkçeye sabitlenir: run.sh) (sahne yeni profille yeniden kurulur).
 # CI simülatöründe GPU yoktur: premium HIGH profil yazılımla çizilir ve gerçek cihazı temsil
 # etmez; HIGH görsel doğrulaması gerçek WebGL görüntüleri ve fiziksel cihazla yapılır.
 - scrollUntilVisible:
