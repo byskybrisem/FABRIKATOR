@@ -42,6 +42,7 @@
     "kind_fire": "Employee left",
     "kind_payroll": "Daily payroll",
     "kind_expire": "Contract penalty",
+    "kind_liveSync": "Special order added",
     "kind_salvage": "Material disposal",
     "kind_accept": "Order accepted",
     "kind_counter": "Counteroffer",

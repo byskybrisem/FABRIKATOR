@@ -17,6 +17,11 @@ export type ShellStrings = {
   "menu": {
     "saveSummary": (name: string, day: number, cash: string) => string;
     "colorN": (n: number) => string;
+    "analytics": {
+      "body": string;
+      "share": string;
+      "decline": string;
+    };
   };
   "session": {
     "recoverNotFound": string;

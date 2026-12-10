@@ -9,7 +9,7 @@ import { duration, money } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
 import { screensB as sb } from "../src/i18n/screensB";
-import { cycle, loanQuote, seats, upgradePrice, workshopUpgradeFunds, MAX_STAFF, WAGE } from "../src/workshop";
+import { startCycle, loanQuote, seats, upgradePrice, workshopUpgradeFunds, MAX_STAFF, WAGE } from "../src/workshop";
 
 const MAX_LEVEL = 3;
 
@@ -94,7 +94,7 @@ export default function StaffAndMachine() {
             <Row label={sb.fabrikam.machine.batches} value={g.level + " → " + (g.level + 1)} tone="tech" />
             <Row
               label={sb.fabrikam.machine.batchTime}
-              value={g.workers ? duration(cycle(g.level, 1, g.workers)) + " → " + duration(cycle(g.level + 1, 1, g.workers)) : sb.fabrikam.machine.noCrew}
+              value={g.workers ? duration(startCycle(g.level, 1, g.workers)) + " → " + duration(startCycle(g.level + 1, 1, g.workers)) : sb.fabrikam.machine.noCrew}
               tone="tech"
             />
             <Row label={sb.fabrikam.machine.savings} value={money(saved)} last />

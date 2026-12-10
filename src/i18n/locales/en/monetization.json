@@ -211,7 +211,10 @@
     "batch": {
       "name": "Industrial shift",
       "detail": "Complete 2 batches on industrial lines today."
-    }
+    },
+    "detailSell": "Sell {{goal}} products today.",
+    "detailDeliver": "Deliver {{goal}} customer orders today.",
+    "detailBatch": "Complete {{goal}} batches on the industry lines today."
   },
   "adRules": {
     "coin": {
@@ -262,6 +265,7 @@
     "loginClaimed": "Today's login reward was claimed.",
     "freeClaimed": "The daily free pack was claimed today.",
     "taskNotFound": "Task not found.",
+    "taskDisabled": "The task is currently disabled.",
     "taskClaimed": "The task reward was claimed.",
     "taskNotDone": "The task isn't completed yet.",
     "loginFirst": "Claim the daily login reward first.",

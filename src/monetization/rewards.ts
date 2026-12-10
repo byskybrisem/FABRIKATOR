@@ -79,10 +79,10 @@ export const localDay = (at: number, tz: number) => Math.floor((at + tz * MIN) /
 export const adCount = (r: Rewards) => Object.values(r.ads).reduce((s, n) => s + (n ?? 0), 0);
 
 /** Giriş ödülü: bugünkü seri gününe göre tutar (henüz alınmadıysa sıradaki). */
-export function nextLogin(r: Rewards, today: number) {
+export function nextLogin(r: Rewards, today: number, table: readonly number[] = LOGIN_REWARDS) {
   const claimedToday = r.loginDay === today;
-  const streak = claimedToday ? r.streak : r.loginDay === today - 1 ? (r.streak % LOGIN_REWARDS.length) + 1 : 1;
-  return { claimedToday, streak, amount: LOGIN_REWARDS[streak - 1] };
+  const streak = claimedToday ? r.streak : r.loginDay === today - 1 ? (r.streak % table.length) + 1 : 1;
+  return { claimedToday, streak, amount: table[streak - 1] };
 }
 /** Bu reklam türünden bugün kaç hak kaldı. */
 export const adLeft = (r: Rewards, kind: AdKind) => Math.max(0, adRules[kind].cap - (r.ads[kind] ?? 0));

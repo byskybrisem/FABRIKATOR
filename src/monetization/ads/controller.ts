@@ -55,7 +55,10 @@ export type ControllerDeps = {
   ssv?: boolean;
   testDeviceIds?: string[];
   debugEea?: boolean;
+  /** Yalnız gözlem (canlı analitik): yükleme/gösterim hata kodları. Hata fırlatması yutulur. */
+  observe?: (e: AdObservation) => void;
 };
+export type AdObservation = { kind: "load" | "load_fail" | "show_fail"; code?: string };
 
 type Slot = { handle: RewardedHandle | null; nonce: string; loadedAt: number };
 type Session = {
@@ -249,8 +252,16 @@ export class AdsController {
     for (const t of [this.retryTimer, this.ttlTimer]) if (t) this.deps.timers.clear(t);
     this.retryTimer = this.ttlTimer = null;
   }
+  private obs(e: AdObservation) {
+    try {
+      this.deps.observe?.(e);
+    } catch {
+      // gözlem hatası reklamı etkilemez
+    }
+  }
   private onLoaded(slot: Slot) {
     if (this.loading !== slot || this.disposed) return;
+    this.obs({ kind: "load" });
     this.loading = null;
     this.ad = slot;
     slot.loadedAt = this.deps.now();
@@ -269,6 +280,7 @@ export class AdsController {
   }
   private onLoadError(slot: Slot) {
     if (this.loading !== slot || this.disposed) return;
+    this.obs({ kind: "load_fail" });
     this.loading = null;
     this.release(slot);
     this.attempts += 1;
@@ -302,6 +314,7 @@ export class AdsController {
   async show(kind: AdKind, hooks: ShowHooks): Promise<AdResult> {
     const fail = (reason: Extract<AdResult, { ok: false }>["reason"], message: string, track = true): AdResult => {
       if (track) this.deps.track("ad_offer_fail", { placement: kind });
+      this.obs({ kind: "show_fail", code: reason });
       return { ok: false, reason, message };
     };
     try {
@@ -414,7 +427,10 @@ export class AdsController {
       else result = { ok: true, amount: o.amount };
     } else result = { ok: false, reason: s.failed ? "error" : "dismissed", message: s.failed || adText.dismissed };
     if (result.ok) this.deps.track("ad_offer_complete", { placement: kind });
-    else this.deps.track("ad_offer_fail", { placement: kind });
+    else {
+      this.deps.track("ad_offer_fail", { placement: kind });
+      this.obs({ kind: "show_fail", code: result.reason });
+    }
     if (!this.disposed && this.snap.phase !== "off") {
       this.attempts = 0;
       this.set({ phase: "loading", failed: false });

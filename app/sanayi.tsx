@@ -10,7 +10,7 @@ import { Icon } from "../src/design/icons";
 import { clock, duration, money, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { capacity, industryMarket, researchCost, sectorIds, sectors, serviceCost, shiftCost, shiftTime, type Sector } from "../src/industry";
+import { capacity, industryMarket, plantPrice, researchCost, sectorIds, sectors, serviceCost, shiftCost, shiftTime, type Sector } from "../src/industry";
 import { day } from "../src/workshop";
 import { intlLocale } from "../src/i18n/core.ts";
 import { screensB as sb } from "../src/i18n/screensB";
@@ -75,20 +75,20 @@ export default function Industry() {
       </Panel>
 
       {!plant ? (
-        <Panel overline={sb.sanayi.invest.overline} title={money(spec.purchase)} icon="factory" kind="accent">
+        <Panel overline={sb.sanayi.invest.overline} title={money(plantPrice(id))} icon="factory" kind="accent">
           <Row label={sb.sanayi.invest.threshold} value={Math.min(g.sold, spec.unlockSales) + " / " + spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "neutral"} />
           <Meter value={g.sold / spec.unlockSales} tone={g.sold >= spec.unlockSales ? "good" : "accent"} ticks={0} label={sb.sanayi.invest.thresholdShort} />
           <GameButton
             testID="plant-buy"
             label={sb.sanayi.invest.buy}
-            sub={money(spec.purchase)}
+            sub={money(plantPrice(id))}
             icon="factory"
             successLabel={sb.sanayi.invest.built}
             locked={
               g.sold < spec.unlockSales
                 ? sb.sanayi.invest.unlockAt(spec.unlockSales, g.sold)
-                : g.cash < spec.purchase
-                  ? sb.sanayi.cashNeeded(money(spec.purchase))
+                : g.cash < plantPrice(id)
+                  ? sb.sanayi.cashNeeded(money(plantPrice(id)))
                   : undefined
             }
             lockIcon={g.sold < spec.unlockSales ? "lock" : "money"}

@@ -20,6 +20,9 @@ export type ScreensBStrings = {
       "ad_offer_fail": string;
       "daily_login": string;
       "offer_view": string;
+      "production_started": string;
+      "sale_completed": string;
+      "session_start": string;
     };
     "ret": {
       "tooEarly": string;
@@ -112,10 +115,17 @@ export type ScreensBStrings = {
       "policy": string;
       "counters": string;
       "countersHint": string;
+      "analyticsLabel": string;
+      "analyticsHint": string;
     };
     "newGame": string;
     "info": string;
     "font": string;
+    "ota": {
+      "line": (channel: string, state: string) => string;
+      "update": (id: string) => string;
+      "embedded": string;
+    };
   };
   "index": {
     "panel": {
@@ -178,6 +188,10 @@ export type ScreensBStrings = {
     "title": string;
     "overline": string;
     "data": {
+      "overline": string;
+      "body": string;
+    };
+    "analytics": {
       "overline": string;
       "body": string;
     };
@@ -417,6 +431,26 @@ export type ScreensBStrings = {
       "needSavings": (price: string, saved: string) => string;
       "finance": string;
       "financeSub": (amount: string) => string;
+    };
+  };
+  "liveops": {
+    "banner": {
+      "events": string;
+      "announcements": string;
+    };
+    "kind": {
+      "event": string;
+      "campaign": string;
+    };
+    "special": string;
+    "specialNote": string;
+    "remaining": {
+      "soon": string;
+      "minutes": (m: number) => string;
+      "hours": (h: number) => string;
+      "hoursMin": (h: number, m: number) => string;
+      "days": (d: number) => string;
+      "daysHours": (d: number, h: number) => string;
     };
   };
 };

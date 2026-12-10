@@ -1,5 +1,7 @@
 {
-  "notice": { "unread": "Okunmadı." },
+  "notice": {
+    "unread": "Okunmadı."
+  },
   "hud": {
     "company": "Şirket {{level}}",
     "cash": "Kasa {{amount}}"
@@ -11,7 +13,12 @@
   },
   "menu": {
     "saveSummary": "{{name}}, gün {{day}}, kasa {{cash}}",
-    "colorN": "Renk {{n}}"
+    "colorN": "Renk {{n}}",
+    "analytics": {
+      "body": "İsteğe bağlı oyun analizi: günlük oyun sayaçları ve oynama süresi paylaşılır. Hesap, reklam kimliği veya kayıt dosyası gönderilmez. Ayarlardan kapatabilirsin.",
+      "share": "Paylaş",
+      "decline": "Hayır"
+    }
   },
   "session": {
     "recoverNotFound": "Son işlemle eşleşen yedek bulunamadı.",

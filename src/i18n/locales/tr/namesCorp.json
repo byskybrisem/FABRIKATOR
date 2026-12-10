@@ -641,6 +641,7 @@
     "serviceUnavailable": "Bakım şu anda yapılamıyor.",
     "badQty": "Geçersiz miktar.",
     "materialCash": "Ham madde için bakiye yetersiz.",
+    "specialNoCounter": "Özel sipariş pazarlığa kapalı.",
     "noStaffRoom": "Atölyede yeni çalışana yer yok.",
     "wageCash": "İlk günün maaşı için bakiye yetersiz.",
     "fireIdleOnly": "Önce bir çalışanı hattan çekin; yalnız boştaki çalışan ayrılabilir.",

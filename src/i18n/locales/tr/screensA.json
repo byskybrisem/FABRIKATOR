@@ -42,6 +42,7 @@
     "kind_fire": "Çalışan ayrıldı",
     "kind_payroll": "Günlük maaş ödemesi",
     "kind_expire": "Sözleşme cezası",
+    "kind_liveSync": "Özel sipariş eklendi",
     "kind_salvage": "Malzeme elden çıkarma",
     "kind_accept": "Sipariş kabulü",
     "kind_counter": "Karşı teklif",

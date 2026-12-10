@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1022">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>FABRİKATÖR · Live Control Center</title>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main id="login" class="glass login">
+  <div class="logo" aria-hidden="true">🏭</div>
+  <p class="eyebrow">FABRİKATÖR</p>
+  <h1>Live Control Center</h1>
+  <p class="muted">Yönetim paneline erişmek için yönetici veya izleyici anahtarınızı girin. Anahtar yalnızca bu sekmenin belleğinde tutulur.</p>
+  <form id="login-form" autocomplete="off">
+    <label class="fl" for="login-key">Erişim anahtarı</label>
+    <input id="login-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <label class="switch"><input id="remember" type="checkbox"><span>Beni hatırla (yalnız bu oturum)</span></label>
+    <button class="primary" type="submit">Giriş yap</button>
+    <p id="login-status" class="status" role="status"></p>
+  </form>
+  <div class="status-row"><span id="sys-l" class="pill" data-state="off"><i class="dot"></i><span id="sys-l-text">Sistem: denetleniyor</span></span></div>
+</main>
+
+<div id="app" class="shell" hidden>
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🏭</div>
+      <div><p class="eyebrow">FABRİKATÖR</p><h1>Live Control Center</h1></div>
+    </div>
+    <div class="top-actions">
+      <span id="live" class="pill" data-state="off" aria-live="polite"><i class="dot"></i><span id="live-text">Bağlanıyor</span></span>
+      <span id="sys" class="pill" data-state="off"><i class="dot"></i><span id="sys-text">Sistem</span></span>
+      <span id="role" class="pill role" data-role=""></span>
+      <button id="refresh" type="button" class="ghost" aria-label="Şimdi yenile">↻ Yenile</button>
+      <button id="logout" type="button" class="ghost" aria-label="Çıkış">Çıkış</button>
+    </div>
+  </header>
+  <nav id="tabs" class="tabs" role="tablist" aria-label="Bölümler"></nav>
+  <div id="range" class="filters" role="group" aria-label="Zaman aralığı">
+    <button type="button" data-r="1" aria-pressed="false">Bugün</button>
+    <button type="button" data-r="7" aria-pressed="true">7 gün</button>
+    <button type="button" data-r="30" aria-pressed="false">30 gün</button>
+  </div>
+  <main id="view" role="tabpanel" tabindex="-1"></main>
+  <footer class="foot"><small>Veri yalnız onay veren oyunculardan gelir · kimlik, IP ve cihaz modeli saklanmaz · saatler İstanbul · 30 sn'de bir yenilenir</small></footer>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

@@ -21,9 +21,11 @@ import { translate } from "../src/i18n/core.ts";
 import { LANGUAGES, LANG_CODES } from "../src/i18n/languages.ts";
 import type { LanguagePref } from "../src/i18n/core.ts";
 import { buildInfoText } from "../src/buildInfo";
+import { otaInfoText } from "../src/ota/updates";
 import { useAds } from "../src/monetization/contracts";
 import { adText } from "../src/monetization/ads/strings";
 import { screensB as sb } from "../src/i18n/screensB";
+import { liveAnalytics, setLiveConsent } from "../src/monetization/analytics/live-singleton";
 
 /** Seviye değişince yeni ayarla örnek ses (karıştırıcı bir sonraki karede güncellenir). */
 const preview = (id: SoundId) => setTimeout(() => sfx(id), 80);
@@ -34,6 +36,8 @@ export default function Settings() {
   const { prefs, update } = usePrefs();
   const { reset } = useAtolye();
   const ads = useAds();
+  const analyticsConsent = useSyncExternalStore(liveAnalytics.subscribe, liveAnalytics.getConsent, liveAnalytics.getConsent);
+  const analyticsAvailable = useSyncExternalStore(liveAnalytics.subscribe, liveAnalytics.getAvailable, liveAnalytics.getAvailable);
   /** Sıfırlama yalnız açık onayla (geri alınamaz). */
   const confirmReset = () => {
     Alert.alert(
@@ -159,6 +163,7 @@ export default function Settings() {
         <Note>{sb.ayarlar.privacy.note}</Note>
         <GameButton label={sb.ayarlar.privacy.policy} variant="secondary" size="md" icon="shield" onPress={() => router.navigate("/gizlilik" as never)} />
         <GameButton testID="settings-device-stats" label={sb.ayarlar.privacy.counters} variant="secondary" size="md" icon="info" hint={sb.ayarlar.privacy.countersHint} onPress={() => router.navigate("/gelir" as never)} />
+        {analyticsAvailable ? <ToggleRow icon="shield" label={sb.ayarlar.privacy.analyticsLabel} hint={sb.ayarlar.privacy.analyticsHint} value={analyticsConsent===true} onChange={setLiveConsent} /> : null}
         {ads.privacyOptionsRequired ? (
           <GameButton testID="settings-ad-privacy" label={adText.privacyOptions} variant="secondary" size="md" icon="shield" hint={adText.privacyOptionsHint} onPress={() => { void ads.openPrivacyOptions(); return "dialog" as const; }} />
         ) : null}
@@ -172,7 +177,7 @@ export default function Settings() {
           {sb.ayarlar.font}
         </Txt>
         <Txt testID="settings-build-info" variant="micro" color={color.faint} selectable style={{ textAlign: "center" }}>
-          {buildInfoText()}
+          {buildInfoText()} · {otaInfoText()}
         </Txt>
       </Panel>
     </Screen>

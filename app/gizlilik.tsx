@@ -10,6 +10,9 @@ export default function Privacy() {
       <Panel overline={sb.gizlilik.data.overline} icon="shield">
         <Note>{sb.gizlilik.data.body}</Note>
       </Panel>
+      <Panel overline={sb.gizlilik.analytics.overline} icon="shield">
+        <Note>{sb.gizlilik.analytics.body}</Note>
+      </Panel>
       <Panel overline={sb.gizlilik.ads.overline} icon="shield">
         <Note>{sb.gizlilik.ads.body}</Note>
       </Panel>

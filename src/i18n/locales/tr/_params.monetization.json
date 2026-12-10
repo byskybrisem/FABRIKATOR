@@ -66,5 +66,14 @@
   ],
   "monetization.notification.batch": [
     "name:string"
+  ],
+  "monetization.tasks.detailSell": [
+    "goal:number"
+  ],
+  "monetization.tasks.detailDeliver": [
+    "goal:number"
+  ],
+  "monetization.tasks.detailBatch": [
+    "goal:number"
   ]
 }

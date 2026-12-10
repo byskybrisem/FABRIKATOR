@@ -615,6 +615,7 @@ export type NamesCorpStrings = {
     "serviceUnavailable": string;
     "badQty": string;
     "materialCash": string;
+    "specialNoCounter": string;
     "noStaffRoom": string;
     "wageCash": string;
     "fireIdleOnly": string;

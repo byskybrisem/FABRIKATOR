@@ -16,7 +16,10 @@
       "ad_offer_complete": "Ad completed",
       "ad_offer_fail": "Ad failed",
       "daily_login": "Active day",
-      "offer_view": "Offer viewed"
+      "offer_view": "Offer viewed",
+      "production_started": "Production started",
+      "sale_completed": "Sale / delivery",
+      "session_start": "Session"
     },
     "ret": {
       "tooEarly": "Too early",
@@ -28,7 +31,7 @@
     "device": {
       "overline": "This device",
       "title": "Local counters only",
-      "note": "Data never leaves the device; no identity, advertising ID or device info is stored. For the total across all players, see the App Store Connect and AdMob reports.",
+      "note": "This screen shows only the counters on this device. If optional analytics is turned on, daily aggregate counters are sent to the developer. For real revenue, see the App Store Connect and AdMob reports.",
       "daysAgo": "{{n}} days ago (UTC)",
       "activeToday": "Active today",
       "yes": "Yes",
@@ -108,11 +111,18 @@
       "note": "Your workshop and game preferences are stored on the device. The core game works without an account and without internet. Deleting the app's data removes the local save.",
       "policy": "Privacy policy (in app)",
       "counters": "On-device counters",
-      "countersHint": "Your game counters are kept only on this device; see what is counted."
+      "countersHint": "See the game counters on this device and what is counted.",
+      "analyticsLabel": "Optional gameplay analytics",
+      "analyticsHint": "Daily game counters and play time are shared. The daily random ID is deleted within 30 days. The game does not depend on this permission."
     },
     "newGame": "Start a new game",
     "info": "Info",
-    "font": "Barlow typeface, SIL OFL 1.1"
+    "font": "Barlow typeface, SIL OFL 1.1",
+    "ota": {
+      "line": "channel {{channel}} · {{state}}",
+      "update": "update {{id}}",
+      "embedded": "embedded"
+    }
   },
   "index": {
     "panel": {
@@ -176,7 +186,11 @@
     "overline": "Summary",
     "data": {
       "overline": "Your game data",
-      "body": "Your production, money, portfolio, task and sound preferences are kept on your device. You don't need an identity, email or account to play. The app doesn't send these records to the developer. In-game counters (e.g. daily activity) stay on the device and are not sent over the network. Reminder notifications are scheduled locally on the device; notification permission is requested only when you switch them on in settings, and no push token is sent to any server."
+      "body": "Your production, money, portfolio, task and sound preferences are kept on your device. You don't need an identity, email or account to play. The app doesn't send these records to the developer. Your game save stays on the device. Analytics counters are not sent unless you give permission. Reminder notifications are scheduled locally on the device; notification permission is requested only when you switch them on in settings, and no push token is sent to any server."
+    },
+    "analytics": {
+      "overline": "Optional gameplay analytics",
+      "body": "Optional gameplay analytics: with your explicit consent, daily counts of production, sales, store, rewarded ad and purchase events, the number of sessions, approximate foreground play time and the time of last activity are sent to the developer via Cloudflare, along with the app version and build number, platform, update channel, a shortened update ID, the LiveOps configuration version, progression tier, cash bucket, product and machine usage counts, income and spending categories, technical error codes and the event stream. The daily random ID is renewed on the next UTC day; days are not linked to each other. No account, advertising/device ID, game save file, payment transaction ID or free text is sent. The network service processes your IP address to make the connection; the analytics database does not store IP addresses. Analytics data is kept for 30 days. Turning sharing off in Settings stops new submissions and deletes the data of the day you withdraw consent; remaining records are deleted after 30 days. The game works the same without your permission. The live game configuration (LiveOps) request is made without requiring consent, but it contains no identifier; only the app version, platform and channel are sent. The app may download updates for bug fixes from Expo (EAS Update) servers; this request sends the version, platform, channel and runtime version, and your IP address reaches Expo servers as the network requires. Your game save stays on the device and is not affected by updates."
     },
     "ads": {
       "overline": "Ads",
@@ -414,6 +428,26 @@
       "needSavings": "Accumulated earnings must be {{price}} (now {{saved}}). You can use the financing option.",
       "finance": "Upgrade with machine financing",
       "financeSub": "Total repayment {{amount}}"
+    }
+  },
+  "liveops": {
+    "banner": {
+      "events": "Events",
+      "announcements": "Announcements"
+    },
+    "kind": {
+      "event": "Event",
+      "campaign": "Campaign"
+    },
+    "special": "Special order",
+    "specialNote": "Limited-time special order: high premium, delivered once. Not open to negotiation.",
+    "remaining": {
+      "soon": "Ending soon",
+      "minutes": "{{m}} min left",
+      "hours": "{{h}} h left",
+      "hoursMin": "{{h}} h {{m}} min left",
+      "days": "{{d}} d left",
+      "daysHours": "{{d}} d {{h}} h left"
     }
   }
 }

@@ -25,6 +25,7 @@ const KIND: Record<string, [() => string, IconName]> = {
   fire: [() => a.kind_fire, "worker"],
   payroll: [() => a.kind_payroll, "money"],
   expire: [() => a.kind_expire, "alert"],
+  liveSync: [() => a.kind_liveSync, "orders"],
   salvage: [() => a.kind_salvage, "raw"],
   accept: [() => a.kind_accept, "orders"],
   counter: [() => a.kind_counter, "orders"],

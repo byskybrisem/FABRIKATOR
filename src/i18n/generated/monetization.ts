@@ -210,6 +210,9 @@ export type MonetizationStrings = {
       "name": string;
       "detail": string;
     };
+    "detailSell": (goal: number) => string;
+    "detailDeliver": (goal: number) => string;
+    "detailBatch": (goal: number) => string;
   };
   "adRules": {
     "coin": {
@@ -260,6 +263,7 @@ export type MonetizationStrings = {
     "loginClaimed": string;
     "freeClaimed": string;
     "taskNotFound": string;
+    "taskDisabled": string;
     "taskClaimed": string;
     "taskNotDone": string;
     "loginFirst": string;

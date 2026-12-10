@@ -641,6 +641,7 @@
     "serviceUnavailable": "Maintenance is not possible right now.",
     "badQty": "Invalid quantity.",
     "materialCash": "Not enough balance for raw materials.",
+    "specialNoCounter": "Special orders can't be negotiated.",
     "noStaffRoom": "No room for a new employee in the workshop.",
     "wageCash": "Not enough balance for the first day's wage.",
     "fireIdleOnly": "Take an employee off the line first; only idle employees can be dismissed.",

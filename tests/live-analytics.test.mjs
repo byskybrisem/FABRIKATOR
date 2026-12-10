@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { LiveAnalytics, LIVE_METRICS } from "../src/monetization/analytics/live.ts";
+import worker from "../server/live/src/index.mjs";
+import { METRICS_V1 as METRICS } from "../server/live/src/ingest.mjs";
+import { makeD1, applyMigrations } from "./fixtures/live-server-harness.mjs";
+const base="https://analytics.test";
+function fixture(t){
+ const db=new DatabaseSync(":memory:");t.after(()=>db.close());
+ applyMigrations(db);
+ const env={ADMIN_KEY:"admin-test-secret",TOKEN_KEY:"token-test-secret",RATE:{limit:async()=>({success:true})},DB:makeD1(db)};
+ const local=new DatabaseSync(":memory:");t.after(()=>local.close());
+ const adapter={execSync:q=>local.exec(q),getFirstSync:(q,...a)=>local.prepare(q).get(...a),runSync:(q,...a)=>local.prepare(q).run(...a),getAllSync:(q,...a)=>local.prepare(q).all(...a)};
+ const rows=[], calls=[];
+ const fetcher=async(url,opts={})=>{calls.push([url,opts]);return worker.fetch(new Request(url,opts),env)};
+ const client=new LiveAnalytics({rows:()=>rows,fetcher,url:base});
+ const day=Math.floor(Date.now()/86400000);
+ const stats=async()=>await (await worker.fetch(new Request(base+"/api/stats",{headers:{Authorization:"Bearer "+env.ADMIN_KEY}}),env)).json();
+ return {db,env,adapter,rows,calls,client,day,stats};
+}
+test("live analytics: no consent, no traffic; post-consent events reach protected dashboard",async t=>{
+ const f=fixture(t);
+ assert.deepEqual([...LIVE_METRICS],[...METRICS]);
+ f.rows.push({event:"production_started",day:f.day,variant:"",count:5});
+ f.client.attach(f.adapter);f.client.setActive(true);
+ assert.equal(await f.client.sync(),false);assert.equal(f.calls.length,0);
+ assert.equal(f.client.setConsent(true),true);
+ f.rows[0].count=8;
+ f.rows.push({event:"ad_offer_complete",day:f.day,variant:"private-variant",count:2});
+ assert.equal(await f.client.sync(),true);
+ const result=await f.stats();
+ assert.equal(result.online,1);assert.equal(result.today.installations,1);
+ assert.equal(result.today.production_started,3);assert.equal(result.today.ad_offer_complete,2);
+ assert.ok(!f.calls[1][1].body.includes("private-variant"));
+ assert.equal((await worker.fetch(new Request(base+"/api/stats"),f.env)).status,401);
+ f.client.setConsent(false);
+ for(let i=0;i<30;i++)await new Promise(r=>setImmediate(r));
+ const n=f.calls.length;assert.equal(await f.client.sync(),false);assert.equal(f.calls.length,n);
+ const reopened=new LiveAnalytics({rows:()=>f.rows,fetcher:async()=>{throw Error("must not send")},url:base});reopened.attach(f.adapter);assert.equal(reopened.getConsent(),false);
+});
+test("heartbeat token validation, retry deduplication, rate limit and retained data",async t=>{
+ const f=fixture(t),reg=await (await worker.fetch(new Request(base+"/api/register",{method:"POST"}),f.env)).json();
+ const counts=Object.fromEntries(METRICS.map(k=>[k,0]));counts.production_started=2;
+ const post=(token,c)=>worker.fetch(new Request(base+"/api/heartbeat",{method:"POST",body:JSON.stringify({token,counts:c})}),f.env);
+ assert.equal((await post(reg.token,counts)).status,200);
+ assert.equal((await post(reg.token,counts)).status,200);
+ assert.equal((await f.stats()).today.production_started,2);
+ assert.equal((await post(reg.token.slice(0,-1)+(reg.token.endsWith("0")?"1":"0"),counts)).status,409);
+ assert.equal((await post(reg.token,{...counts,production_started:-1})).status,400);
+ f.env.RATE.limit=async()=>({success:false});assert.equal((await post(reg.token,counts)).status,429);
+ f.db.prepare("INSERT INTO daily_activity(day,id,last_seen) VALUES(?,?,?)").run(f.day-30,"old",0);
+ await worker.scheduled(null,f.env);assert.equal(f.db.prepare("SELECT COUNT(*) n FROM daily_activity WHERE day<?").get(f.day-29).n,0);
+});
+test("background or revoked consent aborts in-flight upload, storage failures do not throw",async t=>{
+ const f=fixture(t);let finish;
+ const c=new LiveAnalytics({rows:()=>[],url:base,fetcher:async()=>new Promise(resolve=>{finish=resolve;})});
+ c.attach(f.adapter);c.setActive(true);c.setConsent(true);
+ const pending=c.sync();c.setConsent(false);
+ finish(new Response(JSON.stringify({day:f.day,token:"x"}),{status:200}));
+ assert.equal(await pending,false);assert.equal(c.getConsent(),false);
+ assert.doesNotThrow(()=>c.setActive(false));
+});

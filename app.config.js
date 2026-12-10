@@ -55,4 +55,26 @@ function readStamp() {
   }
 }
 
-export default ({ config }) => withBuildInfo(withAdMobIds(config));
+const CHANNELS = ["staging", "testflight", "production"];
+
+/** @expo/fingerprint yapılandırmayı kendi alt sürecinde yükler; kanal başlığı parmak izine GİRMEMELİ (aksi halde `eas update` ile build'in runtimeVersion'ı ayrışır). */
+const fingerprintRun = (argv) => argv.some((a) => /[\\/]@expo[\\/]fingerprint[\\/]/.test(String(a)));
+
+/**
+ * OTA kanalı (EAS Update). EAS'ın kendi build'inde kanalı eas.json `channel` alanı gömer. EAS DIŞI/yerel build'de
+ * (ör. ios-appstore-local.yml) kanal EXPO_UPDATES_CHANNEL ortam değişkeniyle `updates.requestHeaders["expo-channel-name"]`
+ * olarak gömülür (eas.json `env` değerleri yerel build'de de ortama girer). Değişken yoksa/geçersizse yapılandırma AYNEN
+ * döner (eski build davranışı değişmez). Ayrıntı: docs/liveops/OTA.md
+ */
+export function withUpdatesChannel(config, env = process.env, argv = process.argv) {
+  const channel = env.EXPO_UPDATES_CHANNEL?.trim();
+  if (!channel || fingerprintRun(argv)) return config;
+  if (!CHANNELS.includes(channel)) {
+    console.warn("[app.config] EXPO_UPDATES_CHANNEL geçersiz (" + CHANNELS.join("|") + "); yok sayıldı.");
+    return config;
+  }
+  const updates = config.updates ?? {};
+  return { ...config, updates: { ...updates, requestHeaders: { ...(updates.requestHeaders ?? {}), "expo-channel-name": channel } } };
+}
+
+export default ({ config }) => withUpdatesChannel(withBuildInfo(withAdMobIds(config)));

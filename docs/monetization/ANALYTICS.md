@@ -1,3 +1,13 @@
+# Canlı FABRİKATÖR analitiği
+
+Yeni mobil sürümde cihaz içi sayaçlar korunur. Açık onay verilirse yalnız günlük toplu olay sayıları ve yaklaşık ön plan süresi, iki dakikada bir HTTPS ile ayrı Cloudflare Worker/D1 veritabanına gönderilir. Rastgele, imzalı günlük belirteç UTC gününde yenilenir. Önceden oluşan sayaçlar onay anında baz alınır, gönderilmez. Kapalıyken ağ çağrısı yoktur; arka plana geçince gönderim durur. Gerçek kullanıcı kimliği, IP kaydı, reklam kimliği, dosya veya ödeme kimliği saklanmaz. Son 5 dakikada kalp atışı alınan kurulumlar çevrimiçi sayılır; bu bir tahmindir. Günlük aktif kurulum sayısı indirme sayısı değildir. TestFlight verileri dahil olabilir. Günlük kimlikler birleştirilmediği için D1/D7/D30 kohort tutma hesabı yapılmaz. Gerçek gelir App Store Connect ve AdMob'dan okunur. Sunucuda 30 günlük saklama, günlük silme görevi, IP hız sınırı ve yönetici anahtarı vardır. Public ingest App Attest ile doğrulanmadığı için sayılar sahte istemcilerce etkilenebilir; mali kota aşılırsa gönderim başarısız olur, oyun etkilenmez.
+
+Panel: https://fabrikator-live-analytics.deneme5dy.workers.dev — anahtar yalnız sunucuda ve geliştiricide tutulur. Yeni build öncesi App Privacy beyanı güncellenmelidir. Eski sürümlerde yalnız cihaz içi sayaçlar bulunur.
+
+---
+
+## Önceki cihaz içi tasarım (tarihsel)
+
 # FABRİKATÖR gizlilik uyumlu analitik
 
 Durum: cihaz içi sayaç altyapısı hazır; ağ gönderimi yok, hiçbir servis açık değil.
@@ -76,3 +86,9 @@ Oyunda gerçek bir öğretici yok. Ana ekrandaki "Sıradaki adım" kartı (`next
 ## 5. Yönetici ekranı
 
 `app/gelir.tsx` bu cihazın sayaçlarını gösterir. Oyuncu menüsünde yoktur; Ayarlar'daki gizli bölümden bağlanması gerekir (bağlantı satırı geliştirme notunda).
+
+---
+
+## Genişletilmiş alanlar ve OTA bağlamı (9 Aralık 2026)
+
+İsteğe bağlı canlı analitik, açık onayla şu ek alanları taşıyabilir: uygulama sürümü/build, platform, güncelleme kanalı, güncelleme kimliği kısaltması (8 karakter; `src/ota/updates.ts` `otaInfo()`), LiveOps yapılandırma sürümü, ilerleme kademesi, nakit kovası, ürün/makine kullanım sayıları, kazanç/harcama kategorileri, teknik hata kodları ve olay akışı. OTA durumları (`onOtaStatus`: checked/none/downloaded/error/emergency) yalnız bu onayla ve yalnız durum/kod olarak (serbest metin yok) olay akışına yazılabilir. Değişmezler: günlük rastgele kimlik, IP saklanmaz, 30 gün saklama, onay geri çekilince bugünkü verinin silinmesi. LiveOps yapılandırma isteği onaysız yapılır ve kimlik içermez (yalnız sürüm/platform/kanal). App Privacy önerisi: Product Interaction + Other Diagnostic Data, kullanıcıya bağlı değil, izleme yok (`PRIVACY_AND_APP_PRIVACY.md`).

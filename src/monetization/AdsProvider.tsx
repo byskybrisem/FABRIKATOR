@@ -6,6 +6,7 @@ import * as Application from "expo-application";
 import { useAtolye } from "../session";
 import { AdsContext, noAds, type AdResult, type AdsState } from "./contracts";
 import { track } from "./analytics";
+import { observeAd } from "./analytics/live-singleton";
 import type { AdKind } from "./rewards";
 import { createNativeAdapter } from "./ads/adapter";
 import { adsTestMode, makeNonce, parseTestDevices, type StoreEnv } from "./ads/config";
@@ -47,6 +48,7 @@ function makeController(forceTest: boolean) {
     adapter,
     env: { dev: __DEV__, forceTest, iosUnit: ENV.iosUnit, androidUnit: ENV.androidUnit },
     track,
+    observe: observeAd,
     now: Date.now,
     timers: { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id as ReturnType<typeof setTimeout>) },
     nonce: () => makeNonce(Date.now()),

@@ -5,7 +5,8 @@ import type { Entitlement } from "./monetization/catalog.ts";
 import { intlLocale } from "./i18n/core.ts";
 import { namesCorp as nc } from "./i18n/namesCorp.ts";
 import { issuers, symbols, shareQuote, bookValue, floatShares, validateHoldings, type Portfolio, type SymbolId } from "./exchange.ts";
-import { sectors, sectorIds, emptyPlant, capacity, industryMarket, shiftCost, shiftTime, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
+import { sectors, sectorIds, emptyPlant, capacity, industryMarket, batchCost, shiftTime, plantPrice, researchCost, serviceCost, industrialValue, validatePlants, type Industries, type Sector } from "./industry.ts";
+import { activeOrders, priceBps, rawCostBps, scaleMoney, scaleTime, timeBps } from "./liveops/effective.ts";
 import {
   cloneNet,
   emptyNet,
@@ -105,6 +106,8 @@ export type Command =
   | "plantBuy" | "plantStart" | "plantFinish" | "plantSell" | "plantResearch" | "plantService"
   | "payroll"
   | "expire"
+  /** Etkin özel LiveOps siparişlerini teklif listesine işler (parasal etkisi yok). */
+  | "liveSync"
   | "deposit"
   | "withdraw"
   | "borrow"
@@ -161,10 +164,17 @@ export type Offer = {
   dueDay: number;
   /** Müşterinin karşı teklifte kabul edeceği en yüksek bedel. */
   ceiling: number;
+  /** LiveOps özel siparişi: yapılandırmadaki sipariş kimliği (yoksa sıradan teklif). */
+  special?: string;
 };
 export type Order = Omit<Offer, "ceiling"> & { reserved: number };
 
+/** Özel LiveOps siparişlerinden kabul/ret edilenlerin kimlikleri (≤ LO_DONE_MAX): her kimlik bir kez. Yapılandırma KENDİSİ kayda yazılmaz. */
+export type LiveOrders = { done: string[] };
+export const LO_DONE_MAX = 50;
 export type Game = {
+  /** Özel LiveOps siparişi ilerlemesi; eski kayıtlarda yoktur (boş sayılır). */
+  lo?: LiveOrders;
   /** Üretim ağı: hatlar, kuyruklar, ağ deposu, tedarik (src/production/engine.ts). */
   net: Net;
   /** Kurumsal katman (src/empire): tesisler, arazi, rakipler, holding. `on` olmadan dönem işlemez. */
@@ -326,7 +336,7 @@ export const day = (g: Game, now: number) =>
 export function market(g: Game, now: number, product: string = "chair") {
   const d = day(g, now);
   if (!Object.hasOwn(catalog, product)) {
-    const m = netMarket(g, product, d);
+    const m = netMarket(g, product, d, now);
     return { day: d, price: m.price, demand: m.demand };
   }
   const p = catalog[product as ProductId];
@@ -334,7 +344,7 @@ export function market(g: Game, now: number, product: string = "chair") {
   const i = (d - 1) % prices.length;
   return {
     day: d,
-    price: (p.basePrice * prices[i]) / 100,
+    price: scaleMoney((p.basePrice * prices[i]) / 100, priceBps(product, "furniture", now)),
     demand: p.limits[i] - (g.marketDay === d ? g.taken[product as ProductId] : 0),
   };
 }
@@ -409,8 +419,21 @@ export function lockReason(g: Game, product: ProductId) {
 export const unlocked = (g: Game, product: ProductId) =>
   !lockReason(g, product);
 /** Liste fiyatlarıyla birim üretim maliyeti (malzeme + enerji + paketleme). */
-export const unitCost = (p: Recipe) =>
-  Math.round((p.materials + p.energy + p.packaging) / p.batch);
+export const unitCost = (p: Recipe, now: number = Date.now()) =>
+  Math.round((materialBuyCost(p, 1, now) + p.energy + p.packaging) / p.batch);
+/**
+ * `qty` partilik ham maddenin liste fiyatıyla alış bedeli; etkin LiveOps çarpanı dahil. "buy" komutuyla
+ * aynı hesap (görüntüleme yardımcısı): arayüz tahmini ile tahsil edilen tutar aynıdır.
+ */
+export const materialBuyCost = (p: Pick<Recipe, "boards" | "kits">, qty: number = 1, now: number = Date.now()) =>
+  scaleMoney(qty * p.boards * materials.board.price, rawCostBps("board", now, "furniture")) +
+  scaleMoney(qty * p.kits * materials.kit.price, rawCostBps("kit", now, "furniture"));
+/** Bir ham maddenin `n` birimlik liste bedeli (etkin çarpanlı). */
+export const materialListCost = (m: MaterialId, n: number, now: number = Date.now()) =>
+  scaleMoney(n * materials[m].price, rawCostBps(m, now, "furniture"));
+/** "start" komutunun uyguladığı süre (ms, hız ödülü hariç): etkin süre çarpanı dahil çevrim. */
+export const startCycle = (level: number, lots: number, crew: number, product: ProductId = "chair", now: number = Date.now()) =>
+  scaleTime(cycle(level, lots, crew, product), timeBps("furniture", now));
 /** Bir teklifin vergi, nakliye ve üretim maliyeti sonrası tahmini net kazancı. */
 export function offerGain(
   g: Game,
@@ -420,7 +443,7 @@ export function offerGain(
   const unit = stock?.qty
     ? stock.cost / stock.qty
     : Object.hasOwn(catalog, o.product)
-      ? unitCost(catalog[o.product as ProductId])
+      ? unitCost(catalog[o.product as ProductId], g.last)
       : (items[o.product]?.ref ?? 0);
   const tax = Math.round((o.price * 5) / 100);
   return o.price - tax - o.shipping - Math.round(unit * o.qty);
@@ -461,7 +484,7 @@ export function generateOffers(g: Game, d: number): Offer[] {
     const qty = p.batch * lots;
     // Bazı teklifler zararlı, bazıları çok kârlı: 0,50 – 1,20 bandı + itibar ve müşteri eğilimi.
     const factor = 0.5 + rand() * 0.7 + who.bias + g.rep / 2000;
-    const price = roundTL(qty * p.basePrice * factor);
+    const price = roundTL(qty * scaleMoney(p.basePrice, priceBps(product, branchOf(product), g.last)) * factor);
     const shipping = roundTL(
       qty * p.shippingPerUnit * (0.8 + rand() * 0.8),
       p.shippingPerUnit < 1000 ? 100 : 1000,
@@ -483,6 +506,51 @@ export function generateOffers(g: Game, d: number): Offer[] {
   }
   return out;
 }
+
+const branchOf = (product: string): string => (Object.hasOwn(catalog, product) ? "furniture" : (items[product]?.branch ?? "furniture"));
+
+/**
+ * Etkin özel siparişlerin teklif listesine yansıması: pencere içinde, ürünü üretilebilen ve daha önce
+ * kabul/ret edilmemiş her sipariş tek bir teklif olur; penceresi biten kabul edilmemiş teklifler kalkar.
+ * Değişiklik yoksa null döner (kayıt değişmez). Yapılandırmanın kendisi kayda yazılmaz.
+ */
+export function specialOffers(g: Game, now: number, today: number): Offer[] | null {
+  const live = activeOrders(now);
+  if (!live.length && !g.offers.some((o) => o.special)) return null;
+  const ids = new Set(live.map((o) => o.id));
+  const done = new Set(g.lo?.done ?? []);
+  let offers = g.offers.filter((o) => !o.special || ids.has(o.special));
+  let changed = offers.length !== g.offers.length;
+  const open: string[] = [...products.filter((p) => unlocked(g, p)), ...makeable(g)];
+  for (const so of live) {
+    if (done.has(so.id) || offers.some((o) => o.special === so.id) || g.orders.some((o) => o.special === so.id)) continue;
+    if (!open.includes(so.item)) continue;
+    const p = itemInfo(so.item);
+    const unit = scaleMoney(p.basePrice, priceBps(so.item, branchOf(so.item), now));
+    const price = roundTL(scaleMoney(so.qty * unit, so.bonusBps));
+    let h = 0;
+    for (const ch of so.id) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+    offers = [...offers, {
+      id: "lo-" + so.id,
+      customer: h % customers.length,
+      product: so.item,
+      qty: so.qty,
+      price,
+      shipping: roundTL(so.qty * p.shippingPerUnit, p.shippingPerUnit < 1000 ? 100 : 1000),
+      rep: 2,
+      dueDay: today + 3,
+      ceiling: price,
+      special: so.id,
+    }];
+    changed = true;
+  }
+  return changed ? offers : null;
+}
+/** Özel sipariş kimliğini kalıcı olarak "işlendi" yapar (kabul veya ret): aynı kimlik bir daha teklif edilmez. */
+const markSpecial = (g: Game, o: Pick<Offer, "special">) => {
+  if (!o.special) return;
+  g.lo = { done: [...(g.lo?.done ?? []).filter((x) => x !== o.special), o.special].slice(-LO_DONE_MAX) };
+};
 
 /** Eski kayıtları (çalışan ve çok ürün sistemi öncesi) güncel biçime taşır. */
 export function upgradeGame(raw: unknown): Game {
@@ -558,6 +626,13 @@ export function upgradeGame(raw: unknown): Game {
   // Kurumsal katman öncesi kayıt: kurumsal yapı kapalı başlar; eski ekonomi aynen sürer.
   g.corp = g.corp === undefined ? emptyCorp() : upgradeCorp(g.corp);
   g.act = upgradeAct(g.act);
+  // LiveOps özel sipariş alanı sonradan eklendi: yoksa boş kalır; varsa yalnız geçerli kimlikler tutulur (≤ 50).
+  if (g.lo !== undefined)
+    g.lo = {
+      done: Array.isArray(g.lo?.done)
+        ? g.lo.done.filter((x: unknown) => typeof x === "string" && x.length > 0 && x.length <= 40).slice(-LO_DONE_MAX)
+        : [],
+    };
   return g as Game;
 }
 
@@ -605,6 +680,16 @@ export function validate(g: Game) {
   if (!Array.isArray(g.claimed) || new Set(g.claimed).size !== g.claimed.length ||
       g.claimed.some(id => !Object.hasOwn(milestones,id) || milestones[id].progress(g) < milestones[id].goal)) bad();
   validateRewards(g);
+  if (
+    g.lo !== undefined &&
+    (typeof g.lo !== "object" ||
+      g.lo === null ||
+      !Array.isArray(g.lo.done) ||
+      g.lo.done.length > LO_DONE_MAX ||
+      g.lo.done.some((x) => typeof x !== "string" || x.length < 1 || x.length > 40) ||
+      new Set(g.lo.done).size !== g.lo.done.length)
+  )
+    bad();
   validateLoans(g);
   validatePlants(g.plants);
   validateHoldings(g.portfolio);
@@ -631,6 +716,7 @@ export function validate(g: Game) {
     bad();
   for (const o of g.orders) {
     if (!o || !orderable(o.product) || typeof o.id !== "string") bad();
+    if (o.special !== undefined && (typeof o.special !== "string" || o.special.length > 40)) bad();
     for (const k of [
       "qty",
       "price",
@@ -653,7 +739,8 @@ export function validate(g: Game) {
       !int(o.qty) ||
       !int(o.price) ||
       !int(o.ceiling) ||
-      !customers[o.customer]
+      !customers[o.customer] ||
+      (o.special !== undefined && (typeof o.special !== "string" || o.special.length > 40))
     )
       bad();
   for (const p of products) {
@@ -931,6 +1018,7 @@ export function due(g: Game, now: number): Command | undefined {
   if (g.paidDay < today) return "payroll";
   if (g.bankDay < today && bankActive(g)) return "bank";
   if (overdue(g, today)) return "expire";
+  if (specialOffers(g, Math.max(now, g.last), today)) return "liveSync";
   if (g.job && now >= g.ready) return "finish";
   if (Object.values(g.plants).some(p => p.ready && p.ready <= Math.max(now, g.last))) return "plantFinish";
   if (netDue(g, now)) return "netTick";
@@ -1010,6 +1098,8 @@ export function advance(
     g.offerDay = today;
     g.offers = generateOffers(g, today);
   }
+  const special = specialOffers(g, g.last, today);
+  if (special) g.offers = special;
   if (g.net.saleDay !== today) {
     g.net.saleDay = today;
     g.net.sales = {};
@@ -1074,17 +1164,20 @@ export function advance(
         if (!previousPlant?.ready || previousPlant.ready > g.last) continue;
         const plant = { ...previousPlant };
         while (plant.queue && plant.ready <= g.last) {
+          // Parti başına ödenmiş maliyet başlangıçta kaydedilir (yapılandırma sonradan değişse de aynı kalır).
+          const paid = plant.wip / plant.queue;
           // Verimlilik bonusu penceresinde biten parti makineyi aşındırmaz.
           if (plant.ready > g.rewards.effUntil) plant.wear++;
           plant.cycles++;
           // One rejected unit at high wear. The batch cost stays with the good units.
           plant.qty += sectors[id].batch - (plant.wear >= 8 ? 1 : 0);
-          plant.cost += shiftCost(id);
-          plant.wip -= shiftCost(id);
+          plant.cost += paid;
+          plant.wip -= paid;
           plant.queue--;
+          if (!plant.queue) delete plant.wipBps;
           if (plant.queue) {
             const bps = speedBps(g, plant.ready);
-            plant.ready += scaleSpan(shiftTime(id, plant), bps);
+            plant.ready += scaleSpan(shiftTime(id, plant, plant.ready), bps);
             if (bps !== 10_000) g.pace = { ...g.pace, [id]: bps };
             else delete g.pace[id];
           } else {
@@ -1107,9 +1200,10 @@ export function advance(
       const spec = sectors[sector];
       if (cmd === "plantBuy") {
         need(!g.plants[sector] && g.sold >= spec.unlockSales, nc.workshop.plantLocked);
-        need(g.cash >= spec.purchase, nc.workshop.plantCash);
-        g.cash -= spec.purchase;
-        g.investment += spec.purchase;
+        const price = plantPrice(sector);
+        need(g.cash >= price, nc.workshop.plantCash);
+        g.cash -= price;
+        g.investment += price;
         g.plants[sector] = emptyPlant();
         break;
       }
@@ -1120,17 +1214,20 @@ export function advance(
         need(!plant.queue && Number.isSafeInteger(qty) && qty >= 1 && qty <= plant.technology, nc.workshop.lineFullOrBadBatch);
         need(plant.wear + qty <= 10, nc.workshop.needsService);
         need(plant.qty + qty * spec.batch <= capacity(sector, plant), nc.workshop.noRoom);
-        const expense = qty * shiftCost(sector);
+        const costBps = rawCostBps("", g.last, sector);
+        const expense = qty * batchCost(sector, costBps);
         need(g.cash >= expense, nc.workshop.shiftCash);
         g.cash -= expense;
         plant.wip = expense;
+        if (costBps !== 10_000) plant.wipBps = costBps;
+        else delete plant.wipBps;
         plant.queue = qty;
         const bps = speedBps(g, g.last);
-        plant.ready = g.last + scaleSpan(shiftTime(sector, plant), bps);
+        plant.ready = g.last + scaleSpan(shiftTime(sector, plant, g.last), bps);
         if (bps !== 10_000) g.pace = { ...g.pace, [sector]: bps };
         else delete g.pace[sector];
       } else if (cmd === "plantSell") {
-        const market = industryMarket(sector, plant, today);
+        const market = industryMarket(sector, plant, today, g.last);
         need(Number.isSafeInteger(qty) && qty >= 1 && qty <= Math.min(plant.qty, market.demand), nc.workshop.stockOrDemand);
         const revenue = qty * market.price;
         const basis = Math.round(plant.cost * qty / plant.qty);
@@ -1163,13 +1260,16 @@ export function advance(
     }
     case "buy": {
       need(Number.isInteger(qty) && qty >= 1 && qty <= 10, nc.workshop.badQty);
-      const cost = qty * p.materials;
+      // Etkin hammadde çarpanı alış anında uygulanır; stokun kayıtlı maliyeti ödenen bedeldir.
+      const boardCost = scaleMoney(qty * p.boards * materials.board.price, rawCostBps("board", g.last, "furniture"));
+      const kitCost = scaleMoney(qty * p.kits * materials.kit.price, rawCostBps("kit", g.last, "furniture"));
+      const cost = boardCost + kitCost;
       need(g.cash >= cost, nc.workshop.materialCash);
       g.cash -= cost;
       g.materials.board.qty += qty * p.boards;
-      g.materials.board.cost += qty * p.boards * materials.board.price;
+      g.materials.board.cost += boardCost;
       g.materials.kit.qty += qty * p.kits;
-      g.materials.kit.cost += qty * p.kits * materials.kit.price;
+      g.materials.kit.cost += kitCost;
       break;
     }
     case "hire":
@@ -1199,6 +1299,7 @@ export function advance(
       break;
     case "payroll":
     case "expire":
+    case "liveSync":
     case "bank":
       break;
     case "deposit":
@@ -1273,7 +1374,7 @@ export function advance(
       g.job = qty * p.batch;
       g.jobProduct = product;
       const bps = speedBps(g, g.last);
-      g.ready = g.last + scaleSpan(cycle(g.level, qty, g.workers, product), bps);
+      g.ready = g.last + scaleSpan(scaleTime(cycle(g.level, qty, g.workers, product), timeBps("furniture", g.last)), bps);
       if (bps !== 10_000) g.pace.main = bps;
       else delete g.pace.main;
       break;
@@ -1360,11 +1461,13 @@ export function advance(
     case "accept": {
       const o = findOffer(g, id);
       open(g, o, o.price);
+      markSpecial(g, o);
       g.offers = g.offers.filter((x) => x !== o);
       break;
     }
     case "decline": {
       const o = findOffer(g, id);
+      markSpecial(g, o);
       g.offers = g.offers.filter((x) => x !== o);
       break;
     }
@@ -1372,6 +1475,7 @@ export function advance(
       // Tek hak: müşteri ya yükseltilmiş bedeli kabul eder ya da tekliften çekilir.
       const o = findOffer(g, id),
         asked = counterPrice(o);
+      need(!o.special, nc.workshop.specialNoCounter);
       if (o.ceiling >= asked) open(g, o, asked);
       g.offers = g.offers.filter((x) => x !== o);
       break;

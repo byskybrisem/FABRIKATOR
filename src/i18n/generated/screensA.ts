@@ -45,6 +45,7 @@ export type ScreensAStrings = {
     "kind_fire": string;
     "kind_payroll": string;
     "kind_expire": string;
+    "kind_liveSync": string;
     "kind_salvage": string;
     "kind_accept": string;
     "kind_counter": string;

@@ -1,0 +1,3083 @@
+{
+ "_fixture": "SADECE YEREL ÖNİZLEME FIXTURE — gerçek veri değildir; panelde ve üretimde asla kullanılmaz.",
+ "me": {
+  "role": "admin"
+ },
+ "health": {
+  "ok": true,
+  "schema": 2,
+  "db": true,
+  "activeConfig": 3,
+  "lastCron": {
+   "$now": -420000
+  },
+  "lastPublishRun": {
+   "at": {
+    "$now": -18000000
+   },
+   "version": 3,
+   "result": "published"
+  },
+  "service": "fabrikator-live-analytics"
+ },
+ "_fixture_name": "fixture-filled (gerçekçi dolu veri)",
+ "stats": {
+  "now": {
+   "$now": 0
+  },
+  "range": 7,
+  "definitions": {
+   "online": "Şu an aktif = son 5 dakikada ön planda sinyal gönderen, analitiğe onay vermiş kurulum.",
+   "today": "Bugün (UTC günü) en az bir sinyal gönderen, onay vermiş kurulum sayısı ve günlük kümülatif sayaç toplamları.",
+   "totals": "Haftalık/aylık = günlük aktif kurulumların toplamı (kişi-gün) ve günlük ortalama — günler arası kimlik eşleştirmesi olmadığından benzersiz haftalık/aylık oyuncu ve retention ölçülmez.",
+   "distributions": "versions, channels, updates, configs, progress, cash listelerindeki 'players' seçilen aralıktaki kişi-gün sayısıdır.",
+   "hourly": "Saatlik değerler UTC saatidir ve en fazla son 7 günü kapsar; players = o saatte sinyal gönderen kurulum sayısı.",
+   "ads": "reward_virtual_kurus oyunun SANAL para ödülüdür; gerçek gelir değildir. Gerçek gelir yalnız AdMob bağlıysa admob alanındadır."
+  },
+  "online": 37,
+  "today": null,
+  "totals": null,
+  "days": [
+   {
+    "day": {
+     "$day": 0
+    },
+    "installations": 733,
+    "session_start": 1976,
+    "production_started": 18124,
+    "sale_completed": 13065,
+    "first_production": 29,
+    "first_sale": 26,
+    "tutorial_complete": 22,
+    "store_visit": 154,
+    "purchase_start": 15,
+    "purchase_complete": 10,
+    "purchase_fail": 1,
+    "ad_offer_view": 1026,
+    "ad_offer_start": 660,
+    "ad_offer_complete": 572,
+    "ad_offer_fail": 44,
+    "played_seconds": 1314798,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "installations": 822,
+    "session_start": 2065,
+    "production_started": 20022,
+    "sale_completed": 11660,
+    "first_production": 33,
+    "first_sale": 29,
+    "tutorial_complete": 25,
+    "store_visit": 173,
+    "purchase_start": 16,
+    "purchase_complete": 12,
+    "purchase_fail": 2,
+    "ad_offer_view": 1151,
+    "ad_offer_start": 740,
+    "ad_offer_complete": 641,
+    "ad_offer_fail": 49,
+    "played_seconds": 1741156,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "installations": 855,
+    "session_start": 2051,
+    "production_started": 16413,
+    "sale_completed": 12442,
+    "first_production": 34,
+    "first_sale": 30,
+    "tutorial_complete": 26,
+    "store_visit": 180,
+    "purchase_start": 17,
+    "purchase_complete": 12,
+    "purchase_fail": 2,
+    "ad_offer_view": 1197,
+    "ad_offer_start": 770,
+    "ad_offer_complete": 667,
+    "ad_offer_fail": 51,
+    "played_seconds": 1832539,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "installations": 800,
+    "session_start": 1951,
+    "production_started": 15451,
+    "sale_completed": 14278,
+    "first_production": 32,
+    "first_sale": 28,
+    "tutorial_complete": 24,
+    "store_visit": 168,
+    "purchase_start": 16,
+    "purchase_complete": 11,
+    "purchase_fail": 2,
+    "ad_offer_view": 1120,
+    "ad_offer_start": 720,
+    "ad_offer_complete": 624,
+    "ad_offer_fail": 48,
+    "played_seconds": 1592394,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "installations": 847,
+    "session_start": 2066,
+    "production_started": 19546,
+    "sale_completed": 12986,
+    "first_production": 34,
+    "first_sale": 30,
+    "tutorial_complete": 25,
+    "store_visit": 178,
+    "purchase_start": 17,
+    "purchase_complete": 12,
+    "purchase_fail": 2,
+    "ad_offer_view": 1186,
+    "ad_offer_start": 762,
+    "ad_offer_complete": 661,
+    "ad_offer_fail": 51,
+    "played_seconds": 1402584,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "installations": 806,
+    "session_start": 2139,
+    "production_started": 15416,
+    "sale_completed": 14911,
+    "first_production": 32,
+    "first_sale": 28,
+    "tutorial_complete": 24,
+    "store_visit": 169,
+    "purchase_start": 16,
+    "purchase_complete": 11,
+    "purchase_fail": 2,
+    "ad_offer_view": 1128,
+    "ad_offer_start": 725,
+    "ad_offer_complete": 629,
+    "ad_offer_fail": 48,
+    "played_seconds": 1315145,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "installations": 813,
+    "session_start": 1765,
+    "production_started": 17834,
+    "sale_completed": 11394,
+    "first_production": 33,
+    "first_sale": 28,
+    "tutorial_complete": 24,
+    "store_visit": 171,
+    "purchase_start": 16,
+    "purchase_complete": 11,
+    "purchase_fail": 2,
+    "ad_offer_view": 1138,
+    "ad_offer_start": 732,
+    "ad_offer_complete": 634,
+    "ad_offer_fail": 49,
+    "played_seconds": 1739083,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -7
+    },
+    "installations": 642,
+    "session_start": 1440,
+    "production_started": 15596,
+    "sale_completed": 9743,
+    "first_production": 26,
+    "first_sale": 22,
+    "tutorial_complete": 19,
+    "store_visit": 135,
+    "purchase_start": 13,
+    "purchase_complete": 9,
+    "purchase_fail": 1,
+    "ad_offer_view": 899,
+    "ad_offer_start": 578,
+    "ad_offer_complete": 501,
+    "ad_offer_fail": 39,
+    "played_seconds": 1131051,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -8
+    },
+    "installations": 714,
+    "session_start": 1764,
+    "production_started": 14557,
+    "sale_completed": 12642,
+    "first_production": 29,
+    "first_sale": 25,
+    "tutorial_complete": 21,
+    "store_visit": 150,
+    "purchase_start": 14,
+    "purchase_complete": 10,
+    "purchase_fail": 1,
+    "ad_offer_view": 1000,
+    "ad_offer_start": 643,
+    "ad_offer_complete": 557,
+    "ad_offer_fail": 43,
+    "played_seconds": 1315583,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -9
+    },
+    "installations": 760,
+    "session_start": 1722,
+    "production_started": 14488,
+    "sale_completed": 11584,
+    "first_production": 30,
+    "first_sale": 27,
+    "tutorial_complete": 23,
+    "store_visit": 160,
+    "purchase_start": 15,
+    "purchase_complete": 11,
+    "purchase_fail": 2,
+    "ad_offer_view": 1064,
+    "ad_offer_start": 684,
+    "ad_offer_complete": 593,
+    "ad_offer_fail": 46,
+    "played_seconds": 1180453,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -10
+    },
+    "installations": 759,
+    "session_start": 1997,
+    "production_started": 18477,
+    "sale_completed": 13985,
+    "first_production": 30,
+    "first_sale": 27,
+    "tutorial_complete": 23,
+    "store_visit": 159,
+    "purchase_start": 15,
+    "purchase_complete": 11,
+    "purchase_fail": 2,
+    "ad_offer_view": 1063,
+    "ad_offer_start": 683,
+    "ad_offer_complete": 592,
+    "ad_offer_fail": 46,
+    "played_seconds": 1620794,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -11
+    },
+    "installations": 722,
+    "session_start": 1579,
+    "production_started": 15698,
+    "sale_completed": 12248,
+    "first_production": 29,
+    "first_sale": 25,
+    "tutorial_complete": 22,
+    "store_visit": 152,
+    "purchase_start": 14,
+    "purchase_complete": 10,
+    "purchase_fail": 1,
+    "ad_offer_view": 1011,
+    "ad_offer_start": 650,
+    "ad_offer_complete": 563,
+    "ad_offer_fail": 43,
+    "played_seconds": 1152642,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -12
+    },
+    "installations": 690,
+    "session_start": 1513,
+    "production_started": 13432,
+    "sale_completed": 13097,
+    "first_production": 28,
+    "first_sale": 24,
+    "tutorial_complete": 21,
+    "store_visit": 145,
+    "purchase_start": 14,
+    "purchase_complete": 10,
+    "purchase_fail": 1,
+    "ad_offer_view": 966,
+    "ad_offer_start": 621,
+    "ad_offer_complete": 538,
+    "ad_offer_fail": 41,
+    "played_seconds": 1141263,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -13
+    },
+    "installations": 707,
+    "session_start": 1857,
+    "production_started": 13904,
+    "sale_completed": 12794,
+    "first_production": 28,
+    "first_sale": 25,
+    "tutorial_complete": 21,
+    "store_visit": 148,
+    "purchase_start": 14,
+    "purchase_complete": 10,
+    "purchase_fail": 1,
+    "ad_offer_view": 990,
+    "ad_offer_start": 636,
+    "ad_offer_complete": 551,
+    "ad_offer_fail": 42,
+    "played_seconds": 1098969,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -14
+    },
+    "installations": 533,
+    "session_start": 1307,
+    "production_started": 11248,
+    "sale_completed": 8343,
+    "first_production": 21,
+    "first_sale": 19,
+    "tutorial_complete": 16,
+    "store_visit": 112,
+    "purchase_start": 11,
+    "purchase_complete": 7,
+    "purchase_fail": 1,
+    "ad_offer_view": 746,
+    "ad_offer_start": 480,
+    "ad_offer_complete": 416,
+    "ad_offer_fail": 32,
+    "played_seconds": 945543,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -15
+    },
+    "installations": 656,
+    "session_start": 1649,
+    "production_started": 16162,
+    "sale_completed": 10485,
+    "first_production": 26,
+    "first_sale": 23,
+    "tutorial_complete": 20,
+    "store_visit": 138,
+    "purchase_start": 13,
+    "purchase_complete": 9,
+    "purchase_fail": 1,
+    "ad_offer_view": 918,
+    "ad_offer_start": 590,
+    "ad_offer_complete": 512,
+    "ad_offer_fail": 39,
+    "played_seconds": 1309220,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -16
+    },
+    "installations": 638,
+    "session_start": 1670,
+    "production_started": 14553,
+    "sale_completed": 10956,
+    "first_production": 26,
+    "first_sale": 22,
+    "tutorial_complete": 19,
+    "store_visit": 134,
+    "purchase_start": 13,
+    "purchase_complete": 9,
+    "purchase_fail": 1,
+    "ad_offer_view": 893,
+    "ad_offer_start": 574,
+    "ad_offer_complete": 498,
+    "ad_offer_fail": 38,
+    "played_seconds": 1187554,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -17
+    },
+    "installations": 614,
+    "session_start": 1485,
+    "production_started": 13928,
+    "sale_completed": 9312,
+    "first_production": 25,
+    "first_sale": 21,
+    "tutorial_complete": 18,
+    "store_visit": 129,
+    "purchase_start": 12,
+    "purchase_complete": 9,
+    "purchase_fail": 1,
+    "ad_offer_view": 860,
+    "ad_offer_start": 553,
+    "ad_offer_complete": 479,
+    "ad_offer_fail": 37,
+    "played_seconds": 1310611,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -18
+    },
+    "installations": 587,
+    "session_start": 1376,
+    "production_started": 12152,
+    "sale_completed": 9288,
+    "first_production": 23,
+    "first_sale": 21,
+    "tutorial_complete": 18,
+    "store_visit": 123,
+    "purchase_start": 12,
+    "purchase_complete": 8,
+    "purchase_fail": 1,
+    "ad_offer_view": 822,
+    "ad_offer_start": 528,
+    "ad_offer_complete": 458,
+    "ad_offer_fail": 35,
+    "played_seconds": 1054701,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -19
+    },
+    "installations": 589,
+    "session_start": 1359,
+    "production_started": 13539,
+    "sale_completed": 10968,
+    "first_production": 24,
+    "first_sale": 21,
+    "tutorial_complete": 18,
+    "store_visit": 124,
+    "purchase_start": 12,
+    "purchase_complete": 8,
+    "purchase_fail": 1,
+    "ad_offer_view": 825,
+    "ad_offer_start": 530,
+    "ad_offer_complete": 459,
+    "ad_offer_fail": 35,
+    "played_seconds": 1095775,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -20
+    },
+    "installations": 586,
+    "session_start": 1379,
+    "production_started": 11812,
+    "sale_completed": 10867,
+    "first_production": 23,
+    "first_sale": 21,
+    "tutorial_complete": 18,
+    "store_visit": 123,
+    "purchase_start": 12,
+    "purchase_complete": 8,
+    "purchase_fail": 1,
+    "ad_offer_view": 820,
+    "ad_offer_start": 527,
+    "ad_offer_complete": 457,
+    "ad_offer_fail": 35,
+    "played_seconds": 901512,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -21
+    },
+    "installations": 484,
+    "session_start": 1271,
+    "production_started": 9366,
+    "sale_completed": 7438,
+    "first_production": 19,
+    "first_sale": 17,
+    "tutorial_complete": 15,
+    "store_visit": 102,
+    "purchase_start": 10,
+    "purchase_complete": 7,
+    "purchase_fail": 1,
+    "ad_offer_view": 678,
+    "ad_offer_start": 436,
+    "ad_offer_complete": 378,
+    "ad_offer_fail": 29,
+    "played_seconds": 915941,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -22
+    },
+    "installations": 541,
+    "session_start": 1275,
+    "production_started": 11236,
+    "sale_completed": 10109,
+    "first_production": 22,
+    "first_sale": 19,
+    "tutorial_complete": 16,
+    "store_visit": 114,
+    "purchase_start": 11,
+    "purchase_complete": 8,
+    "purchase_fail": 1,
+    "ad_offer_view": 757,
+    "ad_offer_start": 487,
+    "ad_offer_complete": 422,
+    "ad_offer_fail": 32,
+    "played_seconds": 1022576,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -23
+    },
+    "installations": 533,
+    "session_start": 1227,
+    "production_started": 12804,
+    "sale_completed": 8347,
+    "first_production": 21,
+    "first_sale": 19,
+    "tutorial_complete": 16,
+    "store_visit": 112,
+    "purchase_start": 11,
+    "purchase_complete": 7,
+    "purchase_fail": 1,
+    "ad_offer_view": 746,
+    "ad_offer_start": 480,
+    "ad_offer_complete": 416,
+    "ad_offer_fail": 32,
+    "played_seconds": 856425,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -24
+    },
+    "installations": 545,
+    "session_start": 1355,
+    "production_started": 12243,
+    "sale_completed": 10115,
+    "first_production": 22,
+    "first_sale": 19,
+    "tutorial_complete": 16,
+    "store_visit": 114,
+    "purchase_start": 11,
+    "purchase_complete": 8,
+    "purchase_fail": 1,
+    "ad_offer_view": 763,
+    "ad_offer_start": 491,
+    "ad_offer_complete": 425,
+    "ad_offer_fail": 33,
+    "played_seconds": 1164029,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -25
+    },
+    "installations": 549,
+    "session_start": 1419,
+    "production_started": 10836,
+    "sale_completed": 9094,
+    "first_production": 22,
+    "first_sale": 19,
+    "tutorial_complete": 16,
+    "store_visit": 115,
+    "purchase_start": 11,
+    "purchase_complete": 8,
+    "purchase_fail": 1,
+    "ad_offer_view": 769,
+    "ad_offer_start": 494,
+    "ad_offer_complete": 428,
+    "ad_offer_fail": 33,
+    "played_seconds": 1178274,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -26
+    },
+    "installations": 518,
+    "session_start": 1305,
+    "production_started": 10009,
+    "sale_completed": 9023,
+    "first_production": 21,
+    "first_sale": 18,
+    "tutorial_complete": 16,
+    "store_visit": 109,
+    "purchase_start": 10,
+    "purchase_complete": 7,
+    "purchase_fail": 1,
+    "ad_offer_view": 725,
+    "ad_offer_start": 466,
+    "ad_offer_complete": 404,
+    "ad_offer_fail": 31,
+    "played_seconds": 946659,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -27
+    },
+    "installations": 502,
+    "session_start": 1246,
+    "production_started": 11998,
+    "sale_completed": 7635,
+    "first_production": 20,
+    "first_sale": 18,
+    "tutorial_complete": 15,
+    "store_visit": 105,
+    "purchase_start": 10,
+    "purchase_complete": 7,
+    "purchase_fail": 1,
+    "ad_offer_view": 703,
+    "ad_offer_start": 452,
+    "ad_offer_complete": 392,
+    "ad_offer_fail": 30,
+    "played_seconds": 884505,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -28
+    },
+    "installations": 390,
+    "session_start": 896,
+    "production_started": 9170,
+    "sale_completed": 6932,
+    "first_production": 16,
+    "first_sale": 14,
+    "tutorial_complete": 12,
+    "store_visit": 82,
+    "purchase_start": 8,
+    "purchase_complete": 5,
+    "purchase_fail": 1,
+    "ad_offer_view": 546,
+    "ad_offer_start": 351,
+    "ad_offer_complete": 304,
+    "ad_offer_fail": 23,
+    "played_seconds": 733198,
+    "recent": 0
+   },
+   {
+    "day": {
+     "$day": -29
+    },
+    "installations": 420,
+    "session_start": 1114,
+    "production_started": 8709,
+    "sale_completed": 6322,
+    "first_production": 17,
+    "first_sale": 15,
+    "tutorial_complete": 13,
+    "store_visit": 88,
+    "purchase_start": 8,
+    "purchase_complete": 6,
+    "purchase_fail": 1,
+    "ad_offer_view": 588,
+    "ad_offer_start": 378,
+    "ad_offer_complete": 328,
+    "ad_offer_fail": 25,
+    "played_seconds": 844435,
+    "recent": 0
+   }
+  ],
+  "hourly": [
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 0,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 1,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 2,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 3,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 4,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 5,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 6,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 7,
+    "players": 6
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 8,
+    "players": 7
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 9,
+    "players": 13
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 10,
+    "players": 25
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 11,
+    "players": 34
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 12,
+    "players": 54
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 13,
+    "players": 54
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 14,
+    "players": 48
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 15,
+    "players": 44
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 16,
+    "players": 53
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 17,
+    "players": 59
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 18,
+    "players": 64
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 19,
+    "players": 88
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 20,
+    "players": 104
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 21,
+    "players": 83
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 22,
+    "players": 94
+   },
+   {
+    "day": {
+     "$day": -6
+    },
+    "hour": 23,
+    "players": 65
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 0,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 1,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 2,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 3,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 4,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 5,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 6,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 7,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 8,
+    "players": 8
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 9,
+    "players": 13
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 10,
+    "players": 23
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 11,
+    "players": 36
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 12,
+    "players": 54
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 13,
+    "players": 52
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 14,
+    "players": 59
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 15,
+    "players": 38
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 16,
+    "players": 40
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 17,
+    "players": 49
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 18,
+    "players": 53
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 19,
+    "players": 83
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 20,
+    "players": 81
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 21,
+    "players": 83
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 22,
+    "players": 94
+   },
+   {
+    "day": {
+     "$day": -5
+    },
+    "hour": 23,
+    "players": 73
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 0,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 1,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 2,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 3,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 4,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 5,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 6,
+    "players": 6
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 7,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 8,
+    "players": 9
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 9,
+    "players": 14
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 10,
+    "players": 26
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 11,
+    "players": 44
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 12,
+    "players": 42
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 13,
+    "players": 50
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 14,
+    "players": 47
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 15,
+    "players": 42
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 16,
+    "players": 38
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 17,
+    "players": 41
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 18,
+    "players": 66
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 19,
+    "players": 94
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 20,
+    "players": 81
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 21,
+    "players": 84
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 22,
+    "players": 82
+   },
+   {
+    "day": {
+     "$day": -4
+    },
+    "hour": 23,
+    "players": 84
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 0,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 1,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 2,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 3,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 4,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 5,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 6,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 7,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 8,
+    "players": 6
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 9,
+    "players": 11
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 10,
+    "players": 25
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 11,
+    "players": 43
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 12,
+    "players": 42
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 13,
+    "players": 65
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 14,
+    "players": 53
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 15,
+    "players": 40
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 16,
+    "players": 38
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 17,
+    "players": 50
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 18,
+    "players": 52
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 19,
+    "players": 63
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 20,
+    "players": 80
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 21,
+    "players": 98
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 22,
+    "players": 90
+   },
+   {
+    "day": {
+     "$day": -3
+    },
+    "hour": 23,
+    "players": 74
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 0,
+    "players": 6
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 1,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 2,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 3,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 4,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 5,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 6,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 7,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 8,
+    "players": 7
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 9,
+    "players": 16
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 10,
+    "players": 26
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 11,
+    "players": 42
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 12,
+    "players": 51
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 13,
+    "players": 67
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 14,
+    "players": 67
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 15,
+    "players": 56
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 16,
+    "players": 50
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 17,
+    "players": 53
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 18,
+    "players": 60
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 19,
+    "players": 78
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 20,
+    "players": 94
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 21,
+    "players": 99
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 22,
+    "players": 96
+   },
+   {
+    "day": {
+     "$day": -2
+    },
+    "hour": 23,
+    "players": 87
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 0,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 1,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 2,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 3,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 4,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 5,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 6,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 7,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 8,
+    "players": 9
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 9,
+    "players": 15
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 10,
+    "players": 22
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 11,
+    "players": 31
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 12,
+    "players": 47
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 13,
+    "players": 65
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 14,
+    "players": 59
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 15,
+    "players": 53
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 16,
+    "players": 53
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 17,
+    "players": 55
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 18,
+    "players": 55
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 19,
+    "players": 69
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 20,
+    "players": 101
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 21,
+    "players": 80
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 22,
+    "players": 105
+   },
+   {
+    "day": {
+     "$day": -1
+    },
+    "hour": 23,
+    "players": 86
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 0,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 1,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 2,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 3,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 4,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 5,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 6,
+    "players": 5
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 7,
+    "players": 4
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 8,
+    "players": 7
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 9,
+    "players": 11
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 10,
+    "players": 20
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 11,
+    "players": 29
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 12,
+    "players": 46
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 13,
+    "players": 45
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 14,
+    "players": 57
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 15,
+    "players": 48
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 16,
+    "players": 37
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 17,
+    "players": 47
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 18,
+    "players": 64
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 19,
+    "players": 58
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 20,
+    "players": 74
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 21,
+    "players": 99
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 22,
+    "players": 64
+   },
+   {
+    "day": {
+     "$day": 0
+    },
+    "hour": 23,
+    "players": 58
+   }
+  ],
+  "top": {
+   "produce": [
+    {
+     "key": "ah_ap_sandalye",
+     "value": 52000
+    },
+    {
+     "key": "kuma_ti_rt",
+     "value": 32500
+    },
+    {
+     "key": "plastik_kutu",
+     "value": 23636
+    },
+    {
+     "key": "konserve",
+     "value": 18571
+    },
+    {
+     "key": "_elik_boru",
+     "value": 15294
+    },
+    {
+     "key": "tu_la",
+     "value": 13000
+    },
+    {
+     "key": "devre_kart_",
+     "value": 11304
+    },
+    {
+     "key": "fren_balatas_",
+     "value": 10000
+    }
+   ],
+   "sell": [
+    {
+     "key": "ah_ap_sandalye",
+     "value": 38000
+    },
+    {
+     "key": "konserve",
+     "value": 23750
+    },
+    {
+     "key": "kuma_ti_rt",
+     "value": 17273
+    },
+    {
+     "key": "tu_la",
+     "value": 13571
+    },
+    {
+     "key": "plastik_kutu",
+     "value": 11176
+    },
+    {
+     "key": "devre_kart_",
+     "value": 9500
+    }
+   ],
+   "machine": [
+    {
+     "key": "kesim_tezg_h_",
+     "value": 9100
+    },
+    {
+     "key": "dokuma_makinesi",
+     "value": 5688
+    },
+    {
+     "key": "enjeksiyon_presi",
+     "value": 4136
+    },
+    {
+     "key": "paketleme_hatt_",
+     "value": 3250
+    },
+    {
+     "key": "cnc_torna",
+     "value": 2676
+    }
+   ]
+  },
+  "econ": {
+   "earn": [
+    {
+     "key": "Satış",
+     "value": 91000000
+    },
+    {
+     "key": "Reklam ödülü",
+     "value": 12400000
+    },
+    {
+     "key": "Giriş serisi",
+     "value": 6200000
+    },
+    {
+     "key": "Görev",
+     "value": 4100000
+    }
+   ],
+   "spend": [
+    {
+     "key": "Hammadde",
+     "value": 58000000
+    },
+    {
+     "key": "Makine",
+     "value": 31000000
+    },
+    {
+     "key": "Bakım",
+     "value": 8400000
+    },
+    {
+     "key": "Kat yükseltme",
+     "value": 5200000
+    }
+   ]
+  },
+  "ads": {
+   "load": 5400,
+   "load_fail": 310,
+   "show": 4300,
+   "complete": 3900,
+   "reward": 3880,
+   "fail": 160,
+   "offer_view": 6900,
+   "offer_start": 4500,
+   "reward_virtual_kurus": 15500000
+  },
+  "purchases": {
+   "start": 410,
+   "complete": 288,
+   "fail": 36,
+   "store_visit": 3900
+  },
+  "versions": [
+   {
+    "app": "1.2.1",
+    "platform": "ios",
+    "players": 310
+   },
+   {
+    "app": "1.2.0",
+    "platform": "ios",
+    "players": 120
+   },
+   {
+    "app": "1.2.1",
+    "platform": "android",
+    "players": 64
+   },
+   {
+    "app": "1.1.9",
+    "platform": "ios",
+    "players": 18
+   }
+  ],
+  "channels": [
+   {
+    "key": "production",
+    "value": 402
+   },
+   {
+    "key": "testflight",
+    "value": 82
+   },
+   {
+    "key": "staging",
+    "value": 28
+   }
+  ],
+  "updates": [
+   {
+    "update": "8f3a21bc",
+    "channel": "production",
+    "runtime": "1.2.1",
+    "players": 280
+   },
+   {
+    "update": null,
+    "channel": "production",
+    "runtime": "1.2.1",
+    "players": 94
+   },
+   {
+    "update": "c10d9e77",
+    "channel": "testflight",
+    "runtime": "1.2.1",
+    "players": 61
+   }
+  ],
+  "configs": [
+   {
+    "version": 3,
+    "players": 340
+   },
+   {
+    "version": 2,
+    "players": 70
+   },
+   {
+    "version": 0,
+    "players": 102
+   }
+  ],
+  "progress": [
+   {
+    "level": 0,
+    "players": 166
+   },
+   {
+    "level": 10,
+    "players": 122
+   },
+   {
+    "level": 20,
+    "players": 90
+   },
+   {
+    "level": 30,
+    "players": 67
+   },
+   {
+    "level": 40,
+    "players": 50
+   },
+   {
+    "level": 50,
+    "players": 38
+   },
+   {
+    "level": 60,
+    "players": 29
+   },
+   {
+    "level": 70,
+    "players": 23
+   },
+   {
+    "level": 80,
+    "players": 18
+   },
+   {
+    "level": 90,
+    "players": 15
+   },
+   {
+    "level": 100,
+    "players": 13
+   }
+  ],
+  "cash": [
+   {
+    "bucket": 2,
+    "players": 48
+   },
+   {
+    "bucket": 3,
+    "players": 120
+   },
+   {
+    "bucket": 4,
+    "players": 160
+   },
+   {
+    "bucket": 5,
+    "players": 98
+   },
+   {
+    "bucket": 6,
+    "players": 44
+   },
+   {
+    "bucket": 7,
+    "players": 14
+   },
+   {
+    "bucket": 8,
+    "players": 3
+   }
+  ],
+  "errors": [
+   {
+    "code": 12,
+    "count": 41
+   },
+   {
+    "code": 7,
+    "count": 23
+   },
+   {
+    "code": 31,
+    "count": 9
+   },
+   {
+    "code": 3,
+    "count": 4
+   }
+  ],
+  "admob": {
+   "connected": true,
+   "days": [
+    {
+     "day": {
+      "$day": -6
+     },
+     "earnings_micros": 7560900,
+     "impressions": 5203,
+     "requests": 7317,
+     "matched": 6179
+    },
+    {
+     "day": {
+      "$day": -5
+     },
+     "earnings_micros": 7495800,
+     "impressions": 5158,
+     "requests": 7254,
+     "matched": 6126
+    },
+    {
+     "day": {
+      "$day": -4
+     },
+     "earnings_micros": 7877100,
+     "impressions": 5421,
+     "requests": 7623,
+     "matched": 6437
+    },
+    {
+     "day": {
+      "$day": -3
+     },
+     "earnings_micros": 7440000,
+     "impressions": 5120,
+     "requests": 7200,
+     "matched": 6080
+    },
+    {
+     "day": {
+      "$day": -2
+     },
+     "earnings_micros": 7951500,
+     "impressions": 5472,
+     "requests": 7695,
+     "matched": 6498
+    },
+    {
+     "day": {
+      "$day": -1
+     },
+     "earnings_micros": 7644600,
+     "impressions": 5261,
+     "requests": 7398,
+     "matched": 6247
+    },
+    {
+     "day": {
+      "$day": 0
+     },
+     "earnings_micros": 6816900,
+     "impressions": 4691,
+     "requests": 6597,
+     "matched": 5571
+    }
+   ]
+  }
+ },
+ "events": {
+  "events": [
+   {
+    "at": {
+     "$now": 0
+    },
+    "type": "milestone",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -41000
+    },
+    "type": "config_rejected",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -82000
+    },
+    "type": "purchase_fail",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -123000
+    },
+    "type": "purchase_complete",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -164000
+    },
+    "type": "config_rejected",
+    "detail": "v3",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -205000
+    },
+    "type": "purchase_complete",
+    "detail": "level 40",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -246000
+    },
+    "type": "purchase_fail",
+    "detail": "v3",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -287000
+    },
+    "type": "ota_downloaded",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -328000
+    },
+    "type": "config_applied",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -369000
+    },
+    "type": "ad_fail",
+    "detail": "level 40",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -410000
+    },
+    "type": "ad_reward",
+    "detail": "level 40",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -451000
+    },
+    "type": "ad_fail",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -492000
+    },
+    "type": "purchase_fail",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -533000
+    },
+    "type": "error",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -574000
+    },
+    "type": "config_rejected",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -615000
+    },
+    "type": "config_applied",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -656000
+    },
+    "type": "config_rejected",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -697000
+    },
+    "type": "purchase_fail",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -738000
+    },
+    "type": "ota_downloaded",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -779000
+    },
+    "type": "purchase_fail",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -820000
+    },
+    "type": "session_start",
+    "detail": "level 40",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -861000
+    },
+    "type": "config_rejected",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -902000
+    },
+    "type": "purchase_complete",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -943000
+    },
+    "type": "config_applied",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -984000
+    },
+    "type": "error",
+    "detail": "level 40",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -1025000
+    },
+    "type": "session_start",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1066000
+    },
+    "type": "error",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1107000
+    },
+    "type": "config_applied",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1148000
+    },
+    "type": "ad_fail",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1189000
+    },
+    "type": "purchase_fail",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1230000
+    },
+    "type": "config_rejected",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -1271000
+    },
+    "type": "ota_downloaded",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1312000
+    },
+    "type": "config_applied",
+    "detail": "level 40",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1353000
+    },
+    "type": "purchase_complete",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -1394000
+    },
+    "type": "milestone",
+    "detail": "level 40",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1435000
+    },
+    "type": "ad_fail",
+    "detail": "",
+    "app": "1.2.1",
+    "platform": "android"
+   },
+   {
+    "at": {
+     "$now": -1476000
+    },
+    "type": "session_start",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1517000
+    },
+    "type": "session_start",
+    "detail": "code 12",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1558000
+    },
+    "type": "error",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   },
+   {
+    "at": {
+     "$now": -1599000
+    },
+    "type": "session_start",
+    "detail": "8f3a21bc",
+    "app": "1.2.1",
+    "platform": "ios"
+   }
+  ]
+ },
+ "liveops": {
+  "active": {
+   "version": 3,
+   "config": {
+    "schema": 1,
+    "version": 3,
+    "minApp": "1.2.0",
+    "maxApp": null,
+    "econ": {
+     "adCoin": 400000,
+     "loginRewards": [
+      100000,
+      150000,
+      200000,
+      250000,
+      300000,
+      400000,
+      800000
+     ],
+     "freePack": 300000,
+     "price": {
+      "all": 10000,
+      "branch": {
+       "food": 11000
+      },
+      "item": {}
+     },
+     "rawCost": {
+      "all": 10000,
+      "byKey": {}
+     },
+     "time": {
+      "all": 9000,
+      "branch": {}
+     },
+     "machine": {
+      "all": 10000,
+      "byKey": {}
+     },
+     "upkeep": 10000
+    },
+    "quests": [
+     {
+      "id": "sell",
+      "enabled": true,
+      "goal": 20,
+      "reward": 200000
+     },
+     {
+      "id": "deliver",
+      "enabled": true,
+      "goal": 1,
+      "reward": 300000
+     },
+     {
+      "id": "batch",
+      "enabled": true,
+      "goal": 2,
+      "reward": 200000
+     }
+    ],
+    "orders": [],
+    "events": [
+     {
+      "id": "hafta-sonu",
+      "type": "campaign",
+      "title": "Hafta sonu fiyat artışı",
+      "body": "Tüm ürünlerde %10 daha yüksek satış fiyatı.",
+      "from": {
+       "$now": -3600000
+      },
+      "to": {
+       "$now": 172800000
+      },
+      "effects": [
+       {
+        "kind": "price",
+        "target": "all",
+        "bps": 11000
+       }
+      ]
+     },
+     {
+      "id": "yaz",
+      "type": "event",
+      "title": "Yaz festivali",
+      "body": "Gıda kolunda hızlı üretim.",
+      "from": {
+       "$now": 259200000
+      },
+      "to": {
+       "$now": 691200000
+      },
+      "effects": [
+       {
+        "kind": "time",
+        "target": "food",
+        "bps": 8000
+       }
+      ]
+     }
+    ],
+    "announcements": [
+     {
+      "id": "yeni-surum",
+      "level": "info",
+      "title": "Yeni sürüm yolda",
+      "body": "1.2.2 yakında mağazada.",
+      "from": {
+       "$now": -86400000
+      },
+      "to": {
+       "$now": 432000000
+      }
+     }
+    ]
+   },
+   "publishedAt": {
+    "$now": -18000000
+   }
+  },
+  "previous": {
+   "version": 2,
+   "config": {
+    "schema": 1,
+    "version": 2,
+    "minApp": "0.0.0",
+    "maxApp": null,
+    "econ": {
+     "adCoin": 350000,
+     "loginRewards": [
+      100000,
+      150000,
+      200000,
+      250000,
+      300000,
+      400000,
+      800000
+     ],
+     "freePack": 300000,
+     "price": {
+      "all": 10000,
+      "branch": {},
+      "item": {}
+     },
+     "rawCost": {
+      "all": 10000,
+      "byKey": {}
+     },
+     "time": {
+      "all": 10000,
+      "branch": {}
+     },
+     "machine": {
+      "all": 10000,
+      "byKey": {}
+     },
+     "upkeep": 10000
+    },
+    "quests": [
+     {
+      "id": "sell",
+      "enabled": true,
+      "goal": 20,
+      "reward": 200000
+     },
+     {
+      "id": "deliver",
+      "enabled": true,
+      "goal": 1,
+      "reward": 300000
+     },
+     {
+      "id": "batch",
+      "enabled": true,
+      "goal": 2,
+      "reward": 200000
+     }
+    ],
+    "orders": [],
+    "events": [],
+    "announcements": []
+   },
+   "publishedAt": {
+    "$now": -345600000
+   }
+  },
+  "drafts": [],
+  "scheduled": [
+   {
+    "id": 14,
+    "version": 4,
+    "scheduledFor": {
+     "$next4": 0
+    },
+    "status": "scheduled",
+    "note": "Yaz festivali ayarı"
+   }
+  ],
+  "history": [
+   {
+    "id": 12,
+    "version": 3,
+    "status": "published",
+    "note": "Reklam ödülü 4.000 TL",
+    "createdAt": {
+     "$now": -79200000
+    },
+    "publishedAt": {
+     "$now": -18000000
+    }
+   },
+   {
+    "id": 11,
+    "version": null,
+    "status": "cancelled",
+    "note": "Vazgeçilen deneme",
+    "createdAt": {
+     "$now": -259200000
+    }
+   },
+   {
+    "id": 9,
+    "version": 2,
+    "status": "superseded",
+    "note": "",
+    "createdAt": {
+     "$now": -432000000
+    },
+    "publishedAt": {
+     "$now": -345600000
+    }
+   }
+  ],
+  "settings": {
+   "publishTime": "04:00",
+   "tz": "Europe/Istanbul"
+  },
+  "limits": {
+   "adCoin": {
+    "min": 50000,
+    "max": 3500000
+   },
+   "reward": {
+    "min": 0,
+    "max": 5000000
+   },
+   "questGoal": {
+    "min": 1,
+    "max": 500
+   },
+   "bps": {
+    "min": 5000,
+    "max": 20000
+   },
+   "effectBps": {
+    "min": 5000,
+    "max": 30000
+   },
+   "orderBonusBps": {
+    "min": 10000,
+    "max": 13000
+   },
+   "orderQty": {
+    "min": 1,
+    "max": 50
+   },
+   "windowMs": 1209600000,
+   "items": 200,
+   "machines": 100,
+   "orders": 2,
+   "events": 10,
+   "announcements": 5,
+   "idLen": 40,
+   "titleLen": 60,
+   "bodyLen": 280
+  },
+  "defaults": {
+   "schema": 1,
+   "version": 0,
+   "minApp": "0.0.0",
+   "maxApp": null,
+   "econ": {
+    "adCoin": 300000,
+    "loginRewards": [
+     100000,
+     150000,
+     200000,
+     250000,
+     300000,
+     400000,
+     800000
+    ],
+    "freePack": 300000,
+    "price": {
+     "all": 10000,
+     "branch": {},
+     "item": {}
+    },
+    "rawCost": {
+     "all": 10000,
+     "byKey": {}
+    },
+    "time": {
+     "all": 10000,
+     "branch": {}
+    },
+    "machine": {
+     "all": 10000,
+     "byKey": {}
+    },
+    "upkeep": 10000
+   },
+   "quests": [
+    {
+     "id": "sell",
+     "enabled": true,
+     "goal": 20,
+     "reward": 200000
+    },
+    {
+     "id": "deliver",
+     "enabled": true,
+     "goal": 1,
+     "reward": 300000
+    },
+    {
+     "id": "batch",
+     "enabled": true,
+     "goal": 2,
+     "reward": 200000
+    }
+   ],
+   "orders": [],
+   "events": [],
+   "announcements": []
+  },
+  "nextSlot": {
+   "$next4": 0
+  }
+ },
+ "audit": {
+  "audit": [
+   {
+    "at": {
+     "$now": -18000000
+    },
+    "role": "admin",
+    "action": "publish",
+    "target": "v3",
+    "detail": "Zamanlanmış yayın başarılı"
+   },
+   {
+    "at": {
+     "$now": -72000000
+    },
+    "role": "admin",
+    "action": "approve",
+    "target": "draft 13",
+    "detail": "Reklam ödülü 4.000 TL"
+   },
+   {
+    "at": {
+     "$now": -75600000
+    },
+    "role": "admin",
+    "action": "draft",
+    "target": "draft 13",
+    "detail": "doğrulama ok, 1 uyarı yok"
+   },
+   {
+    "at": {
+     "$now": -345600000
+    },
+    "role": "viewer",
+    "action": "login",
+    "target": "panel",
+    "detail": ""
+   }
+  ]
+ },
+ "runs": {
+  "runs": [
+   {
+    "at": {
+     "$now": -18000000
+    },
+    "version": 3,
+    "result": "published",
+    "detail": "Doğrulama eşleşti"
+   },
+   {
+    "at": {
+     "$now": -345600000
+    },
+    "version": 2,
+    "result": "published",
+    "detail": ""
+   },
+   {
+    "at": {
+     "$now": -777600000
+    },
+    "version": 1,
+    "result": "failed",
+    "detail": "Şema doğrulaması başarısız; önceki sürüm korundu"
+   }
+  ]
+ },
+ "ota": {
+  "releases": [
+   {
+    "at": {
+     "$now": -172800000
+    },
+    "channel": "production",
+    "group": "hotfix",
+    "runtime": "1.2.1",
+    "platform": "ios",
+    "message": "Yerelleştirme düzeltmesi",
+    "rollout": 100,
+    "commit": "8f3a21bcdd0"
+   },
+   {
+    "at": {
+     "$now": -518400000
+    },
+    "channel": "testflight",
+    "group": "beta",
+    "runtime": "1.2.1",
+    "platform": "all",
+    "message": "Denge ayarı",
+    "rollout": 100,
+    "commit": "c10d9e77aa1"
+   }
+  ],
+  "distribution": [
+   {
+    "channel": "production",
+    "runtime": "1.2.1",
+    "update": "8f3a21bc",
+    "embedded": false,
+    "players": 280
+   },
+   {
+    "channel": "production",
+    "runtime": "1.2.1",
+    "update": null,
+    "embedded": true,
+    "players": 94
+   },
+   {
+    "channel": "testflight",
+    "runtime": "1.2.1",
+    "update": "c10d9e77",
+    "embedded": false,
+    "players": 61
+   },
+   {
+    "channel": "staging",
+    "runtime": "1.2.0",
+    "update": null,
+    "embedded": true,
+    "players": 28
+   }
+  ]
+ }
+}

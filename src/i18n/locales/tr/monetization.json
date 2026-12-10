@@ -211,7 +211,10 @@
     "batch": {
       "name": "Sanayi vardiyası",
       "detail": "Bugün sanayi hatlarında 2 parti tamamla."
-    }
+    },
+    "detailSell": "Bugün {{goal}} ürün sat.",
+    "detailDeliver": "Bugün {{goal}} müşteri siparişi teslim et.",
+    "detailBatch": "Bugün sanayi hatlarında {{goal}} parti tamamla."
   },
   "adRules": {
     "coin": {
@@ -262,6 +265,7 @@
     "loginClaimed": "Bugünkü giriş ödülü alındı.",
     "freeClaimed": "Günlük ücretsiz paket bugün alındı.",
     "taskNotFound": "Görev bulunamadı.",
+    "taskDisabled": "Görev şu an kapalı.",
     "taskClaimed": "Görev ödülü alındı.",
     "taskNotDone": "Görev henüz tamamlanmadı.",
     "loginFirst": "Önce günlük giriş ödülünü alın.",

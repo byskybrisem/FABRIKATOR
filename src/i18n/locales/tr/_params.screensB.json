@@ -260,5 +260,29 @@
   ],
   "screensB.fabrikam.machine.financeSub": [
     "amount:string"
+  ],
+  "screensB.liveops.remaining.minutes": [
+    "m:number"
+  ],
+  "screensB.liveops.remaining.hours": [
+    "h:number"
+  ],
+  "screensB.liveops.remaining.hoursMin": [
+    "h:number",
+    "m:number"
+  ],
+  "screensB.liveops.remaining.days": [
+    "d:number"
+  ],
+  "screensB.liveops.remaining.daysHours": [
+    "d:number",
+    "h:number"
+  ],
+  "screensB.ayarlar.ota.line": [
+    "channel:string",
+    "state:string"
+  ],
+  "screensB.ayarlar.ota.update": [
+    "id:string"
   ]
 }

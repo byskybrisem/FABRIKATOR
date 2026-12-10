@@ -21,6 +21,20 @@ Dal `claude/i18n-tr-en-3tgakq` (main'e PR yok; kullanıcı onayıyla). Rehber: `
 - Sonraki: cihazda TR/EN tur; açık terim kararları; Maestro akışlarının dil sabitlemesi; EN gizlilik sayfası hukuki gözden geçirme; PR kullanıcı onayıyla.
 
 ## Aktif görev: Oynanış çeşitliliği — Pazar · Fuar · Denetim (2026-12-07)
+
+## Aktif görev: LIVE CONTROL CENTER — analitik · LiveOps · gece yayını · OTA (2026-12-09)
+Dal `claude/fabrikator-live-control-ocx8x8` (PR #57 birleştirildi; #54 gereksiz → kapatılması önerildi). Merge/deploy/EAS/build yok.
+- Sözleşme: `src/liveops/schema.ts` (tek kaynak, sınırlar), `docs/liveops/API.md`; rehber `docs/liveops/README.md`.
+- Sunucu `server/live/` (Worker + D1, migrations 0001–0003, staging/production env, cron */15, roller ADMIN/VIEWER, audit, otomatik geri alma). Eski `server/analytics/` kaldırıldı.
+- Panel `server/live/public/` (statik, 11 sekme, SVG grafik); yerel önizleme `node server/live/dev/preview.mjs`.
+- İstemci: `src/liveops/*` (ayrı `fabrikator-liveops.db` önbellek), motor bağlama (workshop/industry/production engine), özel sipariş (`g.lo`, `Offer.special` isteğe bağlı alanlar), analitik v2 `src/monetization/analytics/*`, OTA `src/ota/*` (expo-updates ~58.0.23, fingerprint runtime).
+- Doğrulama: `npm test` 630/630 (başlangıç 542), tsc temiz, eslint 0 hata (16 eski uyarı), `test:balance` main ile birebir (yalnız süre farkı), `expo export --platform ios` derlendi, `export-econ-ref --check` güncel; Worker yerel `wrangler dev --local --test-scheduled` uçtan uca (register→heartbeat→stats→taslak→onay→cron→`/v1/config` 200/304→geri alma); panel Playwright ile 430×932 ve 1440×900, konsol hatası/taşma yok (CI'a eklenmedi).
+- Doğrulanamayan: cihaz/simülatör/Maestro, gerçek Cloudflare dağıtımı, gerçek AdMob raporu, gerçek EAS Update.
+- PR #61 tur 2 (2026-12-09): `expo install --check` kök nedeni Expo yama sürümleri (main de kırık) → b3230f5 düzeltildi, CI verify yeşil. Kayıtta parti bedeli tam eşitlik (`Plant.wipBps` isteğe bağlı; eski kayıt değişmez). Ekonomi sınırları simülasyonla (`npm run sim:limits`, `qa/liveops-limits.json`): reklam ≤35.000 TL, ≤2 özel sipariş, ≤50 adet, prim ≤1,3× (birleşik uç 1,85× erken hızlanma, eşik 2×). Panel Playwright CI (`.github/workflows/live-panel.yml`). D1 maliyeti yerel ölçüldü (`server/live/dev/measure.mjs`, README): ETag/304, isolate önbelleği, migration 0004 (indeks); ücretsiz planda sınırlayıcı yazma ≈155 satır/oyuncu/gün → ~650 DAU (heartbeat 300 sn ile ~1.500). AdMob gereksinimleri `docs/liveops/ADMOB_REPORTING.md`; dağıtım planı `docs/liveops/DEPLOY.md`. Testler: `npm test` 648/648, tsc temiz, eslint 0 hata, panel e2e geçti, iOS export derlendi.
+- Açık: `admob.mjs` düzeltmeleri (LA saat dilimi günü, son 3–7 gün yeniden çekme, 429 geri çekilme, para birimi, boş yanıt) uygulanmadı — belgede listeli. Heartbeat aralığı yazma maliyetinin ana kaldıracı (istemci kararı). `live-analytics` "revoking consent" testi aralıklı kırılabiliyor (önceden de vardı).
+- Sonraki (kullanıcı onayıyla): staging D1 + deploy, production binding karşılaştırması + VIEWER_KEY + deploy, yeni App Store build (expo-updates) → `ota:fingerprint`, App Privacy güncellemesi.
+
+## Önceki görev: Oynanış çeşitliliği — Pazar · Fuar · Denetim (2026-12-07)
 Dal `claude/lucid-davinci-xgp6ft`. Plan onaylı (Opus); uygulama Sonnet `uygulayici` (A1, A2+B, C+D, E+F). Merge/EAS/TestFlight yok.
 - Motor `src/activities/` (types, state, data, commands, market, fair, audit). Kayıt: yeni tablo yok; `g.act` (v1) `upgradeAct` ile eski kayıtlara boş eklenir; `Line.used?` (grade, risk, life, defect) yalnız 2. el hatlarda. `operatingProfit` act.costs/prizes içerir.
 - Pazar: günlük deterministik 3 ilan + 1 tur tabanlı ihale (+ prestij), ekspertiz, kupon, geri satış yok. 2. el hat: ömür, kusur, arıza riski `netTick`'te; bakım bedeli riskle artar.
@@ -86,5 +100,4 @@ Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonne
 - Bütün 128 tarif 180 günde bot tarafından açılmıyor (110–118); seviye-3 tarifler hat başına 400 parti ister (imkânsız değil, testli).
 
 ## Devam noktası
-Ürün 3B modelleri PR #52 ile main'e birleştiriliyor; TestFlight 1.2.1 (18) gönderildi. Sonraki: build'i fiziksel cihazda dene (çuval köşe sayısı, far/buğday/kakao/kauçuk görselleri).
-İşçi anatomisi PR #53 → main → `sign-and-build` (testflight); submit kullanıcıda.
+LIVE CONTROL CENTER PR #61 incelemede; iOS 3D Scene/Maestro sonucu ve tüm CI yeşili teyit edilecek, ardından (yukarıdaki "Sonraki"). Önceki açık: 3B modeller ve işçi anatomisi build'lerinin fiziksel cihazda denenmesi.

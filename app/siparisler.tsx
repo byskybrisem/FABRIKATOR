@@ -6,6 +6,7 @@ import { Empty, GameButton, Meter, Note, Panel, Pill, ProductArt, Section, Stat,
 import { money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
+import { liveops } from "../src/i18n/liveops";
 import { available, counterPrice, customers, day, itemInfo, market, offerGain, MAX_ORDERS, PENALTY_PERCENT } from "../src/workshop";
 import { screensA } from "../src/i18n/screensA.ts";
 
@@ -36,7 +37,7 @@ export default function Orders() {
           const ready = o.reserved + available(g, o.product);
           const last = o.dueDay === today;
           return (
-            <Panel key={o.id} kind={last ? "danger" : "plate"} overline={customers[o.customer].name} title={a.orderTitle(o.qty, r.short)} right={<Pill text={last ? a.dueToday : a.dueDay(o.dueDay)} tone={last ? "bad" : "accent"} icon="time" />}>
+            <Panel key={o.id} kind={last ? "danger" : "plate"} overline={(o.special ? liveops.special + " · " : "") + customers[o.customer].name} title={a.orderTitle(o.qty, r.short)} right={<Pill text={last ? a.dueToday : a.dueDay(o.dueDay)} tone={last ? "bad" : "accent"} icon="time" />}>
               <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
                 <ProductArt id={o.product} size={56} />
                 <View style={{ flex: 1, gap: 6 }}>
@@ -47,6 +48,7 @@ export default function Orders() {
                   </Txt>
                 </View>
               </View>
+              {o.special ? <Pill text={liveops.special} tone="gold" icon="star" /> : null}
               <Note icon="alert" tone="accent">{a.penaltyNote(String(PENALTY_PERCENT))}</Note>
               <GameButton
                 testID={"deliver-" + o.id}
@@ -73,7 +75,7 @@ export default function Orders() {
           const gain = offerGain(g, o);
           const r = itemInfo(o.product);
           return (
-            <Panel key={o.id} overline={customers[o.customer].name} title={a.orderTitle(o.qty, r.short)} right={<Pill text={a.repPill(o.rep)} tone="gold" icon="star" />} testID={"offer-" + o.id}>
+            <Panel key={o.id} overline={(o.special ? liveops.special + " · " : "") + customers[o.customer].name} title={a.orderTitle(o.qty, r.short)} right={<Pill text={o.special ? liveops.special : a.repPill(o.rep)} tone="gold" icon="star" />} testID={"offer-" + o.id}>
               <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
                 <ProductArt id={o.product} size={56} />
                 <View style={{ flex: 1 }}>
@@ -83,6 +85,7 @@ export default function Orders() {
                   </StatGrid>
                 </View>
               </View>
+              {o.special ? <Note icon="star" tone="gold">{liveops.specialNote}</Note> : null}
               <Txt variant="small" color={color.muted}>{a.shippingDue(money(o.shipping), o.dueDay)}</Txt>
               <Note icon="info">
                 {a.spotNote(moneyShort(spot(o), { sign: true }), o.rep)}
@@ -97,7 +100,7 @@ export default function Orders() {
                   locked={full ? a.maxOrders(MAX_ORDERS) : undefined}
                   onPress={() => execute("accept", { id: o.id })}
                 />
-                <GameButton
+                {o.special ? null : <GameButton
                   style={{ flex: 1 }}
                   label={a.haggle}
                   sub={moneyShort(counterPrice(o))}
@@ -106,7 +109,7 @@ export default function Orders() {
                   locked={full ? a.maxOrders(MAX_ORDERS) : undefined}
                   hint={a.haggleHint}
                   onPress={() => execute("counter", { id: o.id })}
-                />
+                />}
               </View>
               <GameButton label={a.decline} variant="ghost" size="sm" onPress={() => execute("decline", { id: o.id })} />
             </Panel>

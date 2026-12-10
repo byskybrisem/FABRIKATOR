@@ -80,6 +80,11 @@
 6. **[2026-12-05] Parallel Sonnet `uygulayici` agents need disjoint file sets**
    Do instead: list allowed files per agent in the prompt (UI / tests / balance / visuals); shared files (tr.ts, components.tsx) owned by exactly one agent; review with `git diff` before commit.
 
+7. **[2026-12-09] LiveOps sınırları tek kaynaktan**
+   Do instead: uzaktan ayarlanabilir her değer `src/liveops/schema.ts` LIMITS ile hem Worker hem istemcide doğrulanır; motor çarpanı yalnız kullanım anında (`src/liveops/effective.ts`), kayda yazılmaz; gösterilen tutar motorun tahsil ettiğiyle aynı yardımcıdan gelmeli (`tests/liveops-display.test.mjs`).
+8. **[2026-12-09] Cloudflare ücretsiz plan: okuma/yazma bütçesi tasarım kısıtıdır**
+   Do instead: panel sorgularını oyuncu sayısıyla büyütme (kapanmış günler özet tablosundan), ingest tek D1 `batch` ve MAX upsert; Worker testleri `tests/fixtures/live-server-harness.mjs` (node:sqlite D1 shim) ile, gerçek çalışma `wrangler dev --local --test-scheduled`.
+
 ## User Directives
 1. **[2026-12-02] Mobile only (iOS + Android); no web game work**
    Do instead: never build/extend web-only render or browser tests in required CI; keep `npm test` (engine/economy/3D logic), iOS simulator + Maestro, Android export, Pages (gizlilik/destek). No periodic CI polling: wait for PR events.
