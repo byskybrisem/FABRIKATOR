@@ -57,7 +57,7 @@ function readStamp() {
 
 const CHANNELS = ["staging", "testflight", "production"];
 
-/** @expo/fingerprint yapılandırmayı kendi alt sürecinde yükler; kanal başlığı parmak izine GİRMEMELİ (aksi halde `eas update` ile build'in runtimeVersion'ı ayrışır). */
+/** @expo/fingerprint yapılandırmayı kendi alt sürecinde yükler; kanal başlığı OTA ön kontrolündeki native parmak izine GİRMEMELİ (runtime artık app version; zararsız koruma). */
 const fingerprintRun = (argv) => argv.some((a) => /[\\/]@expo[\\/]fingerprint[\\/]/.test(String(a)));
 
 /**

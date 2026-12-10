@@ -1,4 +1,4 @@
 {
-  "note": "App Store/TestFlight build'lerinin iOS runtime parmak izleri. Yeni bir mağaza build'i yüklenince: o build'in kaynak commit'ini çıkar, `npm run ota:fingerprint` çıktısını buraya ekle (docs/liveops/OTA.md). Boş liste = production/testflight OTA reddedilir.",
+  "note": "App Store/TestFlight build'lerinin iOS runtime parmak izleri. Yeni bir mağaza build'i yüklenince: o build'in kaynak commit'ini çıkar, `npm run ota:fingerprint` çıktısını {\"fingerprint\", \"version\", \"build\"} kaydı olarak ekle; version zorunlu (docs/liveops/OTA.md). Boş liste = production/testflight OTA reddedilir.",
   "builds": []
 }
