@@ -146,7 +146,7 @@ export async function computeStats(env, now, range, slowMs = 0) {
     db.prepare(CTX_SQL.replace("%", L)).bind(...liveDays).all(),
     slow(env, now, slowMs, "dims:" + liveDays.join(","), () => db.prepare("SELECT kind,key,SUM(value) AS value FROM daily_dims WHERE day IN (" + L + ") GROUP BY kind,key").bind(...liveDays).all()),
     db.prepare("SELECT day,hour,COUNT(*) AS players FROM hourly_presence WHERE day IN (" + qs(liveHours.length) + ") GROUP BY day,hour").bind(...liveHours).all(),
-    db.prepare("SELECT day,earnings_micros,impressions,requests,matched FROM admob_daily ORDER BY day DESC LIMIT 30").all(),
+    db.prepare("SELECT day,earnings_micros,impressions,requests,matched,currency FROM admob_daily ORDER BY day DESC LIMIT 30").all(),
   ]);
   const rolledDays = [...rolled.values()].filter((r) => r.players > 0).map((r) => ({ day: r.day, installations: r.players, ...Object.fromEntries(METRICS.map((k) => [k, r[k]])), recent: 0 }));
   const days = [...act.results, ...rolledDays].sort((a, b) => b.day - a.day);

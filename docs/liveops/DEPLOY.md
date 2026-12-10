@@ -63,6 +63,30 @@ Yeni tablolar eski Worker'ı bozmaz (eski kod onları kullanmaz).
 5. [ ] Build commit'inde `npm run ota:fingerprint` → `ota/store-builds.json`'a kayıt (OTA ön kontrolü için).
 6. [ ] App Store sürümü kullanıcı onayıyla gönderilir. OTA yalnız uyumlu düzeltmeler için (`docs/liveops/OTA.md`).
 
+## Smoke test (uçtan uca)
+
+`server/live/dev/smoke.mjs` dağıtılmış Worker'a (staging) ya da yerel `wrangler dev --local --test-scheduled`'e karşı koşar. Anahtarlar yalnız
+ortam değişkeninden okunur ve yazdırılmaz. Depo kökünden:
+
+```
+SMOKE_ADMIN_KEY=… SMOKE_VIEWER_KEY=… node server/live/dev/smoke.mjs --base https://fabrikator-live-analytics-staging.<hesap>.workers.dev \
+  --admin-key-env SMOKE_ADMIN_KEY --viewer-key-env SMOKE_VIEWER_KEY --mode empty --shots ./smoke-shots
+```
+
+- `--mode empty` (varsayılan, salt okunur, her yerde güvenli): sağlık, roller (401/403), tüm panel uç noktaları, `/v1/config` 204, ayrıca
+  Playwright ile panel (430x932, viewer anahtarı, 11 sekme: konsol hatası/yatay taşma yok, "Henüz veri yok"). Boş D1 bekler;
+  önceki bir `full` koşusundan sonra etkin (varsayılan) yapılandırma kalır, o zaman `/v1/config` 200 beklenir.
+- `--mode full` (oyuncu verisi YAZAR): yalnız ana makine adında `staging`, `localhost` veya `127.0.0.1` geçiyorsa çalışır; production
+  (`fabrikator-live-analytics.deneme5dy.workers.dev`) ve diğer ana makineler exit 2 ile reddedilir. Gerçek `LiveAnalytics`/`createLiveOps`
+  sınıflarıyla: onay → kayıt → heartbeat v2 → stats → onay geri çekme + `/api/forget`; reddedilen onay; LiveOps taslak (adCoin 5000 TL) →
+  doğrula/önizle → ONAY → yayın → istemci sync 200/304 → uyumsuz sürüm 204 → GERİ AL → denetim kaydı; sonda test kimlikleri unutulur ve
+  LiveOps önceki içeriğe geri alınır.
+- Yayın yolu: API'de anında yayın yoktur; onay `scheduledFor = şimdi` ile verilir ve bir sonraki cron (`*/15`) yayımlar. Staging'de test
+  en çok 17 dk yoklar (toplam süre ~1–17 dk). Yerelde `/cdn-cgi/handler/scheduled` otomatik çağrılır (`--cron-url none` ile kapatılır).
+- Stats önbellekleri: sayaçlar canlı, üst/ekonomi listeleri ~5 dk eski olabilir; test bu yüzden 5 dk'ya kadar yoklar. Yerelde `--var STATS_TTL_S:0` ile hızlanır.
+- Çıkış kodu: 0 hepsi geçti, 1 kontrol kaldı, 2 kullanım/güvenlik reddi. Her kontrol `PASS`/`FAIL` satırı basar.
+- Not: sunucu `ch` (kanal) parametresiyle yapılandırmayı ayırmaz, yalnız uygulama sürümü (`minApp`/`maxApp`) uyumu denetlenir.
+
 ## Sorumluluk ve onay noktaları
 
 | Onay | Kapsam | Kim çalıştırır |

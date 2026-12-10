@@ -61,7 +61,7 @@ Canlı veritabanına geçmeden önce yedek alın: `npx wrangler d1 export fabrik
 
 ### İsteğe bağlı: AdMob
 
-Dört gizli değer birden varsa cron günde bir kez dünün özetini `admob_daily`'ye yazar; yoksa hiçbir şey yapmaz ve panelde "AdMob bağlı değil" görünür.
+Dört gizli değer birden varsa cron günde bir kez son 3 günün (America/Los_Angeles günü) özetini `admob_daily`'ye yazar; yoksa hiçbir şey yapmaz ve panelde "AdMob bağlı değil" görünür.
 
 ```bash
 npx wrangler secret put ADMOB_CLIENT_ID
@@ -70,7 +70,7 @@ npx wrangler secret put ADMOB_REFRESH_TOKEN     # scope: https://www.googleapis.
 npx wrangler secret put ADMOB_PUBLISHER_ID      # pub-… (accounts/ öneki olmadan)
 ```
 
-Not: AdMob akışı yalnız sahte `fetch` ile test edildi; gerçek hesapla ilk çalıştırmada `publish_runs` (`admob` / `admob_error`) kaydını kontrol edin. Rapor günü UTC'ye göre "dün"dür; AdMob hesabınızın saat dilimine göre ±1 gün kayabilir.
+Not: AdMob akışı yalnız sahte `fetch` ile test edildi; gerçek hesapla ilk çalıştırmada `publish_runs` (`admob` / `admob_error`) kaydını kontrol edin. Rapor günü America/Los_Angeles saat dilimine göre "dün"dür ve son 3 gün her seferinde yeniden çekilir (AdMob revize eder); para birimi `admob_daily.currency` kolonundadır (migrasyon 0005).
 
 ## Güvenlik modeli
 

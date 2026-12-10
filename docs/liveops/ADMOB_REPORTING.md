@@ -30,7 +30,17 @@ Kaynak kısaltmaları: [GS] https://developers.google.com/admob/api/v1/getting-s
 - Ağ raporu: yalnız AdMob Network/bidding'in kendi verisi, arayüzdeki ağ raporuyla eşleşir. Mediation raporu: üçüncü taraf kaynakları da içerir; ek boyut AD_SOURCE, AD_SOURCE_INSTANCE, MEDIATION_GROUP, ek metrik OBSERVED_ECPM, AD_LOAD_LATENCY; AD_TYPE/IMPRESSION_RPM/SHOW_RATE ağ raporuna özgü [OV][MR][MD]. Mediation/üçüncü taraf geliri toplam gelir için gerekir; ağ raporu bunu eksik gösterebilir (çıkarım; belge bunu doğrudan söylemiyor, doğrulanmadı).
 - Ödüllü reklam birimi: FORMAT boyutu "banner", "native" örnekleri veriyor; "rewarded" değeri doğrulanmadı [MD]. Güvenli yol: AD_UNIT boyutuyla çek (AD_UNIT adı döner) ve kendi ödüllü birim kimliklerinle `dimensionFilters` (matchesAny) uygula [OV][NR]. Birim kimliği/filtre değer biçimi doğrulanmadı.
 
-## 4. admob.mjs incelemesi (uygulama YOK)
+## 4. admob.mjs incelemesi
+**Uygulanan düzeltmeler (2026-12-09, sahte fetch testleri `tests/live-server-admob.test.mjs`; gerçek hesapla DOĞRULANMADI):**
+- [x] Rapor günü America/Los_Angeles (Intl, yaz saati dahil); isteğe `timeZone:"America/Los_Angeles"` eklendi.
+- [x] Her çalışmada LA "dün" dahil son 3 gün çekilir ve `admob_daily` (PK `day`) UPSERT edilir; idempotent. Günde bir kez (`lastAdmob` = LA dünü).
+- [x] 429/5xx/ağ hatasında en çok 2 yeniden deneme (400 ms, 1200 ms); cron'a hiç fırlatmaz, hata `publish_runs`/`audit_log`'a `admob_error` olarak yazılır.
+- [x] Boş rapor (yalnız header/footer) geçerli 0; satırı olmayan gün 0 yazılır. Dizi olmayan/başlıksız yanıt hata sayılır.
+- [x] Para birimi rapor başlığındaki `localizationSettings.currencyCode`'dan okunur, `admob_daily.currency` (migrasyon 0005) kolonuna yazılır; `/api/stats` `admob.days[].currency` döner. Gelen yanıtta birim yoksa mevcut birim silinmez.
+- [x] AdMob geliri oyun içi sanal ödülden (`ads.reward_virtual_kurus`) ayrı kalır; sırlar yalnız env'de, log/yanıta girmez.
+- Açık: `invalid_grant` ayırt etme, footer `warnings`, hata sonrası bekleme (`admobRetryAt`), mediation raporu, ödüllü birim filtresi, gerçek yanıt biçimi doğrulaması.
+
+Aşağıdaki maddeler düzeltme ÖNCESİ bulgulardır (satır numaraları eski koda aittir):
 - :7-8 Uç nokta ve yol doğru (`v1/accounts/{pub}/networkReport:generate`). `encodeURIComponent("pub-…")` zararsız. Boş/yanlış `ADMOB_PUBLISHER_ID` (örn. `ca-app-pub-…` uygulama kimliği) 400 verir; `pub-` önekini doğrula.
 - :11-21 Belirteç yenileme standart OAuth (form gövdesi, `grant_type=refresh_token`): uyumlu. Eksik: hata gövdesi okunmuyor; `invalid_grant` (7 günlük Testing süresi, iptal) ayırt edilmiyor, mesajda yalnız "AdMob OAuth 400". Öneri: `error`/`error_description` alanını kısaltıp logla (gizli değer yazma).
 - :39 `isoDate(now - DAY)` UTC günü kullanıyor; AdMob raporu hesap/Los Angeles saat dilimine göre. Cron UTC'de PT gününü kapatmadan "dün" yanlış/eksik çıkabilir ve gün kayması olur. Öneri: PT'de "dün" hesapla (Intl ile America/Los_Angeles), isteğe `timeZone:"America/Los_Angeles"` ekle, günü PT'nin ~12+ saat sonrasına ertele (waterfall gecikmesi).
@@ -41,7 +51,7 @@ Kaynak kısaltmaları: [GS] https://developers.google.com/admob/api/v1/getting-s
 - :37-41,53-59 Yalnız tek gün (dün) yazılıyor, yeniden çekme yok: gecikmeli/düzeltilen tahminler ve eksik günler (cron/izin kesintisi) kalıcı eksik kalır. Öneri: son 3–7 günü çek, günlük satırları UPSERT et (şema `ON CONFLICT` zaten uygun); her çalışmada 7 günlük `dateRange` + DATE boyutu, satırı gün başına ayır.
 - :40-41 `lastAdmob` yalnız başarıda yazılır; hata durumunda her 15 dk'da yeniden deniyor (scheduler `*/15`), günde ~96 çağrı + 96 denetim/koşu kaydı (kota 900/dk için sorun değil ama log kirliliği). Öneri: hata sonrası bekleme (kv'de `admobRetryAt`).
 - :48 Boyut yalnız DATE: app/format/ülke kırılımı yok; ihtiyaç varsa APP/FORMAT/COUNTRY ekle (satır sayısı artar, tabloda kolon yok).
-- Tablo: `admob_daily` para birimi kolonu yok (migrations/0002_liveops.sql:47).
+- Tablo: `admob_daily` (migrations/0002_liveops.sql:47); para birimi kolonu 0005 ile eklendi (eski satırlarda NULL).
 
 ## 5. Worker gizli değerleri ve kullanıcı adımları
 Gizli değerler (`wrangler secret put`; değer yazma): `ADMOB_CLIENT_ID`, `ADMOB_CLIENT_SECRET`, `ADMOB_REFRESH_TOKEN`, `ADMOB_PUBLISHER_ID` (`pub-…`). Dördü de yoksa Worker hiçbir şey yapmaz (admob.mjs:9).
