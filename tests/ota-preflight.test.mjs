@@ -1,8 +1,10 @@
 // OTA preflight: kanal ve mağaza-build uyumu (parmak izi hesabı enjekte edilir); konfigürasyon sözleşmeleri.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { evaluate, main, storeFingerprints } from "../scripts/ota-preflight.mjs";
+import { readFileSync, mkdtempSync, writeFileSync } from "node:fs";
+import { evaluate, main, storeFingerprints, resolveFingerprint, appVersion } from "../scripts/ota-preflight.mjs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { withUpdatesChannel } from "../app.config.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -30,7 +32,7 @@ test("main: enjekte edilen parmak izi ile uçtan uca ret/kabul (testler çalış
   const base = { err: (m) => errs.push(m), log: () => {}, dirty: () => false, storeBuilds: builds };
   assert.equal(await main(["--channel", "production", "--skip-checks"], { ...base, fingerprint: () => "zzz" }), 1);
   assert.match(errs[0], /App Store build gerekir/);
-  assert.equal(await main(["--channel", "production", "--skip-checks"], { ...base, fingerprint: () => "aaa" }), 0);
+  assert.equal(await main(["--channel", "production", "--skip-checks"], { ...base, fingerprint: () => "aaa", runtime: () => "1.3.0", storeBuilds: { builds: [{ fingerprint: "aaa", version: "1.3.0" }] } }), 0);
   assert.equal(await main(["--channel", "staging", "--skip-checks"], { ...base, fingerprint: () => { throw new Error("staging'de hesaplanmamalı"); } }), 0);
   assert.equal(await main(["--channel", "x"], base), 1);
   const out = [];
@@ -42,7 +44,10 @@ test("evaluate: store kanalında runtime, store-builds sürümlerinde olmalı", 
   const sb = { builds: [{ fingerprint: "aaa", version: "1.3.0" }] };
   assert.equal(evaluate({ channel: "production", dirty: false, fingerprint: "aaa", storeBuilds: sb, runtime: "1.3.0" }).ok, true);
   assert.match(evaluate({ channel: "production", dirty: false, fingerprint: "aaa", storeBuilds: sb, runtime: "1.4.0" }).errors[0], /runtime/);
-  assert.equal(evaluate({ channel: "production", dirty: false, fingerprint: "bbb", storeBuilds: builds, runtime: "9.9.9" }).errors.length, 0);
+  // Sürümsüz kayıt runtime'ı kanıtlamaz; parmak izi başka sürümün kaydıyla eşleşse de reddedilir.
+  assert.match(evaluate({ channel: "production", dirty: false, fingerprint: "bbb", storeBuilds: builds, runtime: "9.9.9" }).errors.join(), /fingerprint\+version/);
+  const mixed = { builds: [{ fingerprint: "aaa", version: "1.3.0" }, { fingerprint: "ccc", version: "1.4.0" }] };
+  assert.match(evaluate({ channel: "production", dirty: false, fingerprint: "aaa", storeBuilds: mixed, runtime: "1.4.0" }).errors.join(), /runtime/);
   assert.match(evaluate({ channel: "testflight", dirty: false, fingerprint: "bbb", storeBuilds: builds, runtime: null }).errors.join(), /okunamadı/);
   assert.equal(evaluate({ channel: "staging", dirty: false, runtime: null }).ok, true);
 });
@@ -80,4 +85,16 @@ test("OTA kaynakları reloadAsync çağırmaz; workflow yalnız workflow_dispatc
   const wf = read("../.github/workflows/eas-update.yml");
   const on = wf.split(/^jobs:/m)[0];
   assert.match(on, /workflow_dispatch:/); assert.doesNotMatch(on, /^\s*(push|pull_request|schedule):/m);
+});
+
+test("resolveFingerprint hatanın nedenini bildirir; appVersion yalnız metin sürüm kabul eder", async () => {
+  const msgs = [];
+  const fp = await resolveFingerprint("/x", async () => { throw new Error("Cannot find package '@expo/fingerprint'"); }, (m) => msgs.push(m));
+  assert.equal(fp, null);
+  assert.match(msgs[0], /Cannot find package/);
+  const dir = mkdtempSync(join(tmpdir(), "ota-pf-"));
+  writeFileSync(join(dir, "app.json"), '{"expo":{"version":1.0}}');
+  assert.equal(appVersion(dir), null);
+  writeFileSync(join(dir, "app.json"), '{"expo":{"version":"1.3.0"}}');
+  assert.equal(appVersion(dir), "1.3.0");
 });

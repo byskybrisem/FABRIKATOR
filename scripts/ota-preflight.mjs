@@ -34,10 +34,12 @@ export function evaluate({ channel, dirty, fingerprint, storeBuilds, runtime }) 
   }
   // runtime === null: main app.json `version`ı okuyamadı (undefined = çağıran runtime vermedi).
   if (validChannel(channel) && STORE_CHANNELS.includes(channel) && runtime === null) errors.push("Runtime (app.json `version`) okunamadı.");
-  if (validChannel(channel) && STORE_CHANNELS.includes(channel) && runtime) {
-    const versions = storeVersions(storeBuilds);
-    if (versions.length > 0 && !versions.includes(runtime)) {
-      errors.push(`runtime (app version ${runtime}) ota/store-builds.json içindeki mağaza sürümlerinde yok (${versions.join(", ")}).`);
+  if (validChannel(channel) && STORE_CHANNELS.includes(channel) && typeof runtime === "string" && fingerprint) {
+    // Parmak izi VE sürüm aynı kayıtta eşleşmeli; `version` alanı olmayan kayıt runtime'ı kanıtlamaz.
+    const paired = (Array.isArray(storeBuilds?.builds) ? storeBuilds.builds : []).some((b) => b?.fingerprint === fingerprint && b?.version === runtime);
+    if (!paired) {
+      const versions = storeVersions(storeBuilds);
+      errors.push(`runtime (app version ${runtime}) bu parmak iziyle kayıtlı bir mağaza build'i yok (ota/store-builds.json sürümleri: ${versions.join(", ") || "yok"}; kayıtta fingerprint+version zorunlu).`);
     }
   }
   return { ok: errors.length === 0, errors };
@@ -48,11 +50,12 @@ export const storeVersions = (data) =>
   (Array.isArray(data?.builds) ? data.builds : []).map((b) => b?.version).filter((v) => typeof v === "string" && v.length > 0);
 
 /** Native parmak izi (runtimeVersion politikasından bağımsız): @expo/fingerprint, fingerprint.config.cjs ile. */
-export async function resolveFingerprint(cwd = ROOT, create) {
+export async function resolveFingerprint(cwd = ROOT, create, onError = console.error) {
   try {
     const createFn = create ?? (await import("@expo/fingerprint")).createFingerprintAsync;
     return (await createFn(cwd, { platforms: ["ios"] })).hash ?? null;
-  } catch {
+  } catch (e) {
+    onError(`Parmak izi hatası: ${e?.message ?? e}`);
     return null;
   }
 }
@@ -60,7 +63,8 @@ export async function resolveFingerprint(cwd = ROOT, create) {
 /** Güncellemenin runtime'ı: app.json `version` (policy appVersion). */
 export const appVersion = (cwd = ROOT) => {
   try {
-    return JSON.parse(readFileSync(join(cwd, "app.json"), "utf8")).expo?.version ?? null;
+    const v = JSON.parse(readFileSync(join(cwd, "app.json"), "utf8")).expo?.version;
+    return typeof v === "string" && v.trim() ? v : null; // Expo sürümü metin olmalı; sayı (1.0 → 1) kabul edilmez.
   } catch {
     return null;
   }
