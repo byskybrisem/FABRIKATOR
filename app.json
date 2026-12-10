@@ -130,7 +130,7 @@
     },
     "owner": "lvstedy",
     "runtimeVersion": {
-      "policy": "fingerprint"
+      "policy": "appVersion"
     },
     "updates": {
       "url": "https://u.expo.dev/00334c2f-6895-4b85-ad89-b19d25737094",
