@@ -35,16 +35,10 @@
     },
     "testflight": {
       "extends": "production",
-      "env": {
-        "EXPO_PUBLIC_ADMOB_FORCE_TEST": "1"
-      },
       "channel": "testflight"
     },
     "testflight-local-creds": {
       "extends": "production-local-creds",
-      "env": {
-        "EXPO_PUBLIC_ADMOB_FORCE_TEST": "1"
-      },
       "channel": "testflight"
     }
   },

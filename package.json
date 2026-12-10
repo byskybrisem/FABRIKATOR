@@ -28,7 +28,8 @@
     "ota:fingerprint": "node scripts/ota-preflight.mjs --print-fingerprint",
     "test:liveops": "node --test tests/liveops-*.test.mjs",
     "sim:liveops": "node scripts/liveops-sim.mjs",
-    "sim:limits": "node scripts/liveops-limits.mjs"
+    "sim:limits": "node scripts/liveops-limits.mjs",
+    "check:admob": "node scripts/check-admob-prod.mjs"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",

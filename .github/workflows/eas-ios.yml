@@ -124,6 +124,9 @@ jobs:
         if: inputs.action == 'sign-and-build'
         run: npm run typecheck && npm test
 
+      - name: AdMob üretim denetimi (test kimliği varsa derlemeyi durdurur)
+        run: npm run check:admob
+
       - name: İmza kimliği (mevcut sertifikayı bağla; yeni sertifika üretmez, iptal etmez)
         if: inputs.action == 'sign-and-build'
         run: |
