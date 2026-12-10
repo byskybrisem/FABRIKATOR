@@ -82,11 +82,9 @@ test("AdMob hatası kayda geçer, connected:false kalır, sonraki çalıştırma
   assert.equal(DAY, 86_400_000);
 });
 
-test("panel statik varlıkları ASSETS ile sunulur; bilinmeyen API yolu 404; CORS yok", async () => {
-  const live = makeLive({ env: { ASSETS: { fetch: async () => new Response("<h1>panel</h1>", { headers: { "content-type": "text/html" } }) } } });
-  const r = await live.req("GET", "/");
-  assert.equal(r.status, 200);
-  assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+test("panel yokken (düz Node) bilinmeyen yol 404; bilinmeyen API yolu 404; CORS yok", async () => {
+  const live = makeLive();
+  assert.equal((await live.req("GET", "/")).status, 404);
   assert.equal((await live.api("GET", "/api/yok")).status, 404);
   assert.equal((await live.api("GET", "/v1/yok")).status, 404);
   assert.equal((await live.req("OPTIONS", "/api/heartbeat")).headers.get("access-control-allow-origin"), null);

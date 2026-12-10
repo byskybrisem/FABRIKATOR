@@ -1,18 +1,20 @@
-# FABRİKATÖR LIVE CONTROL CENTER. DAĞITILMADI: kurulum için README.md'ye bakın.
+# FABRİKATÖR LIVE CONTROL CENTER. Dağıtım planı: ../../docs/liveops/DEPLOY.md
 # Gizli değerler BURAYA YAZILMAZ; `wrangler secret put` ile verilir (TOKEN_KEY, ADMIN_KEY, VIEWER_KEY, isteğe bağlı ADMOB_*).
 name = "fabrikator-live-analytics"
-main = "src/index.mjs"
+main = "src/worker.mjs"
 compatibility_date = "2026-06-01"
 workers_dev = true
 
 [triggers]
 crons = ["*/15 * * * *"]
 
-# Panel (statik): yalnızca /api/*, /v1/* ve /health önce Worker'a gider; geri kalan yollar varlıklardan sunulur.
-[assets]
-directory = "./public"
-binding = "ASSETS"
-run_worker_first = ["/api/*", "/v1/*", "/health"]
+# Panel (statik): [assets] yüklemesi YOK (yükleme JWT'si bazı ağ vekillerinde bozuluyor); dosyalar src/panel-files.mjs ile
+# Worker paketine metin modülü olarak gömülür ve src/panel.mjs sunar.
+# Not: glob, import belirtecine (src/panel-files.mjs içindeki "../public/...") karşı eşleşir.
+[[rules]]
+type = "Text"
+globs = ["../public/*.html", "../public/*.css", "../public/*.js"]
+fallthrough = false
 
 [[d1_databases]]
 binding = "DB"
@@ -23,7 +25,7 @@ migrations_dir = "migrations"
 # İstemci uç noktaları: IP başına dakikada 30 istek (anahtar yalnız anlık sayaçta tutulur, depoya yazılmaz).
 [[ratelimits]]
 name = "RATE"
-namespace_id = "1001"
+namespace_id = "807120"
 simple = { limit = 30, period = 60 }
 
 # Başarısız panel kimlik denemeleri: IP başına dakikada 10.
@@ -40,15 +42,10 @@ workers_dev = true
 [env.staging.triggers]
 crons = ["*/15 * * * *"]
 
-[env.staging.assets]
-directory = "./public"
-binding = "ASSETS"
-run_worker_first = ["/api/*", "/v1/*", "/health"]
-
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "fabrikator-live-staging"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "144d70be-445b-4b76-91c5-4c6d69a480ff"
 migrations_dir = "migrations"
 
 [[env.staging.ratelimits]]

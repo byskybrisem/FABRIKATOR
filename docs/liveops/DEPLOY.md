@@ -63,6 +63,12 @@ Yeni tablolar eski Worker'ı bozmaz (eski kod onları kullanmaz).
 5. [ ] Build commit'inde `npm run ota:fingerprint` → `ota/store-builds.json`'a kayıt (OTA ön kontrolü için).
 6. [ ] App Store sürümü kullanıcı onayıyla gönderilir. OTA yalnız uyumlu düzeltmeler için (`docs/liveops/OTA.md`).
 
+## Panel (statik) sunumu
+
+Panel `[assets]` ile yüklenmez: `public/*.html|css|js` dosyaları `wrangler.toml` `[[rules]]` (type Text) ile Worker paketine gömülür
+(`src/panel-files.mjs`) ve `src/panel.mjs` sunar (`public/_headers` değerleriyle, ETag/304). Paket ~246 KiB (gzip ~63 KiB; ücretsiz plan sınırı 3 MB sıkıştırılmış).
+`public/` altına yeni dosya eklenirse `src/panel-files.mjs`'e de ekleyin (test dosya kümesini denetler).
+
 ## Smoke test (uçtan uca)
 
 `server/live/dev/smoke.mjs` dağıtılmış Worker'a (staging) ya da yerel `wrangler dev --local --test-scheduled`'e karşı koşar. Anahtarlar yalnız

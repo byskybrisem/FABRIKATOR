@@ -9,7 +9,7 @@ API sözleşmesi: `docs/liveops/API.md`. Yapılandırma şeması ve güvenli sı
 
 | Yol | Açıklama |
 |---|---|
-| `src/index.mjs` | giriş: yönlendirme, hata eşleme, `fetch` + `scheduled` |
+| `src/worker.mjs` | wrangler `main`: `createWorker(panel-files)`; `src/index.mjs` yönlendirme, hata eşleme, `fetch` + `scheduled` (düz Node testleri `index.mjs` varsayılanını, panelsiz, kullanır) |
 | `src/http.mjs`, `src/auth.mjs` | güvenli başlıklar, sınırlı gövde, sabit süreli karşılaştırma, roller, günlük belirteç |
 | `src/ingest.mjs` | `/api/register`, `/api/heartbeat` (v1+v2), `/api/forget` |
 | `src/stats.mjs` | `/api/stats`, `/api/events`, `/api/health` |
@@ -18,7 +18,7 @@ API sözleşmesi: `docs/liveops/API.md`. Yapılandırma şeması ve güvenli sı
 | `src/econ-ref.json` / `.mjs` | oyun kataloğu referansı (`node ../../scripts/export-econ-ref.mjs` ile üretilir; katalog değişince yenileyin, test uyarır) |
 | `migrations/` | D1 göçleri (0001 analitik v2, 0002 LiveOps, 0003 özetler, 0004 indeks düzeni) |
 | `src/measure.mjs`, `dev/measure.mjs` | yalnız ölçüm modu (`MEASURE=1`) ve maliyet ölçüm betiği; üretimde çalışmaz (aşağıdaki "Ölçüm" bölümü) |
-| `public/` | panel (statik varlıklar, ayrı sahip) |
+| `public/`, `src/panel.mjs`, `src/panel-files.mjs` | panel: dosyalar `wrangler.toml` `[[rules]]` (Text) ile Worker paketine gömülür ve `panel.mjs` sunar (`_headers` değerleri, ETag/304); `[assets]` yüklemesi yoktur |
 | `legacy-schema.sql` | eski (PR #57) tek tablo; canlı veritabanında zaten vardır, 0001 onu bozmadan genişletir |
 
 ## Yerel çalıştırma (hesap gerekmez)

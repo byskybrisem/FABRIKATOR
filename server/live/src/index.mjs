@@ -1,16 +1,17 @@
 // FABRİKATÖR LIVE CONTROL CENTER Worker girişi. Dağıtım: server/live/README.md.
-import { HttpError, SECURITY_HEADERS, clock, conditional, json, readJSON } from "./http.mjs";
+import { HttpError, clock, conditional, json, readJSON } from "./http.mjs";
 import { authenticate, clientIp, requireAdmin } from "./auth.mjs";
 import { forget, heartbeat, register } from "./ingest.mjs";
 import { eventsEndpoint, health, statsEndpoint } from "./stats.mjs";
 import * as liveops from "./liveops.mjs";
 import { listOta, recordOta } from "./ota.mjs";
 import { runScheduled } from "./scheduler.mjs";
+import { servePanel } from "./panel.mjs";
 import { instrumentEnv, measureNow, measuring, withRowsHeader } from "./measure.mjs";
 
 const DRAFT = /^\/api\/admin\/liveops\/drafts\/([^/]+)(?:\/(approve|cancel))?$/;
 
-async function route(req, env, now) {
+async function route(req, env, now, panel) {
   const url = new URL(req.url);
   const p = url.pathname;
   const m = req.method;
@@ -57,19 +58,17 @@ async function route(req, env, now) {
     throw new HttpError(405, "method_not_allowed");
   }
   if (p.startsWith("/v1/")) throw new HttpError(404, "not_found");
-  // Panel statik varlıkları (wrangler [assets]); API yolları buraya düşmez.
-  if (env.ASSETS && (m === "GET" || m === "HEAD")) {
-    const res = await env.ASSETS.fetch(req);
-    const headers = new Headers(res.headers);
-    for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!headers.has(k)) headers.set(k, v);
-    return new Response(res.body, { status: res.status, headers });
+  // Panel (Worker paketine gömülü); API yolları buraya düşmez. Eşleşme yoksa aşağıda 404.
+  if (m === "GET" || m === "HEAD") {
+    const res = await servePanel(req, panel);
+    if (res) return res;
   }
   throw new HttpError(404, "not_found");
 }
 
-async function handle(req, env, now) {
+async function handle(req, env, now, panel) {
   try {
-    return await route(req, env, now);
+    return await route(req, env, now, panel);
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.code }, e.status);
     console.error("live-worker", String(e?.message ?? e).slice(0, 200));
@@ -77,17 +76,22 @@ async function handle(req, env, now) {
   }
 }
 
-export default {
-  async fetch(req, env) {
-    if (!measuring(env)) return handle(req, env, clock(env));
-    // Yalnız ölçüm modu: D1 satır sayaçları + isteğe bağlı sahte saat başlığı (bkz. measure.mjs).
-    const acc = { read: 0, written: 0, stmts: 0 };
-    return withRowsHeader(await handle(req, instrumentEnv(env, acc), measureNow(req) ?? clock(env)), acc);
-  },
-  async scheduled(_controller, env, ctx) {
-    const job = runScheduled(env);
-    if (ctx?.waitUntil) ctx.waitUntil(job);
-    await job;
-  },
-};
+/** panel: { "index.html": "...", ... } (panel-files.mjs) ya da null (yalnız API; düz Node testleri). */
+export function createWorker(panel = null) {
+  return {
+    async fetch(req, env) {
+      if (!measuring(env)) return handle(req, env, clock(env), panel);
+      // Yalnız ölçüm modu: D1 satır sayaçları + isteğe bağlı sahte saat başlığı (bkz. measure.mjs).
+      const acc = { read: 0, written: 0, stmts: 0 };
+      return withRowsHeader(await handle(req, instrumentEnv(env, acc), measureNow(req) ?? clock(env), panel), acc);
+    },
+    async scheduled(_controller, env, ctx) {
+      const job = runScheduled(env);
+      if (ctx?.waitUntil) ctx.waitUntil(job);
+      await job;
+    },
+  };
+}
+
+export default createWorker();
 export { runScheduled };
