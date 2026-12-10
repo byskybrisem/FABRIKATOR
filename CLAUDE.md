@@ -73,3 +73,9 @@ Opus bir yönetici ve son denetleyicidir; Opus seçili olması uygulama işinin 
 ## BRAIN-INDEX
 
 İlgili dosyaları ararken önce yerel AI-BRAIN kopyasında `python3 brain-index/brain_index.py query FABRIKATOR "sorgu"` çalıştır. İlk kurulum ve sorgu önbelleği yoksa AI-BRAIN `brain-index/README.md` yönergesini uygula. Sonucu kaynak koddan doğrula. Kalıcı karar ve bulguları özel AI-BRAIN'de `notes FABRIKATOR knowledge` veya `notes FABRIKATOR daily` ile kaydet. Kod grafiği, etkinlik ve özel notları bu depoya ekleme.
+
+## Token tasarrufu (ortak)
+
+- Yapı sorusunda önce bu dosyadaki index aracını sorgula, sonra yalnız çıkan dosyada `offset`/`limit` ile oku; klasör taraması yok.
+- Alt ajan brifi: dosya yolu veya satır aralığı, kabul ölçütü, "en fazla 15 satır özet dön". Brifsiz keşif ajanı açma; ilişkili adımları tek ajanda birleştir.
+- Opus yüksek efor yalnız kritik kararda; küçük işi ajansız doğrudan yap. Başarılı test çıktısı tek satır, hatada yalnız hatalı kısım.
