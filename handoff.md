@@ -9,6 +9,8 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
 ## Aktif görev: Kalite · marka · karaborsa · izin penceresi (2026-12-11)
+
+Durum (2026-12-11 13:30 UTC): PR #65 squash ile main'e birleşti (117d52c). CI: verify + iOS simülatör (Maestro) geçti; Maestro akışı artık önce `analytics-consent` penceresini `analytics-decline` ile kapatıyor. TestFlight build 32 yüklendi (ios-appstore-local, run 48785948594). App Store incelemesine gönderilmedi. Açık: gerçek cihazda karaborsa/baskın ve premium akışının elle denenmesi; yaş derecelendirmesi anketinin karaborsa/polis teması için gözden geçirilmesi.
 Dal `claude/project-thread-6ue7wd`. Kullanıcı merge + TestFlight'ı önceden onayladı; App Store gönderimi yok. Şubeler/şehirler ertelendi.
 - `src/brand.ts` (saf): yıldız 1–5 = 1 + makine (seviye−1) + tam kadro (işçi ≥ seviye+1) + kaliteli malzeme (start `premium`, malzeme maliyetinin %25'i ek nakit → wip). `Goods.qs` yıldız puanı (isteğe bağlı; yoksa 1★). Toptan fiyat 1★ liste, her yıldız +%6.
 - Marka `g.brand` (onda bir, 0–1000): yasal satış/teslimde parti × yıldız × 5; kademeler 20/45/75 puan → teklif +1, parti +kademe, fiyat +%5/kademe. Kademe 0'da teklifler birebir eski.
