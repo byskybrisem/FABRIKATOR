@@ -1,4 +1,5 @@
 import { awayRun } from "./game/away.ts";
+import { permanentManagerMs } from "./monetization/catalog.ts";
 import {
   advance,
   CAPITAL,
@@ -249,17 +250,20 @@ function save(db: DB, g: Game, kind: string, movement: number) {
   record(db, g, kind, movement);
 }
 /**
- * Oyun kapalıyken atölye üretimi (src/game/away.ts): yarı hız, en çok 4 saat, yalnız malzeme ve
+ * Oyun kapalıyken atölye üretimi (src/game/away.ts): yarı hız, en çok 4 saat (kalıcı yöneticiyle tam hız,
+ * 12/24 saat), yalnız malzeme ve
  * işçi varsa. Sonuç tek kayıt ve tek defter satırı ("away") olarak yazılır; üretim yoksa yazılmaz.
  */
 export function awayCatchUp(db: DB, since: number, product: unknown, now = Date.now()) {
   return transaction(db, () => {
     const prev = read(db);
+    // Kalıcı yönetici her dönüşte sınırı 12/24 saate çıkarır; eski havuz (varsa) daha uzunsa o kullanılır.
     const left = prev.rewards.managerMs ?? 0;
-    const r = awayRun(prev, since, product, now, left);
+    const perm = permanentManagerMs(prev.owned);
+    const r = awayRun(prev, since, product, now, Math.max(perm, left));
     if (!r || r.units <= 0) return null;
-    // Yönetici süresi yalnız çalıştığı kadar düşer.
-    if (r.managed > 0) r.game = { ...r.game, rewards: { ...r.game.rewards, managerMs: Math.max(0, left - r.managed) } };
+    // Eski havuz yalnız kalıcı sınırı aştığı kadar kullanıldıysa düşer.
+    if (r.managed > perm && left > 0) r.game = { ...r.game, rewards: { ...r.game.rewards, managerMs: Math.max(0, left - r.managed) } };
     validate(r.game);
     save(db, r.game, "away", r.game.cash - prev.cash);
     return r;

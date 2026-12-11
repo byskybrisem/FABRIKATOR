@@ -4,8 +4,8 @@ import { monetization as s } from "../i18n/monetization.ts";
 // Fiyat burada YOKTUR: gerçek yerelleştirilmiş fiyat her zaman App Store'dan (StoreKit) çekilir.
 // `targetTRY` yalnız App Store Connect'te girilecek başlangıç fiyat hedefidir (docs/monetization).
 export type IapKind = "consumable" | "nonConsumable";
-export type Entitlement = "production" | "luxury" | "empire" | "speed50" | "speed75" | "speed100";
-export const entitlementIds: readonly Entitlement[] = ["production", "luxury", "empire", "speed50", "speed75", "speed100"];
+export type Entitlement = "production" | "luxury" | "empire" | "speed50" | "speed75" | "speed100" | "manager12" | "manager24";
+export const entitlementIds: readonly Entitlement[] = ["production", "luxury", "empire", "speed50", "speed75", "speed100", "manager12", "manager24"];
 
 export type IapId =
   | "cash_250k"
@@ -34,7 +34,7 @@ export interface IapProduct {
   entitlements: Entitlement[];
   /** Başlangıç fiyat hedefi (TL); gösterilen fiyat mağazadan gelir. */
   targetTRY: number;
-  /** Yönetici paketi: oyuncu yokken fabrikayı yöneteceği süre (ms). */
+  /** Eski tüketilebilir yönetici paketi süresi (ms). Yeni yönetici paketleri kalıcıdır (MANAGER_TIER_MS). */
   managerMs?: number;
 }
 
@@ -63,8 +63,11 @@ export const PREMIUM_SPEED_BPS = 2500;
 export const SPEED_TIER_BPS: Partial<Record<Entitlement, number>> = { production: PREMIUM_SPEED_BPS, speed50: 5000, speed75: 7500, speed100: 10_000 };
 export const permanentSpeedBps = (owned: readonly Entitlement[]) => owned.reduce((m, e) => Math.max(m, SPEED_TIER_BPS[e] ?? 0), 0);
 const HOUR = 3_600_000;
-/** Biriktirilebilecek en uzun yönetici süresi. */
+/** Eski (tüketilebilir) yönetici havuzunun üst sınırı; eski kayıtlar için korunur. */
 export const MANAGER_MAX_MS = 7 * 24 * HOUR;
+/** Kalıcı yönetici: oyuncu yokken tam hızda çalışma sınırı. Toplanmaz, en yükseği geçerlidir. */
+export const MANAGER_TIER_MS: Partial<Record<Entitlement, number>> = { manager12: 12 * HOUR, manager24: 24 * HOUR };
+export const permanentManagerMs = (owned: readonly Entitlement[]) => owned.reduce((m, e) => Math.max(m, MANAGER_TIER_MS[e] ?? 0), 0);
 
 type SpeedId = "speed_50" | "speed_75" | "speed_100";
 type ManagerId = "manager_12h" | "manager_24h";
@@ -82,10 +85,12 @@ const speed = (id: SpeedId, ent: Entitlement, target: number): IapProduct => ({
   entitlements: [ent],
   targetTRY: target,
 });
-const manager = (id: ManagerId, hours: number, target: number): IapProduct => ({
+// Kalıcı (non-consumable). Eski tüketilebilir kimlikler (manager.12h/.24h) Apple'da türü
+// değiştirilemediği için kullanılmaz; yeni kimlikler: manager.permanent.12h / .24h.
+const manager = (id: ManagerId, ent: Entitlement, target: number): IapProduct => ({
   id,
-  sku: SKU_PREFIX + id.replace("_", "."),
-  kind: "consumable",
+  sku: SKU_PREFIX + "manager.permanent." + id.slice(id.indexOf("_") + 1),
+  kind: "nonConsumable",
   get name() {
     return s.catalog.name[id];
   },
@@ -93,9 +98,8 @@ const manager = (id: ManagerId, hours: number, target: number): IapProduct => ({
     return s.catalog.description[id];
   },
   cash: 0,
-  entitlements: [],
+  entitlements: [ent],
   targetTRY: target,
-  managerMs: hours * HOUR,
 });
 
 export const iapProducts: Record<IapId, IapProduct> = {
@@ -149,8 +153,8 @@ export const iapProducts: Record<IapId, IapProduct> = {
   speed_50: speed("speed_50", "speed50", 299.99),
   speed_75: speed("speed_75", "speed75", 399.99),
   speed_100: speed("speed_100", "speed100", 499.99),
-  manager_12h: manager("manager_12h", 12, 99.99),
-  manager_24h: manager("manager_24h", 24, 179.99),
+  manager_12h: manager("manager_12h", "manager12", 149.99),
+  manager_24h: manager("manager_24h", "manager24", 249.99),
 };
 export const iapIds = Object.keys(iapProducts) as IapId[];
 export const iapSkus = iapIds.map((id) => iapProducts[id].sku);

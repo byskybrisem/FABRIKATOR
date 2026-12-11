@@ -237,13 +237,15 @@
       "empire": "Premium Empire",
       "speed50": "Speed 50%",
       "speed75": "Speed 75%",
-      "speed100": "Speed 100%"
+      "speed100": "Speed 100%",
+      "manager12": "Manager 12 h",
+      "manager24": "Gold Manager 24 h"
     },
     "pro": {
       "speedTitle": "Production speed",
       "speedHint": "Permanent. Bought once; your highest tier applies.",
       "managerTitle": "Manager",
-      "managerHint": "Runs your factory while you're away. Time is used only while you're out of the game.",
+      "managerHint": "Permanent: buy once and your factory runs at full speed every time you're away. Normally it's half speed for up to 4 hours.",
       "managerLeft": "Manager time left: {{h}} h",
       "managerDoes": "Buys materials · Produces · Sells · Delivers orders",
       "speedBadge": "+{{n}}%",

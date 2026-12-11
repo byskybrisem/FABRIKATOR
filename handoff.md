@@ -8,6 +8,13 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Küçük düzeltme: mağaza kart çerçevesi (2026-12-11)
+Dal `claude/project-thread-f8e7lp`. Mağaza kartlarının alt koyu bandı kaldırıldı (sarı/yeşil çerçeve tam görünür); kilitli/pasif `GameButton` düz 1px çerçeveyle çizilir. Doğrulanmadı: cihaz görüntüsü.
+- Panel ve artPlate koyu alt bandı da kaldırıldı (renkli çerçeve kesik görünmesin).
+- Yönetici artık KALICI (non-consumable): entitlement `manager12`/`manager24`, `permanentManagerMs` (en yükseği). Kapalıyken her dönüşte tam hız 12/24 saat; eski `rewards.managerMs` havuzu yalnız eski kayıtlar için korunur.
+- Yeni ASC kimlikleri (non-consumable): `com.fabrikator.oyun.manager.permanent.12h`, `.permanent.24h`. Eski consumable `manager.12h/.24h` kullanılmaz. `server/purchase-verify` listesi güncellendi, sunucu ayrıca dağıtılmalı.
+- Yerelde bağımlılık kurulu değil; test/tsc CI'da.
+
 ## Aktif görev: Kalite · marka · karaborsa · izin penceresi (2026-12-11)
 Dal `claude/project-thread-6ue7wd`. Kullanıcı merge + TestFlight'ı önceden onayladı; App Store gönderimi yok. Şubeler/şehirler ertelendi.
 - `src/brand.ts` (saf): yıldız 1–5 = 1 + makine (seviye−1) + tam kadro (işçi ≥ seviye+1) + kaliteli malzeme (start `premium`, malzeme maliyetinin %25'i ek nakit → wip). `Goods.qs` yıldız puanı (isteğe bağlı; yoksa 1★). Toptan fiyat 1★ liste, her yıldız +%6.

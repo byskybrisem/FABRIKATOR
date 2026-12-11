@@ -195,8 +195,8 @@
       "speed_50": "Üretim Hızı %50",
       "speed_75": "Üretim Hızı %75",
       "speed_100": "Üretim Hızı %100",
-      "manager_12h": "Yönetici · 12 saat",
-      "manager_24h": "Altın Yönetici · 24 saat"
+      "manager_12h": "Kalıcı 12 saat yönetici",
+      "manager_24h": "Kalıcı 24 saat altın yönetici"
     },
     "description": {
       "premium_production": "Bütün hatlarda kalıcı %25 üretim hızı avantajı.",
@@ -205,8 +205,8 @@
       "speed_50": "Bütün hatlar kalıcı olarak %50 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
       "speed_75": "Bütün hatlar kalıcı olarak %75 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
       "speed_100": "Bütün hatlar kalıcı olarak iki kat hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
-      "manager_12h": "Sen yokken fabrikayı 12 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder.",
-      "manager_24h": "Sen yokken fabrikayı 24 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder."
+      "manager_12h": "Kalıcı. Sen yokken fabrikayı her seferinde 12 saate kadar tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder.",
+      "manager_24h": "Kalıcı. Sen yokken fabrikayı her seferinde 24 saate kadar tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder."
     }
   },
   "tasks": {

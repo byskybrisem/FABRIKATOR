@@ -12,7 +12,7 @@ import { color, radius, space } from "../src/design/tokens";
 import { useAtolye } from "../src/session";
 import { useStore } from "../src/monetization/contracts";
 import { track } from "../src/monetization/analytics";
-import { entitlementIds, iapProducts, permanentSpeedBps, SPEED_TIER_BPS, type Entitlement, type IapId, type IapProduct } from "../src/monetization/catalog";
+import { entitlementIds, iapProducts, MANAGER_TIER_MS, permanentManagerMs, permanentSpeedBps, SPEED_TIER_BPS, type Entitlement, type IapId, type IapProduct } from "../src/monetization/catalog";
 import { packRatio } from "../src/monetization/iap/economy";
 import { iapText, storeText as T } from "../src/monetization/iap/strings";
 import { intlLocale } from "../src/i18n/core.ts";
@@ -36,9 +36,9 @@ const SPEEDS: { id: IapId; ent: Entitlement; art: ImageSourcePropType; tone: str
   { id: "speed_75", ent: "speed75", art: STORE_ART.speed_75, tone: color.orange },
   { id: "speed_100", ent: "speed100", art: STORE_ART.speed_100, tone: color.gold },
 ];
-const MANAGERS: { id: IapId; hours: number; art: ImageSourcePropType; gold: boolean }[] = [
-  { id: "manager_12h", hours: 12, art: STORE_ART.manager_12h, gold: false },
-  { id: "manager_24h", hours: 24, art: STORE_ART.manager_24h, gold: true },
+const MANAGERS: { id: IapId; ent: Entitlement; hours: number; art: ImageSourcePropType; gold: boolean }[] = [
+  { id: "manager_12h", ent: "manager12", hours: 12, art: STORE_ART.manager_12h, gold: false },
+  { id: "manager_24h", ent: "manager24", hours: 24, art: STORE_ART.manager_24h, gold: true },
 ];
 const P = sb.magaza.pro;
 
@@ -136,16 +136,19 @@ export default function Store() {
         <Pill tone="gold" icon="worker" text={P.managerLeft((Math.round(((g.rewards.managerMs ?? 0) / 3_600_000) * 10) / 10).toLocaleString(intlLocale()))} />
       ) : null}
       <View style={styles.grid}>
-        {MANAGERS.map(({ id, hours, art, gold }) => {
+        {MANAGERS.map(({ id, ent, hours, art, gold }) => {
           const p = iapProducts[id];
+          const have = permanentManagerMs(g.owned) >= (MANAGER_TIER_MS[ent] ?? 0);
           return (
-            <View key={id} style={[styles.card, gold && styles.goldCard]} testID={"store-manager-" + id}>
+            <View key={id} style={[styles.card, gold && styles.goldCard, have && { borderColor: color.good }]} testID={"store-manager-" + id}>
               <ArtStage id={"manager-" + id} source={art} glow={gold ? color.gold : color.tech} height={120} />
               <Txt variant="number" color={gold ? color.gold : color.text} style={styles.num}>{P.hours(hours)}</Txt>
               <Txt variant="label" numberOfLines={2}>{p.name}</Txt>
               <Txt variant="small" color={color.muted}>{p.description}</Txt>
               <Txt variant="micro" color={gold ? color.gold : color.accent}>{P.managerDoes}</Txt>
-              <View style={{ marginTop: "auto", paddingTop: space.sm }}>{buyButton(id)}</View>
+              <View style={{ marginTop: "auto", paddingTop: space.sm }}>
+                {have ? <Pill tone="good" icon="check" text={g.owned.includes(ent) ? iapText.owned : iapText.covered} /> : buyButton(id)}
+              </View>
             </View>
           );
         })}
@@ -246,9 +249,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: color.surface,
     borderWidth: 1,
-    borderBottomWidth: 3,
     borderColor: color.line,
-    borderBottomColor: "#050910",
   },
   num: { fontVariant: ["tabular-nums"] },
   row: {
