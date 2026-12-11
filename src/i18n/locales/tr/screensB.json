@@ -392,7 +392,13 @@
       "note": "Atölyede tek hat var; yeni parti bu iş bitince başlar."
     },
     "start": "{{units}} {{product}} üret",
-    "started": "Üretim başladı"
+    "started": "Üretim başladı",
+    "premium": {
+      "label": "Kaliteli malzeme",
+      "hint": "+{{value}} ek bedel · +1 yıldız"
+    },
+    "stars": "Beklenen kalite {{stars}}",
+    "starsHint": "Yıldızı makine seviyesi, tam kadro ve kaliteli malzeme belirler. Yüksek yıldız daha pahalı satılır ve markayı hızlı büyütür."
   },
   "fabrikam": {
     "title": "Personel ve makine",

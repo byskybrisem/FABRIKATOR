@@ -111,7 +111,8 @@
       "bundleIdentifier": "com.fabrikator.oyun",
       "supportsTablet": false,
       "infoPlist": {
-        "CFBundleDisplayName": "FABRİKATÖR"
+        "CFBundleDisplayName": "FABRİKATÖR",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

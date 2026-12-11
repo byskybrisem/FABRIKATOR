@@ -4,13 +4,14 @@ import { StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
-import { GameButton, Meter, Panel, Pill, ProductArt, Row, Stepper, Txt } from "../src/design/components";
+import { GameButton, Meter, Panel, Pill, ProductArt, Row, Stepper, ToggleRow, Txt } from "../src/design/components";
+import { starText } from "../src/brand";
 import { Icon } from "../src/design/icons";
 import { clock, duration, money, moneyShort } from "../src/design/format";
 import { color, radius, space } from "../src/design/tokens";
 import { missingFor, plan, quote, ROUTES } from "../src/game/advisor";
 import { progress, snapshot } from "../src/game/factoryState";
-import { catalog, lotsOf, materials, products, type ProductId } from "../src/workshop";
+import { catalog, lotsOf, materials, premiumCost, products, type ProductId } from "../src/workshop";
 import { LockSheet, STATUS_TONE } from "../src/screens/production";
 import { t } from "../src/i18n";
 import { intlLocale } from "../src/i18n/core.ts";
@@ -28,7 +29,8 @@ export default function ProductDetail() {
   const top = Math.max(1, g.level);
   const [want, setWant] = useState(1);
   const lots = Math.min(Math.max(1, want), top);
-  const q = quote(g, id, lots, now);
+  const [premium, setPremium] = useState(false);
+  const q = quote(g, id, lots, now, premium);
   const [why, setWhy] = useState<ProductId | null>(null);
   const locked = p.status === "locked";
 
@@ -91,6 +93,11 @@ export default function ProductDetail() {
             </Txt>
           </Panel>
 
+          <Panel title={sb.urun.stars(starText(q.stars))} icon="star" testID="product-quality">
+            <ToggleRow icon="raw" label={sb.urun.premium.label} hint={sb.urun.premium.hint(money(premiumCost(g, r, lots, now)))} value={premium} onChange={setPremium} />
+            <Txt variant="small" color={color.muted}>{sb.urun.starsHint}</Txt>
+          </Panel>
+
           <Panel overline={sb.urun.result.overline} title={sb.urun.result.profit(moneyShort(q.profit, { sign: true }))} icon="finance" kind={q.profit >= 0 ? "plate" : "danger"}>
             <Row icon="raw" label={sb.urun.result.material(r.boards * lots, materials.board.name.toLocaleLowerCase(intlLocale()), r.kits * lots)} value={money(q.material)} />
             <Row icon="energy" label={sb.urun.result.energy} value={money(q.running)} />
@@ -135,7 +142,7 @@ export default function ProductDetail() {
             successLabel={sb.urun.started}
             locked={ready ? undefined : firstFail?.detail}
             lockIcon={running ? "time" : "lock"}
-            onPress={() => execute("start", { product: id, qty: lots })}
+            onPress={() => execute("start", { product: id, qty: lots, premium })}
           />
           {lotsOf(g, id) < lots ? (
             <GameButton label={sb.urun.check.buyMaterial} icon="raw" variant="secondary" size="md" onPress={() => router.navigate((ROUTES.supply + "?product=" + id) as never)} />

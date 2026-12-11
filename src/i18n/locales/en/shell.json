@@ -15,7 +15,8 @@
     "saveSummary": "{{name}}, day {{day}}, cash {{cash}}",
     "colorN": "Color {{n}}",
     "analytics": {
-      "body": "Optional analytics: daily game counters and play time are shared. No account, advertising ID or save file is sent. You can turn it off in Settings.",
+      "title": "Game analytics",
+      "body": "Share daily game counters and play time to help us improve the game? No account, advertising ID or save file is sent. You can turn this off in Settings.",
       "share": "Share",
       "decline": "No"
     }

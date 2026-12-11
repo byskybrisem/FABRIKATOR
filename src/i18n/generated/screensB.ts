@@ -396,6 +396,12 @@ export type ScreensBStrings = {
     };
     "start": (units: number, product: string) => string;
     "started": string;
+    "premium": {
+      "label": string;
+      "hint": (value: string) => string;
+    };
+    "stars": (stars: string) => string;
+    "starsHint": string;
   };
   "fabrikam": {
     "title": string;

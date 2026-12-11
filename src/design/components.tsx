@@ -1025,6 +1025,57 @@ export function Sheet({
   );
 }
 
+/**
+ * Ortada açılan küçük pencere (izin sorusu, uyarı, onay). Arka plan karartılır; içerik kısa tutulur.
+ * `onClose` verilmezse kenara dokunmak kapatmaz (kararı düğmeler verir).
+ */
+export function Popup({
+  visible,
+  onClose,
+  title,
+  icon,
+  tone = "accent",
+  children,
+  actions,
+  testID,
+}: {
+  visible: boolean;
+  onClose?: () => void;
+  title: string;
+  icon?: IconName;
+  tone?: Tone;
+  children?: ReactNode;
+  actions?: ReactNode;
+  testID?: string;
+}) {
+  const tint = tones[tone];
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose ?? (() => undefined)} statusBarTranslucent>
+      <View style={ui.popupWrap}>
+        <Pressable
+          style={ui.scrim}
+          onPress={onClose}
+          disabled={!onClose}
+          accessibilityLabel={onClose ? t.common.close : undefined}
+          accessibilityRole={onClose ? "button" : undefined}
+        />
+        <View testID={testID} style={[ui.popup, { borderColor: tint.line }]} accessibilityViewIsModal>
+          {icon ? (
+            <View style={[ui.popupIcon, { borderColor: tint.line, backgroundColor: tint.bg }]}>
+              <Icon name={icon} size={26} color={tint.fg} accent={color.text} />
+            </View>
+          ) : null}
+          <Txt variant="h2" accessibilityRole="header" style={{ textAlign: "center" }}>
+            {title}
+          </Txt>
+          {children}
+          {actions ? <View style={ui.popupActions}>{actions}</View> : null}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 export const ui = StyleSheet.create({
   panel: {
     backgroundColor: color.surface,
@@ -1199,6 +1250,19 @@ export const ui = StyleSheet.create({
   empty: { alignItems: "center", gap: space.sm, paddingVertical: space.xl, paddingHorizontal: space.lg },
   note: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
   scrim: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: color.scrim },
+  popupWrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: space.xl },
+  popup: {
+    width: "100%",
+    maxWidth: 340,
+    alignItems: "stretch",
+    gap: space.sm,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    backgroundColor: color.bg,
+  },
+  popupIcon: { alignSelf: "center", width: 52, height: 52, borderRadius: 26, borderWidth: 1, alignItems: "center", justifyContent: "center", marginBottom: 2 },
+  popupActions: { flexDirection: "row", gap: space.sm, marginTop: space.xs },
   sheet: {
     position: "absolute",
     left: 0,

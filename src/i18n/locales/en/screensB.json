@@ -392,7 +392,13 @@
       "note": "The workshop has a single line; a new batch starts when this job finishes."
     },
     "start": "Produce {{units}} {{product}}",
-    "started": "Production started"
+    "started": "Production started",
+    "premium": {
+      "label": "Premium materials",
+      "hint": "+{{value}} extra · +1 star"
+    },
+    "stars": "Expected quality {{stars}}",
+    "starsHint": "Stars come from machine level, a full crew and premium materials. More stars sell for more and grow your brand faster."
   },
   "fabrikam": {
     "title": "Staff and machine",

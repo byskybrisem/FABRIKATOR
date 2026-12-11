@@ -264,7 +264,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     busy.current = true;
     try {
       const time = Date.now();
-      if ((cmd === "sell" || cmd === "plantSell") && day(g, time) !== day(g, now)) {
+      if ((cmd === "sell" || cmd === "blackSell" || cmd === "plantSell") && day(g, time) !== day(g, now)) {
         setNow(time);
         throw new Error(
           s.session.newDay,

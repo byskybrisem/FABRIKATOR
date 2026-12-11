@@ -12,6 +12,7 @@ import {
   materialListCost,
   materials,
   maxLots,
+  premiumCost,
   products,
   startCycle,
   WAGE,
@@ -19,6 +20,7 @@ import {
   type ProductId,
 } from "../workshop.ts";
 import { duration as fmtDuration, money } from "../design/format.ts";
+import { batchStars, qualityPrice } from "../brand.ts";
 import { activities as ac } from "../i18n/activities.ts";
 import { items } from "../production/catalog.ts";
 import { netOf, ROUTE, WEAR_STOP } from "../production/engine.ts";
@@ -85,21 +87,27 @@ function materialCost(g: Game, id: ProductId, lots: number) {
 }
 
 /** `lots` partinin tahmini sonucu (bugünkü toptan fiyatıyla). */
-export function quote(g: Game, id: ProductId, lots: number, now: number) {
+export function quote(g: Game, id: ProductId, lots: number, now: number, premium = false) {
   const r = catalog[id];
   const units = lots * r.batch;
-  const price = market(g, now, id).price;
+  // Partinin kalitesi: makine, tam kadro ve (seçildiyse) kaliteli malzeme; toptan fiyatı yıldız belirler.
+  const stars = batchStars(g.level, Math.max(1, g.workers), premium);
+  const price = qualityPrice(market(g, now, id).price, stars);
   const gross = units * price;
   const tax = Math.round((gross * TAX_PERCENT) / 100);
   const freight = units * r.shippingPerUnit;
   const material = materialCost(g, id, lots);
-  const running = lots * (r.energy + r.packaging);
+  const extra = premium ? premiumCost(g, r, lots, now) : 0;
+  const running = lots * (r.energy + r.packaging) + extra;
   const cost = material + running;
   const revenue = gross - tax - freight;
   const time = startCycle(g.level, lots, Math.max(1, g.workers), id, now);
   return {
     lots,
     units,
+    stars,
+    /** Kaliteli malzemenin ek nakdi (running içinde). */
+    extra,
     price,
     gross,
     tax,

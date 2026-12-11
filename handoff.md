@@ -8,6 +8,15 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Aktif görev: Kalite · marka · karaborsa · izin penceresi (2026-12-11)
+Dal `claude/project-thread-6ue7wd`. Kullanıcı merge + TestFlight'ı önceden onayladı; App Store gönderimi yok. Şubeler/şehirler ertelendi.
+- `src/brand.ts` (saf): yıldız 1–5 = 1 + makine (seviye−1) + tam kadro (işçi ≥ seviye+1) + kaliteli malzeme (start `premium`, malzeme maliyetinin %25'i ek nakit → wip). `Goods.qs` yıldız puanı (isteğe bağlı; yoksa 1★). Toptan fiyat 1★ liste, her yıldız +%6.
+- Marka `g.brand` (onda bir, 0–1000): yasal satış/teslimde parti × yıldız × 5; kademeler 20/45/75 puan → teklif +1, parti +kademe, fiyat +%5/kademe. Kademe 0'da teklifler birebir eski.
+- Karaborsa `blackSell` (`g.bm`): 2× fiyat, vergisiz, nakliye var, ≤3 parti; risk +6+6/parti, günde −20; baskın ihtimali %3 + (risk−30)×0,8 (≤%75), tohumlu zar; baskın kasanın %40'ı (`bm.lost` gider, operatingProfit'te), marka −%30 (en az 10 puan), risk 20.
+- Arayüz: `Popup` (components.tsx) ortalı pencere; ana menü analitik izni artık Popup. Satış ekranında yıldız, marka paneli, karaborsa paneli + onay ve baskın pencereleri; ürün ekranında kaliteli malzeme anahtarı.
+- `app.json` `ITSAppUsesNonExemptEncryption: false` (Missing Compliance beklemesin). Build numarası EAS remote autoIncrement.
+- Not: karaborsa/polis teması App Store yaş derecelendirmesi anketinde değişiklik gerektirebilir.
+
 ## Aktif görev: Rehber · görevler · dönüş ekranı · TR/EN · mağaza hız/yönetici · reklam ×20 (2026-12-11)
 Dal `claude/project-thread-xbfe7y`, PR #64. Merge ve TestFlight kullanıcı onaylı; App Store gönderimi onaysız.
 - Analitik izni: sabit alt kart (iki eşit düğme). Ayarlardaki anahtar aynı.

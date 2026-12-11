@@ -75,7 +75,8 @@ test("masa itibarla, raf makine seviyesiyle açılır; her ürünün süresi ve 
   assert.equal(g.ready - g.last, 120000);
   assert.equal(g.jobProduct, "table");
   g = run(g, "finish", g.ready);
-  assert.deepEqual(g.goods.table, { qty: 5, cost: 640000, reserved: 0 });
+  // Seviye 1, tek çalışan (tam kadro değil), standart malzeme: 1 yıldız.
+  assert.deepEqual(g.goods.table, { qty: 5, cost: 640000, reserved: 0, qs: 5 });
   assert.equal(g.goods.chair.qty, 0);
   assert.equal(cycle(2, 1, 1, "shelf"), 45000);
 });
@@ -166,7 +167,7 @@ test("siparişe ayrılan stok toptancıya satılamaz; teslim doğru muhasebeleş
     [950000, 47500, 40000, 450000],
   );
   assert.equal(profit(g), 950000 - 47500 - 40000 - 450000);
-  assert.deepEqual(g.goods.chair, { qty: 0, cost: 0, reserved: 0 });
+  assert.deepEqual({ ...g.goods.chair, qs: g.goods.chair.qs ?? 0 }, { qty: 0, cost: 0, reserved: 0, qs: 0 });
   assert.deepEqual(
     [g.rep, g.delivered, g.orders.length],
     [START_REP + 3, 1, 0],

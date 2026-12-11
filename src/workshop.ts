@@ -38,6 +38,11 @@ import { cloneAct, emptyAct, upgradeAct, validateAct } from "./activities/state.
 import { ACT_COMMANDS, actCommand, actDue, type ActCommand } from "./activities/commands.ts";
 import { mulDiv } from "./empire/money.ts";
 import {
+  BM_MAX_LOTS, BM_PRICE_MULT, PREMIUM_PERCENT, RAID_HEAT_AFTER, addBrand, avgStars, batchStars, brandGain, brandOf, brandOfferBoost,
+  brandTier, clampStars, emptyBm, heatAdd, heatNow, qualityPrice, raidBrandLoss, raidChance, raidLoss, raidRoll, starPoints, starsOut,
+  validBrand, validStars, type BlackMarket,
+} from "./brand.ts";
+import {
   catalog,
   customers,
   loanProducts,
@@ -102,6 +107,8 @@ export type Command =
   | "finish"
   | "reward"
   | "grant"
+  /** Karaborsa satışı: 2× fiyat, vergisiz; risk çubuğu dolar, baskın kasanın %40'ını alır. */
+  | "blackSell"
   | "shareBuy" | "shareSell"
   | "plantBuy" | "plantStart" | "plantFinish" | "plantSell" | "plantResearch" | "plantService"
   | "payroll"
@@ -131,6 +138,8 @@ export type Arg = NetArg & CorpArg & {
   tz?: number;
   /** Etkinlik komutları (src/activities) bağımsız değişkenleri. */
   act?: Record<string, string | number>;
+  /** "start": kaliteli malzeme (+1 yıldız, ek nakit). */
+  premium?: boolean;
 };
 export type Loan = {
   id: string;
@@ -148,7 +157,8 @@ export type Loan = {
 };
 
 export type Stock = { qty: number; cost: number };
-export type Goods = Stock & { reserved: number };
+/** Mamul stoğu. `qs`: yıldız puanı (adet × yıldız); eski kayıtta yoktur (1 yıldız sayılır). */
+export type Goods = Stock & { reserved: number; qs?: number };
 export type Offer = {
   id: string;
   customer: number;
@@ -173,6 +183,12 @@ export type Order = Omit<Offer, "ceiling"> & { reserved: number };
 export type LiveOrders = { done: string[] };
 export const LO_DONE_MAX = 50;
 export type Game = {
+  /** Marka puanı (onda bir; 0–1000). Eski kayıtta yoktur (0). */
+  brand?: number;
+  /** Karaborsa durumu (risk, baskınlar). Eski kayıtta yoktur. */
+  bm?: BlackMarket;
+  /** Süren atölye partisinin yıldızı. Eski kayıtta yoktur (1 yıldız). */
+  jobStars?: number;
   /** Özel LiveOps siparişi ilerlemesi; eski kayıtlarda yoktur (boş sayılır). */
   lo?: LiveOrders;
   /** Üretim ağı: hatlar, kuyruklar, ağ deposu, tedarik (src/production/engine.ts). */
@@ -319,7 +335,7 @@ export function initial(now: number): Game {
 export const salesProfit = (g: Game) => g.income - g.cogs - g.tax - g.freight;
 /** Faaliyet kârı: işçilik, sözleşme cezaları ve stok değer kaybı düşülür. */
 export const operatingProfit = (g: Game) =>
-  salesProfit(g) - g.wages - g.penalties - g.writeoffs - g.maintenance - g.act.costs + g.act.prizes;
+  salesProfit(g) - g.wages - g.penalties - g.writeoffs - g.maintenance - g.act.costs + g.act.prizes - (g.bm?.lost ?? 0);
 /**
  * Net kâr: faaliyet kârı − faiz − gecikme bedeli + mevduat faizi. Kredi anaparası ve
  * kasa–banka transferi kâr değildir; makine yatırımı gider değildir.
@@ -473,17 +489,19 @@ export function generateOffers(g: Game, d: number): Offer[] {
   // Üretim ağı ürünleri yalnız oyuncu onları üretebiliyorsa teklif edilir; ağ yoksa liste
   // ve rastgele dizi eskisiyle aynıdır (eski kayıtlarda aynı gün aynı teklifler).
   const open: string[] = [...products.filter((p) => unlocked(g, p)), ...makeable(g)];
-  const count = 2 + (g.rep >= 40 ? 1 : 0) + (g.rep >= 75 ? 1 : 0);
+  // Marka kademesi: ek teklif, daha büyük parti ve daha iyi fiyat. Kademe 0'da liste eskisiyle aynı.
+  const boost = brandOfferBoost(brandTier(g));
+  const count = 2 + (g.rep >= 40 ? 1 : 0) + (g.rep >= 75 ? 1 : 0) + boost.extra;
   const out: Offer[] = [];
   for (let i = 0; i < count; i++) {
     const c = Math.floor(rand() * customers.length),
       who = customers[c];
     const product = open[Math.floor(rand() * open.length)],
       p = itemInfo(product);
-    const lots = 1 + Math.floor(rand() * (1 + g.level + who.size));
+    const lots = 1 + Math.floor(rand() * (1 + g.level + who.size)) + boost.lots;
     const qty = p.batch * lots;
     // Bazı teklifler zararlı, bazıları çok kârlı: 0,50 – 1,20 bandı + itibar ve müşteri eğilimi.
-    const factor = 0.5 + rand() * 0.7 + who.bias + g.rep / 2000;
+    const factor = 0.5 + rand() * 0.7 + who.bias + g.rep / 2000 + boost.factor;
     const price = roundTL(qty * scaleMoney(p.basePrice, priceBps(product, branchOf(product), g.last)) * factor);
     const shipping = roundTL(
       qty * p.shippingPerUnit * (0.8 + rand() * 0.8),
@@ -750,7 +768,8 @@ export function validate(g: Game) {
       !int(s.qty) ||
       !int(s.cost) ||
       !int(s.reserved) ||
-      !int(g.taken[p])
+      !int(g.taken[p]) ||
+      !validStars(s.qty, s.qs)
     )
       bad();
     if (
@@ -760,6 +779,7 @@ export function validate(g: Game) {
     )
       bad();
   }
+  if (!validBrand(g.brand, g.bm) || (g.jobStars !== undefined && (!int(g.jobStars) || g.jobStars < 1 || g.jobStars > 5))) bad();
   validateNet(g, netReserved);
   validateCorp(g);
   validateAct(g.act);
@@ -1355,7 +1375,9 @@ export function advance(
           qty <= lotsOf(g, product),
         nc.workshop.prodShort,
       );
-      const expense = qty * (p.energy + p.packaging);
+      let expense = qty * (p.energy + p.packaging);
+      const premium = typeof arg === "object" && arg.premium === true;
+      if (premium) expense += premiumCost(g, p, qty);
       need(g.cash >= expense, nc.workshop.energyPackCash);
       let used = 0;
       for (const [m, n] of [
@@ -1373,6 +1395,7 @@ export function advance(
       g.wip = used + expense;
       g.job = qty * p.batch;
       g.jobProduct = product;
+      g.jobStars = batchStars(g.level, g.workers, premium);
       const bps = speedBps(g, g.last);
       g.ready = g.last + scaleSpan(scaleTime(cycle(g.level, qty, g.workers, product), timeBps("furniture", g.last)), bps);
       if (bps !== 10_000) g.pace.main = bps;
@@ -1385,8 +1408,10 @@ export function advance(
         nc.workshop.productionRunning,
       );
       const s = g.goods[g.jobProduct];
+      s.qs = starPoints(s) + g.job * clampStars(g.jobStars ?? 1);
       s.qty += g.job;
       s.cost += g.wip;
+      delete g.jobStars;
       g.wip = 0;
       g.job = 0;
       g.jobProduct = "";
@@ -1403,10 +1428,13 @@ export function advance(
         nc.workshop.saleShort,
       );
       const s = g.goods[product];
-      const gross = qty * q.price,
+      const stars = avgStars(s);
+      const gross = qty * qualityPrice(q.price, stars),
         tax = Math.round((gross * 5) / 100),
         freight = qty * p.shippingPerUnit;
       const basis = Math.round((s.cost * qty) / s.qty);
+      s.qs = starPoints(s) - starsOut(s, qty);
+      addBrand(g, brandGain(qty, p.batch, stars));
       g.cash += gross - tax - freight;
       g.income += gross;
       g.tax += tax;
@@ -1416,6 +1444,10 @@ export function advance(
       g.cogs += basis;
       g.sold += qty;
       g.taken[product] += qty;
+      break;
+    }
+    case "blackSell": {
+      blackSell(g, product, qty, q.price);
       break;
     }
     case "upgrade": {
@@ -1508,6 +1540,11 @@ export function advance(
         nc.workshop.shippingCash,
       );
       goodsRef(g, o.product).reserved += add;
+      if (Object.hasOwn(catalog, o.product)) {
+        const s = g.goods[o.product as ProductId];
+        addBrand(g, brandGain(o.qty, catalog[o.product as ProductId].batch, avgStars(s)));
+        s.qs = starPoints(s) - starsOut(s, o.qty);
+      }
       const basis = shipGoods(g, o.product, o.qty);
       g.cash += o.price - tax - o.shipping;
       g.income += o.price;
@@ -1523,8 +1560,70 @@ export function advance(
     default:
       throw new Error(nc.workshop.badAction);
   }
+  fixStars(g);
   validate(g);
   return g;
+}
+
+/** Kaliteli malzemenin ek bedeli: kullanılacak malzemenin kayıtlı maliyetinin PREMIUM_PERCENT'i. */
+export function premiumCost(g: Game, p: Recipe, lots: number, now: number = g.last) {
+  let basis = 0;
+  for (const [m, n] of [
+    ["board", p.boards],
+    ["kit", p.kits],
+  ] as const) {
+    const s = g.materials[m];
+    basis += s.qty ? Math.round((s.cost * n * lots) / s.qty) : materialListCost(m, n * lots, now);
+  }
+  return Math.round((basis * PREMIUM_PERCENT) / 100);
+}
+
+/** Karaborsa: en çok BM_MAX_LOTS parti; vergi yok, nakliye var. Satış riski artırır; zar tutarsa baskın. */
+function blackSell(g: Game, product: ProductId, qty: number, price: number) {
+  const p = catalog[product];
+  need(
+    Number.isInteger(qty) && qty > 0 && qty <= available(g, product) && qty <= p.batch * BM_MAX_LOTS,
+    nc.workshop.saleShort,
+  );
+  const s = g.goods[product];
+  const gross = qty * price * BM_PRICE_MULT,
+    freight = qty * p.shippingPerUnit;
+  need(g.cash + gross - freight >= 0, nc.workshop.shippingCash);
+  const basis = Math.round((s.cost * qty) / s.qty);
+  s.qs = starPoints(s) - starsOut(s, qty);
+  s.cost -= basis;
+  s.qty -= qty;
+  g.cash += gross - freight;
+  g.income += gross;
+  g.freight += freight;
+  g.cogs += basis;
+  g.sold += qty;
+  const bm: BlackMarket = { ...(g.bm ?? emptyBm()) };
+  bm.heat = Math.min(100, heatNow(g.bm, g.last) + heatAdd(Math.ceil(qty / p.batch)));
+  bm.at = g.last;
+  bm.earned += gross;
+  const roll = raidRoll(g.born, bm.seq);
+  bm.seq++;
+  if (roll < raidChance(bm.heat)) {
+    const amount = raidLoss(g.cash);
+    g.cash -= amount;
+    bm.lost += amount;
+    bm.raids++;
+    bm.raid = { at: g.last, amount };
+    bm.heat = RAID_HEAT_AFTER;
+    const b = brandOf(g);
+    if (b) g.brand = b - raidBrandLoss(b);
+  }
+  g.bm = bm;
+}
+
+/** Yıldız puanını stok aralığına (adet × 1 … adet × 5) çeker; başka yollarla değişen stokta kayıt bozulmasın. */
+function fixStars(g: Game) {
+  for (const k of products) {
+    const s = g.goods[k];
+    if (s.qs === undefined) continue;
+    s.qs = s.qty ? Math.max(s.qty, Math.min(s.qty * 5, s.qs)) : 0;
+  }
 }
 
 // Kurumsal modüller özkaynak ve kârı bu bağlantıdan okur (döngüsel içe aktarma yok).
