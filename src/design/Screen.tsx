@@ -209,6 +209,8 @@ export function Screen({
 }) {
   const { g, error, clearError } = useAtolye();
   const { reduceMotion } = usePrefs();
+  // Rehber kartı sekme çubuğunun üstünde durur; sayfa sonundaki butonları örtmesin.
+  const coach = useTutorialFocus() !== null;
   // Sekme/ekran odaklanınca içerik kısa süre yukarı süzülerek belirir (geçiş hissi).
   const [enter] = useState(() => new Animated.Value(1));
   useFocusEffect(
@@ -266,7 +268,7 @@ export function Screen({
       ) : null}
       {hero}
       <Animated.ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, coach && styles.contentCoach]}
         keyboardShouldPersistTaps="handled"
         style={{ opacity: enter.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}
       >
@@ -354,6 +356,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingBottom: space.xxxl,
   },
+  contentCoach: { paddingBottom: space.xxxl + 190 },
   notice: {
     flexDirection: "row",
     alignItems: "center",
