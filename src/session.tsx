@@ -47,7 +47,7 @@ type Session = {
   /** Oyuncu komutlarının sonucu (ses geri bildirimi); ekonomiyi etkilemez. */
   commands: CommandFeed;
   /** Oyun kapalıyken yapılan üretimin özeti ("Sen yokken" ekranı); gösterildikten sonra temizlenir. */
-  away: Pick<AwayResult, "units" | "product" | "span"> | null;
+  away: Pick<AwayResult, "units" | "product" | "span" | "managed" | "cashIn" | "cashOut" | "soldUnits" | "delivered"> | null;
   dismissAway: () => void;
 };
 const Context = createContext<Session | null>(null);
@@ -84,7 +84,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!mark) return;
     try {
       const r = awayCatchUp(h, mark.at, mark.product, time);
-      if (r) setAway({ units: r.units, product: r.product, span: r.span });
+      if (r) setAway({ units: r.units, product: r.product, span: r.span, managed: r.managed, cashIn: r.cashIn, cashOut: r.cashOut, soldUnits: r.soldUnits, delivered: r.delivered });
     } catch (e) {
       console.warn("[fabrikator] kapalı süre üretimi işlenemedi —", e);
     }

@@ -41,5 +41,17 @@
   ],
   "shell.away.value": [
     "value:string"
+  ],
+  "shell.away.managerRan": [
+    "h:string"
+  ],
+  "shell.away.managerLeft": [
+    "h:string"
+  ],
+  "shell.away.units": [
+    "n:string"
+  ],
+  "shell.away.orders": [
+    "n:string"
   ]
 }

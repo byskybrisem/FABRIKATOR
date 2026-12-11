@@ -191,12 +191,22 @@
       "cash_10000k": "İmparatorluk Sermayesi",
       "premium_production": "Premium Üretim",
       "luxury_factory": "Lüks Fabrika",
-      "premium_empire": "Premium İmparatorluk"
+      "premium_empire": "Premium İmparatorluk",
+      "speed_50": "Üretim Hızı %50",
+      "speed_75": "Üretim Hızı %75",
+      "speed_100": "Üretim Hızı %100",
+      "manager_12h": "Yönetici · 12 saat",
+      "manager_24h": "Altın Yönetici · 24 saat"
     },
     "description": {
       "premium_production": "Bütün hatlarda kalıcı %25 üretim hızı avantajı.",
       "luxury_factory": "Fabrikanız için özel altın detaylı görünüm. Oynanışı değiştirmez.",
-      "premium_empire": "Lüks Fabrika görünümü ve Premium Üretim: kalıcı üretim hızı avantajı."
+      "premium_empire": "Lüks Fabrika görünümü ve Premium Üretim: kalıcı üretim hızı avantajı.",
+      "speed_50": "Bütün hatlar kalıcı olarak %50 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
+      "speed_75": "Bütün hatlar kalıcı olarak %75 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
+      "speed_100": "Bütün hatlar kalıcı olarak iki kat hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
+      "manager_12h": "Sen yokken fabrikayı 12 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder.",
+      "manager_24h": "Sen yokken fabrikayı 24 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder."
     }
   },
   "tasks": {

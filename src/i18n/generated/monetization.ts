@@ -190,11 +190,21 @@ export type MonetizationStrings = {
       "premium_production": string;
       "luxury_factory": string;
       "premium_empire": string;
+      "speed_50": string;
+      "speed_75": string;
+      "speed_100": string;
+      "manager_12h": string;
+      "manager_24h": string;
     };
     "description": {
       "premium_production": string;
       "luxury_factory": string;
       "premium_empire": string;
+      "speed_50": string;
+      "speed_75": string;
+      "speed_100": string;
+      "manager_12h": string;
+      "manager_24h": string;
     };
   };
   "tasks": {

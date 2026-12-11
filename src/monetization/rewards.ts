@@ -32,6 +32,8 @@ export const adRules: Record<AdKind, { cap: number; amount?: number; minutes?: n
 export const adKinds = Object.keys(adRules) as AdKind[];
 /** Bütün ödüllü reklam türleri için günlük toplam üst sınır. */
 export const AD_DAILY_TOTAL = 8;
+/** Ödüllü reklamın para ödülleri (sermaye, giriş ikiye katlama, görev bonusu) bu katsayıyla verilir. */
+export const AD_CASH_MULT = 20;
 /** İki ödül arası en az süre (ms): art arda tetiklemeyi engeller. */
 export const AD_MIN_GAP = 20_000;
 /** Üretim bonusu en fazla bu kadar süre biriktirilir. */
@@ -57,6 +59,8 @@ export type Rewards = {
   /** Geçici bonuslar: bitiş zamanı (ms). */
   boostUntil: number;
   effUntil: number;
+  /** Satın alınmış, henüz kullanılmamış yönetici süresi (ms). Eski kayıtlarda yoktur (0 sayılır). */
+  managerMs?: number;
 };
 
 export const initialRewards = (): Rewards => ({

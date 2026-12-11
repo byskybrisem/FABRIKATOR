@@ -11,6 +11,7 @@ import { usePrefs } from "../prefs";
 import { hapticFor, playSound } from "../feedback/cues";
 import { useFeedback } from "../feedback/FeedbackProvider";
 import { t } from "../i18n";
+import { useTutorialFocus } from "./TutorialCoach";
 import { intlLocale } from "../i18n/core.ts";
 
 export const TABS: { name: string; label: string; icon: IconName }[] = [
@@ -60,6 +61,7 @@ export const PARENT: Record<string, string> = {
 export function GameTabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { prefs, reduceMotion } = usePrefs();
+  const tutorialFocus = useTutorialFocus();
   const { critical } = useFeedback();
   const current = state.routes[state.index]?.name ?? "index";
   const activeName = PARENT[current] ?? current;
@@ -84,6 +86,7 @@ export function GameTabBar({ state, navigateToTab }: BottomTabBarProps) {
         />
       ) : null}
       {TABS.map((tab, i) => {
+        const lit = tutorialFocus === "tab-" + tab.name;
         const focused = i === active;
         const route = state.routes.find((r) => r.name === tab.name);
         const alert = tab.name === "sirket" && critical.length > 0;
@@ -101,7 +104,7 @@ export function GameTabBar({ state, navigateToTab }: BottomTabBarProps) {
             }}
             style={({ pressed }) => [styles.tab, pressed && { transform: [{ scale: 0.92 }] }]}
           >
-            <View style={[styles.iconWrap, focused && styles.iconWrapOn]}>
+            <View style={[styles.iconWrap, focused && styles.iconWrapOn, lit && styles.iconWrapLit]}>
               <Icon name={tab.icon} size={24} color={focused ? color.accent : color.muted} accent={focused ? color.text : undefined} />
               {alert ? <View style={styles.alert} /> : null}
             </View>
@@ -133,6 +136,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.accent,
   },
   iconWrap: { width: 52, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "transparent" },
+  iconWrapLit: { borderWidth: 2, borderColor: color.accent, backgroundColor: "rgba(242,162,58,0.22)" },
   iconWrapOn: { backgroundColor: "rgba(242,162,58,0.16)", borderColor: "rgba(242,162,58,0.45)" },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, minHeight: 50, paddingTop: 4 },
   alert: {

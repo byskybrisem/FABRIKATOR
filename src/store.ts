@@ -255,8 +255,11 @@ function save(db: DB, g: Game, kind: string, movement: number) {
 export function awayCatchUp(db: DB, since: number, product: unknown, now = Date.now()) {
   return transaction(db, () => {
     const prev = read(db);
-    const r = awayRun(prev, since, product, now);
+    const left = prev.rewards.managerMs ?? 0;
+    const r = awayRun(prev, since, product, now, left);
     if (!r || r.units <= 0) return null;
+    // Yönetici süresi yalnız çalıştığı kadar düşer.
+    if (r.managed > 0) r.game = { ...r.game, rewards: { ...r.game.rewards, managerMs: Math.max(0, left - r.managed) } };
     validate(r.game);
     save(db, r.game, "away", r.game.cash - prev.cash);
     return r;

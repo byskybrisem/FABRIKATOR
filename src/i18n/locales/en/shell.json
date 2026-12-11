@@ -56,8 +56,12 @@
     "go": "Go",
     "done": "Finish",
     "restart": "Restart the guide",
-    "restartHint": "The first 5 minutes guide starts again on the main screen.",
+    "restartHint": "The game guide starts again from the home screen.",
     "steps": {
+      "quests": {
+        "title": "Follow your quests",
+        "text": "The strip at the top shows your next quest. When it is done, tap Claim and the reward goes to your cash."
+      },
       "buy": {
         "title": "Buy raw materials",
         "text": "Tap the Supply tile and buy boards and kits for 1 batch."
@@ -74,9 +78,29 @@
         "title": "Sell to the wholesaler",
         "text": "Tap the Sales tile and sell the chairs you made to the wholesaler."
       },
+      "orders": {
+        "title": "Contract orders",
+        "text": "The Orders tile lists offers from companies. Accept one and deliver when your stock covers it; they pay above list price."
+      },
       "cash": {
         "title": "Check your cash",
         "text": "Your cash is at the top of the screen. Every sale, wage and purchase shows here; details are on the Finance screen."
+      },
+      "lines": {
+        "title": "Production tab",
+        "text": "The Production tab at the bottom holds your lines, storage, product catalog and supply. Unlock new products here."
+      },
+      "company": {
+        "title": "Company tab",
+        "text": "The Company tab has the bank and loans, finance reports, R&D, energy, logistics and growth steps."
+      },
+      "tasks": {
+        "title": "Tasks tab",
+        "text": "Daily tasks, achievements and events live here. Check in every day for extra cash and rewards."
+      },
+      "store": {
+        "title": "Store",
+        "text": "The store has permanent production speed, a manager who runs things while you are away, and cash packs. You can also watch an ad for free cash."
       },
       "upgrade": {
         "title": "Upgrade the machine",
@@ -90,6 +114,20 @@
     "value": "Worth about {{value}} in storage. Sell it to turn it into cash.",
     "rule": "While the game is closed, production runs for up to 4 hours, at half speed, and only with raw materials and a worker on the line.",
     "sell": "Go to Sales",
-    "ok": "OK"
+    "ok": "OK",
+    "managerTitle": "Your manager ran the factory",
+    "managerRan": "Managed for {{h}}",
+    "managerLeft": "Manager time left: {{h}}",
+    "halfTitle": "Your line ran at half speed",
+    "produced": "Produced",
+    "sold": "Sold",
+    "delivered": "Orders delivered",
+    "stock": "Stock value",
+    "cashIn": "Cash in",
+    "cashOut": "Cash out",
+    "net": "Net profit",
+    "units": "{{n}} units",
+    "orders": "{{n}} orders",
+    "managerRule": "While active, the manager runs at full speed: buys raw materials, produces, sells and delivers contract orders that stock covers."
   }
 }

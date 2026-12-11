@@ -30,7 +30,7 @@ test("varsayılan davranışsız bot test:balance oyuncusuyla aynı sonucu verir
 test("reklam ve sipariş davranışları kasa değişmezini bozmaz ve gelir üretir", () => {
   const ad = playOne(SCENARIOS.find((s) => s.name === "reklam-3000"), 10001, 2);
   assert.ok(ad.log.at(-1).adGrant > 0);
-  assert.ok(ad.log.at(-1).adGrant <= 2 * 2 * 3000 * 100 * 1.01, "günde en çok 2 coin reklamı");
+  assert.ok(ad.log.at(-1).adGrant <= 2 * 2 * 3000 * 100 * 20 * 1.01, "günde en çok 2 coin reklamı");
   const ord = playOne(SCENARIOS.find((s) => s.name === "siparis-tipik"), 10001, 3);
   assert.ok(ord.specials.length > 0);
   assert.ok(ord.specials.every((s) => s.profit > 0));

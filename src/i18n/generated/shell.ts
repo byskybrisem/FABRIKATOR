@@ -61,6 +61,10 @@ export type ShellStrings = {
     "restart": string;
     "restartHint": string;
     "steps": {
+      "quests": {
+        "title": string;
+        "text": string;
+      };
       "buy": {
         "title": string;
         "text": string;
@@ -77,7 +81,27 @@ export type ShellStrings = {
         "title": string;
         "text": string;
       };
+      "orders": {
+        "title": string;
+        "text": string;
+      };
       "cash": {
+        "title": string;
+        "text": string;
+      };
+      "lines": {
+        "title": string;
+        "text": string;
+      };
+      "company": {
+        "title": string;
+        "text": string;
+      };
+      "tasks": {
+        "title": string;
+        "text": string;
+      };
+      "store": {
         "title": string;
         "text": string;
       };
@@ -94,5 +118,19 @@ export type ShellStrings = {
     "rule": string;
     "sell": string;
     "ok": string;
+    "managerTitle": string;
+    "managerRan": (h: string) => string;
+    "managerLeft": (h: string) => string;
+    "halfTitle": string;
+    "produced": string;
+    "sold": string;
+    "delivered": string;
+    "stock": string;
+    "cashIn": string;
+    "cashOut": string;
+    "net": string;
+    "units": (n: string) => string;
+    "orders": (n: string) => string;
+    "managerRule": string;
   };
 };

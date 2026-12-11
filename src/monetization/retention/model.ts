@@ -19,6 +19,7 @@ import {
   type AdKind,
   type Rewards,
   type TaskId,
+  AD_CASH_MULT,
 } from "../rewards.ts";
 import { counters, taskProgress } from "../grant.ts";
 import { adCoin, freePack, loginRewards, quest } from "../../liveops/effective.ts";
@@ -145,6 +146,7 @@ export function adOption(g: Game, kind: AdKind, now: number, tz: number, env: Ad
   if (kind === "coin") amount = adCoin(now);
   else if (kind === "double" && r.loginDay === today && r.streak >= 1) amount = loginRewards(now)[r.streak - 1];
   else if (kind === "taskBonus" && r.tasks.length) amount = Math.floor(r.tasks.reduce((s, t) => s + quest(t, now).reward, 0) / 2);
+  if (amount !== undefined) amount *= AD_CASH_MULT;
   const runningMain = g.job > 0 && g.ready - now >= MIN;
   const runningPlant = Object.values(g.plants).some((p) => p && p.queue > 0 && p.ready - now >= MIN);
   let code: AdCode = "ok";
@@ -160,7 +162,7 @@ export function adOption(g: Game, kind: AdKind, now: number, tz: number, env: Ad
   return {
     kind,
     label: rule.label,
-    detail: kind === "coin" ? "Reklam izle, " + plainTl(adCoin(now)) + " sanal TL kazan." : rule.detail,
+    detail: kind === "coin" ? "Reklam izle, " + plainTl(adCoin(now) * AD_CASH_MULT) + " sanal TL kazan." : rule.detail,
     left: adLeft(r, kind),
     cap: rule.cap,
     ok: code === "ok",

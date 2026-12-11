@@ -19,9 +19,10 @@ import {
   type Counters,
   type Rewards,
   type TaskId,
+  AD_CASH_MULT,
 } from "./rewards.ts";
 import { adCoin, freePack, loginRewards, quest } from "../liveops/effective.ts";
-import { entitlementIds, iapProducts, isIapId, PREMIUM_SPEED_BPS, type Entitlement } from "./catalog.ts";
+import { entitlementIds, iapProducts, isIapId, MANAGER_MAX_MS, permanentSpeedBps, type Entitlement } from "./catalog.ts";
 
 const MIN = 60_000;
 const fail = (message: string): never => {
@@ -37,7 +38,7 @@ export const counters = (g: Pick<Game, "sold" | "delivered" | "plants">): Counte
 /** Üretim hızı (baz puan, 10000 = normal): premium kalıcı avantaj + süreli reklam bonusu. */
 export function speedBps(g: Pick<Game, "owned" | "rewards">, at: number) {
   let bps = 10_000;
-  if (g.owned.includes("production")) bps += PREMIUM_SPEED_BPS;
+  bps += permanentSpeedBps(g.owned);
   if (at < g.rewards.boostUntil) bps += adRules.boost.bps ?? 0;
   return bps;
 }
@@ -93,6 +94,7 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
     const product = iapProducts[sub];
     const owned = new Set(g.owned);
     amount = product.cash;
+    if (product.managerMs) r.managerMs = Math.min(MANAGER_MAX_MS, (r.managerMs ?? 0) + product.managerMs);
     // Kalıcı avantajlar kalıcıdır ve para vermez (yalnız tüketilebilir paketler para verir).
     if (product.kind === "nonConsumable") {
       g.owned = entitlementIds.filter((e) => owned.has(e) || product.entitlements.includes(e));
@@ -114,7 +116,7 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
     if (!entitlementIds.includes(sub as Entitlement)) return fail(s.grant.advantageNotFound);
     const drop = new Set<Entitlement>([sub as Entitlement]);
     if (sub === "empire") drop.add("production").add("luxury");
-    else drop.add("empire");
+    else if (sub === "production" || sub === "luxury") drop.add("empire");
     g.owned = g.owned.filter((e) => !drop.has(e));
   } else if (id === "login") {
     const login = nextLogin(r, today, loginRewards(g.last));
@@ -164,6 +166,7 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
         Object.entries(g.plants).map(([k, p]) => [k, p && p.queue > 0 && p.ready - g.last >= MIN ? { ...p, ready: half(p.ready) } : p]),
       ) as Game["plants"];
     }
+    amount *= AD_CASH_MULT;
   } else fail(s.grant.rewardNotFound);
   g.cash += amount;
   g.grants += amount;
@@ -180,6 +183,7 @@ export function validateRewards(g: Game) {
   if (g.owned.includes("empire") && !(g.owned.includes("production") && g.owned.includes("luxury"))) bad();
   if (!Number.isInteger(r.tz) || r.tz < -840 || r.tz > 840) bad();
   for (const k of ["day", "loginDay", "lastAdAt", "boostUntil", "effUntil"] as const) if (!ok(r[k])) bad();
+  if (!ok(r.managerMs ?? 0, MANAGER_MAX_MS)) bad();
   if (!ok(r.streak, 7) || !ok(r.free, 1) || !ok(r.doubled, 1)) bad();
   if (!r.ads || typeof r.ads !== "object" || Object.entries(r.ads).some(([k, v]) => !Object.hasOwn(adRules, k) || !ok(v, adRules[k as AdKind].cap))) bad();
   if (!Array.isArray(r.tasks) || new Set(r.tasks).size !== r.tasks.length || r.tasks.some((t) => !taskIds.includes(t))) bad();

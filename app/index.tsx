@@ -48,10 +48,10 @@ function Quick({ icon, label, value, path, badge, focus }: { icon: IconName; lab
 }
 
 /** Başlangıç görev zinciri: ekranın üstünde sıradaki görev, ödül hazırsa "Al". */
-function QuestBar({ step, n, total, dim }: { step: FirstStep; n: number; total: number; dim: boolean }) {
+function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total: number; focus: string | null }) {
   const { execute } = useAtolye();
   return (
-    <Pressable testID="quest-bar" accessibilityRole="button" onPress={() => go(step.route)} style={[styles.quest, dim && styles.dim]}>
+    <Pressable testID="quest-bar" accessibilityRole="button" onPress={() => go(step.route)} style={[styles.quest, lit(focus, "quest-bar")]}>
       <Icon name="task" size={18} color={color.gold} accent={color.text} />
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="overline" color={color.gold}>{m.firstSteps.chain.progress(n, total)}</Txt>
@@ -86,7 +86,7 @@ export default function FactoryHome() {
   return (
     <Screen hud hero={<FactoryStage />} testID="screen-factory">
       <ProductionNotifier />
-      {quest.active ? <QuestBar step={quest.active} n={quest.done + 1} total={quest.total} dim={focus !== null} /> : null}
+      {quest.active ? <QuestBar step={quest.active} n={quest.done + 1} total={quest.total} focus={focus} /> : null}
       {critical.map((n) => (
         <Pressable key={n.id} accessibilityRole="button" onPress={() => go(n.route)} style={styles.alert}>
           <Icon name={NOTICE_ICON[n.icon]} size={20} color={color.bad} />

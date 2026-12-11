@@ -8,8 +8,8 @@ import { iapBySku, iapIds, iapProducts } from "../src/monetization/catalog.ts";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const sku = (id) => iapProducts[id].sku;
 
-test("8 ürün: her mağaza bölgesinin fiyat metni olduğu gibi gelir (TR, ABD, Japonya, AB, Brezilya)", () => {
-  assert.equal(iapIds.length, 8);
+test("13 ürün: her mağaza bölgesinin fiyat metni olduğu gibi gelir (TR, ABD, Japonya, AB, Brezilya)", () => {
+  assert.equal(iapIds.length, 13);
   const storefronts = {
     TR: (i) => "₺" + (49.99 + i).toFixed(2).replace(".", ","),
     US: (i) => "$" + (4.99 + i).toFixed(2),
@@ -20,7 +20,7 @@ test("8 ürün: her mağaza bölgesinin fiyat metni olduğu gibi gelir (TR, ABD,
   for (const [region, fmt] of Object.entries(storefronts)) {
     const items = iapIds.map((id, i) => ({ id: sku(id), displayPrice: "  " + fmt(i) + "  " }));
     const prices = pricesFromProducts(items, iapBySku);
-    assert.equal(Object.keys(prices).length, 8, region);
+    assert.equal(Object.keys(prices).length, iapIds.length, region);
     iapIds.forEach((id, i) => assert.equal(prices[id], fmt(i), region + " " + id));
   }
 });

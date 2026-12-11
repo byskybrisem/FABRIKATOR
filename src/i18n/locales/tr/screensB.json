@@ -234,7 +234,20 @@
     "entitlement": {
       "production": "Premium Üretim",
       "luxury": "Lüks Fabrika",
-      "empire": "Premium İmparatorluk"
+      "empire": "Premium İmparatorluk",
+      "speed50": "Hız %50",
+      "speed75": "Hız %75",
+      "speed100": "Hız %100"
+    },
+    "pro": {
+      "speedTitle": "Üretim hızı",
+      "speedHint": "Kalıcı. Bir kez alınır; en yüksek kademen geçerli olur.",
+      "managerTitle": "Yönetici",
+      "managerHint": "Sen yokken fabrikayı yönetir. Süre yalnız sen oyunda değilken harcanır.",
+      "managerLeft": "Kalan yönetici süresi: {{h}} sa",
+      "managerDoes": "Hammadde alır · Üretir · Satar · Sipariş teslim eder",
+      "speedBadge": "+%{{n}}",
+      "hours": "{{n}} SAAT"
     }
   },
   "milestones": {

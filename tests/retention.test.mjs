@@ -142,7 +142,7 @@ test("reklam uygunluğu: kilit nedenleri ve motor önkoşullarıyla aynı sıra"
   const now = at(10, 12);
   const g = rolled(now);
   assert.equal(adOption(g, "coin", now, TR, env).ok, true);
-  assert.equal(adOption(g, "coin", now, TR, env).amount, 300_000);
+  assert.equal(adOption(g, "coin", now, TR, env).amount, 300_000 * 20);
   assert.equal(adOption(g, "double", now, TR, env).code, "login");
   assert.equal(adOption(g, "taskBonus", now, TR, env).code, "task");
   assert.equal(adOption(g, "speedup", now, TR, env).code, "nojob");
@@ -174,10 +174,10 @@ test("reklam uygunluğu 'ok' ise motor ödülü verir; 'ok' değilse motor redde
   assert.throws(() => advance(g, "grant", now, { id: "ad:taskBonus", tz: TR }));
   g = advance(g, "grant", now, { id: "login", tz: TR });
   assert.equal(adOption(g, "double", now, TR, env).ok, true);
-  assert.equal(adOption(g, "double", now, TR, env).amount, LOGIN_REWARDS[0]);
+  assert.equal(adOption(g, "double", now, TR, env).amount, LOGIN_REWARDS[0] * 20);
   const before = g.cash;
   g = advance(g, "grant", now, { id: "ad:double", tz: TR });
-  assert.equal(g.cash - before, LOGIN_REWARDS[0]);
+  assert.equal(g.cash - before, LOGIN_REWARDS[0] * 20);
   assert.equal(adOption(g, "double", now + 60_000, TR, env).code, "cap");
   // Üretim sürerken hızlandırma uygun, bitince değil.
   let p = initial(now);

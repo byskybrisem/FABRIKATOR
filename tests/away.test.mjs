@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { advance, initial, validate } from "../src/workshop.ts";
 import { DatabaseSync } from "node:sqlite";
-import { apply, awayCatchUp, openWorkshop, resume } from "../src/store.ts";
+import { apply, awayCatchUp, grantReward, openWorkshop, resume } from "../src/store.ts";
 import { AWAY_CAP, AWAY_MIN, AWAY_SLOWDOWN, awayRun } from "../src/game/away.ts";
 
 const H = 3_600_000;
@@ -95,22 +95,65 @@ test("kayıt: tek satır yazılır, yeniden açılış defterle tutarlı, aynı 
   resume(d, 10 + 8 * H);
 });
 
-test("rehber: yapılan adımlar kayıttan atlanır, bilgi adımları oyuncuyu bekler", async () => {
+test("rehber: görev şeridinden başlar, yapılan adımlar kayıttan atlanır, sekmeler ve mağaza tanıtılır", async () => {
   const { tutorialSettle, tutorialNext, TUTORIAL } = await import("../src/game/tutorial.ts");
   const { TUTORIAL_DONE } = await import("../src/prefsModel.ts");
+  const at = (id) => TUTORIAL.findIndex((s) => s.id === id);
+  assert.deepEqual(TUTORIAL.map((s) => s.id), ["quests", "buy", "assign", "produce", "sell", "orders", "cash", "lines", "company", "tasks", "store", "upgrade"]);
   let g = initial(0);
-  assert.equal(tutorialSettle(0, g), 0);
+  assert.equal(tutorialSettle(0, g), 0); // bilgi adımı oyuncuyu bekler
+  assert.equal(tutorialNext(0), at("buy"));
+  assert.equal(tutorialSettle(at("buy"), g), at("buy"));
   g = advance(g, "buy", 0, 2);
-  assert.equal(tutorialSettle(0, g), 1);
+  assert.equal(tutorialSettle(at("buy"), g), at("assign"));
   g = advance(g, "assign", 0);
   g = advance(g, "start", 0, { product: "chair", qty: 1 });
-  assert.equal(TUTORIAL[tutorialSettle(0, g)].id, "sell");
+  assert.equal(TUTORIAL[tutorialSettle(at("buy"), g)].id, "sell");
   g = advance(g, "finish", g.ready);
   g = advance(g, "sell", g.last, 1);
-  const s = tutorialSettle(0, g);
-  assert.equal(TUTORIAL[s].id, "cash");
+  const s = tutorialSettle(at("buy"), g);
+  assert.equal(TUTORIAL[s].id, "orders");
   assert.equal(tutorialSettle(s, g), s);
-  assert.equal(TUTORIAL[tutorialNext(s)].id, "upgrade");
-  assert.equal(tutorialNext(tutorialNext(s)), TUTORIAL_DONE);
+  let n = s;
+  for (const id of ["cash", "lines", "company", "tasks", "store", "upgrade"]) assert.equal(TUTORIAL[(n = tutorialNext(n))].id, id);
+  assert.equal(tutorialNext(n), TUTORIAL_DONE);
   assert.equal(tutorialSettle(TUTORIAL_DONE, g), TUTORIAL_DONE);
+});
+
+test("rehber sürümü: eski kayıtlı oyuncuya yeni rehber bir kez gösterilir, sonra hatırlanır", async () => {
+  const { parsePrefs, TUTORIAL_DONE, TUTORIAL_V } = await import("../src/prefsModel.ts");
+  assert.equal(parsePrefs(JSON.stringify({ founded: true, tutorial: TUTORIAL_DONE })).tutorial, 0);
+  assert.equal(parsePrefs(JSON.stringify({ founded: true })).tutorial, 0);
+  assert.equal(parsePrefs(JSON.stringify({ tutorial: TUTORIAL_DONE, tutorialV: TUTORIAL_V })).tutorial, TUTORIAL_DONE);
+  assert.equal(parsePrefs(JSON.stringify({ tutorial: 4, tutorialV: TUTORIAL_V })).tutorial, 4);
+});
+
+test("yönetici: yokken tam hızda ham madde alır, üretir, satar; süresi kadar çalışır", () => {
+  const g = ready(1);
+  const half = awayRun(g, 1000, "chair", 1000 + 12 * H);
+  const r = awayRun(g, 1000, "chair", 1000 + 12 * H, 12 * H);
+  assert.ok(r && half);
+  validate(r.game);
+  assert.ok(r.managed > 0 && r.managed <= 12 * H);
+  assert.ok(r.units > half.units, "yönetici ham madde alıp daha çok üretir");
+  assert.ok(r.soldUnits > 0 && r.cashIn > 0 && r.cashOut > 0);
+  assert.equal(r.game.cash - g.cash, r.cashIn - r.cashOut);
+  assert.equal(half.managed, 0);
+  assert.equal(half.soldUnits, 0);
+  // Yönetici süresi bittikten sonra çalışmaz.
+  const short = awayRun(g, 1000, "chair", 1000 + 12 * H, H);
+  assert.ok(short && short.managed <= H && short.units < r.units);
+});
+
+test("yönetici kayıtta: çalıştığı kadar süre düşer, kalan sonraki dönüşe kalır", (t) => {
+  const d = db(t);
+  let g = openWorkshop(d, 0);
+  g = apply(d, "buy", g.rev, 0, 1);
+  apply(d, "assign", g.rev, 0);
+  const bought = grantReward(d, "iap", "tx-m", "iap:manager_24h", 500);
+  assert.equal(bought.game.rewards.managerMs, 24 * H);
+  const r = awayCatchUp(d, 1000, "chair", 1000 + 6 * H);
+  assert.ok(r && r.managed > 0 && r.managed <= 6 * H);
+  const left = openWorkshop(d, 1000 + 6 * H).rewards.managerMs;
+  assert.equal(left, 24 * H - r.managed);
 });

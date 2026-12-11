@@ -79,25 +79,25 @@ test("ödül tutarı LIMITS.adCoin ile kırpılır", (t) => {
   assert.equal(effective.adCoin(1), LIMITS.adCoin.max);
 });
 
-test("reklam ödülü 3.000 → 30.000 TL: tam tutar, günlük sınır, aralık ve yineleme koruması sürer", (t) => {
+test("reklam ödülü 3.000 → 30.000 TL (×20): tam tutar, günlük sınır, aralık ve yineleme koruması sürer", (t) => {
   activate(t, { econ: { adCoin: 30_000 * TL } });
   let g = initial(T0);
   const before = g.cash;
   g = advance(g, "grant", T0, { id: "ad:coin", tz: 0 });
-  assert.equal(g.cash - before, 30_000 * TL);
-  assert.equal(g.grants, 30_000 * TL);
+  assert.equal(g.cash - before, 30_000 * TL * 20);
+  assert.equal(g.grants, 30_000 * TL * 20);
   // aralık: 20 sn dolmadan ikinci ödül yok
   assert.throws(() => advance(g, "grant", T0 + AD_MIN_GAP - 1, { id: "ad:coin", tz: 0 }), /hızlı/i);
   g = advance(g, "grant", T0 + AD_MIN_GAP, { id: "ad:coin", tz: 0 });
-  assert.equal(g.grants, 60_000 * TL);
+  assert.equal(g.grants, 60_000 * TL * 20);
   // günlük hak (2) dolu
   assert.throws(() => advance(g, "grant", T0 + 2 * AD_MIN_GAP, { id: "ad:coin", tz: 0 }), /hakkı doldu/);
   assert.equal(AD_DAILY_TOTAL, 8);
   validate(g);
   // arayüz görünümü
   const opt = adOption(g, "coin", T0, 0, { enabled: true, ready: true });
-  assert.equal(opt.amount, 30_000 * TL);
-  assert.match(adOption(initial(T0), "coin", T0, 0, { enabled: true, ready: true }).detail, /30\.000 sanal TL/);
+  assert.equal(opt.amount, 30_000 * TL * 20);
+  assert.match(adOption(initial(T0), "coin", T0, 0, { enabled: true, ready: true }).detail, /600\.000 sanal TL/);
 });
 
 test("aynı ödül iki kez verilmez (işlem defteri) ve yapılandırma kayda yazılmaz", (t) => {
@@ -108,7 +108,7 @@ test("aynı ödül iki kez verilmez (işlem defteri) ve yapılandırma kayda yaz
   openWorkshop(d, T0);
   const a = grantReward(d, "ad", "tx-ad-1", "ad:coin", T0 + 1000);
   const b = grantReward(d, "ad", "tx-ad-1", "ad:coin", T0 + 2000);
-  assert.equal(a.amount, 30_000 * TL);
+  assert.equal(a.amount, 30_000 * TL * 20);
   assert.equal(b.duplicate, true);
   assert.equal(b.game.grants, a.game.grants);
   const json = JSON.stringify(read(d));
@@ -141,7 +141,7 @@ test("giriş serisi, günlük paket ve görevler yapılandırmayı kullanım an�
   assert.equal(v.freeAmount, 5000 * TL);
   // iki katlama güncel tabloyu kullanır
   g = advance(g, "grant", T0 + AD_MIN_GAP, { id: "ad:double", tz: 0 });
-  assert.equal(g.grants, 2000 * TL + 5000 * TL + 2000 * TL);
+  assert.equal(g.grants, 2000 * TL + 5000 * TL + 2000 * TL * 20);
 });
 
 test("fiyat, hammadde ve makine çarpanları; ürün/kol/etkinlik birlikte; tam sayı kuruş", (t) => {

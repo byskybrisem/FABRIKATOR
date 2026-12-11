@@ -9,11 +9,11 @@ import { usePrefs } from "../prefs";
 import { TUTORIAL_DONE } from "../prefsModel";
 import { TUTORIAL, tutorialActive, tutorialNext, tutorialSettle } from "../game/tutorial";
 import { GameButton, Sheet, Txt } from "./components";
-import { moneyShort } from "./format";
+import { count, duration, moneyShort } from "./format";
 import { catalog, type ProductId } from "../catalog";
 import { market } from "../workshop";
-import { Icon } from "./icons";
-import { color, radius, space } from "./tokens";
+import { Icon, type IconName } from "./icons";
+import { color, radius, space, tone, type Tone } from "./tokens";
 import { shell as s } from "../i18n/shell.ts";
 
 /** Rehberin şu an vurguladığı ana ekran öğesi (yoksa null). */
@@ -82,20 +82,60 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: "row", alignItems: "center", gap: 6 },
   row: { flexDirection: "row", gap: space.sm, marginTop: space.xs },
+  banner: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: tone.accent.line, backgroundColor: tone.accent.bg },
+  bannerGold: { borderColor: tone.gold.line, backgroundColor: tone.gold.bg, shadowColor: color.gold, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  stat: { flexBasis: "47%", flexGrow: 1, gap: 2, padding: space.sm, borderRadius: radius.md, borderWidth: 1 },
+  netCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: space.sm, borderRadius: radius.md, borderWidth: 1.5, backgroundColor: "rgba(14,22,36,0.6)" },
 });
 
-/** Dönüş ekranı: oyun kapalıyken (yarı hızda, en çok 4 saat) üretilenleri gösterir. */
+/** Dönüş ekranı: yarı hızda kendi kendine üretim ya da yöneticinin tam hızda yaptıkları, kartlarla. */
+function Stat({ icon, label, value, tn = "neutral" }: { icon: IconName; label: string; value: string; tn?: Tone }) {
+  return (
+    <View style={[styles.stat, { backgroundColor: tone[tn].bg, borderColor: tone[tn].line }]}>
+      <View style={styles.head}>
+        <Icon name={icon} size={16} color={tone[tn].fg} />
+        <Txt variant="small" color={color.textDim} numberOfLines={1}>{label}</Txt>
+      </View>
+      <Txt variant="bodyStrong" color={tone[tn].fg} numberOfLines={1}>{value}</Txt>
+    </View>
+  );
+}
+
 export function AwaySheet() {
   const { g, now, away, dismissAway } = useAtolye();
   if (!away) return null;
   const name = catalog[away.product as ProductId]?.name || away.product;
-  const value = away.units * market(g, now, away.product).price;
+  const managed = away.managed > 0;
+  const left = g.rewards.managerMs ?? 0;
+  const net = away.cashIn - away.cashOut;
+  const stockValue = Math.max(0, away.units - away.soldUnits) * market(g, now, away.product).price;
   return (
-    <Sheet visible onClose={dismissAway} title={s.away.title} icon="crate" testID="away-sheet">
+    <Sheet visible onClose={dismissAway} title={s.away.title} icon={managed ? "manager" : "crate"} testID="away-sheet">
       <View style={{ gap: space.sm }}>
-        <Txt variant="bodyStrong">{s.away.made(String(away.units), name)}</Txt>
-        <Txt variant="body">{s.away.value(moneyShort(value))}</Txt>
-        <Txt variant="small" color={color.textDim}>{s.away.rule}</Txt>
+        <View style={[styles.banner, managed ? styles.bannerGold : null]}>
+          <Icon name={managed ? "manager" : "production"} size={22} color={managed ? color.gold : color.accentHi} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="bodyStrong">{managed ? s.away.managerTitle : s.away.halfTitle}</Txt>
+            <Txt variant="small" color={color.textDim}>{managed ? s.away.managerRan(duration(away.managed)) : name}</Txt>
+          </View>
+        </View>
+        <View style={styles.grid}>
+          <Stat icon="production" label={s.away.produced} value={s.away.units(count(away.units))} tn="accent" />
+          {managed ? <Stat icon="truck" label={s.away.sold} value={s.away.units(count(away.soldUnits))} tn="tech" /> : null}
+          {managed ? <Stat icon="task" label={s.away.delivered} value={s.away.orders(count(away.delivered))} tn="tech" /> : null}
+          {stockValue > 0 ? <Stat icon="warehouse" label={s.away.stock} value={moneyShort(stockValue)} /> : null}
+          {managed ? <Stat icon="money" label={s.away.cashIn} value={moneyShort(away.cashIn, { sign: true })} tn="good" /> : null}
+          {managed ? <Stat icon="exchange" label={s.away.cashOut} value={moneyShort(-away.cashOut, { sign: true })} tn="bad" /> : null}
+        </View>
+        {managed ? (
+          <View style={[styles.netCard, { borderColor: tone[net >= 0 ? "good" : "bad"].line }]}>
+            <Txt variant="bodyStrong">{s.away.net}</Txt>
+            <Txt variant="numberLg" color={tone[net >= 0 ? "good" : "bad"].fg}>{moneyShort(net, { sign: true })}</Txt>
+          </View>
+        ) : null}
+        {managed && left > 0 ? <Txt variant="small" color={color.gold}>{s.away.managerLeft(duration(left))}</Txt> : null}
+        <Txt variant="small" color={color.textDim}>{managed ? s.away.managerRule : s.away.rule}</Txt>
         <View style={styles.row}>
           <GameButton testID="away-sell" label={s.away.sell} icon="chevronRight" variant="secondary" onPress={() => { dismissAway(); router.navigate("/piyasa" as never); }} style={{ flex: 1 }} />
           <GameButton testID="away-ok" label={s.away.ok} onPress={dismissAway} style={{ flex: 1 }} />

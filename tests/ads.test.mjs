@@ -519,10 +519,10 @@ test("EARNED_REWARD sonrası tek ödül; olay iki kez gelse bile çift ödül yo
   ad.handlers.onClosed();
   ad.handlers.onClosed();
   const r = await p;
-  assert.deepEqual(r, { ok: true, amount: adRules.coin.amount });
+  assert.deepEqual(r, { ok: true, amount: adRules.coin.amount * 20 });
   assert.equal(s.grants.length, 1);
   assert.deepEqual(s.grants[0], ["nonce-1", "ad:coin"]);
-  assert.equal(initialGame(s.db).cash, before + adRules.coin.amount);
+  assert.equal(initialGame(s.db).cash, before + adRules.coin.amount * 20);
   assert.deepEqual(s.events, [["ad_offer_start", "coin"], ["ad_offer_complete", "coin"]]);
   // Geç gelen olaylar yok sayılır.
   ad.handlers.onEarned();
@@ -530,7 +530,7 @@ test("EARNED_REWARD sonrası tek ödül; olay iki kez gelse bile çift ödül yo
   // Aynı nonce deftere ikinci kez yazılsa bile ödül vermez (idempotent defter).
   const again = grantReward(s.db, "ad", "nonce-1", "ad:coin", s.timers.now() + 1, 0);
   assert.equal(again.duplicate, true);
-  assert.equal(initialGame(s.db).cash, before + adRules.coin.amount);
+  assert.equal(initialGame(s.db).cash, before + adRules.coin.amount * 20);
 });
 
 test("EARNED_REWARD kapanıştan hemen sonra gelirse ödül yine verilir", async (t) => {
