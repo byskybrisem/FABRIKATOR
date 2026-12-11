@@ -153,8 +153,8 @@ export const iapProducts: Record<IapId, IapProduct> = {
   speed_50: speed("speed_50", "speed50", 299.99),
   speed_75: speed("speed_75", "speed75", 399.99),
   speed_100: speed("speed_100", "speed100", 499.99),
-  manager_12h: manager("manager_12h", "manager12", 99.99),
-  manager_24h: manager("manager_24h", "manager24", 179.99),
+  manager_12h: manager("manager_12h", "manager12", 149.99),
+  manager_24h: manager("manager_24h", "manager24", 249.99),
 };
 export const iapIds = Object.keys(iapProducts) as IapId[];
 export const iapSkus = iapIds.map((id) => iapProducts[id].sku);
