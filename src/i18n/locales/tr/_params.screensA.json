@@ -163,5 +163,45 @@
   ],
   "screensA.depo.salvageNote": [
     "value:string"
+  ],
+  "screensA.piyasa.quality": [
+    "stars:string"
+  ],
+  "screensA.piyasa.qualityUp": [
+    "value:string"
+  ],
+  "screensA.piyasa.brandValue": [
+    "n:number"
+  ],
+  "screensA.piyasa.brandTier": [
+    "n:number"
+  ],
+  "screensA.piyasa.brandNext": [
+    "n:number"
+  ],
+  "screensA.piyasa.bmChance": [
+    "value:string"
+  ],
+  "screensA.piyasa.bmCool": [
+    "value:string"
+  ],
+  "screensA.piyasa.bmSell": [
+    "n:number"
+  ],
+  "screensA.piyasa.bmSellSub": [
+    "value:string"
+  ],
+  "screensA.piyasa.bmConfirmBody": [
+    "n:number",
+    "name:string",
+    "value:string",
+    "chance:string"
+  ],
+  "screensA.piyasa.raidBody": [
+    "value:string"
+  ],
+  "screensA.piyasa.bmStats": [
+    "earned:string",
+    "lost:string"
   ]
 }

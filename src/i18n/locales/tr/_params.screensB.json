@@ -293,5 +293,11 @@
   ],
   "screensB.magaza.pro.hours": [
     "n:number"
+  ],
+  "screensB.urun.premium.hint": [
+    "value:string"
+  ],
+  "screensB.urun.stars": [
+    "stars:string"
   ]
 }

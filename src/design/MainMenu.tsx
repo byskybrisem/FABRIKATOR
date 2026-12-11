@@ -9,7 +9,7 @@ import { useAtolye } from "../session";
 import { usePrefs } from "../prefs";
 import { day } from "../workshop";
 import { EMBLEM_COLORS, EMBLEMS, found, NAME_MAX, type Emblem as EmblemName } from "../prefsModel";
-import { Emblem, GameButton, Txt } from "./components";
+import { Emblem, GameButton, Popup, Txt } from "./components";
 import { Icon } from "./icons";
 import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
@@ -51,7 +51,6 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
   const { prefs, update, reduceMotion } = usePrefs();
   const [form, setForm] = useState(false);
   const lang = useLanguage();
-  const [consentH, setConsentH] = useState(0);
   const needsChoice=useSyncExternalStore(liveAnalytics.subscribe,liveAnalytics.getNeedsChoice,liveAnalytics.getNeedsChoice);
   const [name, setName] = useState(prefs.companyName);
   const [emblem, setEmblem] = useState<EmblemName>(prefs.emblem);
@@ -95,7 +94,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
       </Svg>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xl + (needsChoice && !form ? consentH : 0) }]}
+          contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xl }]}
           keyboardShouldPersistTaps="handled"
         >
           <Wordmark />
@@ -199,19 +198,21 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
           </Txt>
         </ScrollView>
       </KeyboardAvoidingView>
-      {needsChoice && !form ? (
-        <View
-          style={[styles.consent, { bottom: insets.bottom + space.md }]}
-          testID="analytics-consent"
-          onLayout={(e) => setConsentH(Math.ceil(e.nativeEvent.layout.height))}
-        >
-          <Txt variant="small" color={color.textDim}>{s.menu.analytics.body}</Txt>
-          <View style={styles.consentRow}>
-            <GameButton testID="analytics-share" label={s.menu.analytics.share} size="sm" onPress={() => setLiveConsent(true)} style={{ flex: 1 }} />
+      <Popup
+        visible={needsChoice && !form}
+        title={s.menu.analytics.title}
+        icon="info"
+        tone="tech"
+        testID="analytics-consent"
+        actions={
+          <>
             <GameButton testID="analytics-decline" label={s.menu.analytics.decline} variant="secondary" size="sm" onPress={() => setLiveConsent(false)} style={{ flex: 1 }} />
-          </View>
-        </View>
-      ) : null}
+            <GameButton testID="analytics-share" label={s.menu.analytics.share} size="sm" onPress={() => setLiveConsent(true)} style={{ flex: 1 }} />
+          </>
+        }
+      >
+        <Txt variant="small" color={color.textDim} style={{ textAlign: "center" }}>{s.menu.analytics.body}</Txt>
+      </Popup>
       {!form ? (
         <View style={[styles.langSwitch, { top: insets.top + space.sm }]} accessibilityRole="radiogroup" accessibilityLabel={translate("lang.title")} testID="menu-language">
           {LANG_CODES.map((code) => {
@@ -295,20 +296,6 @@ const styles = StyleSheet.create({
   swatch: { width: 34, height: 34, borderRadius: radius.sm, borderWidth: 2, borderColor: "transparent" },
   swatchOn: { borderColor: color.text, transform: [{ scale: 1.1 }] },
   hint: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
-  consent: {
-    position: "absolute",
-    left: space.lg,
-    right: space.lg,
-    maxWidth: 520,
-    alignSelf: "center",
-    gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: "rgba(14,22,36,0.96)",
-    borderWidth: 1,
-    borderColor: color.lineHi,
-  },
-  consentRow: { flexDirection: "row", gap: space.sm },
   langSwitch: {
     position: "absolute",
     right: space.lg,

@@ -18,6 +18,7 @@ export type ShellStrings = {
     "saveSummary": (name: string, day: number, cash: string) => string;
     "colorN": (n: number) => string;
     "analytics": {
+      "title": string;
       "body": string;
       "share": string;
       "decline": string;

@@ -4,6 +4,7 @@
 // iş bitince stok maliyetine, satılınca satılan malın maliyetine yazılır. Yoldaki tedarik peşin
 // ödenmiş varlıktır. Hat, geliştirme ve depo bedeli makine yatırımıdır. Böylece
 // varlıklar − borçlar = özkaynak eşitliği her adımda korunur (workshop.ts validate).
+import { BASE_STARS, starsOut } from "../brand.ts";
 import { localized } from "../i18n/lazy.ts";
 import { engineProduction as P } from "../i18n/engineProduction.ts";
 import type { Game } from "../workshop.ts";
@@ -299,6 +300,10 @@ function take(g: Game & { net: Net }, id: string, qty: number): { cost: number; 
   }
   const s = it.store === "material" ? g.materials[id as "board"] : g.goods[id as "chair"];
   const cost = Math.round((s.cost * qty) / s.qty);
+  if (it.store === "goods") {
+    const gs = s as Game["goods"]["chair"];
+    if (gs.qs !== undefined) gs.qs -= starsOut(gs, qty);
+  }
   s.qty -= qty;
   s.cost -= cost;
   return { cost, qp: BASE_QUALITY * qty };
@@ -697,6 +702,7 @@ export function netCommand(g: G, cmd: NetCommand, a: NetArg, today: number) {
           g.plants[key] = { ...g.plants[key]!, qty: g.plants[key]!.qty + q, cost: g.plants[key]!.cost + cost };
         } else if (items[item].store === "goods") {
           const s = g.goods[item as "chair"];
+          if (s.qs !== undefined) s.qs += q * BASE_STARS;
           s.qty += q;
           s.cost += cost;
         } else put(g, item, q, cost, points);
