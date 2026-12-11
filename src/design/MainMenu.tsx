@@ -98,7 +98,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
           keyboardShouldPersistTaps="handled"
         >
           <Wordmark />
-          <View style={{ flex: 1, minHeight: form ? space.lg : needsChoice ? 140 : 250 }} />
+          <View style={{ flex: 1, minHeight: form ? space.lg : 250 }} />
           {!form ? <LiveBanner now={now} /> : null}
           {!form ? (
             <View style={styles.panel}>
