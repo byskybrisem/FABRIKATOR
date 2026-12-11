@@ -195,8 +195,8 @@
       "speed_50": "Production Speed 50%",
       "speed_75": "Production Speed 75%",
       "speed_100": "Production Speed 100%",
-      "manager_12h": "Manager · 12 hours",
-      "manager_24h": "Gold Manager · 24 hours"
+      "manager_12h": "Permanent 12-hour manager",
+      "manager_24h": "Permanent 24-hour gold manager"
     },
     "description": {
       "premium_production": "Permanent 25% production speed advantage on all lines.",
