@@ -246,9 +246,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: color.surface,
     borderWidth: 1,
-    borderBottomWidth: 3,
     borderColor: color.line,
-    borderBottomColor: "#050910",
   },
   num: { fontVariant: ["tabular-nums"] },
   row: {

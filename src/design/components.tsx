@@ -515,10 +515,11 @@ export function GameButton({
   const showFail = phase === "fail";
   const bg = off ? color.surfaceHi : showOk ? color.goodDeep : showFail ? color.badDeep : p.bg;
   const fg = off ? color.faint : showOk || showFail ? color.text : p.fg;
-  const edge = off ? "#0F1825" : showOk ? "#11462C" : showFail ? "#5A1C18" : p.edge;
+  const edge = off ? color.line : showOk ? "#11462C" : showFail ? "#5A1C18" : p.edge;
   const glyph: IconName | undefined = locked ? lockIcon : showOk ? "check" : showFail ? "close" : icon;
   const text = showOk ? (successLabel ?? label) : label;
-  const bevel = variant === "ghost" ? 0 : 3;
+  // Kilitli/pasif düğme düz çizilir: alt koyu bant çerçeveyi kesik gösteriyordu.
+  const bevel = variant === "ghost" ? 0 : off ? 1 : 3;
 
   return (
     <View style={style}>

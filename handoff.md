@@ -8,6 +8,9 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Küçük düzeltme: mağaza kart çerçevesi (2026-12-11)
+Dal `claude/project-thread-f8e7lp`. Mağaza kartlarının alt koyu bandı kaldırıldı (sarı/yeşil çerçeve tam görünür); kilitli/pasif `GameButton` düz 1px çerçeveyle çizilir. Doğrulanmadı: cihaz görüntüsü.
+
 ## Aktif görev: Kalite · marka · karaborsa · izin penceresi (2026-12-11)
 Dal `claude/project-thread-6ue7wd`. Kullanıcı merge + TestFlight'ı önceden onayladı; App Store gönderimi yok. Şubeler/şehirler ertelendi.
 - `src/brand.ts` (saf): yıldız 1–5 = 1 + makine (seviye−1) + tam kadro (işçi ≥ seviye+1) + kaliteli malzeme (start `premium`, malzeme maliyetinin %25'i ek nakit → wip). `Goods.qs` yıldız puanı (isteğe bağlı; yoksa 1★). Toptan fiyat 1★ liste, her yıldız +%6.
