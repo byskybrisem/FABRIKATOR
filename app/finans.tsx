@@ -39,6 +39,7 @@ const KIND: Record<string, [() => string, IconName]> = {
   bank: [() => a.kind_bank, "bank"],
   start: [() => a.kind_start, "production"],
   finish: [() => a.kind_finish, "crate"],
+  away: [() => a.kind_away, "crate"],
   sell: [() => a.kind_sell, "money"],
   upgrade: [() => a.kind_upgrade, "machine"],
   plantBuy: [() => a.kind_plantBuy, "factory"],

@@ -1,3 +1,4 @@
+import { AwaySheet, TutorialCoach } from "../src/design/TutorialCoach";
 import { useEffect, useRef, useState } from "react";
 import { StatusBar, View } from "react-native";
 import { Tabs, router } from "expo-router";
@@ -76,10 +77,15 @@ function GameShell() {
   // Dil değişince ekranlar yeni dille yeniden kurulur (gezinme sıfırlanır); ayarlara dönülür.
   const lang = useLanguage();
   const firstLang = useRef(lang);
+  const inGame = useRef(entered);
+  useEffect(() => {
+    inGame.current = entered;
+  }, [entered]);
   useEffect(() => {
     if (firstLang.current === lang) return;
     firstLang.current = lang;
-    router.navigate("/ayarlar");
+    // Açılış ekranındaki dil düğmesinden değişirse menüde kalınır; oyundan değişirse ayarlara dönülür.
+    if (inGame.current) router.navigate("/ayarlar");
   }, [lang]);
   return (
     <>
@@ -113,6 +119,8 @@ function GameShell() {
                   }}
                 />
               ) : null}
+              {entered ? <TutorialCoach /> : null}
+              {entered ? <AwaySheet /> : null}
             </View>
     </>
   );

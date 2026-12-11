@@ -52,4 +52,47 @@ export type ShellStrings = {
     "high": string;
     "off": string;
   };
+  "tutorial": {
+    "overline": (n: number, total: number) => string;
+    "skip": string;
+    "next": string;
+    "go": string;
+    "done": string;
+    "restart": string;
+    "restartHint": string;
+    "steps": {
+      "buy": {
+        "title": string;
+        "text": string;
+      };
+      "assign": {
+        "title": string;
+        "text": string;
+      };
+      "produce": {
+        "title": string;
+        "text": string;
+      };
+      "sell": {
+        "title": string;
+        "text": string;
+      };
+      "cash": {
+        "title": string;
+        "text": string;
+      };
+      "upgrade": {
+        "title": string;
+        "text": string;
+      };
+    };
+  };
+  "away": {
+    "title": string;
+    "made": (units: string, product: string) => string;
+    "value": (value: string) => string;
+    "rule": string;
+    "sell": string;
+    "ok": string;
+  };
 };

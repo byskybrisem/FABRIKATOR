@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { advance, initial } from "../src/workshop.ts";
+import { advance, CAPITAL, initial } from "../src/workshop.ts";
 import { DAY_MS, LOGIN_REWARDS, FREE_PACK, AD_DAILY_TOTAL, AD_MIN_GAP, BOOST_MAX_MS, initialRewards, localDay, dailyTasks } from "../src/monetization/rewards.ts";
 import { adOption, adOptions, claimTxId, dailyView, loginView, projectRewards } from "../src/monetization/retention/model.ts";
 import { OFFER_ORDER, offerEligible, pickOffer } from "../src/monetization/retention/offers.ts";
@@ -18,7 +18,7 @@ import {
   settle,
 } from "../src/monetization/notifyModel.ts";
 import { DEFAULT_PREFS, parsePrefs } from "../src/prefsModel.ts";
-import { milestones } from "../src/milestones.ts";
+import { milestones, STARTER_CHAIN } from "../src/milestones.ts";
 
 const H = 3_600_000;
 const MIN = 60_000;
@@ -228,29 +228,32 @@ test("teklif seçimi: gün başına en fazla bir, kapatılan kalıcı olarak ele
 
 // ---------- İlk adımlar ----------
 
-test("ilk adımlar kayıttan türetilir ve milestone ödüllerini değiştirmez", () => {
+test("başlangıç görev zinciri: 9 ödüllü görev, sırayla açılır, ödüller küçük", () => {
   let g = initial(0);
   let steps = firstSteps(g);
-  assert.equal(steps.length, 6);
+  assert.equal(steps.length, 9);
+  assert.deepEqual(steps.map((s) => s.claim), STARTER_CHAIN);
   let w = stepWindow(steps);
   assert.equal(w.done, 0);
-  assert.equal(w.active.key, "firstSale");
+  assert.equal(w.active.claim, "starterSale");
   assert.equal(w.next.length, 2);
-  const ms = steps.find((s) => s.claim === "firstSale");
-  assert.equal(ms.reward, milestones.firstSale.reward);
-  assert.equal(ms.claimable, false);
+  // Zincirin toplam ödülü başlangıç sermayesinin %3'ünü geçmez (ekonomi bozulmasın).
+  const total = STARTER_CHAIN.reduce((s, id) => s + milestones[id].reward, 0);
+  assert.ok(total <= CAPITAL * 0.03, "zincir ödülü: " + total);
   for (const cmd of ["buy", "assign", "start"]) g = advance(g, cmd, 0);
   g = advance(g, "finish", g.ready);
   g = advance(g, "sell", g.last, 10);
   steps = firstSteps(g);
   w = stepWindow(steps);
-  assert.equal(steps[0].done, true);
-  assert.equal(w.active.claim, "firstSale");
+  assert.equal(w.active.claim, "starterSale");
   assert.equal(w.active.claimable, true);
+  g = advance(g, "reward", g.last, { id: "starterSale" });
   g = advance(g, "reward", g.last, { id: "firstSale" });
   w = stepWindow(firstSteps(g));
   assert.equal(w.done, 2);
-  assert.notEqual(w.active.claim, "firstSale");
+  assert.equal(w.active.claim, "starterOrder");
+  assert.equal(w.active.claimable, false);
+  assert.throws(() => advance(g, "reward", g.last, { id: "starterOrder" }));
 });
 
 // ---------- Bildirim zamanlama ----------

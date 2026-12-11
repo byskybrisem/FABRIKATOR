@@ -282,7 +282,22 @@
     "hintFirstOrder": "Produce and deliver a customer order from the Orders screen.",
     "titleSupplierReward": "Reliable supplier reward",
     "hintSupplierReward": "Complete 3 customer orders; claim the reward from the Tasks screen.",
-    "hintMachine2": "Upgrade the machine from the Staff screen."
+    "hintMachine2": "Upgrade the machine from the Staff screen.",
+    "chain": {
+      "starterSale": "Buy raw materials, put a worker on the line, produce and sell to the wholesaler from the Sales screen.",
+      "firstSale": "Sell 10 products in total.",
+      "starterOrder": "Accept an offer on the Orders screen, produce it and deliver.",
+      "starterUpgrade": "Upgrade the machine on the Staff screen; financing is available if cash is short.",
+      "starterDeposit": "Deposit money from the Bank screen; interest is paid every game day.",
+      "starterLoan": "Take a small loan from the Bank screen; keep cash for the installment.",
+      "supplier": "Deliver 3 customer orders in total.",
+      "starterBulk": "Sell 50 products in total.",
+      "starterPlant": "Go to Industry from the Company tab and build your first extra factory.",
+      "title": "Quests",
+      "progress": "Quest {{n}}/{{total}}",
+      "claim": "Claim reward",
+      "allDone": "All starter quests are complete."
+    }
   },
   "notification": {
     "title": "Production complete",

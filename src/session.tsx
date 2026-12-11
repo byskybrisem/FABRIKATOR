@@ -9,7 +9,9 @@ import React, {
 } from "react";
 import { ActivityIndicator, AppState, Pressable, Text, View } from "react-native";
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
-import { apply, grantReward, hasLedger, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry, type GrantSource } from "./store";
+import { apply, awayCatchUp, grantReward, hasLedger, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry, type GrantSource } from "./store";
+import { markAway, rememberProduct, takeAway } from "./game/awayMark";
+import type { AwayResult } from "./game/away";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
 import { GameEventBus } from "./game/events";
 import { CommandFeed } from "./game/commandFeed";
@@ -44,6 +46,9 @@ type Session = {
   events: GameEventBus;
   /** Oyuncu komutlarının sonucu (ses geri bildirimi); ekonomiyi etkilemez. */
   commands: CommandFeed;
+  /** Oyun kapalıyken yapılan üretimin özeti ("Sen yokken" ekranı); gösterildikten sonra temizlenir. */
+  away: Pick<AwayResult, "units" | "product" | "span"> | null;
+  dismissAway: () => void;
 };
 const Context = createContext<Session | null>(null);
 export function useAtolye() {
@@ -71,6 +76,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setReason(why);
     setFatal(true);
   };
+  const [away, setAway] = useState<Session["away"]>(null);
+  const dismissAway = useCallback(() => setAway(null), []);
+  /** Kapalı geçen süre için atölye üretimi; hata oyunu durdurmaz (yalnız üretim sayılmaz). */
+  function catchUp(h: SQLiteDatabase, time: number) {
+    const mark = takeAway();
+    if (!mark) return;
+    try {
+      const r = awayCatchUp(h, mark.at, mark.product, time);
+      if (r) setAway({ units: r.units, product: r.product, span: r.span });
+    } catch (e) {
+      console.warn("[fabrikator] kapalı süre üretimi işlenemedi —", e);
+    }
+  }
   /** Aynı anda yalnız bir ekonomik işlem: çift dokunuş ikinci kez yazamaz. */
   const busy = useRef(false);
   function show(h: SQLiteDatabase, game: Game) {
@@ -100,7 +118,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             h = handle;
             setDb(handle);
             try {
-              show(handle, openWorkshop(handle));
+              // Kapalı süre üretimi, biten işler ve maaş işlenmeden önce yazılır (sıra: üretim → devam).
+              show(handle, openWorkshop(handle, Date.now(), () => catchUp(handle, Date.now())));
               setFatal(false);
               setReason("");
               setError("");
@@ -148,7 +167,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     schedule(AppState.currentState === "active");
     const sub = AppState.addEventListener("change", (s) => {
       schedule(s === "active");
-      if (s === "active") tick();
+      if (s === "background") markAway(Date.now(), g.job ? g.jobProduct : "");
+      if (s === "active") {
+        if (!busy.current) {
+          busy.current = true;
+          try {
+            const time = Date.now();
+            catchUp(db, time);
+            show(db, resume(db, time));
+          } catch (e) {
+            fail("devam", e);
+          } finally {
+            busy.current = false;
+          }
+        }
+        tick();
+      }
     });
     return () => {
       if (timer) clearInterval(timer);
@@ -237,6 +271,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         );
       }
       show(db, apply(db, cmd, g.rev, time, arg));
+      if (cmd === "start") rememberProduct((typeof arg === "object" && arg.product) || "chair");
       setNow(time);
       setError("");
       commands.emit({ kind: "command", cmd, ok: true });
@@ -289,7 +324,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events, commands, grant, rewarded }}>
+    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events, commands, grant, rewarded, away, dismissAway }}>
       {children}
     </Context.Provider>
   );

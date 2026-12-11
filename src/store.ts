@@ -1,3 +1,4 @@
+import { awayRun } from "./game/away.ts";
 import {
   advance,
   CAPITAL,
@@ -131,7 +132,7 @@ export function recoverWorkshop(db: DB) {
     return g;
   });
 }
-export function openWorkshop(db: DB, now = Date.now()) {
+export function openWorkshop(db: DB, now = Date.now(), beforeResume?: () => void) {
   transaction(db, () => {
     db.execSync(LEDGER_SQL);
     if (
@@ -160,6 +161,7 @@ export function openWorkshop(db: DB, now = Date.now()) {
     record(db, g, "opening", g.cash);
     ensureCheckpoint(db, g);
   });
+  beforeResume?.();
   return resume(db, now);
 }
 export function apply(
@@ -245,6 +247,20 @@ function save(db: DB, g: Game, kind: string, movement: number) {
   const mirrored = db.runSync("UPDATE factory_checkpoint SET revision=?, data=? WHERE id=1", g.rev, JSON.stringify(g));
   if (mirrored.changes !== 1) throw new Error(w.store.mirrorFailed);
   record(db, g, kind, movement);
+}
+/**
+ * Oyun kapalıyken atölye üretimi (src/game/away.ts): yarı hız, en çok 4 saat, yalnız malzeme ve
+ * işçi varsa. Sonuç tek kayıt ve tek defter satırı ("away") olarak yazılır; üretim yoksa yazılmaz.
+ */
+export function awayCatchUp(db: DB, since: number, product: unknown, now = Date.now()) {
+  return transaction(db, () => {
+    const prev = read(db);
+    const r = awayRun(prev, since, product, now);
+    if (!r || r.units <= 0) return null;
+    validate(r.game);
+    save(db, r.game, "away", r.game.cash - prev.cash);
+    return r;
+  });
 }
 export function resume(db: DB, now = Date.now()) {
   let g = read(db);

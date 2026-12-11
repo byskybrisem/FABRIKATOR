@@ -48,5 +48,48 @@
     "medium": "Medium",
     "high": "High",
     "off": "Off"
+  },
+  "tutorial": {
+    "overline": "Guide {{n}}/{{total}}",
+    "skip": "Skip",
+    "next": "Next",
+    "go": "Go",
+    "done": "Finish",
+    "restart": "Restart the guide",
+    "restartHint": "The first 5 minutes guide starts again on the main screen.",
+    "steps": {
+      "buy": {
+        "title": "Buy raw materials",
+        "text": "Tap the Supply tile and buy boards and kits for 1 batch."
+      },
+      "assign": {
+        "title": "Put a worker on the line",
+        "text": "Tap the Staff tile and assign a worker to the assembly line."
+      },
+      "produce": {
+        "title": "Make chairs",
+        "text": "Tap the main button in the production panel to start your first batch. Finished goods go to storage."
+      },
+      "sell": {
+        "title": "Sell to the wholesaler",
+        "text": "Tap the Sales tile and sell the chairs you made to the wholesaler."
+      },
+      "cash": {
+        "title": "Check your cash",
+        "text": "Your cash is at the top of the screen. Every sale, wage and purchase shows here; details are on the Finance screen."
+      },
+      "upgrade": {
+        "title": "Upgrade the machine",
+        "text": "As profit builds up, upgrade the machine from the Staff screen: more workers, faster production."
+      }
+    }
+  },
+  "away": {
+    "title": "While you were away",
+    "made": "Your line ran at half speed: {{units}} × {{product}} produced.",
+    "value": "Worth about {{value}} in storage. Sell it to turn it into cash.",
+    "rule": "While the game is closed, production runs for up to 4 hours, at half speed, and only with raw materials and a worker on the line.",
+    "sell": "Go to Sales",
+    "ok": "OK"
   }
 }

@@ -67,7 +67,8 @@
     "kind_shareBuy": "Share purchase",
     "kind_shareSell": "Share sale",
     "kind_reward": "Task reward",
-    "kind_grant": "Reward / purchase"
+    "kind_grant": "Reward / purchase",
+    "kind_away": "Production while away"
   },
   "banka": {
     "title": "Bank",

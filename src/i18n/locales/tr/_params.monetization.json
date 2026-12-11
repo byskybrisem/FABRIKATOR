@@ -75,5 +75,9 @@
   ],
   "monetization.tasks.detailBatch": [
     "goal:number"
+  ],
+  "monetization.firstSteps.chain.progress": [
+    "n:number",
+    "total:number"
   ]
 }

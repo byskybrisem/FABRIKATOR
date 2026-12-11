@@ -8,6 +8,15 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Aktif görev: Rehber · başlangıç görevleri · dönüş ekranı · menüde TR/EN (2026-12-11)
+Dal `claude/project-thread-xbfe7y`. Merge, TestFlight ve App Store kullanıcı onayıyla.
+- Paylaş/analitik izni: menü kaydırmasından çıktı, sabit alt kart (iki eşit düğme). Ayarlardaki anahtar aynı.
+- İlk 5 dk rehberi (`src/game/tutorial.ts`, `src/design/TutorialCoach.tsx`): 6 adım, ana ekranda vurgu/soluklaştırma, atlanabilir, Ayarlar > Rehber'den yeniden başlar. `prefs.tutorial`; eski kurulu oyuncuda kapalı başlar.
+- Başlangıç zinciri: `STARTER_CHAIN` (9 görev, 7'si yeni milestone; toplam ödül sermayenin <%3), ana ekranın üstünde görev çubuğu.
+- Kapalıyken üretim (`src/game/away.ts`): yarı hız, en çok 4 saat, yalnız malzeme+işçi+enerji parası varsa; tek "away" defter satırı; "Sen yokken" ekranı. Üretim hattı (ağ) kuyruklarının 8 saatlik eski davranışı değişmedi.
+- Menü sağ üstte TR/EN; menüde dil değişince menüde kalınır.
+- Doğrulama: tsc temiz, `npm test` 692/692, lint 0 hata. Doğrulanmadı: simülatör/cihaz, ekran görüntüsü, Maestro.
+
 ## Aktif görev: TR + EN çok dil desteği (2026-12-09)
 Dal `claude/i18n-tr-en-3tgakq` (main'e PR yok; kullanıcı onayıyla). Rehber: `docs/i18n.md`; terimler: `docs/i18n-glossary.md`; karar bekleyen terimler: `docs/i18n-open-questions.md`.
 - Altyapı: i18next + expo-localization (yeni native modül: yeni EAS derlemesi gerekir). `src/i18n/core.ts` (`translate`, dil durumu), `strings.ts` (Proxy; eski `t.a.b` çağrı yerleri değişmedi), `lazy.ts` (`localized`: veri tablolarında görünen ad çağrı anında çevrilir; kimlikler aynı). Metinler `src/i18n/locales/<dil>/*.json` (14 ad alanı, ~3.400 metin); tipler `npm run i18n:types` ile üretilir.

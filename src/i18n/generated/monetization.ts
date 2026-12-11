@@ -281,6 +281,21 @@ export type MonetizationStrings = {
     "titleSupplierReward": string;
     "hintSupplierReward": string;
     "hintMachine2": string;
+    "chain": {
+      "starterSale": string;
+      "firstSale": string;
+      "starterOrder": string;
+      "starterUpgrade": string;
+      "starterDeposit": string;
+      "starterLoan": string;
+      "supplier": string;
+      "starterBulk": string;
+      "starterPlant": string;
+      "title": string;
+      "progress": (n: number, total: number) => string;
+      "claim": string;
+      "allDone": string;
+    };
   };
   "notification": {
     "title": string;

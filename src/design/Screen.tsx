@@ -1,4 +1,5 @@
 // Ekran iskeleti: güvenli alan, üst bilgi (HUD), hata şeridi, kaydırma alanı.
+import { useTutorialFocus } from "./TutorialCoach";
 import React, { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -150,6 +151,7 @@ export function GameHud() {
   const { g } = useAtolye();
   const { prefs } = usePrefs();
   const lv = levelInfo(g);
+  const focus = useTutorialFocus();
   return (
     <View style={styles.hud}>
       <Pressable
@@ -171,7 +173,7 @@ export function GameHud() {
           </View>
         </View>
       </Pressable>
-      <View style={styles.cash} accessible accessibilityLabel={s.hud.cash(moneyShort(g.cash))}>
+      <View testID="hud-cash" style={[styles.cash, focus === "hud-cash" && { borderWidth: 2, borderColor: color.accent }]} accessible accessibilityLabel={s.hud.cash(moneyShort(g.cash))}>
         <ArtIcon source={FINANCE.cash} size={30} style={{ marginLeft: -4 }} />
         <AnimatedNumber value={g.cash} format={moneyShort} variant="h3" color={color.text} />
         <CashPop cash={g.cash} />
