@@ -20,18 +20,22 @@ export const dailyTasks: Record<TaskId, { name: string; detail: string; goal: nu
 export const taskIds = Object.keys(dailyTasks) as TaskId[];
 
 export type AdKind = "coin" | "double" | "taskBonus" | "boost" | "speedup" | "efficiency";
-/** Günlük sınırlar ve değerler. `cap`: bir yerel günde en fazla kaç ödül. */
+/** Sınırsız reklam hakkı: sayaç tutulur ama pratikte dolmaz (kullanıcı kararı 2026-12-11). */
+export const AD_UNLIMITED = 1_000_000;
+export const adUnlimited = (cap: number) => cap >= AD_UNLIMITED;
+/** Günlük sınırlar ve değerler. `cap`: bir yerel günde en fazla kaç ödül. Tekrarlanabilir ödüller sınırsız;
+ * giriş ikiye katlama ve görev bonusu doğası gereği günde bir. */
 export const adRules: Record<AdKind, { cap: number; amount?: number; minutes?: number; bps?: number; label: string; detail: string }> = {
-  coin: { cap: 2, amount: 3000 * TL, get label() { return s.adRules.coin.label; }, get detail() { return s.adRules.coin.detail; } },
+  coin: { cap: AD_UNLIMITED, amount: 3000 * TL, get label() { return s.adRules.coin.label; }, get detail() { return s.adRules.coin.detail; } },
   double: { cap: 1, get label() { return s.adRules.double.label; }, get detail() { return s.adRules.double.detail; } },
   taskBonus: { cap: 1, get label() { return s.adRules.taskBonus.label; }, get detail() { return s.adRules.taskBonus.detail; } },
-  boost: { cap: 2, minutes: 30, bps: 3000, get label() { return s.adRules.boost.label; }, get detail() { return s.adRules.boost.detail; } },
-  speedup: { cap: 3, get label() { return s.adRules.speedup.label; }, get detail() { return s.adRules.speedup.detail; } },
-  efficiency: { cap: 2, minutes: 30, get label() { return s.adRules.efficiency.label; }, get detail() { return s.adRules.efficiency.detail; } },
+  boost: { cap: AD_UNLIMITED, minutes: 30, bps: 3000, get label() { return s.adRules.boost.label; }, get detail() { return s.adRules.boost.detail; } },
+  speedup: { cap: AD_UNLIMITED, get label() { return s.adRules.speedup.label; }, get detail() { return s.adRules.speedup.detail; } },
+  efficiency: { cap: AD_UNLIMITED, minutes: 30, get label() { return s.adRules.efficiency.label; }, get detail() { return s.adRules.efficiency.detail; } },
 };
 export const adKinds = Object.keys(adRules) as AdKind[];
-/** Bütün ödüllü reklam türleri için günlük toplam üst sınır. */
-export const AD_DAILY_TOTAL = 8;
+/** Bütün ödüllü reklam türleri için günlük toplam üst sınır: yok (sınırsız). */
+export const AD_DAILY_TOTAL = AD_UNLIMITED;
 /** Ödüllü reklamın para ödülleri (sermaye, giriş ikiye katlama, görev bonusu) bu katsayıyla verilir. */
 export const AD_CASH_MULT = 20;
 /** İki ödül arası en az süre (ms): art arda tetiklemeyi engeller. */

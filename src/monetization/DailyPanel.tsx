@@ -10,7 +10,7 @@ import { money, moneyShort } from "../design/format";
 import { color, radius, space } from "../design/tokens";
 import { track } from "./analytics";
 import { RewardAdRow } from "./RewardAdRow";
-import { adKinds, localDay } from "./rewards";
+import { AD_DAILY_TOTAL, adKinds, adUnlimited, localDay } from "./rewards";
 import { adTotalLeft, claimTxId, dailyView, deviceTz, type LoginCell } from "./retention/model";
 import { R } from "./retention/strings";
 import { intlLocale } from "../i18n/core.ts";
@@ -145,7 +145,7 @@ export function DailyPanel() {
         title={R.ads.title}
         icon="ad"
         kind="tech"
-        right={<Pill text={R.ads.totalLeft(adTotalLeft(g, now, deviceTz(now)))} />}
+        right={adUnlimited(AD_DAILY_TOTAL) ? undefined : <Pill text={R.ads.totalLeft(adTotalLeft(g, now, deviceTz(now)))} />}
         testID="daily-ads"
       >
         <Note>{R.ads.optional}</Note>

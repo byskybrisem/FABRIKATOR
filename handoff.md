@@ -8,6 +8,12 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Sınırsız ödüllü reklam (2026-12-11)
+- Kullanıcı kararı: sermaye, üretim bonusu, hızlandırma ve verimlilik reklamları sınırsız (`AD_UNLIMITED`); günlük toplam sınır yok. Giriş ikiye katlama ve görev bonusu günde bir.
+- Korunanlar: reklamlar arası 20 sn, bonus birikimi en fazla 60 dk.
+- Ekonomi riski: sermaye reklamı her izlemede 60.000 TL; pratikte sınırsız para. İzlenecek.
+- Sonraki: PR CI'ı → birleştir → build 34 TestFlight (App Review yok).
+
 ## Küçük düzeltme: mağaza kart çerçevesi (2026-12-11)
 Dal `claude/project-thread-f8e7lp`. Mağaza kartlarının alt koyu bandı kaldırıldı (sarı/yeşil çerçeve tam görünür); kilitli/pasif `GameButton` düz 1px çerçeveyle çizilir. Doğrulanmadı: cihaz görüntüsü.
 - Panel ve artPlate koyu alt bandı da kaldırıldı (renkli çerçeve kesik görünmesin).

@@ -150,12 +150,11 @@ test("reklam uygunluğu: kilit nedenleri ve motor önkoşullarıyla aynı sıra"
   assert.equal(adOption(g, "coin", now, TR, { enabled: true, ready: false }).code, "notready");
   for (const o of adOptions(g, now, TR, { enabled: false, ready: false })) assert.ok(o.ok || o.reason.length > 0);
 
-  const capped = rolled(now, { ads: { coin: 2 } });
-  assert.equal(adOption(capped, "coin", now, TR, env).code, "cap");
-  assert.equal(adOption(capped, "coin", now, TR, env).left, 0);
-  const total = rolled(now, { ads: { coin: 2, boost: 2, speedup: 3, efficiency: 1 } });
-  assert.equal(AD_DAILY_TOTAL, 8);
-  assert.equal(adOption(total, "efficiency", now, TR, env).code, "total");
+  // Tekrarlanabilir reklamlar sınırsız; günlük toplam sınır yok.
+  const many = rolled(now, { ads: { coin: 50, boost: 10, speedup: 10, efficiency: 10 } });
+  assert.equal(adOption(many, "coin", now, TR, env).ok, true);
+  assert.equal(adOption(many, "efficiency", now, TR, env).ok, true);
+  assert.ok(AD_DAILY_TOTAL >= 1_000_000);
   const recent = rolled(now, { lastAdAt: now - AD_MIN_GAP + 1000 });
   assert.equal(adOption(recent, "coin", now, TR, env).code, "gap");
   const longBoost = rolled(now, { boostUntil: now + BOOST_MAX_MS });
