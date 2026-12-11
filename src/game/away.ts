@@ -49,7 +49,7 @@ const isProduct = (x: unknown): x is ProductId => typeof x === "string" && Objec
  */
 export function awayRun(start: Game, since: number, product: unknown, now: number, managerMs = 0): AwayResult | null {
   if (!isProduct(product) || !(since > 0) || now - since < AWAY_MIN) return null;
-  // Yönetici: tam hız, hammadde alır, satar, sipariş teslim eder; süresi kadar (yoksa yarı hız, en çok 4 saat).
+  // Yönetici: tam hız, hammadde alır, satar, sipariş teslim eder; kalıcı sınır 12/24 saat (yoksa yarı hız, en çok 4 saat).
   const manage = managerMs >= AWAY_MIN;
   const end = manage ? Math.min(now, since + managerMs) : Math.min(now, since + AWAY_CAP);
   const slow = manage ? 1 : AWAY_SLOWDOWN;

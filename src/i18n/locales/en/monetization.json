@@ -205,8 +205,8 @@
       "speed_50": "All lines produce 50% faster, permanently. Tiers don't stack; the highest one applies.",
       "speed_75": "All lines produce 75% faster, permanently. Tiers don't stack; the highest one applies.",
       "speed_100": "All lines produce twice as fast, permanently. Tiers don't stack; the highest one applies.",
-      "manager_12h": "Runs your factory at full speed for 12 hours while you're away: buys materials, produces, sells and delivers orders.",
-      "manager_24h": "Runs your factory at full speed for 24 hours while you're away: buys materials, produces, sells and delivers orders."
+      "manager_12h": "Permanent. Runs your factory at full speed for up to 12 hours every time you're away: buys materials, produces, sells and delivers orders.",
+      "manager_24h": "Permanent. Runs your factory at full speed for up to 24 hours every time you're away: buys materials, produces, sells and delivers orders."
     }
   },
   "tasks": {

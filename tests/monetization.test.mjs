@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { openWorkshop, apply, grantReward, hasLedger, resetWorkshop, read } from "../src/store.ts";
 import { advance, assets, debt, equity, initial, upgradeGame, validate, cycle, CAPITAL } from "../src/workshop.ts";
-import { iapProducts, iapIds, iapBySku } from "../src/monetization/catalog.ts";
+import { iapProducts, iapIds, iapBySku, permanentManagerMs } from "../src/monetization/catalog.ts";
 import { AD_MIN_GAP, DAY_MS, FREE_PACK, LOGIN_REWARDS, adRules } from "../src/monetization/rewards.ts";
 import { speedBps, taskProgress } from "../src/monetization/grant.ts";
 
@@ -241,12 +241,17 @@ test("kalıcı hız kademeleri en yükseği sayılır; yönetici süresi birikir
   assert.equal(speedBps({ ...g, owned: ["production", "speed75"] }, 0), 17_500);
   assert.equal(speedBps({ ...g, owned: ["speed50", "speed100"] }, 0), 20_000);
   assert.equal(iapProducts.speed_100.kind, "nonConsumable");
-  assert.equal(iapProducts.manager_24h.kind, "consumable");
-  assert.equal(iapBySku("com.fabrikator.oyun.manager.12h")?.id, "manager_12h");
+  // Yönetici kalıcıdır (non-consumable); eski tüketilebilir kimlikler artık eşleşmez.
+  assert.equal(iapProducts.manager_24h.kind, "nonConsumable");
+  assert.equal(iapBySku("com.fabrikator.oyun.manager.permanent.12h")?.id, "manager_12h");
+  assert.equal(iapBySku("com.fabrikator.oyun.manager.12h"), undefined);
+  assert.equal(permanentManagerMs(["manager12", "manager24"]), DAY_MS);
   const d = db(t);
-  openWorkshop(d, T0);
-  let r;
-  for (let i = 0; i < 9; i++) r = grantReward(d, "iap", "tx-m" + i, "iap:manager_24h", T0 + 1000 + i);
-  assert.equal(r.game.rewards.managerMs, 7 * DAY_MS);
-  assert.equal(r.game.cash, read(d).cash);
+  const start = openWorkshop(d, T0);
+  const r = grantReward(d, "iap", "tx-m0", "iap:manager_24h", T0 + 1000);
+  assert.ok(r.game.owned.includes("manager24"));
+  assert.equal(r.game.rewards.managerMs ?? 0, 0);
+  assert.equal(r.game.cash, start.cash);
+  const back = grantReward(d, "restore", "tx-m1", "restore:manager_12h", T0 + 2000);
+  assert.ok(back.game.owned.includes("manager12") && back.game.owned.includes("manager24"));
 });

@@ -237,13 +237,15 @@
       "empire": "Premium İmparatorluk",
       "speed50": "Hız %50",
       "speed75": "Hız %75",
-      "speed100": "Hız %100"
+      "speed100": "Hız %100",
+      "manager12": "Yönetici 12 sa",
+      "manager24": "Altın Yönetici 24 sa"
     },
     "pro": {
       "speedTitle": "Üretim hızı",
       "speedHint": "Kalıcı. Bir kez alınır; en yüksek kademen geçerli olur.",
       "managerTitle": "Yönetici",
-      "managerHint": "Sen yokken fabrikayı yönetir. Süre yalnız sen oyunda değilken harcanır.",
+      "managerHint": "Kalıcı: bir kez al, sen yokken fabrikan her seferinde tam hızda çalışır. Normalde en çok 4 saat ve yarı hız.",
       "managerLeft": "Kalan yönetici süresi: {{h}} sa",
       "managerDoes": "Hammadde alır · Üretir · Satar · Sipariş teslim eder",
       "speedBadge": "+%{{n}}",

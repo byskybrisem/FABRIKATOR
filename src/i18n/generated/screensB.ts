@@ -241,6 +241,8 @@ export type ScreensBStrings = {
       "speed50": string;
       "speed75": string;
       "speed100": string;
+      "manager12": string;
+      "manager24": string;
     };
     "pro": {
       "speedTitle": string;

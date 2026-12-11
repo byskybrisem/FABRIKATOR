@@ -21,8 +21,8 @@ const DEFAULT_SKUS = [
   "com.fabrikator.oyun.speed.50",
   "com.fabrikator.oyun.speed.75",
   "com.fabrikator.oyun.speed.100",
-  "com.fabrikator.oyun.manager.12h",
-  "com.fabrikator.oyun.manager.24h",
+  "com.fabrikator.oyun.manager.permanent.12h",
+  "com.fabrikator.oyun.manager.permanent.24h",
 ];
 const MAX_BODY = 16_384;
 const enc = new TextEncoder();

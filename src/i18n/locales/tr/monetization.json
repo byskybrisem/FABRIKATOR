@@ -205,8 +205,8 @@
       "speed_50": "Bütün hatlar kalıcı olarak %50 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
       "speed_75": "Bütün hatlar kalıcı olarak %75 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
       "speed_100": "Bütün hatlar kalıcı olarak iki kat hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
-      "manager_12h": "Sen yokken fabrikayı 12 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder.",
-      "manager_24h": "Sen yokken fabrikayı 24 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder."
+      "manager_12h": "Kalıcı. Sen yokken fabrikayı her seferinde 12 saate kadar tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder.",
+      "manager_24h": "Kalıcı. Sen yokken fabrikayı her seferinde 24 saate kadar tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder."
     }
   },
   "tasks": {

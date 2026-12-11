@@ -145,15 +145,14 @@ test("yönetici: yokken tam hızda ham madde alır, üretir, satar; süresi kada
   assert.ok(short && short.managed <= H && short.units < r.units);
 });
 
-test("yönetici kayıtta: çalıştığı kadar süre düşer, kalan sonraki dönüşe kalır", (t) => {
+test("kalıcı yönetici: her dönüşte tam hız, süre tükenmez", (t) => {
   const d = db(t);
   let g = openWorkshop(d, 0);
   g = apply(d, "buy", g.rev, 0, 1);
   apply(d, "assign", g.rev, 0);
   const bought = grantReward(d, "iap", "tx-m", "iap:manager_24h", 500);
-  assert.equal(bought.game.rewards.managerMs, 24 * H);
+  assert.ok(bought.game.owned.includes("manager24"));
   const r = awayCatchUp(d, 1000, "chair", 1000 + 6 * H);
   assert.ok(r && r.managed > 0 && r.managed <= 6 * H);
-  const left = openWorkshop(d, 1000 + 6 * H).rewards.managerMs;
-  assert.equal(left, 24 * H - r.managed);
+  assert.equal(openWorkshop(d, 1000 + 6 * H).rewards.managerMs ?? 0, 0);
 });
