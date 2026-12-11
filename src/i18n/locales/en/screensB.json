@@ -234,7 +234,20 @@
     "entitlement": {
       "production": "Premium Production",
       "luxury": "Luxury Factory",
-      "empire": "Premium Empire"
+      "empire": "Premium Empire",
+      "speed50": "Speed 50%",
+      "speed75": "Speed 75%",
+      "speed100": "Speed 100%"
+    },
+    "pro": {
+      "speedTitle": "Production speed",
+      "speedHint": "Permanent. Bought once; your highest tier applies.",
+      "managerTitle": "Manager",
+      "managerHint": "Runs your factory while you're away. Time is used only while you're out of the game.",
+      "managerLeft": "Manager time left: {{h}} h",
+      "managerDoes": "Buys materials · Produces · Sells · Delivers orders",
+      "speedBadge": "+{{n}}%",
+      "hours": "{{n}} HOURS"
     }
   },
   "milestones": {

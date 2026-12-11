@@ -8,6 +8,18 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Aktif görev: Rehber · görevler · dönüş ekranı · TR/EN · mağaza hız/yönetici · reklam ×20 (2026-12-11)
+Dal `claude/project-thread-xbfe7y`, PR #64. Merge ve TestFlight kullanıcı onaylı; App Store gönderimi onaysız.
+- Analitik izni: sabit alt kart (iki eşit düğme). Ayarlardaki anahtar aynı.
+- Rehber (`src/game/tutorial.ts`, `TutorialCoach.tsx`): 12 adım (görev şeridi, tedarik, işçi, üretim, satış, siparişler, kasa, Üretim/Şirket/Görevler/Mağaza sekmeleri, yükseltme); ana ekran ve sekme çubuğunda vurgu; atlanabilir; Ayarlar'dan yeniden başlar. `prefs.tutorialV` (TUTORIAL_V=2) değişince herkese bir kez gösterilir; yapılmış adımlar atlanır.
+- Başlangıç zinciri `STARTER_CHAIN` (9 görev) ana ekranın üstünde.
+- Kapalıyken (`src/game/away.ts`): yarı hız, en çok 4 saat. Yönetici varsa (`rewards.managerMs`, isteğe bağlı alan, göç yok) süresi kadar tam hız: ham madde alır, üretir, satar, stoğu yeten siparişi teslim eder; harcanan süre düşer. "Sen yokken" ekranı kartlı (üretilen, satılan, teslim, giren/çıkan, net).
+- Mağaza (üstte): kalıcı hız %25 (`premium_production`) / %50 / %75 / %100 (`speed_50/75/100`, en yükseği sayılır), yönetici 12 sa (`manager_12h`) ve altın 24 sa (`manager_24h`, birikir, en çok 7 gün). Her üründe açıklama. Görseller `assets/art/store/*.webp`, betik `scripts/blender/store_art.py` (pip bpy 5.3).
+- Reklam nakit ödülleri ×20 (`AD_CASH_MULT`, coin/double/taskBonus; liveops sınırından sonra çarpılır).
+- App Store Connect'te açılması gereken ürünler: `com.fabrikator.oyun.speed.50/.75/.100` (non-consumable), `com.fabrikator.oyun.manager.12h/.24h` (consumable). `server/purchase-verify` SKU listesi güncellendi; sunucu ayrıca dağıtılmalı.
+- Ekonomi riski: reklam 60.000 TL/izleme (başlangıç sermayesi 150.000 TL); hız 2 kata kadar kalıcı; yönetici tam hızda 24 saate kadar.
+- Doğrulama: tsc temiz, `npm test` 696/696, lint 0 hata. Doğrulanmadı: simülatör/cihaz, ekran görüntüsü, Maestro.
+
 ## Aktif görev: TR + EN çok dil desteği (2026-12-09)
 Dal `claude/i18n-tr-en-3tgakq` (main'e PR yok; kullanıcı onayıyla). Rehber: `docs/i18n.md`; terimler: `docs/i18n-glossary.md`; karar bekleyen terimler: `docs/i18n-open-questions.md`.
 - Altyapı: i18next + expo-localization (yeni native modül: yeni EAS derlemesi gerekir). `src/i18n/core.ts` (`translate`, dil durumu), `strings.ts` (Proxy; eski `t.a.b` çağrı yerleri değişmedi), `lazy.ts` (`localized`: veri tablolarında görünen ad çağrı anında çevrilir; kimlikler aynı). Metinler `src/i18n/locales/<dil>/*.json` (14 ad alanı, ~3.400 metin); tipler `npm run i18n:types` ile üretilir.

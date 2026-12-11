@@ -19,17 +19,23 @@ import { DailyHint } from "../src/monetization/DailyPanel";
 import { ProductionNotifier } from "../src/monetization/ProductionNotifier";
 import { RewardAdRow } from "../src/monetization/RewardAdRow";
 import { screensB as sb } from "../src/i18n/screensB";
+import { monetization as m } from "../src/i18n/monetization";
+import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
+import { useTutorialFocus } from "../src/design/TutorialCoach";
 
 const go = (path: string) => router.navigate(path as never);
 
-function Quick({ icon, label, value, path, badge }: { icon: IconName; label: string; value: string; path: string; badge?: number }) {
+/** Rehber açıkken vurgulanan öğe öne çıkar, diğerleri soluklaşır. */
+const lit = (focus: string | null, id: string) => (focus === null ? null : focus === id ? styles.lit : styles.dim);
+
+function Quick({ icon, label, value, path, badge, focus }: { icon: IconName; label: string; value: string; path: string; badge?: number; focus: string | null }) {
   return (
     <Pressable
       testID={"quick-" + path.slice(1)}
       accessibilityRole="button"
       accessibilityLabel={label + ", " + value}
       onPress={() => go(path)}
-      style={({ pressed }) => [styles.quick, pressed && { backgroundColor: color.surfaceHi, transform: [{ scale: 0.97 }] }]}
+      style={({ pressed }) => [styles.quick, lit(focus, "quick-" + path.slice(1)), pressed && { backgroundColor: color.surfaceHi, transform: [{ scale: 0.97 }] }]}
     >
       <View style={styles.quickIcon}>
         <Icon name={icon} size={22} color={color.accent} accent={color.text} />
@@ -37,6 +43,26 @@ function Quick({ icon, label, value, path, badge }: { icon: IconName; label: str
       </View>
       <Txt variant="label" numberOfLines={1}>{label}</Txt>
       <Txt variant="small" color={color.muted} numberOfLines={1} style={{ fontVariant: ["tabular-nums"] }}>{value}</Txt>
+    </Pressable>
+  );
+}
+
+/** Başlangıç görev zinciri: ekranın üstünde sıradaki görev, ödül hazırsa "Al". */
+function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total: number; focus: string | null }) {
+  const { execute } = useAtolye();
+  return (
+    <Pressable testID="quest-bar" accessibilityRole="button" onPress={() => go(step.route)} style={[styles.quest, lit(focus, "quest-bar")]}>
+      <Icon name="task" size={18} color={color.gold} accent={color.text} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="overline" color={color.gold}>{m.firstSteps.chain.progress(n, total)}</Txt>
+        <Txt variant="bodyStrong" numberOfLines={1}>{step.title}</Txt>
+        <Txt variant="small" color={color.textDim} numberOfLines={1}>{step.hint}</Txt>
+      </View>
+      {step.claimable && step.claim ? (
+        <GameButton testID={"quest-claim-" + step.claim} label={m.firstSteps.chain.claim} size="sm" onPress={() => execute("reward", { id: step.claim })} />
+      ) : (
+        <Txt variant="label" color={color.muted} style={{ fontVariant: ["tabular-nums"] }}>{step.current}/{step.target}</Txt>
+      )}
     </Pressable>
   );
 }
@@ -55,9 +81,12 @@ export default function FactoryHome() {
   const recPlan = rec ? plan(g, rec.id, now) : null;
   /** Ana buton önce üretimi engelleyen ilk sorunu çözdürür (çalışan, malzeme, nakit). */
   const fix = recPlan?.blockers[0]?.fix;
+  const focus = useTutorialFocus();
+  const quest = stepWindow(firstSteps(g));
   return (
     <Screen hud hero={<FactoryStage />} testID="screen-factory">
       <ProductionNotifier />
+      {quest.active ? <QuestBar step={quest.active} n={quest.done + 1} total={quest.total} focus={focus} /> : null}
       {critical.map((n) => (
         <Pressable key={n.id} accessibilityRole="button" onPress={() => go(n.route)} style={styles.alert}>
           <Icon name={NOTICE_ICON[n.icon]} size={20} color={color.bad} />
@@ -122,6 +151,7 @@ export default function FactoryHome() {
         ) : null}
         {!g.job ? (
           <GameButton
+            style={lit(focus, "home-production")}
             testID="home-production"
             label={fix ? fix.label : rec ? sb.index.panel.produce(catalog[rec.id].name) : sb.index.panel.productionScreen}
             icon={fix ? "chevronRight" : "production"}
@@ -135,10 +165,10 @@ export default function FactoryHome() {
       ) : null}
 
       <View style={styles.quickRow}>
-        <Quick icon="raw" label={sb.index.quick.supply} value={sb.index.quick.supplyValue(g.materials.board.qty)} path={ROUTES.supply} />
-        <Quick icon="market" label={sb.index.quick.sales} value={sb.index.quick.salesValue(count(sellable))} path={ROUTES.market} />
-        <Quick icon="orders" label={sb.index.quick.orders} value={sb.index.quick.ordersValue(g.orders.length)} path={ROUTES.orders} badge={g.offers.length} />
-        <Quick icon="worker" label={sb.index.quick.staff} value={sb.index.quick.staffValue(g.staff)} path={ROUTES.staff} />
+        <Quick icon="raw" label={sb.index.quick.supply} value={sb.index.quick.supplyValue(g.materials.board.qty)} path={ROUTES.supply} focus={focus} />
+        <Quick icon="market" label={sb.index.quick.sales} value={sb.index.quick.salesValue(count(sellable))} path={ROUTES.market} focus={focus} />
+        <Quick icon="orders" label={sb.index.quick.orders} value={sb.index.quick.ordersValue(g.orders.length)} path={ROUTES.orders} badge={g.offers.length} focus={focus} />
+        <Quick icon="worker" label={sb.index.quick.staff} value={sb.index.quick.staffValue(g.staff)} path={ROUTES.staff} focus={focus} />
       </View>
 
       <DailyHint />
@@ -159,6 +189,18 @@ export default function FactoryHome() {
 }
 
 const styles = StyleSheet.create({
+  lit: { borderWidth: 2, borderColor: color.accent, opacity: 1 },
+  dim: { opacity: 0.4 },
+  quest: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    padding: space.sm,
+    borderRadius: radius.md,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: color.gold,
+  },
   blockers: {
     gap: 4,
     padding: space.sm,

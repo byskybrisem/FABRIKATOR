@@ -1,11 +1,57 @@
 {
-  "shell.hud.company": ["level:number"],
-  "shell.hud.cash": ["amount:string"],
-  "shell.a11y.unreadBadge": ["badge:number"],
-  "shell.a11y.increase": ["label:string"],
-  "shell.a11y.decrease": ["label:string"],
-  "shell.menu.saveSummary": ["name:string", "day:number", "cash:string"],
-  "shell.menu.colorN": ["n:number"],
-  "shell.yard.a11y": ["level:number", "workers:number", "state:string"],
-  "shell.yard.caption": ["level:number", "workers:number"]
+  "shell.hud.company": [
+    "level:number"
+  ],
+  "shell.hud.cash": [
+    "amount:string"
+  ],
+  "shell.a11y.unreadBadge": [
+    "badge:number"
+  ],
+  "shell.a11y.increase": [
+    "label:string"
+  ],
+  "shell.a11y.decrease": [
+    "label:string"
+  ],
+  "shell.menu.saveSummary": [
+    "name:string",
+    "day:number",
+    "cash:string"
+  ],
+  "shell.menu.colorN": [
+    "n:number"
+  ],
+  "shell.yard.a11y": [
+    "level:number",
+    "workers:number",
+    "state:string"
+  ],
+  "shell.yard.caption": [
+    "level:number",
+    "workers:number"
+  ],
+  "shell.tutorial.overline": [
+    "n:number",
+    "total:number"
+  ],
+  "shell.away.made": [
+    "units:string",
+    "product:string"
+  ],
+  "shell.away.value": [
+    "value:string"
+  ],
+  "shell.away.managerRan": [
+    "h:string"
+  ],
+  "shell.away.managerLeft": [
+    "h:string"
+  ],
+  "shell.away.units": [
+    "n:string"
+  ],
+  "shell.away.orders": [
+    "n:string"
+  ]
 }

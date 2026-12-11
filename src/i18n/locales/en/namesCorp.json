@@ -616,6 +616,34 @@
     "group": {
       "name": "Industrial group",
       "detail": "Build factories in 7 industrial sectors."
+    },
+    "starterSale": {
+      "name": "First sale",
+      "detail": "Sell 1 product to the wholesaler."
+    },
+    "starterOrder": {
+      "name": "First delivery",
+      "detail": "Deliver one customer order."
+    },
+    "starterUpgrade": {
+      "name": "Machine upgrade",
+      "detail": "Upgrade the workshop machine to level 2."
+    },
+    "starterDeposit": {
+      "name": "First interest",
+      "detail": "Deposit money in the bank and earn your first interest."
+    },
+    "starterLoan": {
+      "name": "Credit history",
+      "detail": "Take a loan and pay the first installment on time."
+    },
+    "starterBulk": {
+      "name": "Bulk seller",
+      "detail": "Sell 50 products."
+    },
+    "starterPlant": {
+      "name": "First plant",
+      "detail": "Build your first extra factory from the Industry screen."
     }
   },
   "workshop": {

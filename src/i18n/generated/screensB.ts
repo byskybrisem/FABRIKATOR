@@ -238,6 +238,19 @@ export type ScreensBStrings = {
       "production": string;
       "luxury": string;
       "empire": string;
+      "speed50": string;
+      "speed75": string;
+      "speed100": string;
+    };
+    "pro": {
+      "speedTitle": string;
+      "speedHint": string;
+      "managerTitle": string;
+      "managerHint": string;
+      "managerLeft": (h: string) => string;
+      "managerDoes": string;
+      "speedBadge": (n: number) => string;
+      "hours": (n: number) => string;
     };
   };
   "milestones": {

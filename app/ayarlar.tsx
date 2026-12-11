@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
+import { shell as shellText } from "../src/i18n/shell";
 import { usePrefs } from "../src/prefs";
 import { useAtolye } from "../src/session";
 import { Screen } from "../src/design/Screen";
@@ -157,6 +158,18 @@ export default function Settings() {
         <Txt variant="small" color={color.textDim}>
           {sb.ayarlar.guide.body}
         </Txt>
+        <GameButton
+          testID="settings-tutorial-restart"
+          label={shellText.tutorial.restart}
+          hint={shellText.tutorial.restartHint}
+          variant="secondary"
+          size="md"
+          icon="next"
+          onPress={() => {
+            update({ tutorial: 0 });
+            router.navigate("/" as never);
+          }}
+        />
       </Panel>
 
       <Panel overline={sb.ayarlar.privacy.overline} icon="shield">

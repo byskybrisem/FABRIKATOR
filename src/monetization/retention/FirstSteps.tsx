@@ -1,5 +1,6 @@
 // "İlk adımlar" paneli: yeni oyuncuya sıradaki birkaç adımı gösterir; hepsi bitince kendiliğinden kaybolur.
 // Adımlar kayıttan türetilir (`firstSteps`); ödül tutarları mevcut ödüllü görevlerden okunur.
+import { screensB as sbText } from "../../i18n/screensB";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../../session";
@@ -28,7 +29,7 @@ function Step({ s, active }: { s: FirstStep; active: boolean }) {
         <GameButton
           testID={"step-claim-" + s.claim}
           label={R.steps.claim}
-          sub={money(s.reward ?? 0) + " kasaya"}
+          sub={sbText.milestones.toCash(money(s.reward ?? 0))}
           icon="gift"
           variant="premium"
           size="sm"

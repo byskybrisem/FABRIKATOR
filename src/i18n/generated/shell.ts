@@ -52,4 +52,85 @@ export type ShellStrings = {
     "high": string;
     "off": string;
   };
+  "tutorial": {
+    "overline": (n: number, total: number) => string;
+    "skip": string;
+    "next": string;
+    "go": string;
+    "done": string;
+    "restart": string;
+    "restartHint": string;
+    "steps": {
+      "quests": {
+        "title": string;
+        "text": string;
+      };
+      "buy": {
+        "title": string;
+        "text": string;
+      };
+      "assign": {
+        "title": string;
+        "text": string;
+      };
+      "produce": {
+        "title": string;
+        "text": string;
+      };
+      "sell": {
+        "title": string;
+        "text": string;
+      };
+      "orders": {
+        "title": string;
+        "text": string;
+      };
+      "cash": {
+        "title": string;
+        "text": string;
+      };
+      "lines": {
+        "title": string;
+        "text": string;
+      };
+      "company": {
+        "title": string;
+        "text": string;
+      };
+      "tasks": {
+        "title": string;
+        "text": string;
+      };
+      "store": {
+        "title": string;
+        "text": string;
+      };
+      "upgrade": {
+        "title": string;
+        "text": string;
+      };
+    };
+  };
+  "away": {
+    "title": string;
+    "made": (units: string, product: string) => string;
+    "value": (value: string) => string;
+    "rule": string;
+    "sell": string;
+    "ok": string;
+    "managerTitle": string;
+    "managerRan": (h: string) => string;
+    "managerLeft": (h: string) => string;
+    "halfTitle": string;
+    "produced": string;
+    "sold": string;
+    "delivered": string;
+    "stock": string;
+    "cashIn": string;
+    "cashOut": string;
+    "net": string;
+    "units": (n: string) => string;
+    "orders": (n: string) => string;
+    "managerRule": string;
+  };
 };

@@ -4,8 +4,8 @@ import { monetization as s } from "../i18n/monetization.ts";
 // Fiyat burada YOKTUR: gerçek yerelleştirilmiş fiyat her zaman App Store'dan (StoreKit) çekilir.
 // `targetTRY` yalnız App Store Connect'te girilecek başlangıç fiyat hedefidir (docs/monetization).
 export type IapKind = "consumable" | "nonConsumable";
-export type Entitlement = "production" | "luxury" | "empire";
-export const entitlementIds: readonly Entitlement[] = ["production", "luxury", "empire"];
+export type Entitlement = "production" | "luxury" | "empire" | "speed50" | "speed75" | "speed100";
+export const entitlementIds: readonly Entitlement[] = ["production", "luxury", "empire", "speed50", "speed75", "speed100"];
 
 export type IapId =
   | "cash_250k"
@@ -15,7 +15,12 @@ export type IapId =
   | "cash_10000k"
   | "premium_production"
   | "luxury_factory"
-  | "premium_empire";
+  | "premium_empire"
+  | "speed_50"
+  | "speed_75"
+  | "speed_100"
+  | "manager_12h"
+  | "manager_24h";
 
 export interface IapProduct {
   id: IapId;
@@ -29,6 +34,8 @@ export interface IapProduct {
   entitlements: Entitlement[];
   /** Başlangıç fiyat hedefi (TL); gösterilen fiyat mağazadan gelir. */
   targetTRY: number;
+  /** Yönetici paketi: oyuncu yokken fabrikayı yöneteceği süre (ms). */
+  managerMs?: number;
 }
 
 const TL = 100;
@@ -52,6 +59,44 @@ const cash = (id: IapId, tl: number, target: number): IapProduct => ({
 
 /** Premium üretim: kalıcı hız avantajı (baz puan; 2500 = %25). */
 export const PREMIUM_SPEED_BPS = 2500;
+/** Kalıcı hız kademeleri (baz puan). Toplanmaz: sahip olunan en yüksek kademe geçerlidir. */
+export const SPEED_TIER_BPS: Partial<Record<Entitlement, number>> = { production: PREMIUM_SPEED_BPS, speed50: 5000, speed75: 7500, speed100: 10_000 };
+export const permanentSpeedBps = (owned: readonly Entitlement[]) => owned.reduce((m, e) => Math.max(m, SPEED_TIER_BPS[e] ?? 0), 0);
+const HOUR = 3_600_000;
+/** Biriktirilebilecek en uzun yönetici süresi. */
+export const MANAGER_MAX_MS = 7 * 24 * HOUR;
+
+type SpeedId = "speed_50" | "speed_75" | "speed_100";
+type ManagerId = "manager_12h" | "manager_24h";
+const speed = (id: SpeedId, ent: Entitlement, target: number): IapProduct => ({
+  id,
+  sku: SKU_PREFIX + id.replace("_", "."),
+  kind: "nonConsumable",
+  get name() {
+    return s.catalog.name[id];
+  },
+  get description() {
+    return s.catalog.description[id];
+  },
+  cash: 0,
+  entitlements: [ent],
+  targetTRY: target,
+});
+const manager = (id: ManagerId, hours: number, target: number): IapProduct => ({
+  id,
+  sku: SKU_PREFIX + id.replace("_", "."),
+  kind: "consumable",
+  get name() {
+    return s.catalog.name[id];
+  },
+  get description() {
+    return s.catalog.description[id];
+  },
+  cash: 0,
+  entitlements: [],
+  targetTRY: target,
+  managerMs: hours * HOUR,
+});
 
 export const iapProducts: Record<IapId, IapProduct> = {
   cash_250k: cash("cash_250k", 250_000, 49.99),
@@ -101,6 +146,11 @@ export const iapProducts: Record<IapId, IapProduct> = {
     entitlements: ["production", "luxury", "empire"],
     targetTRY: 299.99,
   },
+  speed_50: speed("speed_50", "speed50", 299.99),
+  speed_75: speed("speed_75", "speed75", 399.99),
+  speed_100: speed("speed_100", "speed100", 499.99),
+  manager_12h: manager("manager_12h", 12, 99.99),
+  manager_24h: manager("manager_24h", 24, 179.99),
 };
 export const iapIds = Object.keys(iapProducts) as IapId[];
 export const iapSkus = iapIds.map((id) => iapProducts[id].sku);

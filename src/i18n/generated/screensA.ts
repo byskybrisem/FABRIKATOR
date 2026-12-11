@@ -71,6 +71,7 @@ export type ScreensAStrings = {
     "kind_shareSell": string;
     "kind_reward": string;
     "kind_grant": string;
+    "kind_away": string;
   };
   "banka": {
     "title": string;

@@ -15,7 +15,9 @@ import { moneyShort } from "./format";
 import { color, font, radius, space } from "./tokens";
 import { t } from "../i18n";
 import { shell as s } from "../i18n/shell.ts";
-import { intlLocale } from "../i18n/core.ts";
+import { intlLocale, translate } from "../i18n/core.ts";
+import { LANGUAGES, LANG_CODES } from "../i18n/languages.ts";
+import { useLanguage } from "../i18n/react";
 import { LiveBanner } from "../liveops/LiveBanner";
 import { liveAnalytics, setLiveConsent } from "../monetization/analytics/live-singleton";
 
@@ -48,6 +50,8 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
   const { g, now } = useAtolye();
   const { prefs, update, reduceMotion } = usePrefs();
   const [form, setForm] = useState(false);
+  const lang = useLanguage();
+  const [consentH, setConsentH] = useState(0);
   const needsChoice=useSyncExternalStore(liveAnalytics.subscribe,liveAnalytics.getNeedsChoice,liveAnalytics.getNeedsChoice);
   const [name, setName] = useState(prefs.companyName);
   const [emblem, setEmblem] = useState<EmblemName>(prefs.emblem);
@@ -91,11 +95,11 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
       </Svg>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xl }]}
+          contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xl + (needsChoice && !form ? consentH : 0) }]}
           keyboardShouldPersistTaps="handled"
         >
           <Wordmark />
-          <View style={{ flex: 1, minHeight: form ? space.lg : 250 }} />
+          <View style={{ flex: 1, minHeight: form ? space.lg : needsChoice ? 140 : 250 }} />
           {!form ? <LiveBanner now={now} /> : null}
           {!form ? (
             <View style={styles.panel}>
@@ -190,18 +194,45 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
               <GameButton label={t.common.cancel} variant="ghost" size="md" onPress={() => setForm(false)} />
             </View>
           )}
-          {needsChoice && !form ? (
-            <View style={[styles.panel,{marginTop:space.sm}]} testID="analytics-consent">
-              <Txt variant="small" color={color.muted}>{s.menu.analytics.body}</Txt>
-              <GameButton testID="analytics-share" label={s.menu.analytics.share} variant="secondary" size="md" onPress={()=>setLiveConsent(true)} />
-              <GameButton testID="analytics-decline" label={s.menu.analytics.decline} variant="ghost" size="md" onPress={()=>setLiveConsent(false)} />
-            </View>
-          ) : null}
           <Txt variant="micro" color={color.faint} style={{ textAlign: "center", marginTop: space.lg }}>
             {t.settings.version(version)}
           </Txt>
         </ScrollView>
       </KeyboardAvoidingView>
+      {needsChoice && !form ? (
+        <View
+          style={[styles.consent, { bottom: insets.bottom + space.md }]}
+          testID="analytics-consent"
+          onLayout={(e) => setConsentH(Math.ceil(e.nativeEvent.layout.height))}
+        >
+          <Txt variant="small" color={color.textDim}>{s.menu.analytics.body}</Txt>
+          <View style={styles.consentRow}>
+            <GameButton testID="analytics-share" label={s.menu.analytics.share} size="sm" onPress={() => setLiveConsent(true)} style={{ flex: 1 }} />
+            <GameButton testID="analytics-decline" label={s.menu.analytics.decline} variant="secondary" size="sm" onPress={() => setLiveConsent(false)} style={{ flex: 1 }} />
+          </View>
+        </View>
+      ) : null}
+      {!form ? (
+        <View style={[styles.langSwitch, { top: insets.top + space.sm }]} accessibilityRole="radiogroup" accessibilityLabel={translate("lang.title")} testID="menu-language">
+          {LANG_CODES.map((code) => {
+            const on = lang === code;
+            return (
+              <Pressable
+                key={code}
+                testID={"menu-language-" + code}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={LANGUAGES[code].label}
+                hitSlop={6}
+                onPress={() => update({ language: code })}
+                style={[styles.langChip, on && styles.langChipOn]}
+              >
+                <Txt variant="label" color={on ? color.onAccent : color.textDim}>{code.toUpperCase()}</Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -264,4 +295,31 @@ const styles = StyleSheet.create({
   swatch: { width: 34, height: 34, borderRadius: radius.sm, borderWidth: 2, borderColor: "transparent" },
   swatchOn: { borderColor: color.text, transform: [{ scale: 1.1 }] },
   hint: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  consent: {
+    position: "absolute",
+    left: space.lg,
+    right: space.lg,
+    maxWidth: 520,
+    alignSelf: "center",
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: "rgba(14,22,36,0.96)",
+    borderWidth: 1,
+    borderColor: color.lineHi,
+  },
+  consentRow: { flexDirection: "row", gap: space.sm },
+  langSwitch: {
+    position: "absolute",
+    right: space.lg,
+    flexDirection: "row",
+    padding: 3,
+    gap: 2,
+    borderRadius: radius.sm,
+    backgroundColor: "rgba(14,22,36,0.72)",
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  langChip: { minWidth: 38, height: 30, paddingHorizontal: 8, borderRadius: radius.sm - 2, alignItems: "center", justifyContent: "center" },
+  langChipOn: { backgroundColor: color.accent },
 });

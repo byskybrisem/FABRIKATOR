@@ -18,6 +18,11 @@ const DEFAULT_SKUS = [
   "com.fabrikator.oyun.premium.production",
   "com.fabrikator.oyun.luxury.factory",
   "com.fabrikator.oyun.premium.empire",
+  "com.fabrikator.oyun.speed.50",
+  "com.fabrikator.oyun.speed.75",
+  "com.fabrikator.oyun.speed.100",
+  "com.fabrikator.oyun.manager.12h",
+  "com.fabrikator.oyun.manager.24h",
 ];
 const MAX_BODY = 16_384;
 const enc = new TextEncoder();

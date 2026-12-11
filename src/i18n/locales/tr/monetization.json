@@ -191,12 +191,22 @@
       "cash_10000k": "İmparatorluk Sermayesi",
       "premium_production": "Premium Üretim",
       "luxury_factory": "Lüks Fabrika",
-      "premium_empire": "Premium İmparatorluk"
+      "premium_empire": "Premium İmparatorluk",
+      "speed_50": "Üretim Hızı %50",
+      "speed_75": "Üretim Hızı %75",
+      "speed_100": "Üretim Hızı %100",
+      "manager_12h": "Yönetici · 12 saat",
+      "manager_24h": "Altın Yönetici · 24 saat"
     },
     "description": {
       "premium_production": "Bütün hatlarda kalıcı %25 üretim hızı avantajı.",
       "luxury_factory": "Fabrikanız için özel altın detaylı görünüm. Oynanışı değiştirmez.",
-      "premium_empire": "Lüks Fabrika görünümü ve Premium Üretim: kalıcı üretim hızı avantajı."
+      "premium_empire": "Lüks Fabrika görünümü ve Premium Üretim: kalıcı üretim hızı avantajı.",
+      "speed_50": "Bütün hatlar kalıcı olarak %50 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
+      "speed_75": "Bütün hatlar kalıcı olarak %75 daha hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
+      "speed_100": "Bütün hatlar kalıcı olarak iki kat hızlı üretir. Kademeler toplanmaz, en yüksek olan geçerlidir.",
+      "manager_12h": "Sen yokken fabrikayı 12 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder.",
+      "manager_24h": "Sen yokken fabrikayı 24 saat tam hızda yönetir: hammadde alır, üretir, satar ve siparişleri teslim eder."
     }
   },
   "tasks": {
@@ -282,7 +292,22 @@
     "hintFirstOrder": "Siparişler ekranından bir müşteri siparişini üretip teslim et.",
     "titleSupplierReward": "Güvenilir tedarikçi ödülü",
     "hintSupplierReward": "3 müşteri siparişini tamamla; ödülü Görevler ekranından al.",
-    "hintMachine2": "Personel ekranından makineyi yükselt."
+    "hintMachine2": "Personel ekranından makineyi yükselt.",
+    "chain": {
+      "starterSale": "Ham madde al, işçiyi hatta ata, üret ve Satış ekranından toptancıya sat.",
+      "firstSale": "Toplam 10 ürün sat.",
+      "starterOrder": "Siparişler ekranında bir teklifi kabul et, üret ve teslim et.",
+      "starterUpgrade": "Personel ekranında makineyi yükselt; nakit yetmezse finansman seçeneği var.",
+      "starterDeposit": "Banka ekranından mevduata para yatır; faiz her oyun gününde işler.",
+      "starterLoan": "Banka ekranından küçük bir kredi çek; taksit için kasada para bırak.",
+      "supplier": "Toplam 3 müşteri siparişini teslim et.",
+      "starterBulk": "Toplam 50 ürün sat.",
+      "starterPlant": "Şirket sekmesinden Sanayi ekranına git ve ilk ek fabrikanı kur.",
+      "title": "Görevler",
+      "progress": "Görev {{n}}/{{total}}",
+      "claim": "Ödülü al",
+      "allDone": "Başlangıç görevlerinin hepsi tamam."
+    }
   },
   "notification": {
     "title": "Üretim tamamlandı",

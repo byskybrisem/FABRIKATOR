@@ -46,7 +46,15 @@ export type Prefs = {
   offerShown: string;
   /** Oyun dili: "auto" cihaz diline bakar (Türkçe ise tr, değilse en). Oyun kaydını etkilemez. */
   language: LanguagePref;
+  /** İlk 5 dakika rehberinde sıradaki adım (0..TUTORIAL_STEPS-1); TUTORIAL_DONE = bitti/atlandı. */
+  tutorial: number;
+  tutorialV: number;
 };
+
+export const TUTORIAL_STEPS = 12;
+/** Rehber sürümü: değişince (yeni adımlar) her oyuncuya bir kez yeniden gösterilir. */
+export const TUTORIAL_V = 2;
+export const TUTORIAL_DONE = 99;
 
 export const DEFAULT_PREFS: Prefs = {
   founded: false,
@@ -72,6 +80,8 @@ export const DEFAULT_PREFS: Prefs = {
   offerDay: 0,
   offerShown: "",
   language: "auto",
+  tutorial: 0,
+  tutorialV: TUTORIAL_V,
 };
 
 export const NAME_MAX = 24;
@@ -139,6 +149,11 @@ export function parsePrefs(raw: string | null): Prefs {
     offerDay: day(v.offerDay),
     offerShown: typeof v.offerShown === "string" && ID.test(v.offerShown) ? v.offerShown : "",
     language: isLanguagePref(v.language) ? v.language : DEFAULT_PREFS.language,
+    // Rehber sürümü değiştiyse (yeni adımlar) mevcut oyuncu dahil herkese bir kez baştan gösterilir; yapılmış adımlar kendiliğinden geçer.
+    tutorial: v.tutorialV === TUTORIAL_V && Number.isSafeInteger(v.tutorial) && (v.tutorial as number) >= 0
+      ? Math.min(v.tutorial as number, TUTORIAL_DONE)
+      : 0,
+    tutorialV: TUTORIAL_V,
   };
 }
 

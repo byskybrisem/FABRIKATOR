@@ -67,7 +67,8 @@
     "kind_shareBuy": "Pay alımı",
     "kind_shareSell": "Pay satışı",
     "kind_reward": "Görev ödülü",
-    "kind_grant": "Ödül / satın alma"
+    "kind_grant": "Ödül / satın alma",
+    "kind_away": "Kapalıyken üretim"
   },
   "banka": {
     "title": "Banka",

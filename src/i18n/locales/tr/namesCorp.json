@@ -616,6 +616,34 @@
     "group": {
       "name": "Sanayi grubu",
       "detail": "7 sanayi sektöründe fabrika kur."
+    },
+    "starterSale": {
+      "name": "İlk satış",
+      "detail": "Toptancıya 1 ürün sat."
+    },
+    "starterOrder": {
+      "name": "İlk teslimat",
+      "detail": "Bir müşteri siparişini teslim et."
+    },
+    "starterUpgrade": {
+      "name": "Makine yükseltme",
+      "detail": "Atölye makinesini 2. seviyeye çıkar."
+    },
+    "starterDeposit": {
+      "name": "İlk faiz",
+      "detail": "Bankaya para yatır ve ilk mevduat faizini al."
+    },
+    "starterLoan": {
+      "name": "Kredi geçmişi",
+      "detail": "Kredi çek ve ilk taksidi zamanında öde."
+    },
+    "starterBulk": {
+      "name": "Toptan satıcı",
+      "detail": "50 ürün sat."
+    },
+    "starterPlant": {
+      "name": "İlk tesis",
+      "detail": "Sanayi ekranından ilk ek fabrikanı kur."
     }
   },
   "workshop": {

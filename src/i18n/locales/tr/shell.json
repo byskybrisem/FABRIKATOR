@@ -48,5 +48,86 @@
     "medium": "Orta",
     "high": "Yüksek",
     "off": "Kapalı"
+  },
+  "tutorial": {
+    "overline": "Rehber {{n}}/{{total}}",
+    "skip": "Atla",
+    "next": "İleri",
+    "go": "Git",
+    "done": "Bitir",
+    "restart": "Rehberi yeniden başlat",
+    "restartHint": "Oyun rehberi ana ekranda baştan gösterilir.",
+    "steps": {
+      "quests": {
+        "title": "Görevlerini takip et",
+        "text": "Ekranın üstündeki şerit sıradaki görevini gösterir. Görev bitince Al'a dokun, ödülün kasana girer."
+      },
+      "buy": {
+        "title": "Ham madde al",
+        "text": "Tedarik kutusuna dokun ve 1 partilik tahta ve bağlantı seti al."
+      },
+      "assign": {
+        "title": "İşçiyi hatta ata",
+        "text": "Personel kutusuna dokun ve bir çalışanı montaj hattına ata."
+      },
+      "produce": {
+        "title": "Sandalye üret",
+        "text": "Üretim panelindeki ana butona dokunup ilk partiyi başlat. Bitince ürün depoya girer."
+      },
+      "sell": {
+        "title": "Toptancıya sat",
+        "text": "Satış kutusuna dokun ve ürettiğin sandalyeleri toptancıya sat."
+      },
+      "orders": {
+        "title": "Sözleşmeli siparişler",
+        "text": "Siparişler kutusunda firmaların teklifleri var. Kabul et, stoğun yetince teslim et; liste fiyatının üstünde ödeme alırsın."
+      },
+      "cash": {
+        "title": "Parayı gör",
+        "text": "Kasan ekranın üstünde. Her satış, maaş ve alım burada görünür; ayrıntı Finans ekranında."
+      },
+      "lines": {
+        "title": "Üretim sekmesi",
+        "text": "Alttaki Üretim sekmesinde hatların, depon, ürün kataloğun ve tedarik var. Yeni ürünleri buradan açarsın."
+      },
+      "company": {
+        "title": "Şirket sekmesi",
+        "text": "Şirket sekmesinde banka ve kredi, finans raporları, Ar-Ge, enerji, lojistik ve büyüme adımları var."
+      },
+      "tasks": {
+        "title": "Görevler sekmesi",
+        "text": "Günlük görevler, başarımlar ve etkinlikler buradadır. Her gün bakarsan ek para ve ödül toplarsın."
+      },
+      "store": {
+        "title": "Mağaza",
+        "text": "Mağazada kalıcı üretim hızı, seni yokken idare eden yönetici ve para paketleri var. Reklam izleyerek ücretsiz para da alabilirsin."
+      },
+      "upgrade": {
+        "title": "Makineyi yükselt",
+        "text": "Kâr biriktikçe Personel ekranından makineyi yükselt: daha çok çalışan, daha hızlı üretim."
+      }
+    }
+  },
+  "away": {
+    "title": "Sen yokken",
+    "made": "Hattın yarı hızda çalıştı: {{units}} {{product}} üretildi.",
+    "value": "Depodaki değeri yaklaşık {{value}}. Satınca kasana girer.",
+    "rule": "Oyun kapalıyken üretim en çok 4 saat, yarı hızda ve yalnız ham madde ile hatta işçi varsa sürer.",
+    "sell": "Satışa git",
+    "ok": "Tamam",
+    "managerTitle": "Yönetici fabrikayı çalıştırdı",
+    "managerRan": "{{h}} yönetti",
+    "managerLeft": "Kalan yönetici süresi: {{h}}",
+    "halfTitle": "Hattın yarı hızda çalıştı",
+    "produced": "Üretilen",
+    "sold": "Satılan",
+    "delivered": "Teslim edilen sipariş",
+    "stock": "Depoda değeri",
+    "cashIn": "Kasaya giren",
+    "cashOut": "Kasadan çıkan",
+    "net": "Net kazanç",
+    "units": "{{n}} adet",
+    "orders": "{{n}} sipariş",
+    "managerRule": "Yönetici, süresi boyunca tam hızda ham madde alır, üretir, satar ve stoğu yeten sözleşmeli siparişleri teslim eder."
   }
 }

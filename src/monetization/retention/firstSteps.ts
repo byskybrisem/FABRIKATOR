@@ -2,9 +2,21 @@
 // (`goals`) ve ödüllü görevleri (`milestones`) kullanır, yeni kural veya ödül eklemez.
 import type { Game } from "../../workshop.ts";
 import { monetization as s } from "../../i18n/monetization.ts";
-import { goals } from "../../game/progression.ts";
 import { ROUTES } from "../../game/advisor.ts";
-import { milestones, type Milestone } from "../../milestones.ts";
+import { milestones, STARTER_CHAIN, type Milestone } from "../../milestones.ts";
+
+/** Görevin yapıldığı ekran (görev kartındaki "Git"). */
+const ROUTE: Partial<Record<Milestone, string>> = {
+  starterSale: ROUTES.market,
+  firstSale: ROUTES.market,
+  starterOrder: ROUTES.orders,
+  starterUpgrade: ROUTES.staff,
+  starterDeposit: ROUTES.bank,
+  starterLoan: ROUTES.bank,
+  supplier: ROUTES.orders,
+  starterBulk: ROUTES.market,
+  starterPlant: "/sanayi",
+};
 
 export type FirstStep = {
   key: string;
@@ -23,41 +35,24 @@ export type FirstStep = {
 };
 
 export function firstSteps(g: Game): FirstStep[] {
-  const goal = Object.fromEntries(goals(g).map((x) => [x.key, x])) as Record<string, ReturnType<typeof goals>[number]>;
-  const fromGoal = (key: string, hint: string): FirstStep => ({
-    key,
-    title: goal[key].label,
-    hint,
-    current: goal[key].current,
-    target: goal[key].target,
-    done: goal[key].done,
-    route: goal[key].route,
-  });
-  const fromMilestone = (id: Milestone, title: string, hint: string): FirstStep => {
+  const hints = s.firstSteps.chain as unknown as Record<string, string>;
+  return STARTER_CHAIN.map((id) => {
     const rule = milestones[id];
     const claimed = g.claimed.includes(id);
     const value = Math.min(rule.progress(g), rule.goal);
     return {
       key: "milestone:" + id,
-      title,
-      hint,
+      title: rule.name,
+      hint: hints[id] ?? rule.detail,
       current: claimed ? rule.goal : value,
       target: rule.goal,
       done: claimed,
-      route: ROUTES.tasks,
+      route: ROUTE[id] ?? ROUTES.tasks,
       reward: rule.reward,
       claim: id,
       claimable: !claimed && value >= rule.goal,
     };
-  };
-  return [
-    fromGoal("firstSale", s.firstSteps.hintFirstSale),
-    fromMilestone("firstSale", s.firstSteps.titleFirstSaleReward, s.firstSteps.hintFirstSaleReward),
-    fromGoal("secondWorker", s.firstSteps.hintSecondWorker),
-    fromGoal("firstOrder", s.firstSteps.hintFirstOrder),
-    fromMilestone("supplier", s.firstSteps.titleSupplierReward, s.firstSteps.hintSupplierReward),
-    fromGoal("machine2", s.firstSteps.hintMachine2),
-  ];
+  });
 }
 
 /** Sıradaki (ilk tamamlanmamış) adım ve ondan sonraki en fazla iki adım. */

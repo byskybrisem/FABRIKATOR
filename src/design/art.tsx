@@ -15,6 +15,16 @@ export const BANNERS = {
 } as const;
 export type BannerName = keyof typeof BANNERS;
 
+/** Mağaza: hız kademeleri ve yöneticiler (scripts/blender/store_art.py ile Blender'da üretildi). */
+export const STORE_ART = {
+  speed_25: require("../../assets/art/store/speed_25.webp"),
+  speed_50: require("../../assets/art/store/speed_50.webp"),
+  speed_75: require("../../assets/art/store/speed_75.webp"),
+  speed_100: require("../../assets/art/store/speed_100.webp"),
+  manager_12h: require("../../assets/art/store/manager_12h.webp"),
+  manager_24h: require("../../assets/art/store/manager_24h.webp"),
+};
+
 export const FINANCE = {
   cash: require("../../assets/art/finance/cash.webp"),
   crate: require("../../assets/art/finance/crate.webp"),

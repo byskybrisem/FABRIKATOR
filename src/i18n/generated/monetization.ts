@@ -190,11 +190,21 @@ export type MonetizationStrings = {
       "premium_production": string;
       "luxury_factory": string;
       "premium_empire": string;
+      "speed_50": string;
+      "speed_75": string;
+      "speed_100": string;
+      "manager_12h": string;
+      "manager_24h": string;
     };
     "description": {
       "premium_production": string;
       "luxury_factory": string;
       "premium_empire": string;
+      "speed_50": string;
+      "speed_75": string;
+      "speed_100": string;
+      "manager_12h": string;
+      "manager_24h": string;
     };
   };
   "tasks": {
@@ -281,6 +291,21 @@ export type MonetizationStrings = {
     "titleSupplierReward": string;
     "hintSupplierReward": string;
     "hintMachine2": string;
+    "chain": {
+      "starterSale": string;
+      "firstSale": string;
+      "starterOrder": string;
+      "starterUpgrade": string;
+      "starterDeposit": string;
+      "starterLoan": string;
+      "supplier": string;
+      "starterBulk": string;
+      "starterPlant": string;
+      "title": string;
+      "progress": (n: number, total: number) => string;
+      "claim": string;
+      "allDone": string;
+    };
   };
   "notification": {
     "title": string;

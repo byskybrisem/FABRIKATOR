@@ -591,6 +591,34 @@ export type NamesCorpStrings = {
       "name": string;
       "detail": string;
     };
+    "starterSale": {
+      "name": string;
+      "detail": string;
+    };
+    "starterOrder": {
+      "name": string;
+      "detail": string;
+    };
+    "starterUpgrade": {
+      "name": string;
+      "detail": string;
+    };
+    "starterDeposit": {
+      "name": string;
+      "detail": string;
+    };
+    "starterLoan": {
+      "name": string;
+      "detail": string;
+    };
+    "starterBulk": {
+      "name": string;
+      "detail": string;
+    };
+    "starterPlant": {
+      "name": string;
+      "detail": string;
+    };
   };
   "workshop": {
     "offerGone": string;

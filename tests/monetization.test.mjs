@@ -28,7 +28,7 @@ test("katalog: ürün kimlikleri benzersiz, tutarlar kuruş, fiyat kodda yok", (
   assert.equal(iapProducts.premium_empire.targetTRY, 299.99);
   assert.equal(iapProducts.premium_empire.kind, "nonConsumable");
   assert.equal(iapProducts.premium_empire.cash, 0);
-  assert.ok(iapIds.every((i) => iapProducts[i].kind === "consumable" ? iapProducts[i].cash > 0 : iapProducts[i].cash === 0));
+  assert.ok(iapIds.every((i) => iapProducts[i].kind === "consumable" ? iapProducts[i].cash > 0 || iapProducts[i].managerMs > 0 : iapProducts[i].cash === 0));
   assert.equal(iapBySku("com.fabrikator.oyun.cash.750k")?.id, "cash_750k");
   assert.equal(iapBySku("x"), undefined);
   for (const p of Object.values(iapProducts)) assert.ok(!("price" in p));
@@ -145,7 +145,7 @@ test("ödüllü reklam: günlük sınır, ön koşul, hız sınırı ve hak tük
   let g = initial(T0);
   const ad = (kind, at) => (g = advance(g, "grant", at, { id: "ad:" + kind, tz: 0 }));
   ad("coin", T0);
-  assert.equal(g.grants, adRules.coin.amount);
+  assert.equal(g.grants, adRules.coin.amount * 20);
   assert.throws(() => ad("coin", T0 + 1000), /Çok hızlı/);
   ad("coin", T0 + AD_MIN_GAP);
   assert.throws(() => ad("coin", T0 + 3 * AD_MIN_GAP), /hakkı doldu/);
@@ -157,7 +157,7 @@ test("ödüllü reklam: günlük sınır, ön koşul, hız sınırı ve hak tük
   g = advance(g, "grant", T0 + 4 * AD_MIN_GAP, { id: "login", tz: 0 });
   const before = g.grants;
   ad("double", T0 + 5 * AD_MIN_GAP);
-  assert.equal(g.grants, before + LOGIN_REWARDS[0]);
+  assert.equal(g.grants, before + LOGIN_REWARDS[0] * 20);
   assert.throws(() => ad("double", T0 + 9 * AD_MIN_GAP), /ikiye katlandı/);
   validate(g);
   // Yeni gün: haklar yenilenir.
@@ -232,4 +232,21 @@ test("sahte kimlikler reddedilir", () => {
   const g = initial(T0);
   for (const id of [undefined, "", "iap:", "cash", "ad:hile", "task:x", "login:2"])
     assert.throws(() => advance(g, "grant", T0, { id }), Error, String(id));
+});
+
+test("kalıcı hız kademeleri en yükseği sayılır; yönetici süresi birikir ama 7 günü aşmaz", (t) => {
+  const g = { owned: [], rewards: { boostUntil: 0 } };
+  assert.equal(speedBps(g, 0), 10_000);
+  assert.equal(speedBps({ ...g, owned: ["production"] }, 0), 12_500);
+  assert.equal(speedBps({ ...g, owned: ["production", "speed75"] }, 0), 17_500);
+  assert.equal(speedBps({ ...g, owned: ["speed50", "speed100"] }, 0), 20_000);
+  assert.equal(iapProducts.speed_100.kind, "nonConsumable");
+  assert.equal(iapProducts.manager_24h.kind, "consumable");
+  assert.equal(iapBySku("com.fabrikator.oyun.manager.12h")?.id, "manager_12h");
+  const d = db(t);
+  openWorkshop(d, T0);
+  let r;
+  for (let i = 0; i < 9; i++) r = grantReward(d, "iap", "tx-m" + i, "iap:manager_24h", T0 + 1000 + i);
+  assert.equal(r.game.rewards.managerMs, 7 * DAY_MS);
+  assert.equal(r.game.cash, read(d).cash);
 });
