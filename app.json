@@ -15,6 +15,11 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "Koç fotoğrafını uygulamaya eklemek için galerinden bir fotoğraf seçebilirsin.",
         "NSCameraUsageDescription": "Koç fotoğrafını uygulamaya eklemek için kamerayla fotoğraf çekebilirsin."
+      },
+      "entitlements": {
+        "keychain-access-groups": [
+          "$(AppIdentifierPrefix)com.lvstedy.ritim.shared"
+        ]
       }
     },
     "android": {
@@ -42,7 +47,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#e8432e"
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ]
   }
 }

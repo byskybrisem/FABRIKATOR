@@ -22,7 +22,8 @@ from datetime import datetime, timezone
 
 ASC_BASE = "https://api.appstoreconnect.apple.com"
 EAS_GRAPHQL = "https://api.expo.dev/graphql"
-BUNDLE_ID = os.environ.get("BUNDLE_ID", "com.lvstedy.ritim")
+MAIN_BUNDLE_ID = "com.lvstedy.ritim"
+BUNDLE_ID = os.environ.get("BUNDLE_ID", MAIN_BUNDLE_ID)  # widget eklentisi için: com.lvstedy.ritim.widget
 EXPO_ACCOUNT = os.environ.get("EXPO_ACCOUNT", "lvstedy")
 EXPO_PROJECT = os.environ.get("EXPO_PROJECT", "@lvstedy/ritim")
 DIST_TYPES = ("IOS_DISTRIBUTION", "DISTRIBUTION")
@@ -284,9 +285,10 @@ def asc_post(path, body):
         fail(f"Apple API POST {path} -> HTTP {e.code}: {' '.join(e.read().decode().split())[:300]}")
 
 
-def app_store_creds(app):
+def app_store_creds(app, bundle_id=None):
+    bundle_id = bundle_id or BUNDLE_ID
     for ac in (app or {}).get("iosAppCredentials", []):
-        if ac["appleAppIdentifier"]["bundleIdentifier"] == BUNDLE_ID:
+        if ac["appleAppIdentifier"]["bundleIdentifier"] == bundle_id:
             for b in ac["iosAppBuildCredentialsList"]:
                 if b["iosDistributionType"] == "APP_STORE":
                     return ac, b
@@ -336,6 +338,11 @@ def ensure():
     usable.sort(key=lambda c: c["validityNotAfter"], reverse=True)
     usable.sort(key=lambda c: bool(c["iosAppBuildCredentialsList"]))
     cert = usable[0]
+    if BUNDLE_ID != MAIN_BUNDLE_ID:  # eklenti, ana uygulamayla aynı dağıtım sertifikasıyla imzalanır
+        _, mbc = app_store_creds(app, MAIN_BUNDLE_ID)
+        mdc = (mbc or {}).get("distributionCertificate") or {}
+        cert = next((c for c in usable if c["id"] == mdc.get("id")), None) or \
+            next((c for c in usable if serial(c["serialNumber"]) == serial(mdc.get("serialNumber") or "")), cert)
     apple_cert = valid[serial(cert["serialNumber"])]
     team = (cert.get("appleTeam") or {}).get("id")
     acct = eas(EAS_ACCOUNT, {"n": EXPO_ACCOUNT, "b": BUNDLE_ID})["account"]["byName"]
@@ -349,9 +356,9 @@ def ensure():
     bundle = next((b for b in bundles if b["attributes"]["identifier"] == BUNDLE_ID), None)
     if not bundle:  # yeni uygulama: bundle kimliğini Apple'da kaydet (yalnız ekleme; başka hiçbir şeye dokunmaz)
         bundle = asc_post("/v1/bundleIds", {"data": {"type": "bundleIds",
-            "attributes": {"identifier": BUNDLE_ID, "name": "Ritim", "platform": "IOS"}}})["data"]
+            "attributes": {"identifier": BUNDLE_ID, "name": "Ritim" if BUNDLE_ID == MAIN_BUNDLE_ID else "Ritim Widget", "platform": "IOS"}}})["data"]
     prof = asc_post("/v1/profiles", {"data": {"type": "profiles",
-        "attributes": {"name": f"RITIM AppStore EAS {int(time.time())}", "profileType": "IOS_APP_STORE"},
+        "attributes": {"name": f"RITIM{'' if BUNDLE_ID == MAIN_BUNDLE_ID else ' Widget'} AppStore EAS {int(time.time())}", "profileType": "IOS_APP_STORE"},
         "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}},
                           "certificates": {"data": [{"type": "certificates", "id": apple_cert["id"]}]}}}})["data"]
     pid = eas(CREATE_PROFILE, {"i": {"appleProvisioningProfile": prof["attributes"]["profileContent"], "developerPortalIdentifier": prof["id"]},

@@ -691,7 +691,7 @@ const avStyle=()=>brand.photo?`style="background-image:url('${brand.photo}')"`:'
 /* ---- marka ---- */
 function applyBrand(){
  document.documentElement.style.setProperty('--ac',brand.color);
- document.title=brand.app;
+ document.title=brand.app;pushWidget();
  document.querySelectorAll('.av').forEach(a=>{a.style.backgroundImage=brand.photo?`url("${brand.photo}")`:'';a.textContent=brand.photo?'':(brand.coach[0]||'').toUpperCase()});
  document.querySelectorAll('.brandProg').forEach(e=>e.textContent=brand.prog);
  $('#ideaBy').textContent=brand.coach+' öneriyor';
@@ -744,7 +744,7 @@ function renderTotals(){
  $('#wtick').classList.toggle('on',fin===W.ex.length);
  $('#wtick').innerHTML=CHECK;
  const log=LS('st-log')||{};log[TODAY]={kcal:kc,e:mk,min:Math.round(d/s*W.min)};LS('st-log',log);
- saveDay();renderNote();renderNext();
+ saveDay();renderNote();renderNext();pushWidget();
 }
 function renderNext(){
  const n=$('#nextBtn'),set=(a,t,u)=>{n.dataset.a=a;$('#nextTx').textContent=t;$('#nextSub').textContent=u};
@@ -992,6 +992,18 @@ function scrollToEl(el){const sc=el&&el.closest('.scr,.sin');if(!sc)return;sc.sc
 function weekStat(){const log=LS('st-log')||{},m=pd(TODAY);m.setDate(m.getDate()-dow(TODAY));let n=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(log[k]&&log[k].min>0)n++}return{n,t:PLAN[prof.days].d.length}}
 function nextSess(){const P=PLAN[prof.days],di=Math.round((pd(TODAY)-pd(prof.start))/864e5)%7;for(let k=1;k<8;k++){const sl=P.d.indexOf((di+k)%7);if(sl>=0)return{s:session(sl),when:k===1?'yarın':DAYL[(dow(TODAY)+k)%7]}}return null}
 
+/* ---- ana ekran ve kilit ekranı widget'ı için özet ---- */
+let pwT;
+function pushWidget(){
+ if(!window.ReactNativeWebView||!prof)return;clearTimeout(pwT);
+ pwT=setTimeout(()=>{try{
+  const P=PLAN[prof.days],sd=dow(prof.start),plan=[null,null,null,null,null,null,null];
+  P.d.forEach((o,sl)=>{const x=session(sl);plan[(sd+o)%7]={n:x.name.split(' · ')[0],f:(x.mus[0]||['Tüm vücut'])[0],m:x.min}});
+  const log=LS('st-log')||{},dd=Object.keys(log).filter(k=>log[k]&&log[k].min>0).sort().slice(-21),e=eaten();
+  window.ReactNativeWebView.postMessage(JSON.stringify({t:'widget',d:{app:brand.app,name:prof.name.split(' ')[0],ac:brand.color,date:TODAY,plan,dd,
+   kc:Math.round(e.reduce((a,m)=>a+m.kcal,0)),goal:GOAL,pro:Math.round(e.reduce((a,m)=>a+m.mac[1],0)),proG:PRO,ds:isRest?0:doneSets(),st:isRest?0:sets(),wt:P.d.length}}));
+ }catch(_){}},600);
+}
 /* ---- antrenman sonrası ---- */
 let dnMeal=null;
 function openDone(){
@@ -1040,7 +1052,7 @@ function renderRem(){
 (()=>{const sel=$('#remH');if(!sel)return;for(let h=6;h<=22;h++)sel.insertAdjacentHTML('beforeend',`<option value="${h}">${String(h).padStart(2,'0')}:00</option>`);
  sel.addEventListener('change',()=>{REM.h=+sel.value;LS('st-rem',REM);schedRem();toast('Hatırlatma saati '+sel.value.padStart(2,'0')+':00')});
  $('#remTg').addEventListener('click',()=>{if(REM.on&&PERM.ok){REM.on=false;LS('st-rem',REM);schedRem();renderRem()}else if(PERM.ok){REM.on=true;LS('st-rem',REM);schedRem();renderRem()}else remOn()});
- $('#fWipe').addEventListener('click',()=>{if(!confirm('Profilin, geçmişin ve kayıtların bu telefondan silinecek. Emin misin?'))return;nat({t:'off'});Object.keys(localStorage).filter(k=>k.startsWith('st-')).forEach(k=>localStorage.removeItem(k));location.reload()});
+ $('#fWipe').addEventListener('click',()=>{if(!confirm('Profilin, geçmişin ve kayıtların bu telefondan silinecek. Emin misin?'))return;nat({t:'off'});nat({t:'widget',d:null});Object.keys(localStorage).filter(k=>k.startsWith('st-')).forEach(k=>localStorage.removeItem(k));location.reload()});
  renderRem();})();
 
 /* ---- ilk kez kullanan için ekran turu ---- */

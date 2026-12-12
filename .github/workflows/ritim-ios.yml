@@ -4,7 +4,7 @@ name: Ritim iOS (TestFlight)
 on:
   push:
     branches: [claude/project-thread-ymgxa7]
-    paths: ["App.tsx", "index.ts", "src/**", "web/**", "assets/**", "app.json", "eas.json", "package.json", "package-lock.json", ".github/workflows/ritim-ios.yml", "scripts/**"]
+    paths: ["App.tsx", "index.ts", "src/**", "web/**", "assets/**", "app.json", "eas.json", "package.json", "package-lock.json", ".github/workflows/ritim-ios.yml", "scripts/**", "targets/**"]
 
 permissions:
   contents: read
@@ -65,6 +65,8 @@ jobs:
         run: |
           pip install --quiet "PyJWT[crypto]"
           python3 scripts/ios_signing.py ensure
+          # Ana ekran / kilit ekranı widget eklentisi: aynı sertifikayla kendi App Store profili
+          BUNDLE_ID=com.lvstedy.ritim.widget python3 scripts/ios_signing.py ensure
       - name: iOS build (yerel macOS, EAS'teki mevcut imza ile)
         run: |
           set -euo pipefail

@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { AppState, StyleSheet, View, useColorScheme } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
+import * as SecureStore from 'expo-secure-store';
+import { ExtensionStorage } from '@bacons/apple-targets';
 import { HTML } from './src/html';
 
 // Uygulama açıkken gelen hatırlatma da üstte görünsün.
@@ -17,7 +19,7 @@ Notifications.setNotificationHandler({
 
 // Sayfanın gönderdiği hatırlatma planı: haftalık (gün + saat) veya günlük (saat).
 type Plan = { title: string; body: string; weekday?: number; hour: number; minute: number };
-type Msg = { t: 'perm' } | { t: 'status' } | { t: 'sched'; list: Plan[] } | { t: 'off' };
+type Msg = { t: 'perm' } | { t: 'status' } | { t: 'sched'; list: Plan[] } | { t: 'off' } | { t: 'widget'; d: unknown };
 
 export default function App() {
   const bg = useColorScheme() === 'dark' ? '#111312' : '#ffffff';
@@ -48,6 +50,14 @@ export default function App() {
       await status();
     } else if (m.t === 'off') {
       await Notifications.cancelAllScheduledNotificationsAsync();
+    } else if (m.t === 'widget') {
+      // Widget özeti: uygulamayla widget'ın paylaştığı anahtarlık grubuna yazılır (ilk keychain-access-groups grubu).
+      try {
+        const opts = { keychainService: 'sontekrar', keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
+        if (m.d) await SecureStore.setItemAsync('widget', JSON.stringify(m.d), opts);
+        else await SecureStore.deleteItemAsync('widget', opts);
+        ExtensionStorage.reloadWidget();
+      } catch {}
     } else if (m.t === 'sched' && Array.isArray(m.list)) {
       const p = await Notifications.getPermissionsAsync();
       if (!p.granted) return;
