@@ -1,5 +1,5 @@
 name: Ritim iOS (TestFlight)
-# Yalnız bu daldaki Ritim uygulaması için. Push ile çalışır: imzalı EAS iOS build alır, sonra TestFlight'a yükler.
+# Yalnız bu daldaki Ritim uygulaması için. Push ile çalışır: GitHub macOS'ta imzalı iOS build alır, sonra TestFlight'a yükler.
 # App Review'a gönderim YOK. FABRİKATÖR'ün aynı secret'larını kullanır; değerler yazdırılmaz.
 on:
   push:
@@ -19,16 +19,18 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    outputs:
-      build_id: ${{ steps.build.outputs.build_id }}
+    # EAS bulut kotası bu ay doldu; depo herkese açık olduğundan GitHub macOS çalıştırıcısında yerel derleme ücretsiz.
+    runs-on: macos-26
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: expo/expo-github-action@v8
         with:
           eas-version: 28.1.1
@@ -63,18 +65,22 @@ jobs:
         run: |
           pip install --quiet "PyJWT[crypto]"
           python3 scripts/ios_signing.py ensure
-      - name: iOS build (EAS)
-        id: build
+      - name: iOS build (yerel macOS, EAS'teki mevcut imza ile)
         run: |
-          eas build --platform ios --profile production --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
-          node -e '
-            const b = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/build.json", "utf8"))[0];
-            const line = `build_id=${b.id} buildNumber=${b.appBuildVersion} sürüm=${b.appVersion} durum=${b.status}`;
-            console.log(line);
-            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Ritim EAS build\n`" + line + "`\n");
-            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "build_id=" + b.id + "\n");
-            if (b.status !== "FINISHED") process.exit(1);
-          '
+          set -euo pipefail
+          xcodebuild -version
+          npx --yes eas-cli@28.1.1 build --local --platform ios --profile production --non-interactive --output "$RUNNER_TEMP/Ritim.ipa" 2>&1 | tee "$RUNNER_TEMP/local-ios-build.log"
+          ditto -x -k "$RUNNER_TEMP/Ritim.ipa" "$RUNNER_TEMP/signed"
+          app=$(ls -d "$RUNNER_TEMP/signed/Payload/"*.app)
+          codesign --verify --strict "$app"
+          v=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist"); n=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")
+          echo "### Ritim iOS build: sürüm $v ($n), imza doğrulandı" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ritim-ipa
+          path: ${{ runner.temp }}/Ritim.ipa
+          retention-days: 7
+          if-no-files-found: error
 
   testflight:
     needs: build
@@ -92,12 +98,15 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
       - run: eas init --account lvstedy --non-interactive --force
+      - uses: actions/download-artifact@v4
+        with:
+          name: ritim-ipa
+          path: ${{ runner.temp }}/ipa
       - name: TestFlight'a yükle (App Review'a gönderim yok)
         env:
           ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          BUILD_ID: ${{ needs.build.outputs.build_id }}
         run: |
           key="$RUNNER_TEMP/AuthKey.p8"; umask 077; printf '%s\n' "$ASC_KEY" > "$key"
           export EXPO_ASC_API_KEY_PATH="$key" EXPO_ASC_KEY_ID="$ASC_KEY_ID" EXPO_ASC_ISSUER_ID="$ASC_ISSUER_ID"
@@ -108,5 +117,5 @@ jobs:
             const fs = require("fs"); const e = JSON.parse(fs.readFileSync("eas.json", "utf8"));
             e.submit.production.ios.ascAppId = process.argv[1]; fs.writeFileSync("eas.json", JSON.stringify(e, null, 2));
           ' "$ASC_APP_ID"
-          eas submit --platform ios --profile production --id "$BUILD_ID" --non-interactive --wait
-          echo "### TestFlight: build $BUILD_ID yüklendi (incelemeye gönderilmedi)" >> "$GITHUB_STEP_SUMMARY"
+          eas submit --platform ios --profile production --path "$RUNNER_TEMP/ipa/Ritim.ipa" --non-interactive --wait
+          echo "### TestFlight: Ritim yüklendi (incelemeye gönderilmedi)" >> "$GITHUB_STEP_SUMMARY"
