@@ -164,9 +164,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: color.surface,
     borderWidth: 1,
-    borderBottomWidth: 3,
     borderColor: color.line,
-    borderBottomColor: "#050910",
   },
   corpCard: {
     flexDirection: "row",
@@ -177,9 +175,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: color.surface,
     borderWidth: 1,
-    borderBottomWidth: 3,
     borderColor: color.line,
-    borderBottomColor: "#050910",
   },
   hubArt: { width: 58, height: 58 },
   hubIcon: {
