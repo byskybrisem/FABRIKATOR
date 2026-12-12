@@ -517,6 +517,10 @@ export type NamesStrings = {
       "name": string;
       "unit": string;
     };
+    "suay-toka": {
+      "name": string;
+      "unit": string;
+    };
     "metal-raf": {
       "name": string;
       "unit": string;

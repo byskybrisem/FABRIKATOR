@@ -187,6 +187,7 @@ export const RECIPES: RecipeRow[] = [
   ["yay-seti", "Yay seti", "set", "metal-pres", 1, 6, 35, "celik-tel:6", 1, "coil", "#7f878a"],
   ["kaporta-saci", "Kaporta sacı", "levha", "metal-pres", 2, 4, 50, "celik-sac:10", 3, "plate", "#a7aeb1"],
   ["tencere-seti", "Paslanmaz tencere seti", "takım", "metal-pres", 2, 3, 55, "celik-sac:6,ambalaj:1", 2, "drum", "#dfe3e6"],
+  ["suay-toka", "Suay toka", "adet", "metal-pres", 1, 12, 30, "celik-sac:1,celik-tel:1", 1, "kitBox", "#e8e1cc"],
   ["metal-raf", "Metal raf sistemi", "adet", "kaynak", 1, 2, 55, "celik-profil:2,civata:1", 8, "shelf", "#5a6266"],
   ["celik-kapi", "Çelik kapı", "adet", "kaynak", 2, 1, 80, "kaporta-saci:2,celik-profil:1,baglanti-plakasi:2", 8, "plate", "#3f4447"],
   ["panel-radyator", "Panel radyatör", "adet", "kaynak", 2, 2, 70, "kaporta-saci:2,metal-boru:1", 6, "plate", "#f4f4ef"],
