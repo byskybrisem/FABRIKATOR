@@ -12,7 +12,8 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - Kullanıcı kararı: sermaye, üretim bonusu, hızlandırma ve verimlilik reklamları sınırsız (`AD_UNLIMITED`); günlük toplam sınır yok. Giriş ikiye katlama ve görev bonusu günde bir.
 - Korunanlar: reklamlar arası 20 sn, bonus birikimi en fazla 60 dk.
 - Ekonomi riski: sermaye reklamı her izlemede 60.000 TL; pratikte sınırsız para. İzlenecek.
-- Sonraki: PR CI'ı → birleştir → build 34 TestFlight (App Review yok).
+- Suay toka (`suay-toka`): metal-pres sv1, 12 adet/30 sn, çelik sac+tel; satış ~117 TL/adet. Görsel `render-thumbs.mjs` ile oyun prefabından (tezgâha i18next importmap ve JSON MIME eklendi).
+- Sonraki: PR 67 CI → kullanıcı onayıyla birleştir ve build 34 (App Review yok).
 
 ## Küçük düzeltme: mağaza kart çerçevesi (2026-12-11)
 Dal `claude/project-thread-f8e7lp`. Mağaza kartlarının alt koyu bandı kaldırıldı (sarı/yeşil çerçeve tam görünür); kilitli/pasif `GameButton` düz 1px çerçeveyle çizilir. Doğrulanmadı: cihaz görüntüsü.
