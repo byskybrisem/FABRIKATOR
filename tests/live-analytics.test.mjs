@@ -13,7 +13,7 @@ function fixture(t){
  const local=new DatabaseSync(":memory:");t.after(()=>local.close());
  const adapter={execSync:q=>local.exec(q),getFirstSync:(q,...a)=>local.prepare(q).get(...a),runSync:(q,...a)=>local.prepare(q).run(...a),getAllSync:(q,...a)=>local.prepare(q).all(...a)};
  const rows=[], calls=[];
- const fetcher=async(url,opts={})=>{calls.push([url,opts]);return worker.fetch(new Request(url,opts),env)};
+ const fetcher=(url,opts={})=>{const request=worker.fetch(new Request(url,opts),env);calls.push([url,opts,request]);return request;};
  const client=new LiveAnalytics({rows:()=>rows,fetcher,url:base});
  const day=Math.floor(Date.now()/86400000);
  const stats=async()=>await (await worker.fetch(new Request(base+"/api/stats",{headers:{Authorization:"Bearer "+env.ADMIN_KEY}}),env)).json();
@@ -35,7 +35,9 @@ test("live analytics: no consent, no traffic; post-consent events reach protecte
  assert.ok(!f.calls[1][1].body.includes("private-variant"));
  assert.equal((await worker.fetch(new Request(base+"/api/stats"),f.env)).status,401);
  f.client.setConsent(false);
- for(let i=0;i<30;i++)await new Promise(r=>setImmediate(r));
+ assert.ok(f.calls.at(-1)[0].endsWith("/api/forget"));
+ await f.calls.at(-1)[2];
+ assert.equal(f.db.prepare("SELECT count(*) n FROM daily_activity").get().n, 0);
  const n=f.calls.length;assert.equal(await f.client.sync(),false);assert.equal(f.calls.length,n);
  const reopened=new LiveAnalytics({rows:()=>f.rows,fetcher:async()=>{throw Error("must not send")},url:base});reopened.attach(f.adapter);assert.equal(reopened.getConsent(),false);
 });

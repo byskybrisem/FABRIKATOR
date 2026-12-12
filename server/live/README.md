@@ -16,7 +16,7 @@ API sözleşmesi: `docs/liveops/API.md`. Yapılandırma şeması ve güvenli sı
 | `src/liveops.mjs`, `src/sim.mjs`, `src/time.mjs` | taslak/onay/yayın/geri alma, simülasyon, Europe/Istanbul slotları |
 | `src/scheduler.mjs`, `src/admob.mjs`, `src/ota.mjs` | cron akışı, AdMob özeti, OTA kayıtları |
 | `src/econ-ref.json` / `.mjs` | oyun kataloğu referansı (`node ../../scripts/export-econ-ref.mjs` ile üretilir; katalog değişince yenileyin, test uyarır) |
-| `migrations/` | D1 göçleri (0001 analitik v2, 0002 LiveOps, 0003 özetler, 0004 indeks düzeni) |
+| `migrations/` | D1 göçleri (0001 analitik v2, 0002 LiveOps, 0003 özetler, 0004 indeks düzeni, 0005 AdMob para birimi, 0006 olay bağlamı, 0007 kaynak ve kohort özetleri) |
 | `src/measure.mjs`, `dev/measure.mjs` | yalnız ölçüm modu (`MEASURE=1`) ve maliyet ölçüm betiği; üretimde çalışmaz (aşağıdaki "Ölçüm" bölümü) |
 | `public/`, `src/panel.mjs`, `src/panel-files.mjs` | panel: dosyalar `wrangler.toml` `[[rules]]` (Text) ile Worker paketine gömülür ve `panel.mjs` sunar (`_headers` değerleri, ETag/304); `[assets]` yüklemesi yoktur |
 | `legacy-schema.sql` | eski (PR #57) tek tablo; canlı veritabanında zaten vardır, 0001 onu bozmadan genişletir |
@@ -82,7 +82,7 @@ Not: AdMob akışı yalnız sahte `fetch` ile test edildi; gerçek hesapla ilk �
 
 ## Ölçülen / ölçülmeyen
 
-Panel yalnız gerçek ölçülen alanları gösterir. "Şu an aktif" = son 5 dakikada ön planda sinyal gönderen, onay vermiş kurulum. Haftalık/aylık değerler "günlük aktif kurulumların toplamı (kişi-gün) ve günlük ortalama"dır; günler arası kimlik eşleştirmesi olmadığından benzersiz haftalık/aylık oyuncu ve **retention ölçülmez**. Reklam ödülü oyunun sanal parasıdır; gerçek gelir yalnız AdMob bağlıysa görünür.
+Panel yalnız gerçek ölçülen alanları gösterir. "Şu an aktif" = son 5 dakikada sinyal gönderen (arka plana geçiş dahil), onay vermiş kurulum. Haftalık/aylık değerler "günlük aktif kurulumların toplamı (kişi-gün) ve günlük ortalama"dır; günler arası kimlik eşleştirmesi olmadığından benzersiz haftalık/aylık oyuncu ölçülmez. D1, D3, D7 ve D30, yalnız yeni onay gruplarının anonim günlük toplamlarından hesaplanır. Reklam ödülü oyunun sanal parasıdır; gerçek gelir yalnız AdMob bağlıysa görünür.
 
 ## Ücretsiz plan maliyeti (ÖLÇÜLDÜ: yerel workerd + yerel D1, gerçek Cloudflare DEĞİL)
 

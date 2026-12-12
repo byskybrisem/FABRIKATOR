@@ -1,5 +1,7 @@
 # FABRİKATÖR — devir notu (handoff)
 
+**2026-12-12 · Live Control Center** — `codex/live-liquid-glass`, taban `0010c49`. Cam arayüz, aktif kurulum pencereleri, olay anındaki build, kaynak ayrımı, anonim kohortlar, reklam ve satın alma doğruluğu. [Yerel doğrulama](qa/live-control-center.md) 717 proje ve 24 tarayıcı testi geçti. Yayın yok. 0006/0007 → Worker → mobil sırası korunmalı.
+
 Sonraki oturum buradan başlar. Kısa ve güncel tutulur; uzun döküm ve kod kopyası yok.
 Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif durum ve devam noktasıdır.
 

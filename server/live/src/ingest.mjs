@@ -7,7 +7,8 @@ export const METRICS_V2_EXTRA = ["ad_load", "ad_load_fail", "ad_show", "ad_rewar
 export const METRICS = [...METRICS_V1, ...METRICS_V2_EXTRA];
 export const CTX_COLUMNS = ["app", "build", "platform", "channel", "runtime", "upd", "embedded", "config_v", "level", "cash"];
 export const DIM_KINDS = ["produce", "sell", "machine", "earn", "spend", "err"];
-export const EVENT_TYPES = ["session_start", "purchase_complete", "purchase_fail", "ad_reward", "ad_fail", "error", "config_applied", "config_rejected", "ota_downloaded", "ota_error", "milestone"];
+export const EVENT_TYPES = ["session_start", "purchase_complete", "purchase_fail", "ad_reward", "ad_fail", "error", "config_applied", "config_rejected", "ota_downloaded", "ota_error", "milestone",
+  "purchase_start", "purchase_cancel", "purchase_technical", "first_production", "first_sale", "production_started", "sale_completed", "tutorial_complete"];
 export const LIMITS_INGEST = { body: 8192, dimKeys: 40, events: 20, seq: 1000, count: 1_000_000, money: 10_000_000_000_000, played: 86_400 };
 export const MIN_INTERVAL = 60_000;
 
@@ -21,12 +22,16 @@ function parseCounts(counts, names) {
   return counts;
 }
 
+const text = (v, re) => typeof v === "string" && re.test(v);
+const appOk = (v) => text(v, /^[0-9A-Za-z.+-]{1,20}$/);
+const buildOk = (v) => text(v, /^[0-9A-Za-z._-]{1,20}$/);
+const platformOk = (v) => v === "ios" || v === "android";
+const sources = ["production", "testflight", "developer", "unknown"];
+
 function parseCtx(ctx) {
   const keys = ["app", "build", "platform", "channel", "runtime", "update", "embedded", "config", "level", "cash"];
   if (!isObj(ctx) || Object.keys(ctx).length !== keys.length || !keys.every((k) => Object.hasOwn(ctx, k))) throw bad("invalid_ctx");
-  const text = (v, re) => typeof v === "string" && re.test(v);
-  if (!text(ctx.app, /^[0-9A-Za-z.+-]{1,20}$/) || !text(ctx.build, /^[0-9A-Za-z._-]{1,20}$/)) throw bad("invalid_ctx");
-  if (ctx.platform !== "ios" && ctx.platform !== "android") throw bad("invalid_ctx");
+  if (!appOk(ctx.app) || !buildOk(ctx.build) || !platformOk(ctx.platform)) throw bad("invalid_ctx");
   if (!text(ctx.channel, /^[a-z0-9_-]{1,32}$/) || !text(ctx.runtime, /^[0-9A-Za-z._+-]{0,64}$/)) throw bad("invalid_ctx");
   if (ctx.update !== null && !text(ctx.update, /^[0-9a-f]{8}$/)) throw bad("invalid_ctx");
   if (typeof ctx.embedded !== "boolean") throw bad("invalid_ctx");
@@ -49,16 +54,40 @@ function parseDims(dims) {
   return out;
 }
 
+// Ek alanlar eski v1/v2 gönderimlerinde NULL kalır. Günler arası eşleme yapılmaz.
+const OUTCOMES = ["purchase_cancel", "purchase_technical"];
+const FIRSTS = ["cohort_age", "first_production_seconds", "first_sale_seconds", "tutorial_first_step", "tutorial_skip"];
+const INSIGHTS = ["source", "tutorial_step", "background_level", ...OUTCOMES, ...FIRSTS];
+function parseInsights(data, counts, events) {
+  if (data === undefined) return {};
+  if (!isObj(data) || Object.keys(data).some((k) => !INSIGHTS.includes(k)) || !sources.includes(data.source)) throw bad("invalid_insights");
+  if (!int(data.purchase_cancel, 0, counts.purchase_fail) || !int(data.purchase_technical, 0, counts.purchase_fail - data.purchase_cancel)) throw bad("invalid_insights");
+  if (data.background_level !== undefined && !int(data.background_level, 1, 100)) throw bad("invalid_insights");
+  if (data.cohort_age !== undefined && ![0, 1, 3, 7, 30].includes(data.cohort_age)) throw bad("invalid_insights");
+  for (const k of ["first_production_seconds", "first_sale_seconds"]) {
+    if (data[k] !== undefined && !int(data[k], 0, 31_536_000)) throw bad("invalid_insights");
+  }
+  for (const k of ["tutorial_first_step", "tutorial_step", "tutorial_skip"]) {
+    if (data[k] !== undefined && !int(data[k], 1, k === "tutorial_skip" ? 12 : 13)) throw bad("invalid_insights");
+  }
+  if (Math.max(data.tutorial_first_step ?? 0, data.tutorial_skip ?? 0) > (data.tutorial_step ?? 0)) throw bad("invalid_insights");
+  // Örneğin TestFlight'ta birikmiş olayları aynı gün mağaza sürümü yükleyebilir.
+  if (events.some((e) => (e.source ?? "unknown") !== data.source)) return { ...data, source: "mixed" };
+  return data;
+}
+
 function parseEvents(events, now) {
   if (events === undefined) return [];
   if (!Array.isArray(events) || events.length > LIMITS_INGEST.events) throw bad("invalid_events");
   return events.map((e) => {
     if (!isObj(e) || !int(e.seq, 1, LIMITS_INGEST.seq) || !Number.isSafeInteger(e.at) || !EVENT_TYPES.includes(e.type)) throw bad("invalid_events");
-    if (Object.keys(e).some((k) => !["seq", "at", "type", "detail"].includes(k))) throw bad("invalid_events");
+    if (Object.keys(e).some((k) => !["seq", "at", "type", "detail", "app", "build", "platform", "source"].includes(k))) throw bad("invalid_events");
+    if ((e.app !== undefined && !appOk(e.app)) || (e.build !== undefined && !buildOk(e.build)) ||
+        (e.platform !== undefined && !platformOk(e.platform)) || (e.source !== undefined && !sources.includes(e.source))) throw bad("invalid_events");
     if (e.detail !== undefined && (typeof e.detail !== "string" || e.detail.length > 80)) throw bad("invalid_events");
     // Yanlış cihaz saati reddedilmez, makul aralığa kırpılır (olay kaybolmasın).
     const at = Math.min(now + 5 * 60_000, Math.max(now - 3 * DAY, e.at));
-    return { seq: e.seq, at, type: e.type, detail: (e.detail ?? "").replace(/[\u0000-\u001f\u007f]/g, " ") };
+    return { ...e, at, detail: (e.detail ?? "").replace(/[\u0000-\u001f\u007f]/g, " ") };
   });
 }
 
@@ -70,36 +99,51 @@ export function parseHeartbeat(body, now) {
     return { counts: { ...Object.fromEntries(METRICS_V2_EXTRA.map((k) => [k, 0])), ...counts }, ctx: null, dims: {}, events: [] };
   }
   if (v !== 2) throw bad("unsupported_version");
-  if (Object.keys(body).some((k) => !["v", "token", "counts", "ctx", "dims", "events"].includes(k))) throw bad("invalid_body");
-  return { counts: parseCounts(body.counts, METRICS), ctx: parseCtx(body.ctx), dims: parseDims(body.dims), events: parseEvents(body.events, now) };
+  if (Object.keys(body).some((k) => !["v", "token", "counts", "ctx", "dims", "events", "insights"].includes(k))) throw bad("invalid_body");
+  const counts = parseCounts(body.counts, METRICS);
+  const events = parseEvents(body.events, now);
+  return { counts, ctx: parseCtx(body.ctx), dims: parseDims(body.dims), events, insights: parseInsights(body.insights, counts, events) };
 }
 
+const columns = [...METRICS, ...CTX_COLUMNS, ...INSIGHTS];
+// İki farklı anlık görüntünün kategori bazında MAX'ları birlikte toplamı aşabilir.
+// Bu durumda son tutarlı dağılımı koru, geri kalan işlemleri sınıflandırma.
+const peak = (k) => `MAX(COALESCE(daily_activity.${k},0),excluded.${k})`;
+const consistent = OUTCOMES.map(peak).join("+") + "<=MAX(daily_activity.purchase_fail,excluded.purchase_fail)";
 const UPSERT =
-  "INSERT INTO daily_activity(day,id,last_seen," + METRICS.join(",") + "," + CTX_COLUMNS.join(",") + ") VALUES (" +
-  Array(3 + METRICS.length + CTX_COLUMNS.length).fill("?").join(",") +
+  "INSERT INTO daily_activity(day,id,last_seen," + columns.join(",") + ") VALUES (" +
+  Array(3 + columns.length).fill("?").join(",") +
   ") ON CONFLICT(day,id) DO UPDATE SET last_seen=excluded.last_seen," +
   METRICS.map((k) => k + "=MAX(daily_activity." + k + ",excluded." + k + ")").join(",") + "," +
   CTX_COLUMNS.map((k) => k + "=COALESCE(excluded." + k + ",daily_activity." + k + ")").join(",") +
+  ",background_level=COALESCE(excluded.background_level,daily_activity.background_level),source=CASE WHEN COALESCE(daily_activity.source,'unknown')=COALESCE(excluded.source,'unknown') " +
+  "THEN COALESCE(daily_activity.source,excluded.source) ELSE 'mixed' END," +
+  OUTCOMES.map((k) => `${k}=CASE WHEN ${consistent} THEN ${peak(k)} ELSE daily_activity.${k} END`).join(",") + "," +
+  `tutorial_step=COALESCE(${peak("tutorial_step")},daily_activity.tutorial_step),` +
+  FIRSTS.map((k) => k + "=COALESCE(daily_activity." + k + ",excluded." + k + ")").join(",") +
   " WHERE daily_activity.last_seen<=?";
 
-// Aşağıdaki iki ifade yalnız bu istekte `last_seen` = now yazıldıysa (60 sn tabanı geçildiyse) çalışır.
+// Boyut güncellemesi yalnız bu istekte `last_seen` = now yazıldıysa (60 sn tabanı geçildiyse) çalışır.
 const GUARD = "(SELECT last_seen FROM daily_activity WHERE day=?1 AND id=?2)=?5";
 const DIMS_SQL =
   "INSERT INTO daily_dims(day,id,kind,key,value) SELECT ?1,?2,?3,j.key,j.value FROM json_each(?4) j WHERE " + GUARD +
   " ON CONFLICT(day,id,kind,key) DO UPDATE SET value=excluded.value WHERE excluded.value>daily_dims.value";
 const EVENTS_SQL =
-  "INSERT OR IGNORE INTO events(day,id,seq,at,type,detail,app,platform) SELECT ?1,?2,json_extract(j.value,'$.seq'),json_extract(j.value,'$.at'),json_extract(j.value,'$.type'),json_extract(j.value,'$.detail'),?4,?5 FROM json_each(?3) j";
+  // Kuyrukta bekleyen olay için gönderim anındaki app, build veya kanal kullanılamaz.
+  "INSERT OR IGNORE INTO events(day,id,seq,at,type,detail,app,build,source,platform) SELECT ?1,?2," +
+  ["seq", "at", "type", "detail", "app", "build", "source"].map((k) => "json_extract(j.value,'$." + k + "')").join(",") +
+  ",COALESCE(json_extract(j.value,'$.platform'),?4) FROM json_each(?3) j";
 const HOURLY_SQL = "INSERT OR IGNORE INTO hourly_presence(day,hour,id) VALUES (?,?,?)";
 
 /** Bütün yazımlar tek D1 batch (işlem) içindedir. */
 export function heartbeatStatements(db, { day, id, now, hb }) {
-  const ctx = hb.ctx ?? {};
+  const row = { ...hb.counts, ...hb.ctx, ...hb.insights };
   const stmts = [
-    db.prepare(UPSERT).bind(day, id, now, ...METRICS.map((k) => hb.counts[k]), ...CTX_COLUMNS.map((k) => ctx[k] ?? null), now - MIN_INTERVAL),
+    db.prepare(UPSERT).bind(day, id, now, ...columns.map((k) => row[k] ?? null), now - MIN_INTERVAL),
     db.prepare(HOURLY_SQL).bind(day, Math.floor((now % DAY) / 3_600_000), id),
   ];
   for (const [kind, map] of Object.entries(hb.dims)) stmts.push(db.prepare(DIMS_SQL).bind(day, id, kind, JSON.stringify(map), now));
-  if (hb.events.length) stmts.push(db.prepare(EVENTS_SQL).bind(day, id, JSON.stringify(hb.events), ctx.app ?? null, ctx.platform ?? null));
+  if (hb.events.length) stmts.push(db.prepare(EVENTS_SQL).bind(day, id, JSON.stringify(hb.events), row.platform ?? null));
   return stmts;
 }
 

@@ -9,7 +9,7 @@ import { useAtolye } from "../session";
 import { attachAnalytics, detachAnalytics, flushAnalytics, track } from "./analytics";
 
 import { liveAnalytics, setGameCtx } from "./analytics/live-singleton";
-import { bindLive } from "./analytics/live-bind";
+import { bindLive, detectSource } from "./analytics/live-bind";
 import { observeGame } from "./analytics/game-observer";
 import { companyLevel } from "../game/events";
 import type { Game } from "../workshop";
@@ -29,14 +29,20 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     track("first_open");
     track("daily_login");
     const unbind = mobile ? bindLive() : () => {};
+    const source = mobile ? detectSource() : null;
     openDatabaseAsync(ANALYTICS_DB)
-      .then((h) => {
+      .then(async (h) => {
         if (!alive) return h.closeSync();
         handle = h;
         attachAnalytics(h);
+        if (source) {
+          const resolved = await source;
+          if (!alive) return;
+          liveAnalytics.setSource(resolved);
+        }
         if(mobile&&liveAnalytics.attach(h)){
           liveAnalytics.setActive(foreground);
-          if(liveAnalytics.getConsent()===true){track("session_start");void liveAnalytics.sync();}
+          if(foreground&&liveAnalytics.getConsent()===true){track("session_start");void liveAnalytics.sync();}
         }
       })
       .catch(() => {});
@@ -44,6 +50,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       const next=s==="active";
       if(next){track("daily_login");if(!foreground&&liveAnalytics.getConsent()===true)track("session_start");}
       else flushAnalytics();
+      if(mobile && s==="background")liveAnalytics.background();
       foreground=next;
       // Arka plana geçişte bir kez gönderilir (kısa süreli arka plan gönderimi iptal edilmez).
       if(mobile){liveAnalytics.setActive(next);void liveAnalytics.sync({background:!next});}

@@ -1,7 +1,7 @@
 // Saf SVG grafikler. Veri yoksa sahte çizim yok: açık boş durum.
 import { h, s, num, num1 } from "./util.js";
 
-export const PALETTE = ["#59e9f5", "#b5a0ff", "#f6a1f9", "#ffc879", "#58f0b8", "#ff8f9d", "#8fb4ff", "#d3f36b"];
+export const PALETTE = ["#52c6ff", "#b695ff", "#f6a1f9", "#ffc879", "#58f0b8", "#ff8f9d", "#8fb4ff", "#d3f36b"];
 let uid = 0;
 const gid = () => "g" + ++uid;
 
@@ -28,14 +28,50 @@ function yAxis(svg, w, top, bottom, left, right, max, fmt = num) {
   }
 }
 const thin = (labels, n) => {
-  const step = Math.max(1, Math.ceil(labels.length / n));
-  return (i) => i % step === 0 || i === labels.length - 1;
+  const keep = new Set(Array.from({ length: n }, (_, i) => Math.round((labels.length - 1) * i / (n - 1))));
+  return (i) => keep.has(i);
 };
+
+// Tek odak noktası: dokunma, imleç ve klavyeyle aynı noktayı incele.
+function inspect(svg, label, labels, series, fmt, x, top, base, details) {
+  const cursor = s("line", { y1: top, y2: base, class: "cursor" });
+  svg.append(cursor);
+  const out = h("div", { class: "readout" });
+  const last = labels.length - 1;
+  const plot = h("div", { class: "plot", role: "slider", "aria-label": label, tabindex: 0,
+    "aria-valuemin": 1, "aria-valuemax": last + 1 }, svg, out);
+  let pos;
+  function show(i) {
+    if (pos === i) return;
+    pos = i;
+    cursor.setAttribute("x1", x(i));
+    cursor.setAttribute("x2", x(i));
+    out.replaceChildren(h("b", null, details?.[i] || labels[i]), ...series.map((v) =>
+      h("span", { vars: { "--ink": v.color } }, v.name + " ", h("strong", null, fmt(v.values[i])))));
+    plot.setAttribute("aria-valuenow", i + 1);
+    plot.setAttribute("aria-valuetext", Array.from(out.children, (el) => el.textContent).join(", "));
+  }
+  function pick(e) {
+    const rect = svg.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * svg.viewBox.baseVal.width;
+    show(last ? Math.min(last, Math.max(0, Math.round((px - x(0)) / (x(1) - x(0))))) : 0);
+  }
+  svg.addEventListener("pointerdown", pick);
+  svg.addEventListener("pointermove", pick);
+  plot.addEventListener("keydown", (e) => {
+    const to = { ArrowLeft: pos-1, ArrowDown: pos-1, ArrowRight: pos+1, ArrowUp: pos+1, Home: 0, End: last }[e.key];
+    if (!Number.isInteger(to)) return;
+    e.preventDefault();
+    show(Math.min(last, Math.max(0, to)));
+  });
+  show(last);
+  return plot;
+}
 
 /** Çizgi: points [{label,value}] */
 export function line(points, { label, color = PALETTE[0], fmt = num } = {}) {
   if (!points.length || !hasAny(points.map((p) => p.value))) return empty();
-  const W = 360, H = 200, L = 38, R = 10, T = 10, B = 26;
+  const W = 360, H = 163, L = 43, R = 17, T = 10, B = 26;
   const max = niceMax(Math.max(...points.map((p) => p.value)));
   const svg = svgRoot(W, H, label + ": " + points.map((p) => p.label + " " + fmt(p.value)).join(", "));
   const id = gid();
@@ -53,13 +89,13 @@ export function line(points, { label, color = PALETTE[0], fmt = num } = {}) {
     svg.append(s("circle", { cx: x(i), cy: y(p.value), r: 3.4, fill: "#0a1022", stroke: color, "stroke-width": 2 }, s("title", null, p.label + ": " + fmt(p.value))));
     if (show(i)) svg.append(s("text", { x: x(i), y: H - 8, class: "axis", "text-anchor": "middle" }, p.label));
   });
-  return svg;
+  return inspect(svg, label, points.map((p) => p.label), [{ name: label, color, values: points.map((p) => p.value) }], fmt, x, T, H - B);
 }
 
 /** Sütun: labels[], series[{name,color,values[]}] */
-export function columns(labels, series, { label, fmt = num } = {}) {
+export function columns(labels, series, { label, fmt = num, details } = {}) {
   if (!labels.length || !hasAny(series.flatMap((x) => x.values))) return empty();
-  const W = 360, H = 200, L = 38, R = 10, T = 10, B = 26;
+  const W = 360, H = 163, L = 43, R = 17, T = 10, B = 26;
   const max = niceMax(Math.max(...series.flatMap((x) => x.values)));
   const svg = svgRoot(W, H, label + ": " + labels.map((l, i) => l + " " + series.map((x) => x.name + " " + fmt(x.values[i] || 0)).join("/")).join(", "));
   const defs = s("defs");
@@ -67,7 +103,7 @@ export function columns(labels, series, { label, fmt = num } = {}) {
   yAxis(svg, W, T, H - B, L, R, max, fmt);
   const slot = (W - L - R) / labels.length;
   const bw = Math.min(26, (slot * 0.74) / series.length);
-  const show = thin(labels, 8);
+  const show = thin(labels, details ? 13 : 6);
   series.forEach((ser, si) => {
     const id = gid();
     grad(defs, id, ser.color, 1, 0.45);
@@ -78,7 +114,7 @@ export function columns(labels, series, { label, fmt = num } = {}) {
     });
   });
   labels.forEach((l, i) => show(i) && svg.append(s("text", { x: L + slot * i + slot / 2, y: H - 8, class: "axis", "text-anchor": "middle" }, l)));
-  return svg;
+  return inspect(svg, label, labels, series, fmt, (i) => L + slot * (i + 0.5), T, H - B, details);
 }
 
 /** Halka: items [{label,value}] */
@@ -128,7 +164,13 @@ export function heatmap(rows, { label } = {}) {
       svg.append(s("rect", { x: L + hr * cw, y: T + ri * ch, width: cw - 1.5, height: ch - 1.5, rx: 3, fill: v > 0 ? "#59e9f5" : "#ffffff", "fill-opacity": a }, s("title", null, r.label + " " + String(hr).padStart(2, "0") + ":00 · " + num(v) + " oyuncu")));
     });
   });
-  return svg;
+  const info = h("small", null, "Hücre seçerek saatlik yoğunluğu görün.");
+  function show(e) {
+    if (e.target.tagName === "rect") info.textContent = e.target.textContent;
+  }
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerover", show);
+  return h("div", { class: "heat" }, svg, info);
 }
 
 /** Dağılım: items [{label,value}] sıralı kademe/kova */

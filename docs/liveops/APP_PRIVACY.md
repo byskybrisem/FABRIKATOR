@@ -10,7 +10,7 @@ Durum: taslak; kod ve mevcut metinlere dayanır (9 Aralık 2026). Hukuki danış
 | Kimlik | `POST /api/register` gövdesiz; sunucu günlük rastgele, imzalı belirteç verir (`GGGGG.hex32.hex64`). Gün değişince `token=""` ve yeniden kayıt; günler arasında eşleştirme yok. Reklam kimliği (IDFA), IDFV, hesap, kayıt dosyası, işlem kimliği gönderilmez. | `live.ts` (`roll`, `sync`) |
 | Gönderilen | Sayaçlar (üretim, satış, mağaza, ödüllü reklam, satın alma başlat/tamam/hata, oturum, oynama saniyesi, reklam yükle/göster/ödül, hata sayısı, yapılandırma uygulandı/reddedildi, OTA indirildi/hata). `ctx`: uygulama sürümü, build, platform, kanal, runtime sürümü, güncelleme kimliği (8 hane), gömülü mü, yapılandırma sürümü, seviye (0-100), nakit kovası (log10, 0-15). Boyutlar: ürün/makine/komut kodu → miktar, gelir/gider kategorisi → tutar (en çok 40 anahtar). Olaylar: ≤80 karakter, kısıtlı alfabe: oturum, satın alma ürün kodu, reklam yerleşimi/hata kodu, hata adı/kodu, kilometre taşı. Serbest metin yok. | `live.ts`, `game-observer.ts`, `live-singleton.ts` |
 | Forget | Onay geri çekilince bugünkü belirteçle `POST /api/forget` (bir kez hemen, başarısızsa bir kez daha). | `live.ts` (`sendForget`) |
-| Saklama | Politika: 30 gün; analitik veritabanı IP saklamaz. | `web/gizlilik.html` |
+| Saklama | Günlük kimliğe bağlı kayıtlar 30 gün, kimliksiz onay ve dönüş toplamları en çok 60 gün. Ortam, olay build sürümü, iptal ayrımı, rehber adımları, arka plana geçiş seviyesi ve onay sonrası süreler isteğe bağlı analitiğe dahildir. analitik veritabanı IP saklamaz. | `web/gizlilik.html` |
 | LiveOps | `GET /v1/config?app=<sürüm>&p=<platform>&ch=<kanal>` + `If-None-Match` (ETag). Onaysız çalışır, kimlik yok. | `src/liveops/sync.ts` |
 | OTA | `expo-updates` (`u.expo.dev`), `checkAutomatically: NEVER`, yalnız uygulama kodu elle yoklar. İstek: platform, runtime sürümü, kanal, güncelleme kimlikleri, IP (Expo'nun standart protokolü). | `app.json` → `updates`, `src/ota/updates.ts` |
 | Reklam | AdMob + UMP (`AdsConsent`), iOS ATT (`requestTrackingPermissionsAsync`, `NSUserTrackingUsageDescription` eklentilerle yazılı), `delayAppMeasurementInit: true`, SKAdNetwork listesi. | `ads/adapter.ts`, `app.json` |
@@ -72,7 +72,7 @@ Zorunlu değişiklik: yok. Yeni kod yeni required-reason API kullanmıyor (`fetc
 
 ## 4. `web/gizlilik.html` ile tutarlılık
 
-Uyumlu: onaylı analitik, günlük kimlik, günler arası eşleştirme yok, 30 gün saklama, forget (bugünün verisi silinir), IP saklanmaz, LiveOps kimliksiz (sürüm/platform/kanal), Expo OTA (sürüm, platform, kanal, runtime, IP), AdMob/UMP/ATT metinleri bu cevaplarla çelişmez.
+Uyumlu: onaylı analitik, günlük kimlik, günler arası eşleştirme yok, 30 gün ham veri ve 60 gün kimliksiz kohort toplamı, forget (bugünün verisi silinir), IP saklanmaz, LiveOps kimliksiz (sürüm/platform/kanal), Expo OTA (sürüm, platform, kanal, runtime, IP), AdMob/UMP/ATT metinleri bu cevaplarla çelişmez.
 
 Uyumsuzluklar:
 

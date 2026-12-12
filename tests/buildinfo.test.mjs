@@ -62,10 +62,12 @@ test("production profili: gerçek AdMob kimlikleri var, test zorlaması yok (kar
 
 test("AdsProvider: iOS'ta mağaza ortamı belli olmadan denetleyici kurulmaz; ortam okunamazsa test", () => {
   const src = read("../src/monetization/AdsProvider.tsx");
-  assert.match(src, /getAppleStoreEnvironmentAsync/);
+  const store = read("../src/monetization/store-environment.ts");
+  assert.match(store, /getAppleStoreEnvironmentAsync/);
+  assert.match(src, /detectStoreEnv\(\)/);
   assert.match(src, /adsTestMode\(\{ platform: PLATFORM, forceFlag: false, storeEnv \}\)/);
   assert.match(src, /forceTest === null \? null : makeController\(forceTest\)/);
-  assert.match(src, /catch\(\(\) => null as StoreEnv\)/);
+  assert.match(store, /catch\(\(\) => null as StoreEnv\)/);
 });
 
 test("ayarlar ve açılış hata ekranı sürüm/build/commit gösterir", () => {
