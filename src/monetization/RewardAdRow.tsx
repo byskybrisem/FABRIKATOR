@@ -8,7 +8,7 @@ import { money } from "../design/format";
 import { color, space } from "../design/tokens";
 import { track } from "./analytics";
 import { useAds } from "./contracts";
-import type { AdKind } from "./rewards";
+import { adUnlimited, type AdKind } from "./rewards";
 import { adOption, deviceTz } from "./retention/model";
 import { R } from "./retention/strings";
 import { adText } from "./ads/strings";
@@ -61,7 +61,7 @@ export function RewardAdRow({ kind, compact = false }: { kind: AdKind; compact?:
   }
 
   if (compact && HIDE_WHEN.has(opt.code)) return null;
-  const sub = opt.amount ? "+" + money(opt.amount) : opt.cap > 1 || opt.left < opt.cap ? R.ads.left(opt.left, opt.cap) : undefined;
+  const sub = opt.amount ? "+" + money(opt.amount) : !adUnlimited(opt.cap) && (opt.cap > 1 || opt.left < opt.cap) ? R.ads.left(opt.left, opt.cap) : undefined;
 
   if (compact)
     return (
@@ -88,7 +88,7 @@ export function RewardAdRow({ kind, compact = false }: { kind: AdKind; compact?:
           <Txt variant="bodyStrong">{opt.label}</Txt>
           <Txt variant="small" color={color.muted}>{opt.detail}</Txt>
         </View>
-        <Pill text={R.ads.left(opt.left, opt.cap)} tone={opt.left > 0 ? "neutral" : "bad"} />
+        {adUnlimited(opt.cap) ? null : <Pill text={R.ads.left(opt.left, opt.cap)} tone={opt.left > 0 ? "neutral" : "bad"} />}
       </View>
       <GameButton
         label={busy ? R.ads.watching : R.ads.watch}

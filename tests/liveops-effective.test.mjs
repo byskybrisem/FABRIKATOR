@@ -90,9 +90,10 @@ test("reklam ödülü 3.000 → 30.000 TL (×20): tam tutar, günlük sınır, a
   assert.throws(() => advance(g, "grant", T0 + AD_MIN_GAP - 1, { id: "ad:coin", tz: 0 }), /hızlı/i);
   g = advance(g, "grant", T0 + AD_MIN_GAP, { id: "ad:coin", tz: 0 });
   assert.equal(g.grants, 60_000 * TL * 20);
-  // günlük hak (2) dolu
-  assert.throws(() => advance(g, "grant", T0 + 2 * AD_MIN_GAP, { id: "ad:coin", tz: 0 }), /hakkı doldu/);
-  assert.equal(AD_DAILY_TOTAL, 8);
+  // günlük sınır yok: üçüncü ödül de verilir
+  g = advance(g, "grant", T0 + 2 * AD_MIN_GAP, { id: "ad:coin", tz: 0 });
+  assert.equal(g.grants, 90_000 * TL * 20);
+  assert.ok(AD_DAILY_TOTAL >= 1_000_000);
   validate(g);
   // arayüz görünümü
   const opt = adOption(g, "coin", T0, 0, { enabled: true, ready: true });

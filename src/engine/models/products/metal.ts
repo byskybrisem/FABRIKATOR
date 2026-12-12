@@ -459,6 +459,41 @@ const panelRadyator: ModelFn = (c) => {
   return parts;
 };
 
+/** Suay toka: ördek ağzı metal saç tokası; çelik alt çene, kemik rengi üst kapak, ortada uzun yarık, pastel noktalar. */
+const suayToka: ModelFn = (c) => {
+  const parts: PartSpec[] = [];
+  const BODY = c.main;
+  const L = 0.9,
+    W0 = 0.22,
+    W1 = 0.11,
+    N = 4;
+  const seg = L / N;
+  for (let i = 0; i < N; i++) {
+    const x = -L / 2 + seg * (i + 0.5);
+    const w = W0 + (W1 - W0) * ((i + 0.5) / N);
+    parts.push(box([seg + 0.002, 0.02, w], [x, 0.01, 0], COL.steel, { tile: "steel", tag: "jaw" }));
+    parts.push(box([seg + 0.002, 0.036, w * 0.9], [x, 0.038, 0], BODY, { tile: "steel", tag: "body" }));
+  }
+  parts.push(cyl([W0, 0.02, W0], [-L / 2, 0.01, 0], COL.steel, { tile: "steel" }));
+  parts.push(cyl([W0 * 0.9, 0.036, W0 * 0.9], [-L / 2, 0.038, 0], BODY, { tile: "steel" }));
+  parts.push(cyl([W1, 0.02, W1], [L / 2, 0.01, 0], COL.steel, { tile: "steel" }));
+  parts.push(cyl([W1 * 0.9, 0.036, W1 * 0.9], [L / 2, 0.038, 0], BODY, { tile: "steel" }));
+  // Ortası boş uzun yarık: kabarık çerçeve ve koyu iç.
+  parts.push(box([0.6, 0.006, 0.06], [0.06, 0.058, 0], shade(BODY, 1.06), { tile: "steel", tag: "slot" }));
+  parts.push(box([0.56, 0.004, 0.03], [0.06, 0.061, 0], shade(BODY, 0.62), { tile: "steel", tag: "slot" }));
+  // Menteşe ve yay pimi.
+  parts.push(cyl([0.04, 0.27, 0.04], [-0.34, 0.03, 0], COL.steel, { rot: [PI / 2, 0, 0], tile: "steel", tag: "hinge" }));
+  for (const z of [-0.14, 0.14]) parts.push(cyl([0.05, 0.016, 0.05], [-0.34, 0.03, z], COL.chrome, { rot: [PI / 2, 0, 0], tile: "steel" }));
+  // Pastel noktalar (sarı, pembe, yeşil).
+  const dots: [number, number, string][] = [
+    [-0.42, -0.05, "#f5d64a"], [-0.36, 0.06, "#f2a0c4"], [-0.26, -0.07, "#9edfa6"], [-0.2, 0.06, "#f5d64a"],
+    [-0.12, -0.05, "#f2a0c4"], [0.0, 0.05, "#9edfa6"], [0.12, -0.04, "#f5d64a"], [0.22, 0.045, "#f2a0c4"],
+    [0.32, -0.035, "#9edfa6"], [0.42, 0.02, "#f5d64a"],
+  ];
+  for (const [x, z, col] of dots) parts.push(cyl([0.032, 0.01, 0.032], [x, 0.06, z], col, { tile: "concrete", tag: "dot" }));
+  return parts;
+};
+
 export const MODELS: Record<string, ModelFn> = {
   "celik-sac": celikSac,
   "alasim-kutuk": alasimKutuk,
@@ -477,4 +512,5 @@ export const MODELS: Record<string, ModelFn> = {
   "metal-raf": metalRaf,
   "celik-kapi": celikKapi,
   "panel-radyator": panelRadyator,
+  "suay-toka": suayToka,
 };

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { grantReward, openWorkshop, read } from "../src/store.ts";
 import { advance, initial } from "../src/workshop.ts";
-import { AD_DAILY_TOTAL, AD_MIN_GAP, DAY_MS, adRules, adKinds } from "../src/monetization/rewards.ts";
+import { AD_DAILY_TOTAL, AD_MIN_GAP, AD_UNLIMITED, DAY_MS, adRules, adKinds } from "../src/monetization/rewards.ts";
 import {
   AD_TTL_MS,
   AD_MARGIN_MS,
@@ -136,23 +136,19 @@ const gateOf = (g, kind, at = T0 + 60_000) => adGate(g, kind, at, 0);
 test("kapı: haklar, toplam sınır ve hız sınırı", () => {
   let g = initial(T0);
   assert.equal(gateOf(g, "coin").ok, true);
-  assert.equal(adRemaining(g, "coin", T0, 0), 2);
+  assert.equal(adRemaining(g, "coin", T0, 0), AD_UNLIMITED);
   g = advance(g, "grant", T0, { id: "ad:coin", tz: 0 });
   const gap = gateOf(g, "coin", T0 + 1000);
   assert.deepEqual([gap.ok, gap.reason], [false, "gap"]);
   assert.equal(gateOf(g, "coin", T0 + AD_MIN_GAP).ok, true);
   g = advance(g, "grant", T0 + AD_MIN_GAP, { id: "ad:coin", tz: 0 });
-  const cap = gateOf(g, "coin", T0 + 5 * AD_MIN_GAP);
-  assert.deepEqual([cap.ok, cap.reason, cap.message], [false, "kindCap", adText.gate.kindCap]);
-  assert.equal(adRemaining(g, "coin", T0 + 5 * AD_MIN_GAP, 0), 0);
-  // Yeni gün: haklar yenilenir.
-  assert.equal(gateOf(g, "coin", T0 + DAY_MS).ok, true);
-  assert.equal(adRemaining(g, "coin", T0 + DAY_MS, 0), 2);
-  // Toplam sınır
-  const full = { ...initial(T0), rewards: { ...initial(T0).rewards, day: 10, ads: { coin: 2, boost: 2, efficiency: 2, speedup: 2 }, lastAdAt: 0 } };
-  assert.ok(AD_DAILY_TOTAL <= 8);
-  const total = gateOf(full, "taskBonus");
-  assert.equal(total.ok, false);
+  // Sınırsız: iki ödülden sonra da açık; yalnız aralık kuralı geçerli.
+  assert.equal(gateOf(g, "coin", T0 + 5 * AD_MIN_GAP).ok, true);
+  assert.equal(adRemaining(g, "coin", T0 + 5 * AD_MIN_GAP, 0), AD_UNLIMITED - 2);
+  // Toplam sınır yok: çok reklamdan sonra da tekrarlanabilir ödüller açık.
+  const full = { ...initial(T0), rewards: { ...initial(T0).rewards, day: 10, ads: { coin: 20, boost: 20, efficiency: 20, speedup: 20 }, lastAdAt: 0 } };
+  assert.equal(AD_DAILY_TOTAL, AD_UNLIMITED);
+  assert.equal(gateOf(full, "coin", T0 + DAY_MS).ok, true);
 });
 
 test("kapı: ön koşullar (giriş ödülü, görev, bonus uzunluğu, süren iş)", () => {
@@ -594,23 +590,6 @@ test("oyun kapısı reddederse reklam HİÇ gösterilmez (izlenip ödül verilme
   assert.deepEqual([r.ok, r.reason, r.message], [false, "limit", adText.gate.login]);
   assert.equal(ad.shows, 0);
   assert.equal(s.ctl.getSnapshot().phase, "ready", "reklam hazır kalır");
-  // Günlük sınır dolunca da gösterilmez.
-  for (let i = 0; i < 2; i++) {
-    await s.timers.tick(AD_MIN_GAP);
-    const x = s.adapter.ads[s.adapter.ads.length - 1];
-    x.handlers.onLoaded();
-    const p = s.ctl.show("coin", s.hooks());
-    await flush();
-    x.handlers.onEarned();
-    x.handlers.onClosed();
-    assert.equal((await p).ok, true);
-  }
-  await s.timers.tick(AD_MIN_GAP);
-  const y = s.adapter.ads[s.adapter.ads.length - 1];
-  y.handlers.onLoaded();
-  const denied = await s.ctl.show("coin", s.hooks());
-  assert.deepEqual([denied.ok, denied.reason, denied.message], [false, "limit", adText.gate.kindCap]);
-  assert.equal(y.shows, 0);
 });
 
 test("grant reddederse (yarış) sonuç hata olur, para eklenmez", async (t) => {

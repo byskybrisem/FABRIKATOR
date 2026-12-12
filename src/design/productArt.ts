@@ -132,6 +132,7 @@ export const NET_ART: Record<string, ImageSourcePropType> = {
   "silikon-yonga": require("../../assets/products/net/silikon-yonga.png"),
   "soda": require("../../assets/products/net/soda.png"),
   "su-deposu": require("../../assets/products/net/su-deposu.png"),
+  "suay-toka": require("../../assets/products/net/suay-toka.png"),
   "sunger": require("../../assets/products/net/sunger.png"),
   "tampon": require("../../assets/products/net/tampon.png"),
   "tekerlek": require("../../assets/products/net/tekerlek.png"),

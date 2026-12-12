@@ -11,7 +11,7 @@ export default {
   "electronics",
   "automotive"
  ],
- "earlyHourlyProfit": 14326260,
+ "earlyHourlyProfit": 14332800,
  "items": [
   {
    "id": "board",
@@ -1716,6 +1716,25 @@ export default {
    "buyable": true,
    "sellable": true,
    "supplyBase": 114597
+  },
+  {
+   "id": "suay-toka",
+   "branch": "metal",
+   "kind": "product",
+   "store": "net",
+   "price": 11700,
+   "freight": 234,
+   "cost": 1745,
+   "costRaws": {
+    "celik-sac": 350
+   },
+   "costOther": 1395,
+   "timeMs": 30000,
+   "out": 12,
+   "tier": 1,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 12285
   },
   {
    "id": "metal-raf",

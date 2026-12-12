@@ -141,14 +141,16 @@ test("yerel gün saat dilimine göre; saat geri alınırsa ödül yenilenmez", (
   assert.equal(g.grants, FREE_PACK * 2);
 });
 
-test("ödüllü reklam: günlük sınır, ön koşul, hız sınırı ve hak tüketmeyen ret", () => {
+test("ödüllü reklam: sınırsız hak, ön koşul, hız sınırı ve hak tüketmeyen ret", () => {
   let g = initial(T0);
   const ad = (kind, at) => (g = advance(g, "grant", at, { id: "ad:" + kind, tz: 0 }));
   ad("coin", T0);
   assert.equal(g.grants, adRules.coin.amount * 20);
   assert.throws(() => ad("coin", T0 + 1000), /Çok hızlı/);
   ad("coin", T0 + AD_MIN_GAP);
-  assert.throws(() => ad("coin", T0 + 3 * AD_MIN_GAP), /hakkı doldu/);
+  // Sınırsız: üçüncü sermaye reklamı da verilir.
+  ad("coin", T0 + 2 * AD_MIN_GAP);
+  assert.equal(g.rewards.ads.coin, 3);
   // Önkoşul sağlanmadan hak harcanmaz.
   assert.throws(() => ad("double", T0 + 3 * AD_MIN_GAP), /giriş ödülünü/);
   assert.throws(() => ad("taskBonus", T0 + 3 * AD_MIN_GAP), /görev/);
