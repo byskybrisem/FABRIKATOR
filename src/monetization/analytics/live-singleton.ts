@@ -1,6 +1,7 @@
 // Canlı analitik tekili ve oyun gözlem noktaları (Node'da test edilebilir; React Native'e bağlı değildir).
 // RN bağlamaları (sürüm/OTA/kanal/AppState) için live-bind.ts.
 import { LiveAnalytics, cashBucket, makeCtx, type Ctx, type CtxInput } from "./live.ts";
+import { purchaseOutcome } from "./insights.ts";
 import { analyticsRows, track, onTrack } from "../analytics.ts";
 import { baseUrl } from "../../liveops/sync.ts";
 import type { LiveOpsResult } from "../../liveops/sync.ts";
@@ -39,16 +40,23 @@ export function wireLiveTrack(live: LiveAnalytics = liveAnalytics) {
     const product = typeof params?.product === "string" ? params.product : "";
     const placement = typeof params?.placement === "string" ? params.placement : "";
     switch (event) {
+      case "production_started":
+      case "sale_completed":
       case "session_start":
-        live.event("session_start");
+        live.event(event);
+        break;
+      case "purchase_start":
+        live.event(event, product);
         break;
       case "purchase_complete":
         live.event("purchase_complete", product);
         break;
       case "purchase_fail": {
         const why = typeof params?.reason === "string" ? params.reason : "unknown";
-        live.event("purchase_fail", product + " " + why);
-        live.dim("err", "iap_" + why);
+        const outcome = purchaseOutcome(why);
+        const code = outcome === "purchase_technical" ? word(why, 40) : "";
+        live.event(outcome, code ? product + " " + code : product);
+        if (code) live.dim("err", "iap_" + code);
         break;
       }
       case "ad_offer_start":

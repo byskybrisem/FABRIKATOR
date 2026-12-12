@@ -2,14 +2,14 @@
 // Reklam hatası hiçbir koşulda oyunu bloklamaz ya da çökertmez: her çağrı korumalıdır.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState, Platform } from "react-native";
-import * as Application from "expo-application";
+import { detectStoreEnv } from "./store-environment";
 import { useAtolye } from "../session";
 import { AdsContext, noAds, type AdResult, type AdsState } from "./contracts";
 import { track } from "./analytics";
 import { observeAd } from "./analytics/live-singleton";
 import type { AdKind } from "./rewards";
 import { createNativeAdapter } from "./ads/adapter";
-import { adsTestMode, makeNonce, parseTestDevices, type StoreEnv } from "./ads/config";
+import { adsTestMode, makeNonce, parseTestDevices } from "./ads/config";
 import { AdsController, type AdsSnapshot } from "./ads/controller";
 import { adGate } from "./ads/gate";
 import { AdsStatusContext } from "./ads/status";
@@ -26,16 +26,8 @@ const ENV = {
 };
 
 const PLATFORM = Platform.OS === "ios" ? "ios" : "android";
-/** Mağaza ortamı en çok bu kadar beklenir; gelmezse test reklamı (güvenli taraf). */
-const STORE_ENV_TIMEOUT_MS = 5_000;
 const NO_SNAP: AdsSnapshot = { phase: "off", offReason: "", privacyOptionsRequired: false, failed: false };
 const NO_SUBSCRIBE = () => () => {};
-
-function detectStoreEnv(): Promise<StoreEnv> {
-  const read = Application.getAppleStoreEnvironmentAsync().catch(() => null as StoreEnv);
-  const timeout = new Promise<StoreEnv>((resolve) => setTimeout(() => resolve(null), STORE_ENV_TIMEOUT_MS));
-  return Promise.race([read, timeout]);
-}
 
 function makeController(forceTest: boolean) {
   let adapter = null;

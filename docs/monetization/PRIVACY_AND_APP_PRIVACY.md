@@ -1,5 +1,7 @@
 # Gizlilik ve App Privacy cevapları — FABRİKATÖR
 
+> 12 Aralık 2026. Açık onaya bağlı olay bağlamı, mağaza ortamı, rehber adımları, ilk üretim/satış süreleri, satın alma iptal ve hata ayrımı ile onay sonrası D1/D3/D7/D30 dönüşleri eklenmiştir. Kimlik içermeyen günlük kohort toplamları 60 gün, ham kayıtlar 30 gün tutulur. Mobil yayın öncesinde mağaza beyanı kontrol edilmelidir.
+
 > 7 Aralık 2026: isteğe bağlı birinci taraf canlı analitik eklendi. Product Interaction, Advertising Data, Purchase History (olay sayıları) ve günlük rastgele kurulum kimliği için Identifiers/Device ID değerlendirmesi gerekir; amaç Analytics, bu akış reklam hedefleme veya uygulamalar arası izleme için kullanılmaz. Günlük kimlikle ilişkili ölçümleri ihtiyatlı olarak bağlantılı kabul edip Apple tanımlarına göre son beyanı doğrulayın. Mevcut AdMob beyanları ayrı kalır. Aşağıdaki eski tablodaki satın alma geçmişi 'Hayır' cevabı yeni build için geçerli değildir. Yayıncı App Store Connect App Privacy beyanını ve yayınlanan gizlilik politikasını yeni build incelemesinden önce güncellemelidir.
 
 **Durum: taslak / kaynaklar kısmen doğrulanmış.** Tarih: 3 Aralık 2026. Bu belge hukuki danışmanlık değildir; yayıncı olarak beyanların doğruluğunu **siz** onaylarsınız (**Sizden onay gerekir**). Eski cevap "Veri toplanmıyor (Data Not Collected)" (`STORE_CHECKLIST.md` §1) Google AdMob eklendiği için **artık geçerli değildir**.
@@ -22,7 +24,7 @@
 | Satın alma kaydı (`reward_ledger`: işlem kimliği, ürün/ödül kimliği, tutar, tarih) | Yalnız cihazda; geliştiriciye gitmez | `src/store.ts` (dal `claude/fabrikator-monetization-x2vjqi`) |
 | Ödemeyi Apple (App Store) işler | Kart/ödeme bilgisini geliştirici görmez | Apple |
 | Günlük sayaçlar (giriş serisi, reklam sayısı, görev) | Yalnız cihazda (`rewards`) | `src/monetization/rewards.ts` |
-| Analitik (`track`) | Şu an **boş işlev** (`analytics.ts`); üçüncü taraf analitik SDK'sı yok | `src/monetization/analytics.ts`, `package.json` |
+| Analitik (`track`) | Cihaz içi SQLite ve yalnız onayla birinci taraf Worker. Üçüncü taraf analitik SDK'sı yok | `src/monetization/analytics.ts`, `package.json` |
 | Google Mobile Ads SDK (`react-native-google-mobile-ads`) + UMP | Cihaz→Google: reklam isteği, reklam kimliği (izinle), IP, etkileşim, tanılama | Google belgeleri, §3 |
 | `expo-notifications` | Yalnız yerel bildirim varsayımı; uzak (push) belirteci alınıyorsa ayrıca bildirilmeli → **doğrulanmadı** (kod bu görevde incelenmedi) | `package.json`, `app.json` |
 

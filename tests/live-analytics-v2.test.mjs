@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
@@ -81,6 +82,7 @@ test("no consent: nothing accumulates or is sent; pre-consent events are not sen
   const b = f.hb()[0].body;
   assert.deepEqual(b.events, []); assert.deepEqual(b.dims, {}); assert.equal(b.counts.ad_load, 0);
   f.client.setConsent(false);
+  await f.idle();
   f.client.count("ad_load"); f.client.event("error", "y"); f.client.flush();
   const saved = JSON.parse(f.local.prepare("SELECT body FROM analytics_live_state WHERE id=1").get().body);
   assert.equal(saved.consent, false); assert.deepEqual(saved.queue, []); assert.equal(saved.extra.ad_load, 0);
@@ -110,6 +112,7 @@ test("only changed dims are sent; event seq is persistent and never duplicated a
   // Yeniden başlatma: seq kalıcıdır; gün değişince sıfırlanır.
   const again = f.mk(); again.attach(f.adapter); again.setActive(true);
   again.event("milestone", "c");
+  assert.equal(await again.sync(), false, "reopening does not bypass the heartbeat interval");
   f.tick();
   assert.equal(await again.sync(), true);
   assert.deepEqual(f.hb().at(-1).body.events.map((e) => e.seq), [3]);
@@ -251,7 +254,7 @@ test("observers: track tap, ads, liveops, ota feed counts and events", async (t)
   const c = f.hb()[0].body.counts;
   assert.deepEqual([c.ad_show, c.ad_reward, c.ad_load, c.ad_load_fail, c.config_applied, c.config_rejected, c.ota_downloaded, c.ota_error, c.error_count], [1, 1, 1, 1, 1, 1, 1, 2, 1]);
   const types = f.hb()[0].body.events.map((e) => e.type);
-  for (const x of ["ad_reward", "purchase_fail", "purchase_complete", "ad_fail", "config_applied", "config_rejected", "ota_downloaded", "ota_error", "error"]) assert.ok(types.includes(x), x);
+  for (const x of ["ad_reward", "purchase_technical", "purchase_complete", "ad_fail", "config_applied", "config_rejected", "ota_downloaded", "ota_error", "error"]) assert.ok(types.includes(x), x);
 });
 
 test("game observer derives produce/sell/machine/earn/spend from state diffs without touching the game", (t) => {
@@ -281,4 +284,100 @@ test("context sanitation and cash bucket", () => {
   assert.equal(makeCtx({ ...ctxIn, channel: "Production" }).channel, "production");
   assert.equal(makeCtx({ ...ctxIn, level: 500, config: -3 }).level, 100);
   assert.equal(makeCtx({ ...ctxIn, runtime: null }).runtime, "");
+});
+
+test("offline events keep their build and source through reopen, older events stay unclassified", async (t) => {
+  const f = fixture(t);
+  f.client.setSource("testflight");
+  f.client.setConsent(true);
+  f.client.event("session_start");
+  f.client.detach();
+  const state = JSON.parse(f.local.prepare("SELECT body FROM analytics_live_state").get().body);
+  state.queue.unshift({ seq: 2, at: f.live.state.now, type: "milestone" }); // Old v2 installation
+  state.seq = 2;
+  f.local.prepare("UPDATE analytics_live_state SET body = ?").run(JSON.stringify(state));
+  const c = f.mk();
+  c.setSource("production");
+  c.setContext(() => makeCtx({ ...ctxIn, build: "19" }));
+  c.attach(f.adapter);
+  c.setActive(true);
+  c.event("purchase_start");
+  assert.equal(await c.sync(), true);
+  const { events, insights } = f.hb()[0].body;
+  assert.equal(insights.source, "unknown");
+  assert.deepEqual(events.map((e) => [e.build, e.source]), [[undefined, undefined], ["18", "testflight"], ["19", "production"]]);
+  const stored = f.live.sqlite.prepare("SELECT build,source FROM events ORDER BY seq").all();
+  assert.deepEqual(stored.map((e) => [e.build, e.source]), [["18", "testflight"], [null, null], ["19", "production"]]);
+});
+
+test("verified source and cancellations, technical and unclassified purchase outcomes remain separate", async (t) => {
+  const { sourceFor } = await import("../src/monetization/analytics/insights.ts");
+  assert.deepEqual([null, "xcode", "sandbox", "production"].map((env) => sourceFor(false, env)), ["unknown", "developer", "testflight", "production"]);
+  assert.equal(sourceFor(true, "production"), "developer");
+  const f = fixture(t);
+  f.client.setConsent(true);
+  t.after(wireLiveTrack(f.client));
+  for (const reason of ["E_USER_CANCELLED", "user-cancelled", "network-error", "revoked", "pending", "weird-private-str"]) track("purchase_fail", { product: "cash_s", reason });
+  f.rows.push({ day: Math.floor(f.live.state.now / 86400000), event: "purchase_fail", count: 6 });
+  assert.equal(await f.client.sync(), true);
+  const { insights, dims, events } = f.hb()[0].body;
+  assert.deepEqual([insights.purchase_cancel, insights.purchase_technical], [2, 1]);
+  assert.deepEqual(dims.err, { "iap_network-error": 1 });
+  assert.deepEqual(events.map((e) => e.type), ["purchase_cancel", "purchase_cancel", "purchase_technical", "purchase_fail", "purchase_fail", "purchase_fail"]);
+  assert.ok(!JSON.stringify(events).includes("weird-private-str"));
+});
+
+test("D0/1/3/7/30 are local consent days only, with no cross-day ID or backfilled first times", async (t) => {
+  const f = fixture(t);
+  f.rows.push({ day: Math.floor(f.live.state.now / 86400000), event: "first_sale", count: 1 });
+  f.client.setConsent(true);
+  t.after(wireLiveTrack(f.client));
+  f.client.tutorial(1);
+  f.client.tutorial(5);
+  f.client.tutorial(5, true);
+  f.client.background();
+  f.tick(12345);
+  track("production_started");
+  f.tick(4000);
+  track("production_started");
+  track("sale_completed");
+  assert.equal(await f.client.sync(), true);
+  const { insights, events, token } = f.hb()[0].body;
+  assert.deepEqual(insights, {
+    source: "unknown", cohort_age: 0, first_production_seconds: 12, purchase_cancel: 0, purchase_technical: 0,
+    tutorial_first_step: 1, tutorial_step: 5, tutorial_skip: 5, background_level: 7,
+  });
+  assert.equal(events.filter((e) => e.type === "first_production").length, 1);
+  assert.ok(!events.some((e) => e.type === "tutorial_complete" || e.type === "first_sale"));
+  let previous = 0;
+  for (const day of [1, 2, 3, 7, 30, 31]) {
+    f.tick((day - previous) * 86400000);
+    assert.equal(await f.client.sync(), true);
+    const b = f.hb().at(-1).body;
+    assert.notEqual(b.token, token);
+    assert.equal(b.insights.cohort_age, [2, 31].includes(day) ? undefined : day);
+    assert.equal(b.insights.first_production_seconds, undefined);
+    assert.equal(b.insights.tutorial_step, undefined);
+    previous = day;
+  }
+  f.client.setConsent(false);
+  await f.idle();
+  assert.equal(JSON.parse(f.local.prepare("SELECT body FROM analytics_live_state").get().body).enrollment, null);
+});
+
+test("unreported opt-in does not create a returning player, multibyte events drain within byte budget", async (t) => {
+  const f = fixture(t);
+  f.client.setConsent(true);
+  f.tick(86400000);
+  for (let i = 0; i < 20; i++) f.client.event("error", "界".repeat(80));
+  f.client.tutorial(13);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(await f.client.sync(), true);
+    const b = f.hb().at(-1).body;
+    assert.ok(Buffer.byteLength(JSON.stringify(b)) <= 7800);
+    assert.equal(b.insights.cohort_age, undefined);
+    f.tick();
+  }
+  assert.equal(f.live.count("SELECT count(*) n FROM events"), 21);
+  assert.equal(f.live.count("SELECT count(*) n FROM events WHERE type='tutorial_complete'"), 1);
 });

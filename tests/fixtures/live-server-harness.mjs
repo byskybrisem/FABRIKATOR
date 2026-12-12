@@ -102,4 +102,4 @@ export const METRICS_V1 = ["production_started", "sale_completed", "session_star
 export const METRICS_V2 = [...METRICS_V1, "ad_load", "ad_load_fail", "ad_show", "ad_reward", "error_count", "config_applied", "config_rejected", "ota_downloaded", "ota_error"];
 export const zeroCounts = (names, over = {}) => ({ ...Object.fromEntries(names.map((k) => [k, 0])), ...over });
 export const CTX = { app: "1.2.1", build: "18", platform: "ios", channel: "production", runtime: "rt-1", update: null, embedded: true, config: 0, level: 3, cash: 4 };
-export const hbV2 = (token, over = {}) => ({ v: 2, token, counts: zeroCounts(METRICS_V2, over.counts), ctx: { ...CTX, ...over.ctx }, dims: over.dims ?? {}, events: over.events ?? [] });
+export const hbV2 = (token, over = {}) => ({ v: 2, token, counts: zeroCounts(METRICS_V2, over.counts), ctx: { ...CTX, ...over.ctx }, dims: over.dims ?? {}, events: over.events ?? [], insights: over.insights });

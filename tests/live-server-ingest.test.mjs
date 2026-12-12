@@ -43,7 +43,7 @@ test("v1 ve v2 heartbeat: ctx, dims, olaylar, saatlik varlık yazılır; stats g
   assert.equal(s.cash[0].bucket, 4);
   assert.equal(s.updates[0].update, "embedded");
   const ev = (await live.admin("GET", "/api/events")).body.events;
-  assert.deepEqual(ev, [{ at: T0 + 1000, type: "milestone", detail: "ilk satis", app: "1.2.1", platform: "ios" }]);
+  assert.deepEqual(ev, [{ at: T0 + 1000, type: "milestone", detail: "ilk satis", app: null, platform: "ios" }]);
   assert.ok(!JSON.stringify(ev).includes(token.split(".")[1]), "kimlik dönmez");
 });
 
@@ -148,14 +148,13 @@ test("hız sınırı: başarısız kimlik denemeleri ve istemci uç noktaları 4
   assert.equal((await live.api("POST", "/api/heartbeat", { body: {} })).status, 429);
 });
 
-test("stats: Türkçe tanımlar var, retention/benzersiz MAU alanı yok, AdMob bağlı değil", async () => {
+test("stats: Türkçe tanımlar var, benzersiz MAU alanı yok, AdMob bağlı değil", async () => {
   const live = makeLive();
   const s = (await live.admin("GET", "/api/stats?range=30")).body;
-  assert.match(s.definitions.online, /son 5 dakikada ön planda sinyal gönderen, analitiğe onay vermiş kurulum/);
+  assert.match(s.definitions.online, /son 5 dakikada sinyal gönderen \(arka plana geçiş dahil\), analitiğe onay vermiş kurulum/);
   assert.match(s.definitions.totals, /kişi-gün/);
-  assert.match(s.definitions.totals, /retention ölçülmez/);
   const text = JSON.stringify(s);
-  assert.ok(!/"(retention|mau|wau|unique[A-Za-z]*|churn)"/i.test(text));
+  assert.ok(!/"(mau|wau|unique[A-Za-z]*|churn)"/i.test(text));
   assert.deepEqual(s.admob, { connected: false });
   assert.equal(s.range, 30);
   assert.deepEqual(s.days, []);
@@ -182,4 +181,67 @@ test("health kimliksiz çalışır ve gizli veri içermez", async () => {
   assert.equal(h.status, 200);
   assert.deepEqual(Object.keys(h.body).sort(), ["activeConfig", "db", "lastCron", "lastPublishRun", "ok", "schema", "service"]);
   assert.equal((await live.api("GET", "/health")).status, 200);
+});
+
+const insights = { source: "production", purchase_cancel: 0, purchase_technical: 0 };
+test("olay kaynağı ve sürümü kuyruğa aittir, son heartbeat'e veya yinelenen gönderime değil", async () => {
+  const live = makeLive(), token = await live.register();
+  const send = async (build, events) => {
+    assert.equal((await hb(live, hbV2(token, { ctx: { build }, insights, events }))).status, 200);
+    live.state.now += 61_000;
+  };
+  const old = { seq: 1, at: T0 - 1000, type: "sale_completed", source: "testflight", app: "1.1", build: "14", platform: "ios" };
+  const current = { seq: 2, at: T0, type: "production_started", source: "production", app: "1.2", build: "16", platform: "ios" };
+  await send("16", [old, current, { seq: 3, at: T0, type: "milestone" }]);
+  await send("17", [{ ...old, source: "production", build: "17" }]);
+  const row = live.sqlite.prepare("SELECT source,build FROM daily_activity").get();
+  assert.deepEqual({ ...row }, { source: "mixed", build: "17" });
+  const rows = live.sqlite.prepare("SELECT app,build,source FROM events ORDER BY seq").all();
+  assert.deepEqual(rows.map((r) => [r.app, r.build, r.source]), [["1.1", "14", "testflight"], ["1.2", "16", "production"], [null, null, null]]);
+  // 0006 öncesi satırlardaki app, olay anını kanıtlamaz ve API'de gizlenir.
+  live.sqlite.prepare("UPDATE events SET app='1.9' WHERE seq=3").run();
+  const { events } = (await live.viewer("GET", "/api/events")).body;
+  const legacy = events.find((e) => e.type === "milestone");
+  assert.equal(legacy.app, null);
+  assert.equal(legacy.build, undefined);
+  const sale = events.find((e) => e.type === "sale_completed");
+  assert.deepEqual([sale.app, sale.build, sale.source], ["1.1", "14", "testflight"]);
+});
+
+test("günlük kaynağı bilinmeyen sayaçlar sonradan production olamaz; zamanlar ilk, adımlar en yüksek değerini tutar", async () => {
+  const live = makeLive(), token = await live.register();
+  const send = async (extra) => {
+    const body = hbV2(token, { counts: { purchase_fail: 4 }, insights: extra });
+    assert.equal((await hb(live, body)).status, 200);
+    live.state.now += 61_000;
+  };
+  await send(undefined);
+  const row = () => live.sqlite.prepare("SELECT source,purchase_cancel,purchase_technical,cohort_age,first_production_seconds,first_sale_seconds,tutorial_first_step,tutorial_step,tutorial_skip FROM daily_activity").get();
+  assert.ok(Object.values(row()).every((v) => v === null));
+  await send({ ...insights, purchase_cancel: 2, cohort_age: 0, first_production_seconds: 0, tutorial_first_step: 1, tutorial_step: 6 });
+  await send({ ...insights, purchase_technical: 1, cohort_age: 1, first_production_seconds: 5, tutorial_first_step: 2, tutorial_step: 5, tutorial_skip: 5 });
+  assert.deepEqual({ ...row() }, { source: "mixed", purchase_cancel: 2, purchase_technical: 1, cohort_age: 0, first_production_seconds: 0, first_sale_seconds: null, tutorial_first_step: 1, tutorial_step: 6, tutorial_skip: 5 });
+});
+
+test("geçersiz kaynak, süre, kohort ve çelişkili satın alma ölçümleri yazılmaz", async () => {
+  const live = makeLive(), token = await live.register();
+  for (const data of [
+    { source: "mixed" }, { deviceId: "123" }, { cohort_age: 2 }, { tutorial_step: 14 }, { tutorial_skip: 13 },
+    { tutorial_first_step: 3, tutorial_step: 2 }, { tutorial_skip: 4, tutorial_step: 3 },
+    { first_production_seconds: -1 }, { first_sale_seconds: 0.5 }, { purchase_cancel: 1, purchase_technical: 1 },
+  ]) {
+    const body = hbV2(token, { counts: { purchase_fail: 1 }, insights: { ...insights, ...data } });
+    assert.equal((await hb(live, body)).status, 400);
+  }
+  for (const extra of [{ source: "store" }, { build: 14 }, { build: "B".repeat(21) }, { app: "bad version" }, { platform: "web" }]) {
+    const events = [{ seq: 1, at: T0, type: "session_start", ...extra }];
+    assert.equal((await hb(live, hbV2(token, { events }))).status, 400);
+  }
+  assert.equal(live.count("SELECT COUNT(*) n FROM daily_activity"), 0);
+  const failure = (data) => hbV2(token, { counts: { purchase_fail: 1 }, insights: { ...insights, ...data } });
+  await hb(live, failure({ purchase_cancel: 1 }));
+  live.state.now += 61_000;
+  await hb(live, failure({ purchase_technical: 1 }));
+  const row = live.sqlite.prepare("SELECT purchase_cancel,purchase_technical FROM daily_activity").get();
+  assert.deepEqual({ ...row }, { purchase_cancel: 1, purchase_technical: 0 });
 });

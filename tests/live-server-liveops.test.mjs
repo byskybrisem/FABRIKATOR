@@ -247,7 +247,7 @@ test("30 gün temizliği günde bir kez çalışır", async () => {
     live.sqlite.prepare("INSERT INTO daily_activity(day,id,last_seen) VALUES (?,?,0)").run(d, "a");
     live.sqlite.prepare("INSERT INTO daily_dims VALUES (?,?,?,?,?)").run(d, "a", "produce", "x", 1);
     live.sqlite.prepare("INSERT INTO hourly_presence VALUES (?,?,?)").run(d, 1, "a");
-    live.sqlite.prepare("INSERT INTO events VALUES (?,?,?,?,?,?,?,?)").run(d, "a", 1, 1, "error", "", null, null);
+    live.sqlite.prepare("INSERT INTO events(day,id,seq,at,type,detail,app,platform) VALUES (?,?,?,?,?,?,?,?)").run(d, "a", 1, 1, "error", "", null, null);
   }
   const out = await live.cron();
   assert.equal(out.cleaned, true);
