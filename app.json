@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Ritim",
+    "slug": "ritim",
+    "owner": "lvstedy",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#ffffff",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.lvstedy.ritim",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Koç fotoğrafını uygulamaya eklemek için galerinden bir fotoğraf seçebilirsin.",
+        "NSCameraUsageDescription": "Koç fotoğrafını uygulamaya eklemek için kamerayla fotoğraf çekebilirsin."
+      }
+    },
+    "android": {
+      "package": "com.lvstedy.ritim",
+      "adaptiveIcon": {
+        "backgroundColor": "#e8432e",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    }
+  }
+}
