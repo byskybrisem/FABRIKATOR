@@ -1,4 +1,5 @@
 # Geçici: yeni ürünün küçük görselini oyunun 3B prefabından çizer ve dala işler. İş bitince silinir.
+# Deneme 2: i18next importmap ve JSON MIME düzeltmesiyle.
 name: Thumb render (geçici)
 on:
   push:
