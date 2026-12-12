@@ -151,7 +151,7 @@ export const iapProducts: Record<IapId, IapProduct> = {
     targetTRY: 299.99,
   },
   speed_50: speed("speed_50", "speed50", 299.99),
-  speed_75: speed("speed_75", "speed75", 399.99),
+  speed_75: speed("speed_75", "speed75", 149.99),
   speed_100: speed("speed_100", "speed100", 499.99),
   manager_12h: manager("manager_12h", "manager12", 149.99),
   manager_24h: manager("manager_24h", "manager24", 249.99),
