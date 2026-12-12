@@ -14,7 +14,10 @@
 html,body{height:100%;margin:0}
 body{background:var(--stage);color:var(--ink);font:16px/1.45 Onest,system-ui,-apple-system,sans-serif;overflow:hidden;display:grid;place-items:center}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
-button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input:focus{outline:none}
+.fld input:focus,.fm input[type=text]:focus,.kgi input:focus,#wtF input:focus{border-color:var(--ac)}
+*{-webkit-tap-highlight-color:transparent}
 h1,h2,h3,h4,p{margin:0}
 small{font-size:13px;color:var(--mute)}
 .deco{position:fixed;inset:0;pointer-events:none}
@@ -77,18 +80,11 @@ button:active{transform:scale(.97)}
 .idea span{width:46px;flex:none;margin-left:auto}
 .idea.sel{opacity:.45}
 .hide{display:none!important}
-.bot{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:8px;align-items:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--app) 35%)}
-.srch{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:24px;height:48px;padding:0 14px}
-.srch svg{width:18px;flex:none;color:var(--mute)}
-.srch input{border:0;background:none;font:inherit;font-size:16px;color:var(--ink);width:100%;outline:0}
-.plus{width:48px;height:48px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px -6px var(--ac);transition:transform .35s var(--ez)}
-.plus svg{width:22px;transition:transform .35s var(--ez)}
-.plus.on svg{transform:rotate(45deg)}
-.menu{position:absolute;right:16px;bottom:86px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
-.menu button{background:var(--ink);color:var(--app);height:44px;border-radius:22px;padding:0 18px;font-weight:600;opacity:0;transform:translateY(12px) scale(.9);transition:.35s var(--ez)}
-.menu.on{pointer-events:auto}
-.menu.on button{opacity:1;transform:none}
-.menu.on button:nth-child(1){transition-delay:.05s}
+.bot{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:4px;align-items:center;padding:6px 10px calc(14px + env(safe-area-inset-bottom,0px));background:var(--app);box-shadow:0 -1px 0 rgba(127,127,127,.18)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:56px;justify-content:center;border-radius:18px;color:var(--mute);font-size:11px;font-weight:600;min-width:0}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--ink)}
+.tab:active{background:var(--card)}
 .sheet{position:absolute;inset:0;z-index:6;background:var(--app)}
 .sheet[hidden]{display:none}
 .sin{position:absolute;inset:0;overflow-y:auto;padding:var(--st) 16px 130px;scrollbar-width:none}
@@ -279,6 +275,45 @@ svg.fig{width:100%;display:block;overflow:visible}
 .hint2{font-size:13px;color:var(--mute);line-height:1.45}
 .ob .go{flex:none;width:100%;justify-content:center}
 .ob .go:disabled{opacity:.35}
+/* ---- yeni başlayan için rehber ---- */
+.tour{position:absolute;inset:0;z-index:35}
+.tour[hidden]{display:none}
+.thl{position:absolute;border-radius:24px;box-shadow:0 0 0 2000px rgba(0,0,0,.6);transition:top .45s var(--ez),left .45s var(--ez),width .45s var(--ez),height .45s var(--ez);pointer-events:none}
+.tbox{position:absolute;left:16px;right:16px;background:var(--app);color:var(--ink);border-radius:22px;padding:16px;box-shadow:0 20px 50px -10px #000a;transition:top .45s var(--ez)}
+.tbox small{color:var(--ac);font-weight:700;font-size:13px}
+.tbox p{font-size:15px;line-height:1.45;margin:6px 0 14px}
+.tbox div{display:flex;gap:10px;align-items:center}
+.tbox .go{height:46px;justify-content:center}
+.tbox #tSkip{color:var(--mute);font-weight:600;padding:0 10px}
+.howto{background:var(--card);border-radius:18px;padding:14px;margin:0 0 12px;font-size:14px;line-height:1.45}
+.howto[hidden]{display:none}
+.howto ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.howto button{margin-top:8px;color:var(--ac);font-weight:600;font-size:13px}
+.hd>div{min-width:0}
+.hd h1,.hd h2,.hd p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcard>div{min-width:0}
+.list .tx{min-width:0}
+.list .tx small{overflow-wrap:anywhere}
+@media(max-width:400px){.two{grid-template-columns:1fr}.opts.g2{grid-template-columns:1fr}.obin h2{font-size:25px}}
+.next{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;width:100%;text-align:left;background:var(--ac);color:#fff;border-radius:22px;padding:14px 18px;margin:0 0 12px;box-shadow:0 10px 24px -12px var(--ac)}
+.next small{grid-column:1;font-size:12px;opacity:.85;font-weight:600}
+.next b{grid-column:1;font-size:18px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next span{grid-column:1;font-size:13px;opacity:.9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next i{grid-column:2;grid-row:1/4;font-style:normal;font-size:26px}
+.tool{font-size:14px;color:var(--mute);line-height:1.4;margin:6px 0 0}
+.tool b{color:var(--ink);display:block;font-size:13px}
+#mlSteps li{display:block;background:var(--card);border-radius:18px;overflow:hidden;transition:background .35s}
+#mlSteps li.ok{background:var(--mint)}
+#mlSteps .sh{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none}
+#mlSteps .cv{width:18px;flex:none;color:var(--mute);transition:transform .3s var(--ez)}
+#mlSteps li.open .cv{transform:rotate(180deg)}
+#mlSteps .sx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ez)}
+#mlSteps li.open .sx{grid-template-rows:1fr}
+#mlSteps .sx>div{overflow:hidden}
+#mlSteps .sx p{margin:0;padding:4px 16px 10px 52px;font-size:15px;line-height:1.5;color:var(--ink)}
+#mlSteps .sx .sok{margin:0 16px 14px 52px;height:38px;border-radius:19px;padding:0 16px;background:var(--ink);color:var(--app);font-weight:600;font-size:14px;width:auto}
+#mlSteps li.ok .sh{background:none}
+#fRedo,#fTour,#fReset{flex:none}
 </style>
 </head>
 <body>
@@ -294,6 +329,7 @@ svg.fig{width:100%;display:block;overflow:visible}
   <div><h1 id="hi">Bugün</h1><p><span id="dt"></span> · <span id="left">0</span> kcal kaldı</p></div>
   <button class="ic" id="toWeek" aria-label="Haftalık özet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6"/></svg></button>
  </header>
+ <button class="next" id="nextBtn"><small>Sıradaki adım</small><b id="nextTx"></b><span id="nextSub"></span><i>›</i></button>
  <button class="prog" id="progBtn"><span><b class="brandProg">Güçlü 12 Hafta</b> · <span id="pw"></span></span><span>›</span></button>
  <div class="kbar"><div class="trk" id="trk"><i style="background:var(--k)"></i><i style="background:var(--p)"></i><i style="background:var(--y)"></i></div>
   <div class="kl"><span><b id="eat">0</b> alındı · <b id="burn">0</b> yakıldı</span><span><b id="goalT">2.200</b> hedef</span></div></div>
@@ -304,11 +340,12 @@ svg.fig{width:100%;display:block;overflow:visible}
  <div class="ideas" id="ideas"></div>
 </section>
 
-<div class="menu" id="menu"><button id="mWork">Antrenmana başla</button><button id="mWeek">Haftalık özet</button></div>
-<div class="bot" id="bot">
- <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Yemek veya hareket ara" aria-label="Ara"></label>
- <button class="plus" id="plus" aria-label="Ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-</div>
+<nav class="bot" id="bot" aria-label="Bölümler">
+ <button class="tab on" id="tbToday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><span>Bugün</span></button>
+ <button class="tab" id="tbWork"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/></svg><span>Antrenman</span></button>
+ <button class="tab" id="tbWeek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6"/></svg><span>Hafta</span></button>
+ <button class="tab" id="tbSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Ayarlar</span></button>
+</nav>
 
 <section class="sheet" id="ml" hidden>
  <div class="sin">
@@ -316,6 +353,7 @@ svg.fig{width:100%;display:block;overflow:visible}
   <div class="hero"><div class="plate" id="mlImg"></div><ul class="ing" id="mlIng"></ul></div>
   <div class="ttl st"><h3 id="mlName"></h3><span class="pill" id="mlK"></span></div>
   <p class="meta st" id="mlMeta"></p>
+  <p class="tool st" id="mlTool"></p>
   <button class="tg st" id="mlTg"><span><b>Makroları göster</b><small>Porsiyon başına</small></span><span class="sw" id="mlSw" role="switch" aria-checked="false"></span></button>
   <div class="col" id="mlCol"><div><div class="mac" id="mlMac"></div></div></div>
   <ul class="list st" id="mlSteps"></ul>
@@ -330,6 +368,7 @@ svg.fig{width:100%;display:block;overflow:visible}
   <div class="ttl st"><h3 id="wkName"></h3><span class="pill" id="wkPill"></span></div>
   <p class="meta st" id="wkMeta"></p>
   <p class="pnote st" id="wkNote"></p>
+  <div class="howto st" id="howto"><b>Nasıl yapılır?</b><ol><li>Hareketin solundaki figüre dokun: animasyonu izle, adımları oku.</li><li>Bir seti bitirince hareketin satırına dokun, nokta dolar.</li><li>Dinlenme sayacı başlar; bitince sıradaki sete geç.</li></ol><button id="howOk">Anladım, gizle</button></div>
   <button class="tg st" id="wkTg"><span><b>Kas dağılımını göster</b><small>Bu antrenmanın yükü</small></span><span class="sw" id="wkSw" role="switch" aria-checked="false"></span></button>
   <div class="col" id="wkCol"><div><div class="ms" id="wkMs"></div></div></div>
   <ul class="list st" id="wkList"></ul>
@@ -356,6 +395,7 @@ svg.fig{width:100%;display:block;overflow:visible}
   <form class="fm st" id="fm">
    <div class="prof" id="prof"></div>
    <button type="button" class="go" id="fRedo" style="justify-content:center">Programı yeniden oluştur</button>
+   <button type="button" class="go" id="fTour" style="justify-content:center;background:var(--card);color:var(--ink)">Uygulamayı baştan tanıt</button>
    <b class="sub">Marka (influencer için)</b>
    <p class="hint">Uygulamayı bir influencer'ın markasına çevir. Değişiklikler hemen uygulanır ve bu cihazda saklanır.</p>
    <div class="ph"><span class="av" id="fAv"></span><label>Fotoğraf seç<input id="fPhoto" type="file" accept="image/*"></label></div>
@@ -382,6 +422,8 @@ svg.fig{width:100%;display:block;overflow:visible}
 </section>
 
 <div class="ob" id="ob" hidden><div class="obt"><button class="ic" id="obBack" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="obbar"><i id="obBar"></i></div><span></span></div><div class="obin" id="obIn"></div><button class="go" id="obGo">Devam</button></div>
+
+<div class="tour" id="tour" hidden><div class="thl" id="thl"></div><div class="tbox" id="tbox" role="dialog" aria-live="polite"><small id="tStep"></small><p id="tTx"></p><div><button id="tSkip">Geç</button><button class="go" id="tNext">İleri</button></div></div></div>
 
 <div class="toast" id="toast" role="status"></div>
 </main>
@@ -415,18 +457,35 @@ const IMG={
 const BASE={
  b:{slot:'Kahvaltı',name:'Meyveli yulaf lapası',kcal:350,img:'oat',min:10,mac:[48,14,9],
   ing:[['Yulaf','60 g'],['Süt','180 ml'],['Yaban mersini','80 g'],['Bal','10 g']],
-  steps:[['Yulafı sütle pişir','5 dk'],['Balı karıştır','1 dk'],['Meyveyle süsle','1 dk']]},
- l:{slot:'Öğle',name:'Tavuklu kinoa salata',kcal:520,img:'salad',min:15,mac:[42,46,16],
+  tool:'Küçük tencere, tahta kaşık · orta-kısık ateş',
+  steps:[['Sütü ısıt','2 dk','Sütü küçük tencereye koy, orta ateşte kenarları hafif köpürene kadar ısıt. Kaynatma, taşabilir.'],
+   ['Yulafı ekle, pişir','5 dk','Yulafı ekle, ateşi kısığa al. 30 saniyede bir karıştır. Lapa koyulaşıp kaşıktan yavaş akınca hazır.'],
+   ['Balı karıştır','1 dk','Ocağı kapat, balı ekle ve bir tur karıştır. Bal sıcakta uzun kalmasın, tadı kaybolur.'],
+   ['Meyveyle servis et','1 dk','Kaseye al, yaban mersinini üstüne serp. 1-2 dakika bekletirsen kıvamı oturur.']]},
+ l:{slot:'Öğle',name:'Tavuklu kinoa salata',kcal:520,img:'salad',min:25,mac:[42,46,16],
   ing:[['Tavuk göğsü','150 g'],['Kinoa','60 g'],['Roka','40 g'],['Domates','1 adet']],
-  steps:[['Tavuğu ızgarada pişir','8 dk'],['Kinoayı haşla','12 dk'],['Hepsini karıştır','2 dk']]}
+  tool:'Küçük tencere, tava veya ızgara, kesme tahtası · orta-yüksek ateş',
+  steps:[['Kinoayı yıka, haşla','12 dk','Kinoayı süzgeçte soğuk suyla yıka, acılığı gider. Tencereye kinoanın 2 katı su ve bir tutam tuzla koy. Kaynayınca kısığa al, kapağı kapalı 12 dakika pişir.'],
+   ['Tavuğu hazırla','3 dk','Tavuğu 1,5 cm kalınlıkta dilimle. Tuz, karabiber ve bir tatlı kaşığı zeytinyağıyla ov.'],
+   ['Tavuğu pişir','8 dk','Tavayı 2 dakika boş ısıt. Tavuğu koy, her yüzünü 4 dakika çevirmeden pişir. Ortasını kestiğinde pembe kalmamalı, beyaz olmalı.'],
+   ['Dinlendir, doğra','3 dk','Tavuğu tabağa al, 3 dakika dinlendir ki suyu içinde kalsın. Sonra küp doğra, domatesi de doğra.'],
+   ['Karıştır','2 dk','Kinoa, roka, domates ve tavuğu kaseye al. Yarım limon ve bir tatlı kaşığı zeytinyağıyla karıştır.']]}
 };
 const IDEA0=[
- {slot:'Akşam',name:'Somon kase',kcal:540,img:'salmon',min:20,mac:[45,34,24],
+ {slot:'Akşam',name:'Somon kase',kcal:540,img:'salmon',min:30,mac:[45,34,24],
   ing:[['Somon','140 g'],['Pirinç','70 g'],['Avokado','½ adet'],['Susam','5 g']],
-  steps:[['Pirinci haşla','15 dk'],['Somonu fırınla','12 dk'],['Kaseyi diz','3 dk']]},
- {slot:'Akşam',name:'Yumurtalı ıspanak',kcal:330,img:'egg',min:12,mac:[12,22,21],
+  tool:'Küçük tencere, fırın tepsisi, yağlı kağıt · fırın 200°C',
+  steps:[['Fırını ısıt','10 dk','Fırını 200°C alt-üst ayarına getir. Tepsiye yağlı kağıt ser.'],
+   ['Pirinci haşla','17 dk','Pirinci 3 kez suyu berraklaşana kadar yıka. 1,5 katı su ve tuzla kaynat, kısığa al, kapak kapalı 12 dakika pişir. Ocağı kapat, 5 dakika demlendir.'],
+   ['Somonu fırınla','12 dk','Somonu tepsiye derisi alta gelecek şekilde koy, tuz ve limon sür. 12 dakika pişir. Çatalla bastırınca kat kat ayrılıyorsa hazır.'],
+   ['Kaseyi hazırla','3 dk','Pirinci kaseye al. Avokadoyu dilimle, somonu üstüne parçala, susamı serp.']]},
+ {slot:'Akşam',name:'Yumurtalı ıspanak',kcal:330,img:'egg',min:15,mac:[12,22,21],
   ing:[['Yumurta','2 adet'],['Ispanak','200 g'],['Zeytinyağı','1 yk'],['Yoğurt','80 g']],
-  steps:[['Ispanağı sotele','5 dk'],['Yumurtaları kır','4 dk'],['Yoğurtla servis et','1 dk']]}
+  tool:'Kapaklı tava · orta ateş',
+  steps:[['Ispanağı yıka','3 dk','Ispanağı bol suda iki kez yıka, kalın saplarını kes, kabaca doğra.'],
+   ['Sotele','5 dk','Tavada zeytinyağını orta ateşte ısıt. Ispanağı ekle, 4-5 dakika suyunu çekene kadar çevir. Tuzla.'],
+   ['Yumurtaları kır','5 dk','Ispanakta kaşıkla iki çukur aç, yumurtaları kır. Kapağı kapat, ateşi kısığa al. Beyazı pişip sarısı hafif titrerken (4-5 dakika) ocaktan al.'],
+   ['Yoğurtla servis et','1 dk','Tabağa al, yoğurdu yanına koy. İstersen pul biber serp.']]}
 ];
 /* porsiyonlar kişinin kalori hedefine göre ölçeklenir */
 const scaleMeal=(m,f)=>Object.assign({},m,{done:false,kcal:Math.round(m.kcal*f/10)*10,mac:m.mac.map(g=>Math.round(g*f)),
@@ -627,7 +686,17 @@ function renderTotals(){
  $('#wtick').classList.toggle('on',fin===W.ex.length);
  $('#wtick').innerHTML=CHECK;
  const log=LS('st-log')||{};log[TODAY]={kcal:kc,e:mk,min:Math.round(d/s*W.min)};LS('st-log',log);
- saveDay();renderNote();
+ saveDay();renderNote();renderNext();
+}
+function renderNext(){
+ const n=$('#nextBtn'),set=(a,t,u)=>{n.dataset.a=a;$('#nextTx').textContent=t;$('#nextSub').textContent=u};
+ const fin=W.ex.length&&W.ex.every(x=>x.done>=x.s);
+ if(!isRest&&!fin)set('w',doneSets()?'Antrenmanına devam et':'Antrenmanına başla',`${W.name} · ${W.min} dk · dokun, hareketleri göster`);
+ else if(!MEALS.b.done)set('b','Kahvaltını ekle',`${MEALS.b.name} · tarifini aç, yedikten sonra ekle`);
+ else if(!MEALS.l.done)set('l','Öğle yemeğini ekle',`${MEALS.l.name} · adım adım tarif`);
+ else if(!MEALS.d.name)set('d','Akşam yemeğini seç','Aşağıdaki fikirlerden birine dokun');
+ else if(isRest)set('h','Bugün dinlenme günü',`Sıradaki antrenman ${nextTxt} · haftana göz at`);
+ else set('h','Bugünü tamamladın','Haftalık özetine göz at');
 }
 
 /* ---- detay açılışı: karttan büyüyen geçiş ---- */
@@ -657,18 +726,22 @@ function openMeal(m,key,from){
  $('#mlSlot').textContent=m.slot;$('#mlImg').innerHTML=IMG[m.img];
  $('#mlIng').innerHTML=m.ing.map(x=>`<li><span>${esc(x[0].slice(0,2))}</span><div><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div></li>`).join('');
  $('#mlName').textContent=m.name;$('#mlK').textContent=fmt(m.kcal)+' kcal';
- $('#mlMeta').textContent=`${m.slot} · ${m.min} dk · Porsiyon hedefine göre`;
+ $('#mlMeta').textContent=`${m.slot} · toplam ${m.min} dk · ${m.steps.length} adım · porsiyon hedefine göre`;
  const tot=m.mac[0]*4+m.mac[1]*4+m.mac[2]*9,lab=['Karb','Protein','Yağ'],col=['--k','--p','--y'];
  $('#mlMac').innerHTML=m.mac.map((g,i)=>{const p=Math.round(g*(i<2?4:9)/tot*100);return `<div><b>${g}g</b><small><span>${lab[i]}</span><span>%${p}</span></small><em><i style="background:var(${col[i]})" data-w="${p}"></i></em></div>`}).join('');
  flip($('#mlSw'),$('#mlCol'),false);
- $('#mlSteps').innerHTML=m.steps.map((s,i)=>`<li data-s="${i}"><button><span class="chk">${CHECK}</span><span class="tx"><b>${esc(s[0])}</b><small>${esc(s[1])}</small></span><span class="done">Bitti</span></button></li>`).join('');
+ $('#mlTool').innerHTML=m.tool?`<b>Gerekenler</b> ${esc(m.tool)}`:'';
+ $('#mlSteps').innerHTML=m.steps.map((s,i)=>`<li data-s="${i}" class="${i?'':'open'}"><button class="sh" aria-expanded="${!i}"><span class="chk">${CHECK}</span><span class="tx"><b>${i+1}. ${esc(s[0])}</b><small>${esc(s[1])}</small></span><span class="done">Bitti</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="sx"><div><p>${esc(s[2]||'')}</p><button class="sok">Bu adım bitti</button></div></div></li>`).join('');
  setGo();$('#mlGo').classList.remove('ok');$('#mlFav').classList.remove('on');
  openSheet($('#ml'),from);
 }
 const TO={'Kahvaltı':'Kahvaltıya','Öğle':'Öğle yemeğine','Akşam':'Akşama'},FROM={'Kahvaltı':'Kahvaltıdan','Öğle':'Öğle yemeğinden','Akşam':'Akşamdan'};
 function setGo(){const m=cur,isIdea=!curKey;$('#mlGo').innerHTML=isIdea?`Akşama ekle<span>+${fmt(m.kcal)} kcal</span>`:m.done?`${FROM[m.slot]} çıkar<span>−${fmt(m.kcal)} kcal</span>`:`${TO[m.slot]} ekle<span>+${fmt(m.kcal)} kcal</span>`}
 $('#mlTg').addEventListener('click',()=>{const on=$('#mlSw').getAttribute('aria-checked')!=='true';flip($('#mlSw'),$('#mlCol'),on);$('#mlMac').querySelectorAll('i').forEach(i=>i.style.width=on?i.dataset.w+'%':'0')});
-$('#mlSteps').addEventListener('click',e=>{const li=e.target.closest('li');if(li)li.classList.toggle('ok')});
+$('#mlSteps').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;
+ const tg=o=>{li.classList.toggle('open',o);li.querySelector('.sh').setAttribute('aria-expanded',o)};
+ if(e.target.closest('.sok')){li.classList.add('ok');tg(false);const nx=li.nextElementSibling;if(nx&&!nx.classList.contains('ok')){nx.classList.add('open');nx.querySelector('.sh').setAttribute('aria-expanded',true)}else if(!nx)toast('Afiyet olsun! Şimdi öğüne ekleyebilirsin');return}
+ if(e.target.closest('.sh'))tg(!li.classList.contains('open'))});
 $('#mlFav').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
 $('#mlGo').addEventListener('click',()=>{
  const go=$('#mlGo');if(go.classList.contains('ok'))return;
@@ -695,7 +768,7 @@ function openWork(from){
  $('#wkStats').innerHTML=[['Sü','Süre',W.min+' dk'],['Se','Set',sets()+' set'],['Ka','Yakım','~'+fmt(sets()*W.kpset)+' kcal'],['Di','Dinlenme',W.rest+' sn']].map(x=>`<li><span>${x[0]}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></li>`).join('');
  const mx=Math.max(...W.mus.map(m=>m[1]));
  $('#wkMs').innerHTML=W.mus.map(m=>`<div><span>${m[0]}</span><em><i data-w="${m[1]/mx*100}"></i></em><b>%${m[1]}</b></div>`).join('');
- flip($('#wkSw'),$('#wkCol'),false);renderEx();$('#wkGo').classList.remove('ok');
+ flip($('#wkSw'),$('#wkCol'),false);$('#howto').hidden=!!LS('st-howto');renderEx();$('#wkGo').classList.remove('ok');
  openSheet($('#wk'),from);
 }
 $('#wkTg').addEventListener('click',()=>{const on=$('#wkSw').getAttribute('aria-checked')!=='true';flip($('#wkSw'),$('#wkCol'),on);$('#wkMs').querySelectorAll('i').forEach(i=>i.style.width=on?i.dataset.w+'%':'0')});
@@ -709,13 +782,14 @@ $('#skip').addEventListener('click',()=>rest(false));
 function markSet(i){
  const x=W.ex[i];
  if(x.done>=x.s){x.done=0;rest(false)}else{x.done++;rest(doneSets()<sets());if(x.done>=x.s)toast(x.n+' tamam')}
- renderEx();renderTotals();
+ renderEx();renderTotals();if(doneSets()>0)LS('st-howto',1);
 }
 $('#wkList').addEventListener('click',e=>{
  const li=e.target.closest('li');if(!li)return;const i=+li.dataset.x;
  if(e.target.closest('.th'))openExDet(i);else markSet(i);
 });
 $('#wkFav').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+$('#howOk').addEventListener('click',()=>{LS('st-howto',1);$('#howto').hidden=true});
 $('#wkGo').addEventListener('click',()=>{const g=$('#wkGo');g.classList.add('ok');g.innerHTML=`Kaydedildi<span>${fmt(doneSets()*W.kpset)} kcal</span>`;rest(false);setTimeout(()=>{closeSheet($('#wk'));renderTotals();toast('Antrenman kaydedildi')},650)});
 
 /* ---- hareket anlatımı: animasyon, adımlar, dikkat ---- */
@@ -740,11 +814,13 @@ $('#grid').addEventListener('click',e=>{const c=e.target.closest('.mc');if(!c)re
 $('#ideas').addEventListener('click',e=>{const c=e.target.closest('.idea');if(!c)return;openMeal(IDEAS[+c.dataset.i],null,`.idea[data-i="${c.dataset.i}"]`)});
 $('#wcard').addEventListener('click',()=>openWork('#wcard'));
 $('#progBtn').addEventListener('click',()=>openWork('#wcard'));
-$('#q').addEventListener('input',e=>{const q=e.target.value.toLocaleLowerCase('tr');document.querySelectorAll('.mc,.idea').forEach(c=>c.classList.toggle('hide',!!q&&!c.textContent.toLocaleLowerCase('tr').includes(q)));$('#wcard').classList.toggle('hide',!!q&&!(W.name+W.ex.map(x=>x.n).join(' ')).toLocaleLowerCase('tr').includes(q))});
-const menu=on=>{$('#menu').classList.toggle('on',on);$('#plus').classList.toggle('on',on)};
-$('#plus').addEventListener('click',()=>menu(!$('#menu').classList.contains('on')));
-$('#mWork').addEventListener('click',()=>{menu(false);openWork('#wcard')});
-$('#mWeek').addEventListener('click',()=>{menu(false);openWeek()});
+$('#tbToday').addEventListener('click',()=>$('#today').scrollTo({top:0,behavior:RM?'auto':'smooth'}));
+$('#tbWork').addEventListener('click',()=>openWork('#wcard'));
+$('#tbWeek').addEventListener('click',()=>openWeek());
+$('#tbSet').addEventListener('click',()=>openBrand());
+$('#nextBtn').addEventListener('click',()=>{const a=$('#nextBtn').dataset.a;
+ if(a==='w')openWork('#wcard');else if(a==='b'||a==='l')openMeal(MEALS[a],a,`[data-m="${a}"]`);
+ else if(a==='d')$('#ideaSec').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});else if(a==='h')openWeek()});
 
 /* ---- haftalık özet: gerçek kayıtlardan ---- */
 const DAYS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
@@ -822,8 +898,8 @@ function renderOb(){
  $('#obBar').style.width=(obi/(OBS.length-1)*100)+'%';
  $('#obBack').style.visibility=obi||prof?'visible':'hidden';
  let h='';
- if(s.k==='name')h=`<span class="av big" ${avStyle()}>${brand.photo?'':esc((brand.coach[0]||'').toUpperCase())}</span><h2>${s.t()}</h2><p>${s.p}</p><label class="fld">Adın<input id="obName" type="text" maxlength="24" autocomplete="given-name" value="${esc(ob.name||'')}"></label>`;
- else if(s.k==='body')h=`<h2>${s.t()}</h2><p>${s.p}</p><div class="flds">${[['age','Yaş','yıl'],['h','Boy','cm'],['kg','Kilo','kg']].map(([k,l,u])=>`<label class="fld">${l}<span><input data-k="${k}" type="number" inputmode="decimal" value="${ob[k]||''}"><em>${u}</em></span></label>`).join('')}</div>`;
+ if(s.k==='name')h=`<span class="av big" ${avStyle()}>${brand.photo?'':esc((brand.coach[0]||'').toUpperCase())}</span><h2>${s.t()}</h2><p>${s.p}</p><label class="fld">Adın<input id="obName" type="text" maxlength="24" autocomplete="given-name" enterkeyhint="next" value="${esc(ob.name||'')}"></label>`;
+ else if(s.k==='body')h=`<h2>${s.t()}</h2><p>${s.p}</p><div class="flds">${[['age','Yaş','yıl'],['h','Boy','cm'],['kg','Kilo','kg']].map(([k,l,u])=>`<label class="fld">${l}<span><input data-k="${k}" type="number" inputmode="decimal" enterkeyhint="next" value="${ob[k]||''}"><em>${u}</em></span></label>`).join('')}</div>`;
  else if(s.k==='sum'){
   const c=calc(ob),G=GOALS[ob.goal],P=PLAN[ob.days],st=Math.max(2,G.s-(ob.lvl==='beg'?1:0));
   h=`<h2>Programın hazır, ${esc(ob.name.trim().split(' ')[0])}</h2><p>${esc(brand.prog)} · ${G.t.toLocaleLowerCase('tr')} · ${LVL[ob.lvl].toLocaleLowerCase('tr')}</p>
@@ -841,14 +917,38 @@ function obNext(){if(!obOk())return;if(obi<OBS.length-1){obi++;renderOb();return
  prof=Object.assign({},ob,{name:ob.name.trim().slice(0,24),start:TODAY});LS('st-profile',prof);
  const wt=(LS('st-wt')||[]).filter(p=>p[0]!==TODAY);wt.push([TODAY,prof.kg]);LS('st-wt',wt);
  day={};LS(DK,day);buildToday();renderHead();renderGrid();renderTotals();
- $('#ob').hidden=true;toast('Programın hazır, '+prof.name.split(' ')[0]);
+ $('#ob').hidden=true;$('#today').scrollTop=0;if(!LS('st-tour'))setTimeout(startTour,450);else toast('Programın hazır, '+prof.name.split(' ')[0]);
 }
 $('#obGo').addEventListener('click',obNext);
 $('#obBack').addEventListener('click',()=>{if(obi){obi--;renderOb()}else if(prof)$('#ob').hidden=true});
 $('#obIn').addEventListener('input',e=>{const t=e.target;if(t.id==='obName')ob.name=t.value;else if(t.dataset.k)ob[t.dataset.k]=parseFloat(String(t.value).replace(',','.'));$('#obGo').disabled=!obOk()});
-$('#obIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur();obNext()}});
+$('#obIn').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const nx=[...$('#obIn').querySelectorAll('input')].find(i=>i!==e.target&&!i.value);if(nx&&!obOk()){nx.focus();return}e.target.blur();obNext()});
 $('#obIn').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const k=OBS[obi].k,v=b.dataset.v;ob[k]=k==='days'?+v:v;
  $('#obIn').querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));$('#obGo').disabled=false;setTimeout(obNext,RM?0:260)});
+
+/* ---- ilk kez kullanan için ekran turu ---- */
+const TOUR=[['#nextBtn','Sıradaki adım','Ne yapacağını bilmiyorsan buraya bak. Her an sıradaki işi yazar; dokununca seni oraya götürür.'],
+ ['#wcard','Bugünkü antrenman','Bu karta dokun. Hareketleri, set sayılarını ve her hareketin nasıl yapıldığını gösteren animasyonu görürsün.'],
+ ['.kbar','Kalori çubuğu','Yedikçe dolar. Sağdaki sayı sana özel günlük hedefin; antrenmanda yaktığın kalori hedefe eklenir.'],
+ ['#grid','Öğünler','Bir öğüne dokun: malzemeler, gereken araçlar ve adım adım tarif açılır. Yedikten sonra ekle düğmesine bas.'],
+ ['#bot','Alt menü','Bugün, Antrenman, Hafta ve Ayarlar her zaman burada. Ayarlardan bilgilerini değiştirir, bu turu tekrar açarsın.']];
+let ti=0;
+function tourShow(){
+ const [sel,h,t]=TOUR[ti],el=$(sel);if(!el){tourEnd();return}
+ const sc=$('#today'),a=app.getBoundingClientRect();let r=el.getBoundingClientRect();
+ const mid=r.top-a.top+r.height/2-a.height/2;if(Math.abs(mid)>a.height*.2&&sel!=='#bot'){sc.scrollTop+=mid;r=el.getBoundingClientRect()}
+ const pad=6,top=r.top-a.top-pad,hl=$('#thl');
+ const lf=Math.max(4,r.left-a.left-pad);Object.assign(hl.style,{top:top+'px',left:lf+'px',width:Math.min(a.width-4-lf,r.width+pad*2)+'px',height:(r.height+pad*2)+'px',borderRadius:'24px'});
+ $('#tStep').textContent=`${ti+1}/${TOUR.length} · ${h}`;$('#tTx').textContent=t;
+ $('#tNext').textContent=ti===TOUR.length-1?'Başlayalım':'İleri';
+ const bx=$('#tbox'),below=top+r.height/2<a.height/2;
+ requestAnimationFrame(()=>{const bh=bx.offsetHeight;bx.style.top=(below?Math.min(a.height-bh-16,top+r.height+pad*2+12):Math.max(16,top-bh-12))+'px'});
+}
+function startTour(){ti=0;$('#tour').hidden=false;$('#today').scrollTop=0;requestAnimationFrame(tourShow)}
+function tourEnd(){$('#tour').hidden=true;LS('st-tour',1);$('#today').scrollTop=0;toast('Hazırsın, iyi antrenmanlar')}
+$('#tNext').addEventListener('click',()=>{if(ti<TOUR.length-1){ti++;tourShow()}else tourEnd()});
+$('#tSkip').addEventListener('click',tourEnd);
+$('#fTour').addEventListener('click',()=>{closeSheet($('#br'));setTimeout(startTour,500)});
 
 /* ---- sahne süsleri (geniş ekran) ---- */
 $('#deco').innerHTML=[['apple',8,14],['db',82,10],['bottle',12,72],['kb',86,64],['apple',90,40],['oat',5,40]].map(([k,x,y])=>`<span style="left:${x}%;top:${y}%">${IMG[k]}</span>`).join('');
@@ -859,6 +959,7 @@ const h=location.hash.slice(1);
 if(!prof||h==='kurulum')startOb();
 else if(h==='hafta')openWeek();else if(h==='ogun')openMeal(MEALS.b,'b','[data-m="b"]');else if(h==='antrenman')openWork('#wcard');
 else if(h==='hareket'){openWork('#wcard');setTimeout(()=>openExDet(0),700)}
+else if(h==='tur')startTour();
 }
 </script>
 </body>
