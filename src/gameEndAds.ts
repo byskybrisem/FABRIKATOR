@@ -20,3 +20,10 @@ export function createGameEndGate(now: () => number = Date.now) {
     },
   };
 }
+
+// StoreKit reports TestFlight/App Review as sandbox, even for a distribution build.
+export function selectIosAdMode(liveEnabled: boolean, storeEnvironment: unknown): 'live' | 'test' | 'disabled' {
+  if (!liveEnabled || storeEnvironment === 'sandbox' || storeEnvironment === 'xcode') return 'test';
+  if (storeEnvironment === 'production') return 'live';
+  return 'disabled'; // Never request live inventory for an unverified install.
+}

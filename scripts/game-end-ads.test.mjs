@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { HTML } from '../src/html.ts';
-import { createGameEndGate } from '../src/gameEndAds.ts';
+import { createGameEndGate, selectIosAdMode } from '../src/gameEndAds.ts';
 
 function makeGame({ bridge = true, bridgeError = false } = {}) {
   const messages = [];
@@ -125,4 +125,13 @@ test('store purchases are granted once per transaction and restore gives no coin
   scope.onNative({ t: 'iap-grant', sku: 'com.lvstedy.astrokargo.admiral', tx: 'a1', origin: 'restore' });
   assert.equal(game.S.coins, c2 + 6000);
   assert.equal(game.S.admiral, true);
+});
+
+test('live advertising needs both opt-in and verified App Store production', () => {
+  assert.equal(selectIosAdMode(true, 'production'), 'live');
+  assert.equal(selectIosAdMode(true, 'sandbox'), 'test');
+  assert.equal(selectIosAdMode(true, 'xcode'), 'test');
+  assert.equal(selectIosAdMode(true, null), 'disabled');
+  assert.equal(selectIosAdMode(true, 'unknown'), 'disabled');
+  assert.equal(selectIosAdMode(false, 'production'), 'test');
 });

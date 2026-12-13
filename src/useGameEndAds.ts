@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
-import { createGameEndGate } from './gameEndAds';
+import { getAppleStoreEnvironmentAsync } from 'expo-application';
+import { createGameEndGate, selectIosAdMode } from './gameEndAds';
 
 const LIVE_UNIT = 'ca-app-pub-9601930001788206/7348278337';
-// Ödüllü reklam birimi henüz yok: canlı yapıda boş kalırsa ödüllü düğmeler görünmez.
 const LIVE_REWARDED = 'ca-app-pub-9601930001788206/5849821848';
 
 type Send = (data: object) => void;
@@ -22,7 +22,12 @@ export function useGameEndAds(send: Send) {
     const setup = async () => {
       // Expo Go and other hosts without the native module must still play normally.
       const sdk = require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
-      const live = !__DEV__ && process.env.EXPO_PUBLIC_ASTRO_LIVE_ADS === 'true';
+      const liveEnabled = !__DEV__ && process.env.EXPO_PUBLIC_ASTRO_LIVE_ADS === 'true';
+      const storeEnvironment = liveEnabled ? await getAppleStoreEnvironmentAsync().catch(() => null) : null;
+      if (!active) return;
+      const mode = selectIosAdMode(liveEnabled, storeEnvironment);
+      if (mode === 'disabled') return;
+      const live = mode === 'live';
       if (live) {
         const consent = await sdk.AdsConsent.gatherConsent();
         if (!consent.canRequestAds) return;
