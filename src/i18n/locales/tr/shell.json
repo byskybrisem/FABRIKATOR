@@ -16,7 +16,7 @@
     "colorN": "Renk {{n}}",
     "analytics": {
       "title": "Oyun analizi",
-      "body": "Oyunu geliştirmemize yardım etmek için günlük oyun sayaçları ve oynama süresi paylaşılsın mı? Hesap, reklam kimliği veya kayıt dosyası gönderilmez. Ayarlar'dan kapatabilirsin.",
+      "body": "Oyun, reklam ve satın alma olaylarını, rehber ilerlemeni, arka plana geçişteki seviyeni, sürüm ve test ortamını, oyun sürelerini ve geri döndüğün günleri paylaşmak ister misin? Kimlik her gün yenilenir. Hesap veya kayıt dosyası gönderilmez. Ayarlar'dan kapatabilirsin.",
       "share": "Paylaş",
       "decline": "Hayır"
     }

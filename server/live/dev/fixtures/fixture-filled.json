@@ -27,9 +27,9 @@
   },
   "range": 7,
   "definitions": {
-   "online": "Şu an aktif = son 5 dakikada ön planda sinyal gönderen, analitiğe onay vermiş kurulum.",
+   "online": "Şu an aktif = son 5 dakikada sinyal gönderen (arka plana geçiş dahil), analitiğe onay vermiş kurulum.",
    "today": "Bugün (UTC günü) en az bir sinyal gönderen, onay vermiş kurulum sayısı ve günlük kümülatif sayaç toplamları.",
-   "totals": "Haftalık/aylık = günlük aktif kurulumların toplamı (kişi-gün) ve günlük ortalama — günler arası kimlik eşleştirmesi olmadığından benzersiz haftalık/aylık oyuncu ve retention ölçülmez.",
+   "totals": "Haftalık/aylık = günlük aktif kurulumların toplamı (kişi-gün) ve günlük ortalama — günler arası kimlik eşleştirmesi olmadığından benzersiz haftalık/aylık oyuncu ölçülmez.",
    "distributions": "versions, channels, updates, configs, progress, cash listelerindeki 'players' seçilen aralıktaki kişi-gün sayısıdır.",
    "hourly": "Saatlik değerler UTC saatidir ve en fazla son 7 günü kapsar; players = o saatte sinyal gönderen kurulum sayısı.",
    "ads": "reward_virtual_kurus oyunun SANAL para ödülüdür; gerçek gelir değildir. Gerçek gelir yalnız AdMob bağlıysa admob alanındadır."

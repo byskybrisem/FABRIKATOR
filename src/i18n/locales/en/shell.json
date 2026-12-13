@@ -16,7 +16,7 @@
     "colorN": "Color {{n}}",
     "analytics": {
       "title": "Game analytics",
-      "body": "Share daily game counters and play time to help us improve the game? No account, advertising ID or save file is sent. You can turn this off in Settings.",
+      "body": "Share gameplay, ad and purchase events, tutorial progress, level when leaving the app, build and test environment, play times and return activity? The random ID changes daily. No account or save file is sent. You can turn this off in Settings.",
       "share": "Share",
       "decline": "No"
     }

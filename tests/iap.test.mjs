@@ -294,6 +294,7 @@ test("aynı işlem tekrar gelirse ikinci ödül yok; finish yeniden denenir", as
   const cash = read(r.d).cash;
   const o = await processPurchase(r.base, p, "scan");
   assert.equal(o.kind, "duplicate");
+  assert.equal(r.events.filter(([type]) => type === "purchase_complete").length, 1);
   assert.equal(read(r.d).cash, cash);
   assert.equal(r.finished.length, 2);
   assert.equal(read(r.d).grants, 75_000_000);

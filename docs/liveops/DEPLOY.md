@@ -1,5 +1,7 @@
 # LIVE CONTROL CENTER — staging ve production dağıtım planı
 
+**12 Aralık 2026 · Henüz uygulanmadı.** Yeni panel için 0006 ve 0007 eklemeli göçleri Worker değişikliğinden önce gerekir. Mobil istemci en son güncellenir. Önceki Worker yeni alanları kabul etmez. Yerel testler [doğrulama raporunda](../../qa/live-control-center.md).
+
 Durum: **plan**. Bu dalda Cloudflare hesabında hiçbir şey değiştirilmedi. Her aşama kullanıcının açık onayıyla,
 kullanıcının kendi `wrangler` oturumunda (veya onaylı bir iş akışında) çalıştırılır. Komutlar `server/live/` içindendir.
 

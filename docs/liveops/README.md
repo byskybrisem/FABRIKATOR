@@ -36,10 +36,10 @@ Etkinlikler · Yayın Takvimi · Sistem Sağlığı · Değişiklik Geçmişi.
 
 ### Metrik tanımları (panelde de yazar)
 
-- **Şu an aktif:** son 5 dakikada ön planda sinyal gönderen, analitiğe onay vermiş kurulum.
+- **Şu an aktif:** son 5 dakikada sinyal gönderen (arka plana geçiş dahil), analitiğe onay vermiş kurulum.
 - **Günlük aktif:** o UTC gününde en az bir sinyal gönderen onaylı kurulum.
 - **Haftalık/aylık:** günlük aktiflerin toplamı (kişi-gün) ve günlük ortalama. Kimlik her gün yenilendiği için
-  **benzersiz haftalık/aylık oyuncu ve retention ölçülmez**; panel bunları göstermez.
+  **benzersiz haftalık/aylık oyuncu ölçülmez**. Onay gününe göre anonim D1, D3, D7 ve D30 ölçümü kapanmış günlerden hesaplanır.
 - Yalnız analitiğe onay veren oyuncular sayılır; gerçek oyuncu sayısı bundan fazladır.
 - **Reklam geliri:** yalnız AdMob Reporting API bağlanırsa (gizli değerler) gösterilir; aksi halde "AdMob bağlı değil".
   Oyun içi reklam ödülü (sanal TL) ayrı karttadır ve gelir değildir.

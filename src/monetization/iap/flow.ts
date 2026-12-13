@@ -195,8 +195,8 @@ export async function processPurchase(d: FlowDeps, p: StorePurchase, origin: Ori
   const g = d.grant("iap", key, "iap:" + product.id);
   if (!g.ok) return retry("grant_failed", iapText.grantFail);
   const finished = await finishNow();
-  emit("purchase_complete", { product: product.id, duplicate: g.duplicate });
   if (g.duplicate) return { kind: "duplicate", id: product.id, message: finished ? iapText.doneTitle : iapText.finishFail, finished };
+  emit("purchase_complete", { product: product.id, duplicate: false });
   return { kind: "granted", id: product.id, amount: g.amount, message: finished ? iapText.doneTitle : iapText.finishFail, finished };
 }
 

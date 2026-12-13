@@ -3,26 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1022">
+<meta name="theme-color" content="#0c1017">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>FABRİKATÖR · Live Control Center</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/app.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
-
+<svg class="symbols" aria-hidden="true" width="0" height="0">
+  <defs>
+    <linearGradient id="aurora">
+      <stop stop-color="#00ebb0"/><stop offset=".22" stop-color="#69ffde"/><stop offset=".46" stop-color="#2794ff"/>
+      <stop offset=".62" stop-color="#6a8cff"/><stop offset=".82" stop-color="#c79bff"/><stop offset="1" stop-color="#632cff"/>
+    </linearGradient>
+    <symbol id="factory" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M3 26V13l9-6v7l9-6v8l3-2 .6-9H29v21H3Z"/>
+      <path stroke="#104343" stroke-width="3" d="M7 21h4m3 0h4m3 0h4"/>
+    </symbol>
+    <symbol id="ribbon" viewBox="0 0 1000 260" preserveAspectRatio="none">
+      <g fill="none" stroke="url(#aurora)" id="threads"></g>
+    </symbol>
+  </defs>
+</svg>
+<div class="bg" aria-hidden="true"><svg><use href="#ribbon"/></svg></div>
 <main id="login" class="glass login">
-  <div class="logo" aria-hidden="true">🏭</div>
+  <div class="logo" aria-hidden="true"><svg><use href="#factory"/></svg></div>
   <p class="eyebrow">FABRİKATÖR</p>
   <h1>Live Control Center</h1>
-  <p class="muted">Yönetim paneline erişmek için yönetici veya izleyici anahtarınızı girin. Anahtar yalnızca bu sekmenin belleğinde tutulur.</p>
+  <p class="muted">Yönetici veya izleyici anahtarınızla giriş yapın.</p>
   <form id="login-form" autocomplete="off">
     <label class="fl" for="login-key">Erişim anahtarı</label>
-    <input id="login-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-    <label class="switch"><input id="remember" type="checkbox"><span>Beni hatırla (yalnız bu oturum)</span></label>
-    <button class="primary" type="submit">Giriş yap</button>
+    <div class="key-field">
+      <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 14a6 6 0 1 0-4-4l-8 8v4h4v-3h3v-2zM16 8h.1"/></svg>
+      <input id="login-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Anahtarınızı girin" required>
+    </div>
+    <label class="switch"><input id="remember" type="checkbox"><span>Beni bu sekmede hatırla</span></label>
+    <button class="primary" type="submit">Giriş yap <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
     <p id="login-status" class="status" role="status"></p>
   </form>
   <div class="status-row"><span id="sys-l" class="pill" data-state="off"><i class="dot"></i><span id="sys-l-text">Sistem: denetleniyor</span></span></div>
@@ -31,25 +49,44 @@
 <div id="app" class="shell" hidden>
   <header class="top">
     <div class="brand">
-      <div class="logo" aria-hidden="true">🏭</div>
+      <div class="logo" aria-hidden="true"><svg><use href="#factory"/></svg></div>
       <div><p class="eyebrow">FABRİKATÖR</p><h1>Live Control Center</h1></div>
     </div>
     <div class="top-actions">
       <span id="live" class="pill" data-state="off" aria-live="polite"><i class="dot"></i><span id="live-text">Bağlanıyor</span></span>
       <span id="sys" class="pill" data-state="off"><i class="dot"></i><span id="sys-text">Sistem</span></span>
       <span id="role" class="pill role" data-role=""></span>
-      <button id="refresh" type="button" class="ghost" aria-label="Şimdi yenile">↻ Yenile</button>
-      <button id="logout" type="button" class="ghost" aria-label="Çıkış">Çıkış</button>
+    </div>
+    <div class="actions">
+      <button id="refresh" type="button" class="ghost" aria-label="Şimdi yenile"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 5v6h-6"/></svg><span>Yenile</span></button>
+      <button id="logout" type="button" class="ghost" aria-label="Çıkış"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span>Çıkış</span></button>
     </div>
   </header>
-  <nav id="tabs" class="tabs" role="tablist" aria-label="Bölümler"></nav>
-  <div id="range" class="filters" role="group" aria-label="Zaman aralığı">
-    <button type="button" data-r="1" aria-pressed="false">Bugün</button>
-    <button type="button" data-r="7" aria-pressed="true">7 gün</button>
-    <button type="button" data-r="30" aria-pressed="false">30 gün</button>
+  <nav id="tabs" class="tabs glass" role="tablist" aria-label="Bölümler"></nav>
+  <button id="menu" type="button" aria-label="Tüm bölümler" aria-controls="tabs" aria-expanded="false">
+    <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <div class="workspace">
+    <div class="toolbar">
+      <h2 id="heading"></h2>
+      <select id="source" aria-label="Veri kaynağı">
+        <option value="all">Tüm kaynaklar</option>
+        <option value="production">Production</option>
+        <option value="testflight">TestFlight / sandbox</option>
+        <option value="developer">Geliştirici</option>
+        <option value="unknown">Bilinmeyen</option>
+        <option value="mixed">Karışık</option>
+      </select>
+      <div id="range" class="filters" role="group" aria-label="Zaman aralığı">
+        <button type="button" data-r="1" aria-pressed="false">Bugün</button>
+        <button type="button" data-r="7" aria-pressed="true">7 gün</button>
+        <button type="button" data-r="30" aria-pressed="false">30 gün</button>
+      </div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <main id="view" role="tabpanel" tabindex="-1"></main>
+    <footer class="foot"><small>Onaylı kurulumlar · Kimlik, IP ve cihaz modeli gösterilmez · Günler UTC, saatler İstanbul · 30 sn'de bir yenilenir</small></footer>
   </div>
-  <main id="view" role="tabpanel" tabindex="-1"></main>
-  <footer class="foot"><small>Veri yalnız onay veren oyunculardan gelir · kimlik, IP ve cihaz modeli saklanmaz · saatler İstanbul · 30 sn'de bir yenilenir</small></footer>
 </div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 </body>

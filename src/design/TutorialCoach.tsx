@@ -1,11 +1,12 @@
 // İlk 5 dakika rehberi: oyun ekranlarının altında, sekme çubuğunun üstünde duran küçük adım kartı.
 // Adım, kayıttaki ilerlemeyle kendiliğinden geçer; "Atla" rehberi kapatır (Ayarlar'dan yeniden açılır).
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { StyleSheet, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAtolye } from "../session";
 import { usePrefs } from "../prefs";
+import { liveAnalytics } from "../monetization/analytics/live-singleton";
 import { TUTORIAL_DONE } from "../prefsModel";
 import { TUTORIAL, tutorialActive, tutorialNext, tutorialSettle } from "../game/tutorial";
 import { GameButton, Sheet, Txt } from "./components";
@@ -28,10 +29,22 @@ export function TutorialCoach() {
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const step = prefs.tutorial;
+  const consent = useSyncExternalStore(liveAnalytics.subscribe, liveAnalytics.getConsent, liveAnalytics.getConsent);
+  const advance = (next: number, skip = false) => {
+    if (next === TUTORIAL_DONE) liveAnalytics.tutorial(skip ? step + 1 : TUTORIAL.length + 1, skip);
+    update({ tutorial: next });
+  };
+  const next = tutorialSettle(step, g);
   useEffect(() => {
-    const next = tutorialSettle(step, g);
-    if (next !== step) update({ tutorial: next });
-  }, [g, step, update]);
+    if (tutorialActive(step) && next !== step) {
+      if (next === TUTORIAL_DONE) liveAnalytics.tutorial(TUTORIAL.length + 1);
+      update({ tutorial: next });
+    }
+  }, [next, step, update]);
+  const shown = tutorialActive(step) && step === next;
+  useEffect(() => {
+    if (consent && shown) liveAnalytics.tutorial(step + 1);
+  }, [consent, shown, step]);
   if (!tutorialActive(step)) return null;
   const st = TUTORIAL[step];
   const text = (s.tutorial.steps as unknown as Record<string, { title: string; text: string }>)[st.id];
@@ -44,7 +57,7 @@ export function TutorialCoach() {
           <Txt variant="overline" color={color.accent} style={{ flex: 1 }}>
             {s.tutorial.overline(step + 1, TUTORIAL.length)}
           </Txt>
-          <GameButton testID="tutorial-skip" label={s.tutorial.skip} variant="ghost" size="sm" onPress={() => update({ tutorial: TUTORIAL_DONE })} />
+          <GameButton testID="tutorial-skip" label={s.tutorial.skip} variant="ghost" size="sm" onPress={() => advance(TUTORIAL_DONE, true)} />
         </View>
         <Txt variant="bodyStrong">{text.title}</Txt>
         <Txt variant="small" color={color.textDim}>{text.text}</Txt>
@@ -58,7 +71,7 @@ export function TutorialCoach() {
               label={last ? s.tutorial.done : s.tutorial.next}
               icon={last ? "check" : "next"}
               size="sm"
-              onPress={() => update({ tutorial: tutorialNext(step) })}
+              onPress={() => advance(tutorialNext(step))}
               style={{ flex: 1 }}
             />
           ) : null}

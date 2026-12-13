@@ -1,5 +1,7 @@
 # FABRİKATÖR çalışma durumu
 
+**2026-12-12 · Live Control Center** — `codex/live-liquid-glass`, taban `0010c49`. Cam arayüz, aktif kurulum pencereleri, olay anındaki build, kaynak ayrımı, anonim kohortlar, reklam ve satın alma doğruluğu. [Yerel doğrulama](qa/live-control-center.md) 717 proje ve 24 tarayıcı testi geçti. Yayın yok. 0006/0007 → Worker → mobil sırası korunmalı.
+
 Aktif devam noktası ve görev listesi: `handoff.md` (her oturumun başında okunur).
 
 **Aşama 06 (ileri ekonomi, kurumsal imparatorluk, oyun sonu; dal `claude/fabrikator-advanced-economy-c8msr6`):** `src/empire/*` — 7 kurumsal kademe, tesis genişletmeleri (9 tür), arazi (6 bölge, al/kirala), filo ve 3PL, enerji yatırımları, deterministik makro ekonomi (döngü, enflasyon, faiz, kur, olaylar 12 dönem önceden duyurulur), 16 kurgusal rakip, pay alımı/devralma/birleşme, holding ve bağlı şirket politikaları, sözleşme/ihale/ihracat (risk önizlemesi), Ar-Ge, sertifika, 11 mega proje, prestij, kriz kurtarma (gerçek para gerekmez), finans raporları ve değerleme. Kurumsal katman açık `corpFound` komutuna kadar kapalıdır; eski kayıtlar `g.corp = emptyCorp()` ile değişmeden açılır. 13 yeni ekran, 3B şirket görünümü, olay/ses/danışman. Sözleşme ve formüller: `docs/EMPIRE.md`; denge: `qa/empire-simulation.md`.

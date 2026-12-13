@@ -1,3 +1,4 @@
+import { makeLive, DAY, T0, hbV2 } from "../../../tests/fixtures/live-server-harness.mjs";
 // LIVE CONTROL CENTER (yönetim paneli) uçtan uca testleri — yalnız server/live/public içindir; oyunun kendisiyle ilgisi yok.
 // Çalıştırma: npm run test:e2e  (server/live içinde). Tarayıcı yolu için PLAYWRIGHT_CHROMIUM_EXECUTABLE (isteğe bağlı).
 import { test, before, after } from "node:test";
@@ -14,7 +15,7 @@ const preview = path.join(here, "..", "dev", "preview.mjs");
 const artifacts = path.join(here, "artifacts");
 const TABS = ["Genel Bakış", "Canlı Oyuncular", "Oyun Analizleri", "Ekonomi", "Reklamlar", "LiveOps", "OTA Güncellemeleri", "Etkinlikler", "Yayın Takvimi", "Sistem Sağlığı", "Değişiklik Geçmişi"];
 const VIEWS = [
-  { name: "iphone", opts: { viewport: { width: 430, height: 932 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } },
+  { name: "iphone", opts: { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } },
   { name: "desktop", opts: { viewport: { width: 1440, height: 900 } } },
 ];
 
@@ -178,5 +179,79 @@ for (const view of VIEWS) {
     assert.ok(csp && csp.includes("script-src 'self'"), "CSP yok: " + csp);
     assert.equal(await page.locator("script:not([src])").count(), 0);
     assert.equal(await page.locator("[onclick], [onload], [onerror]").count(), 0);
+  });
+  T("yerel Worker: grafik, kaynak filtresi, ücret ve iptal ayrımı", async (page, errors) => {
+    const live = makeLive();
+    const signal = async (source, sessions, build) => {
+      const body = hbV2(await live.register(), {
+        ctx: { build },
+        counts: { session_start: sessions, purchase_start: 5, purchase_complete: 2, purchase_fail: 3, played_seconds: sessions * 120 },
+        insights: { source, purchase_cancel: 2, purchase_technical: 1, background_level: 4 },
+        events: [{ seq: 1, at: T0, source, app: "1.2.1", build, type: "purchase_cancel", detail: "<img src=x onerror=alert(1)>" }],
+      });
+      assert.equal((await live.api("POST", "/api/heartbeat", { body })).status, 200);
+    };
+    await signal("production", 8, "18");
+    await signal("testflight", 3, "19");
+    live.sqlite.prepare("INSERT INTO daily_activity(day,id,last_seen,session_start) VALUES(?,?,?,?)").run(Math.floor(T0 / DAY)-1, "old", T0-DAY, 2);
+    live.sqlite.exec("INSERT INTO admob_daily VALUES ('2026-12-08',1500000,250,400,300,1,'USD'),('2026-11-29',9000000,1,10,1,1,'TRY')");
+    let stats, calls = 0;
+    await page.route("**/api/stats?*", async (route) => {
+      calls++;
+      const u = new URL(route.request().url());
+      const r = await live.viewer("GET", u.pathname + u.search);
+      stats = r.body;
+      await route.fulfill({ status: r.status, json: stats });
+    });
+    await login(page, "filled", "viewer");
+    const online = page.locator('[data-metric="online"]');
+    assert.equal(await online.textContent(), "2");
+    assert.equal(stats.today.session_start, 11);
+    assert.deepEqual(await page.locator(".activity b").allTextContents(), Object.values(stats.activity).map(String));
+    const plot = page.locator(".plot").first();
+    assert.equal(await plot.locator(".readout strong").textContent(), String(stats.today.installations));
+    await plot.press("Home");
+    assert.equal(await plot.locator(".readout strong").textContent(), String(stats.days[1].installations));
+    await openTab(page, "Reklamlar");
+    const metric = async (label) => page.getByText(label, { exact: true }).locator("..").locator("dd").textContent();
+    assert.equal(await metric("Kullanıcı iptali"), String(stats.purchases.cancel));
+    assert.equal(await metric("Teknik hata"), String(stats.purchases.technical));
+    assert.equal(await metric("eCPM"), "6,00 USD");
+    assert.equal(await metric("Fill rate"), "%75");
+    assert.equal(await metric("Tahmini kazanç"), "1,50 USD");
+    assert.equal(calls, 1);
+    await page.selectOption("#source", "production");
+    await page.getByText("Hesap geneli", { exact: true }).waitFor();
+    assert.equal(stats.source, "production");
+    await openTab(page, "Genel Bakış");
+    assert.equal(await online.textContent(), "1");
+    assert.equal(await page.locator(".feed img").count(), 0);
+    assert.equal(calls, 2);
+    await noOverflow(page);
+    assert.deepEqual(errors, []);
+    live.sqlite.close();
+  });
+
+  T("yükleme, bağlantı kesilmesi, hata ve kurtarma", async (page) => {
+    let release;
+    const wait = new Promise((resolve) => { release = resolve; });
+    await page.route("**/api/stats?*", async (route) => {
+      await wait;
+      await route.fulfill({ status: 503, json: { error: "deneme" } });
+    }, { times: 1 });
+    await login(page, "filled", "viewer");
+    await page.locator('#notice[data-state="loading"]').waitFor();
+    release();
+    await page.locator('#notice[data-state="error"]').waitFor();
+    await page.click("#refresh");
+    await page.locator(".online").waitFor();
+    assert.ok(await page.locator("#notice").isHidden());
+    await page.context().setOffline(true);
+    await page.locator('#notice[data-state="offline"]').waitFor();
+    assert.ok(await page.locator(".online").isVisible());
+    await page.context().setOffline(false);
+    await page.locator("#notice").waitFor({ state: "hidden" });
+    await page.click("#logout");
+    assert.equal(await page.locator("#view").textContent(), "");
   });
 }
