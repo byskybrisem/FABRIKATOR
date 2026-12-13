@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Astro Kargo",
+    "slug": "astrokargo",
+    "owner": "lvstedy",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#060a1c",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.lvstedy.astrokargo",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "android": {
+      "package": "com.lvstedy.astrokargo",
+      "adaptiveIcon": {
+        "backgroundColor": "#060a1c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#060a1c"
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": { "ios": ["tr", "en"], "android": ["tr", "en"] }
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+name: Astro Kargo iOS (TestFlight)
+# Yalnız bu daldaki Astro Kargo oyunu için. Push ile çalışır: GitHub macOS'ta imzalı iOS build alır, sonra TestFlight'a yükler.
+# App Review'a gönderim YOK. FABRİKATÖR'ün aynı secret'larını kullanır; değerler yazdırılmaz.
+on:
+  push:
+    branches: [claude/project-thread-j2b83y]
+    paths: ["App.tsx", "index.ts", "src/**", "web/**", "assets/**", "app.json", "eas.json", "package.json", "package-lock.json", ".github/workflows/astro-ios.yml", "scripts/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-ios-astro
+  cancel-in-progress: false
+
+env:
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  build:
+    # EAS bulut kotası bu ay doldu; depo herkese açık olduğundan GitHub macOS çalıştırıcısında yerel derleme ücretsiz.
+    runs-on: macos-26
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: 28.1.1
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Doğrula (typecheck + gömülü sayfa güncel mi)
+        run: |
+          npx tsc --noEmit
+          cp src/html.ts "$RUNNER_TEMP/html.ts" && node scripts/build-html.mjs && cmp -s src/html.ts "$RUNNER_TEMP/html.ts" || { echo "::error::src/html.ts web/index.html ile güncel değil"; exit 1; }
+      - name: EAS projesi (@lvstedy/astrokargo; yoksa oluşturur)
+        run: eas init --account lvstedy --non-interactive --force
+      - name: Apple App Store Connect API anahtarı
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_TEAM_TYPE: ${{ secrets.APPLE_TEAM_TYPE }}
+        run: |
+          if [ -z "$ASC_KEY" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::error::ASC_* / APPLE_TEAM_ID secret'ları eksik"; exit 1
+          fi
+          key="$RUNNER_TEMP/AuthKey.p8"; umask 077; printf '%s\n' "$ASC_KEY" > "$key"
+          {
+            echo "EXPO_ASC_API_KEY_PATH=$key"
+            echo "EXPO_ASC_KEY_ID=$ASC_KEY_ID"
+            echo "EXPO_ASC_ISSUER_ID=$ASC_ISSUER_ID"
+            echo "EXPO_APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            echo "EXPO_APPLE_TEAM_TYPE=${APPLE_TEAM_TYPE:-INDIVIDUAL}"
+          } >> "$GITHUB_ENV"
+      - name: İmza kimliği (bundle kaydı + mevcut sertifikayla profil; yeni sertifika üretmez, iptal etmez)
+        run: |
+          pip install --quiet "PyJWT[crypto]"
+          python3 scripts/ios_signing.py ensure
+      - name: iOS build (yerel macOS, EAS'teki mevcut imza ile)
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          npx --yes eas-cli@28.1.1 build --local --platform ios --profile production --non-interactive --output "$RUNNER_TEMP/AstroKargo.ipa" 2>&1 | tee "$RUNNER_TEMP/local-ios-build.log"
+          ditto -x -k "$RUNNER_TEMP/AstroKargo.ipa" "$RUNNER_TEMP/signed"
+          app=$(ls -d "$RUNNER_TEMP/signed/Payload/"*.app)
+          codesign --verify --strict "$app"
+          v=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist"); n=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")
+          echo "### Astro Kargo iOS build: sürüm $v ($n), imza doğrulandı" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astro-ipa
+          path: ${{ runner.temp }}/AstroKargo.ipa
+          retention-days: 7
+          if-no-files-found: error
+
+  testflight:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: 28.1.1
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: eas init --account lvstedy --non-interactive --force
+      - uses: actions/download-artifact@v4
+        with:
+          name: astro-ipa
+          path: ${{ runner.temp }}/ipa
+      - name: TestFlight'a yükle (App Review'a gönderim yok)
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey.p8"; umask 077; printf '%s\n' "$ASC_KEY" > "$key"
+          export EXPO_ASC_API_KEY_PATH="$key" EXPO_ASC_KEY_ID="$ASC_KEY_ID" EXPO_ASC_ISSUER_ID="$ASC_ISSUER_ID"
+          pip install --quiet "PyJWT[crypto]"
+          # App Store Connect kaydı yoksa burada durur; kayıt açılınca bu iş yeniden çalıştırılır.
+          ASC_APP_ID=$(python3 scripts/ios_signing.py app-id) || exit 1
+          node -e '
+            const fs = require("fs"); const e = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+            e.submit.production.ios.ascAppId = process.argv[1]; fs.writeFileSync("eas.json", JSON.stringify(e, null, 2));
+          ' "$ASC_APP_ID"
+          eas submit --platform ios --profile production --path "$RUNNER_TEMP/ipa/AstroKargo.ipa" --non-interactive --wait
+          echo "### TestFlight: Astro Kargo yüklendi (incelemeye gönderilmedi)" >> "$GITHUB_STEP_SUMMARY"
