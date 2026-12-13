@@ -39,7 +39,9 @@ if (mode === 'solve') {
 } else if (mode === 'shots') {
   mkdirSync(out, { recursive: true });
   const snap = name => { AK.render(); writeFileSync(`${out}/${name}.png`, canvas.toBuffer('image/png')); console.log(name); };
-  run(1.2); snap('01-ana-ekran');
+  AK.S.dayKey = 'x'; run(1.2); snap('11-gunluk-hediye'); AK.overlay = null;
+  { const d = new Date(); AK.S.dayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+  run(0.5); snap('01-ana-ekran');
   AK.startLevel(1); run(2.5); snap('02-seviye1-ipucu');
   AK.bot = true; run(5); AK.bot = false; run(1.5); snap('03-seviye1-oyun');
   AK.S.maxColor = 3; AK.startLevel(21); snap('04-sektor-kart'); AK.overlay = null;
@@ -49,4 +51,6 @@ if (mode === 'solve') {
   AK.overlay = 'lose'; AK.G.ended = true; snap('08-kaybetme');
   AK.startLevel(4); AK.overlay = null; AK.bot = true; for (let i = 0; i < 9000 && AK.overlay !== 'win'; i++) AK.step(1 / 30); AK.bot = false; run(0.5); snap('09-kazanma');
   AK.startLevel(12); AK.overlay = 'pause'; snap('10-duraklat');
+  AK.startLevel(31); AK.overlay = null; AK.bot = true; run(6); AK.bot = false; AK.useBoost('beam'); run(0.3); snap('12-isinla');
+  AK.overlay = 'shop'; snap('13-magaza');
 }

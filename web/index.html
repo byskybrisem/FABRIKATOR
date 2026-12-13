@@ -31,8 +31,10 @@ function rr(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beg
 
 // ============================================================ kayıt + dil
 const SKEY = 'astrokargo.v1';
-const S = { level: 1, maxColor: -1, sfx: true, hap: true, lang: 'auto', noAds: false, wins: 0, seenDebris: false };
+const S = { level: 1, maxColor: -1, sfx: true, hap: true, lang: 'auto', noAds: false, wins: 0, seenDebris: false,
+  coins: 100, boost: { beam: 2, cool: 2, dock: 1 }, dayKey: '', streak: 0, freeDay: '', freeN: 0, seenBeam: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
+S.boost = Object.assign({ beam: 0, cool: 0, dock: 0 }, S.boost);
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 const lang = () => S.lang !== 'auto' ? S.lang : (String(window.DEVICE_LANG || navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 
@@ -51,6 +53,14 @@ const STR = {
     tip3: 'Gri uzay çöpü hiçbir gemiye girmez. Sağdaki HAVA KİLİDİ\'nden geçerken üstüne dokunup at.',
     paused: 'DURAKLATILDI', settings: 'AYARLAR', tagline: 'Kargoyu doğru gemiye yolla', sector: 'SEKTÖR',
     allDone: 'Bütün sektörler bitti, seviyeler devam ediyor!', ships: 'gemi', levels: '100 seviye · 10 sektör', reward: 'Ödül: +1 rıhtım',
+    shop: 'MAĞAZA', coins: 'jeton', boosters: 'GÜÇLENDİRİCİLER', realMoney: 'PAKETLER', soonStore: 'Yakında: App Store ile satın alma',
+    beam: 'Işınla', beamD: 'Sıranın gerisindeki bir gemiyi seç', cool: 'Soğutucu', coolD: 'Motor ısısını sıfırlar, 10 sn korur', dock: '+1 Rıhtım', dockD: 'Bu seviyede bir rıhtım daha',
+    frontOnly: 'Sadece en öndeki gemi kalkabilir', frontBeam: 'Arkadakini seçmek için Işınla\'yı kullan', beamOn: 'Işınla açık: istediğin gemiye dokun',
+    notEnough: 'Yeterli jeton yok', bought: 'Satın alındı', cooled: 'Motor soğutuldu', dockAdded: '+1 rıhtım eklendi', maxDock: 'Rıhtım sayısı en fazla',
+    daily: 'GÜNLÜK HEDİYE', day: 'Gün', claim: 'AL', claimX2: 'Reklam izle: 2 katı', dailySub: 'Her gün gel, hediye büyüsün',
+    freeCoins: 'Reklam izle: +25 jeton', freeLeft: 'bugün kalan', x2: 'Reklam izle: jetonları 2 katı', chest: 'SEKTÖR SANDIĞI: +100 jeton ve her güçlendiriciden 1',
+    pNoAds: 'Reklamları kaldır', pNoAdsD: 'Geçiş reklamları tamamen kapanır', pStarter: 'Başlangıç paketi', pStarterD: 'Reklamsız + 1.500 jeton + 3 Işınla',
+    pCoinsS: '1.000 jeton', pCoinsL: '3.000 jeton', pCoinsD: 'Güçlendirici almak için', owned: 'Sende', youHave: 'Sende',
   },
   en: {
     play: 'PLAY', level: 'LEVEL', next: 'NEXT', docksFull: 'All docks are busy!', airlock: 'AIRLOCK',
@@ -66,6 +76,14 @@ const STR = {
     tip3: 'Grey space junk fits no ship. Tap it while it passes the AIRLOCK on the right to eject it.',
     paused: 'PAUSED', settings: 'SETTINGS', tagline: 'Send each cargo to the right ship', sector: 'SECTOR',
     allDone: 'Every sector cleared, the levels keep going!', ships: 'ships', levels: '100 levels · 10 sectors', reward: 'Reward: +1 dock',
+    shop: 'SHOP', coins: 'coins', boosters: 'BOOSTERS', realMoney: 'PACKS', soonStore: 'Coming soon: buy via the App Store',
+    beam: 'Beam', beamD: 'Pick a ship from the back of the line', cool: 'Coolant', coolD: 'Resets motor heat, shields 10 s', dock: '+1 Dock', dockD: 'One more dock this level',
+    frontOnly: 'Only the front ship can launch', frontBeam: 'Use Beam to pick a ship from the back', beamOn: 'Beam on: tap any ship',
+    notEnough: 'Not enough coins', bought: 'Purchased', cooled: 'Motor cooled', dockAdded: '+1 dock added', maxDock: 'Docks are maxed out',
+    daily: 'DAILY GIFT', day: 'Day', claim: 'CLAIM', claimX2: 'Watch ad: double it', dailySub: 'Come back daily, the gift grows',
+    freeCoins: 'Watch ad: +25 coins', freeLeft: 'left today', x2: 'Watch ad: double coins', chest: 'SECTOR CHEST: +100 coins and 1 of each booster',
+    pNoAds: 'Remove ads', pNoAdsD: 'Turns off interstitial ads for good', pStarter: 'Starter pack', pStarterD: 'No ads + 1,500 coins + 3 Beams',
+    pCoinsS: '1,000 coins', pCoinsL: '3,000 coins', pCoinsD: 'To buy boosters', owned: 'Owned', youHave: 'You have',
   },
 };
 const t = k => (STR[lang()] || STR.tr)[k] || k;
@@ -210,6 +228,10 @@ const SFX = {
   bad: () => tone(170, 0.16, 'square', 0.05, 110),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.24, 'triangle', 0.1, 0, i * 0.11)),
   lose: () => tone(320, 0.7, 'sawtooth', 0.06, 70),
+  beam: () => { tone(300, 0.3, 'sine', 0.07, 1200); tone(900, 0.2, 'triangle', 0.04, 1800, 0.08); },
+  cool: () => tone(1400, 0.5, 'sine', 0.06, 300),
+  buy: () => [880, 1175, 1568].forEach((f, i) => tone(f, 0.12, 'triangle', 0.07, 0, i * 0.06)),
+  dockIn: () => tone(140, 0.1, 'sine', 0.08, 90),
 };
 let lastHap = 0;
 function hap(k) {
@@ -273,13 +295,13 @@ const inAir = q => { q = wrapS(q); return q >= LP.air0 && q <= LP.air1; };
 
 function layout() {
   const top = SAT + 62, side = 16, bw = W - side * 2;
-  const avail = H - top - SAB - 72 - 200;
+  const avail = H - top - SAB - 72 - 250;
   const bh = clamp(Math.min(avail, bw * 1.08), 230, 470);
   const r = Math.min(56, bh * 0.2);
   LP = mkPath(side + 8, top + 8, bw - 16, bh - 16, r);
   const dockY = LP.y + LP.h + 46;
-  const qTop = dockY + 64, qBot = H - SAB - 10;
-  LY = { top, dockY, qTop, qBot, side };
+  const qTop = dockY + 64, barY = H - SAB - 34, qBot = barY - 30;
+  LY = { top, dockY, qTop, qBot, side, barY };
   if (G) buildDocks();
 }
 function buildDocks() {
@@ -304,11 +326,11 @@ function startLevel(n) {
     n, def, D: def.D, B: def.B, off: 0, slots: new Array(def.B).fill(null), hopper: def.ores.slice(),
     cols: def.cols.map(c => c.map(s => ({ c: s.c, cap: s.cap, i: s.i, left: s.cap, inc: 0, st: 'q', x: 0, y: 0, sc: 1, flash: 0 }))),
     docks: [], fly: [], parts: [], junk: [], done: 0, total: def.ores.filter(o => o !== DEBRIS).length,
-    stuckT: 0, winT: 0, adUsed: false, heat: 0, hotT: 0, maxHeat: 0, t: 0, shake: 0, combo: 0, comboT: 0, sid: 0, warnT: 0, ended: false,
+    stuckT: 0, winT: 0, adUsed: false, beam: false, coolT: 0, extraDock: 0, gain: 0, x2: false, chest: false, pops: [], rings: [], heat: 0, hotT: 0, maxHeat: 0, t: 0, shake: 0, combo: 0, comboT: 0, sid: 0, warnT: 0, ended: false,
     tip: n === 1 ? 'tip1' : n === 2 ? 'tip2' : (def.deb && !S.seenDebris) ? 'tip3' : null, tipT: 0, fact: FACTS[(n * 7) % FACTS.length],
   };
   buildDocks();
-  G.cols.forEach((col, j) => col.forEach((s, i) => { const p = queuePos(j, i); s.x = p.x; s.y = p.y + 40; }));
+  G.cols.forEach((col, j) => col.forEach((s, i) => { const p = queuePos(j, i); s.x = p.x; s.y = p.y + 40 + i * 14; s.bob = Math.random() * TAU; }));
   scene = 'play'; overlay = null;
   const newColor = def.k - 1 > S.maxColor;
   if (n > 1 && (newColor || (n - 1) % 10 === 0)) { G.intro = { newColor: newColor ? def.k - 1 : -1 }; overlay = 'intro'; }
@@ -318,19 +340,70 @@ function startLevel(n) {
 }
 
 // ============================================================ güncelleme
-function toast(msg) { toastMsg = { msg, t: 0 }; }
+function toast(msg) { toastMsg = { msg, t: 0, good: /^\+|Işınla açık|Beam on|Satın|Purchased|soğut|cooled|eklendi|added/.test(msg) }; }
 function burst(x, y, c, n = 10, sp = 160, size = 3) {
   for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random()); G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.45 + Math.random() * 0.35, c, size: size * (0.6 + Math.random()) }); }
 }
 function freeDock() { return G.docks.find(d => !d.ship); }
-function launch(j) {
-  const col = G.cols[j]; if (!col || !col.length) return;
+function launch(j, i = 0) {
+  const col = G.cols[j]; if (!col || !col[i]) return;
   const d = freeDock();
-  if (!d) { SFX.bad(); hap('warn'); toast(t('docksFull')); col[0].flash = 0.35; return; }
-  const s = col.shift(); s.st = 'dock'; s.dock = d; s.arrived = false; d.ship = s;
+  if (!d) { SFX.bad(); hap('warn'); toast(t('docksFull')); col[i].flash = 0.35; return; }
+  const s = col.splice(i, 1)[0]; s.st = 'dock'; s.dock = d; s.arrived = false; d.ship = s;
+  if (i > 0) { // Işınla güçlendiricisi
+    G.beam = false; S.boost.beam--; save(); SFX.beam(); hap('medium');
+    G.rings.push({ x: s.x, y: s.y, t: 0, c: ORES[s.c].c }); burst(s.x, s.y, ORES[s.c].c, 16, 220, 3);
+  }
   SFX.launch(); hap('tap');
   if (G.tip === 'tip1') G.tipT = Math.max(G.tipT, 4);
 }
+// ============================================================ jeton, güçlendirici, günlük hediye
+const PRICE = { beam: 120, cool: 90, dock: 150 };
+const DAILY = [30, 40, 50, 60, 80, 100, 150];
+function addCoins(n) { S.coins = Math.max(0, S.coins + n); save(); }
+function coinsFor(n) { return 10 + sectorOf(n) * 2; }
+function buyBoost(k) {
+  if (S.coins < PRICE[k]) { SFX.bad(); hap('warn'); toast(t('notEnough')); return false; }
+  S.coins -= PRICE[k]; S.boost[k]++; save(); SFX.buy(); hap('success'); toast(t('bought')); return true;
+}
+function useBoost(k) {
+  if (!G || G.ended) return;
+  if (k === 'beam') { // açıp kapatır; hak yalnız kullanılınca düşer
+    if (G.beam) { G.beam = false; return; }
+    if (S.boost.beam <= 0) return openShop();
+    if (!G.cols.some(c => c.length > 1)) { toast(t('frontOnly')); return; }
+    G.beam = true; S.seenBeam = true; save(); SFX.beam(); toast(t('beamOn')); return;
+  }
+  if (S.boost[k] <= 0) return openShop();
+  if (k === 'cool') {
+    G.heat = 0; G.coolT = 10; S.boost.cool--; save(); SFX.cool(); hap('medium'); toast(t('cooled'));
+    for (let i = 0; i < 24; i++) { const p = LP.at(i / 24 * LP.len); burst(p.x, p.y, '#9be8ff', 2, 80, 2.5); }
+  } else if (k === 'dock') {
+    if (G.D >= 6) { toast(t('maxDock')); return; }
+    G.D += 1; G.extraDock++; buildDocks(); S.boost.dock--; save(); SFX.buy(); hap('medium'); toast(t('dockAdded'));
+  }
+}
+let shopBack = null;
+function openShop() { shopBack = overlay; overlay = 'shop'; shopScroll = 0; SFX.tap(); }
+let shopScroll = 0;
+const dayStr = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+function dailyDue() { return S.dayKey !== dayStr(new Date()); }
+function dailyNext() { const y = new Date(); y.setDate(y.getDate() - 1); return S.dayKey === dayStr(y) ? (S.streak % 7) + 1 : 1; }
+function claimDaily(mult) {
+  const d = dailyNext(), amt = DAILY[d - 1] * mult;
+  S.streak = d; S.dayKey = dayStr(new Date()); S.coins += amt;
+  if (d === 7) { S.boost.beam++; S.boost.cool++; S.boost.dock++; }
+  save(); SFX.buy(); hap('success'); coinRain(W / 2, H * 0.45, 14); overlay = null; toast(`+${amt} ${t('coins')}`);
+}
+const coinFx = [];
+function coinRain(x, y, n) { for (let i = 0; i < n; i++) coinFx.push({ x: x + (Math.random() - 0.5) * 80, y: y + (Math.random() - 0.5) * 40, t: -i * 0.04 }); }
+function freeCoinsLeft() { return S.freeDay === dayStr(new Date()) ? Math.max(0, 5 - S.freeN) : 5; }
+function freeCoins() {
+  if (!freeCoinsLeft()) return;
+  prevOverlayForAd = 'shop';
+  Ads.rewarded(() => { if (S.freeDay !== dayStr(new Date())) { S.freeDay = dayStr(new Date()); S.freeN = 0; } S.freeN++; addCoins(25); SFX.buy(); toast(`+25 ${t('coins')}`); });
+}
+
 function ejectSlot(i) {
   const o = G.slots[i], p = LP.at(i * (LP.len / G.B) + G.off);
   G.slots[i] = null;
@@ -341,6 +414,7 @@ function ejectSlot(i) {
 function step(dt) {
   homeT += dt;
   if (toastMsg) { toastMsg.t += dt; if (toastMsg.t > 1.6) toastMsg = null; }
+  for (const c of coinFx) c.t += dt; while (coinFx.length && coinFx[0].t > 0.9) coinFx.shift();
   if (overlay === 'ad' && adReq && !adReq.native) adReq.t += dt;
   if (scene !== 'play' || !G) return;
   // efektler her zaman akar
@@ -349,8 +423,10 @@ function step(dt) {
   for (const j of G.junk) { j.life += dt; j.x += j.vx * dt; j.y += j.vy * dt; j.vx *= 1.02; j.rot += dt * 7; }
   G.junk = G.junk.filter(j => j.x < W + 60);
   G.shake = Math.max(0, G.shake - dt * 2.5);
+  for (const q of G.pops) { q.t += dt; q.y -= 38 * dt; } G.pops = G.pops.filter(q => q.t < 0.8);
+  for (const q of G.rings) q.t += dt; G.rings = G.rings.filter(q => q.t < 0.6);
   if (overlay) return;
-  G.t += dt; G.tipT += dt; G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
+  G.t += dt; G.tipT += dt; G.coolT -= dt; G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
   if (window.__AK.bot) botAct();
 
   const sp = LP.len / G.B, ds = LP.len / G.def.loopT * dt, prev = G.off;
@@ -359,7 +435,7 @@ function step(dt) {
     const p0 = i * sp + prev, p1 = p0 + ds;
     if (crossed(p0, p1, LP.sFeed)) {
       if (!G.slots[i] && G.hopper.length) G.slots[i] = { c: G.hopper.shift(), id: ++G.sid, born: G.t };
-      else if (G.slots[i]) { G.heat += G.def.heatPer; G.hotT = 0.4; } // alınmadan tam tur atan kargo motoru ısıtır
+      else if (G.slots[i] && G.coolT <= 0) { G.heat += G.def.heatPer; G.hotT = 0.4; } // alınmadan tam tur atan kargo motoru ısıtır
     }
     const o = G.slots[i]; if (!o || o.c < 0) continue;
     for (const d of G.docks) {
@@ -374,18 +450,19 @@ function step(dt) {
     if (f.t >= 1 && !f.done) {
       f.done = true; const s = f.s; s.inc--; s.left--; G.done++;
       G.combo++; G.comboT = 0.9; SFX.collect(G.combo); hap('light');
-      burst(s.x, s.y - G.ss * 0.3, ORES[f.c].c, 7, 120, 2.5); s.flash = 0.18;
-      if (s.left <= 0) { s.st = 'full'; s.ft = 0; SFX.full(); hap('medium'); }
+      burst(s.x, s.y - G.ss * 0.3, ORES[f.c].c, 7, 120, 2.5); s.flash = 0.18; s.pulse = 1;
+      if (G.combo >= 3 && G.combo % 3 === 0) G.pops.push({ x: s.x, y: s.y - G.ss * 0.8, t: 0, txt: `x${G.combo}`, c: ORES[f.c].c });
+      if (s.left <= 0) { s.st = 'full'; s.ft = 0; SFX.full(); hap('medium'); G.rings.push({ x: s.x, y: s.y, t: 0, c: ORES[s.c].c }); }
     }
   }
   G.fly = G.fly.filter(f => !f.done);
   // gemiler
   const k = Math.min(1, dt * 13);
-  G.cols.forEach((col, j) => col.forEach((s, i) => { const p = queuePos(j, i); s.x += (p.x - s.x) * k; s.y += (p.y - s.y) * k; s.flash = Math.max(0, s.flash - dt); }));
+  G.cols.forEach((col, j) => col.forEach((s, i) => { const p = queuePos(j, i); s.x += (p.x - s.x) * k; s.y += (p.y + Math.sin(G.t * 2.2 + (s.bob || 0)) * 2 - s.y) * k; s.flash = Math.max(0, s.flash - dt); s.pulse = Math.max(0, (s.pulse || 0) - dt * 4); }));
   for (const d of G.docks) {
     const s = d.ship; if (!s) continue;
     s.flash = Math.max(0, s.flash - dt);
-    if (s.st === 'dock') { s.x += (d.x - s.x) * k; s.y += (d.y - s.y) * k; if (Math.hypot(d.x - s.x, d.y - s.y) < 5) s.arrived = true; }
+    if (s.st === 'dock') { s.x += (d.x - s.x) * k; s.y += (d.y - s.y) * k; if (!s.arrived && Math.hypot(d.x - s.x, d.y - s.y) < 5) { s.arrived = true; burst(d.x, d.y + G.ss * 0.45, '#9fb4ff', 8, 90, 2); SFX.dockIn(); } s.pulse = Math.max(0, (s.pulse || 0) - dt * 4); }
     else if (s.st === 'full') { s.ft += dt; s.x += (d.x - s.x) * k; s.y += (d.y - s.y) * k; if (s.ft > 0.22) { s.st = 'go'; s.vy = 0; d.ship = null; (G.going || (G.going = [])).push(s); } }
   }
   if (G.going) {
@@ -411,11 +488,15 @@ function step(dt) {
   if ((G.stuckT > 1.3 || G.heat >= 1) && !G.ended) lose(G.heat >= 1 ? 'heat' : 'jam');
 }
 function win() {
-  G.ended = true; overlay = 'win'; SFX.win(); hap('success'); S.wins++;
+  G.ended = true; overlay = 'win'; SFX.win(); hap('success'); S.wins++; G.beam = false;
+  G.gain = coinsFor(G.n); S.coins += G.gain;
+  if (G.n % 10 === 0) { G.chest = true; S.coins += 100; S.boost.beam++; S.boost.cool++; S.boost.dock++; }
+  coinRain(W / 2, H * 0.42, 10);
   for (let i = 0; i < 5; i++) burst(W * (0.2 + 0.15 * i), H * 0.3, ORES[i % ORES.length].c, 18, 260, 4);
   S.level = G.n + 1; save();
 }
 function lose(why) { G.why = why; G.ended = true; overlay = 'lose'; G.shake = 1; SFX.lose(); hap('error'); }
+function doubleCoins() { G.x2 = true; addCoins(G.gain); coinRain(W / 2, H * 0.5, 12); SFX.buy(); toast(`+${G.gain} ${t('coins')}`); }
 function continueAfterAd() { G.adUsed = true; G.D += 1; G.heat = Math.min(G.heat, 0.35); buildDocks(); G.ended = false; G.stuckT = 0; overlay = null; toast(t('reward')); }
 function nextLevel() {
   const n = G.n + 1;
@@ -448,6 +529,7 @@ function button(x, y, w, h, label, kind, fn, opt = {}) {
   ctx.shadowBlur = kind === 'sec' ? 0 : 18;
   rr(x, y, w, h, h / 2); ctx.fillStyle = g; ctx.fill(); ctx.shadowBlur = 0;
   if (kind === 'sec') { ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  else { ctx.save(); rr(x + 6, y + 3, w - 12, h * 0.42, h * 0.3); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill(); ctx.restore(); }
   font(opt.size || Math.min(20, h * 0.4), 800); ctx.fillStyle = kind === 'sec' ? '#e8ecff' : '#0a0f2c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let lx = x + w / 2;
   if (kind === 'ad') { // oynat simgesi
@@ -479,10 +561,22 @@ function drawBg(si) {
   const n2 = ctx.createRadialGradient(W * 0.1, H * 0.85, 10, W * 0.1, H * 0.85, W * 0.8);
   n2.addColorStop(0, '#7b5cff30'); n2.addColorStop(1, 'transparent'); ctx.fillStyle = n2; ctx.fillRect(0, 0, W, H);
   const tm = homeT;
+  for (let i = 0; i < 4; i++) { // yavaş kayan bulutsu parçaları
+    const cx = W * (0.2 + 0.6 * ((i * 0.37 + tm * 0.004) % 1)), cy = H * (0.15 + i * 0.22), r = W * (0.35 + 0.1 * (i % 2));
+    const c = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); c.addColorStop(0, (i % 2 ? sec.neb : '#3d5cff') + '1c'); c.addColorStop(1, 'transparent');
+    ctx.fillStyle = c; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  const sh = (tm * 0.13) % 1; // ara sıra kayan yıldız
+  if (sh < 0.12) {
+    const u = sh / 0.12, x0 = W * (1.1 - u * 1.2), y0 = H * (0.08 + 0.1 * Math.floor(tm * 0.13 % 3)) + u * H * 0.18;
+    const lg = ctx.createLinearGradient(x0, y0, x0 + 70, y0 - 12); lg.addColorStop(0, 'rgba(255,255,255,0.9)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = lg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + 70, y0 - 12); ctx.stroke();
+  }
   for (const s of stars) {
     const a = 0.35 + 0.65 * Math.abs(Math.sin(tm * 1.3 * s.z + s.ph));
     const y = (s.y * H + tm * 6 * s.z) % H;
-    ctx.fillStyle = `rgba(255,255,255,${(a * s.z).toFixed(3)})`; ctx.fillRect(s.x * W, y, 1.6 * s.z + 0.4, 1.6 * s.z + 0.4);
+    ctx.fillStyle = s.z > 0.92 ? `rgba(190,220,255,${a.toFixed(3)})` : `rgba(255,255,255,${(a * s.z).toFixed(3)})`; const sz = 1.6 * s.z + 0.4; ctx.fillRect(s.x * W, y, sz, sz);
+    if (s.z > 0.95 && a > 0.8) { ctx.fillRect(s.x * W - 3, y + sz / 2 - 0.4, 6 + sz, 0.8); ctx.fillRect(s.x * W + sz / 2 - 0.4, y - 3, 0.8, 6 + sz); }
   }
 }
 function drawPlanet(cx, cy, R, si, rot) {
@@ -549,7 +643,7 @@ function drawOre(x, y, sz, ci, rot = 0, alpha = 1) {
   ctx.restore();
 }
 function drawShip(s, sz, front) {
-  const o = ORES[s.c], x = s.x, y = s.y, w = sz * s.sc, h = sz * 1.08 * s.sc;
+  const o = ORES[s.c], x = s.x, y = s.y, pk = 1 + (s.pulse || 0) * 0.1, w = sz * s.sc * pk, h = sz * 1.08 * s.sc * pk;
   ctx.save(); ctx.translate(x, y);
   if (s.flash > 0 && s.st === 'q') ctx.translate(Math.sin(s.flash * 60) * 4, 0);
   // motor alevi
@@ -584,6 +678,11 @@ function drawBelt() {
   const hv = clamp(G.heat, 0, 1), warn = G.warnT > 0 ? 0.5 + 0.5 * Math.sin(G.t * 10) : 0, hot = Math.max(hv * hv, warn * 0.6);
   rr(x, y, w, h, r); ctx.lineWidth = 34; ctx.strokeStyle = '#151b38'; ctx.stroke();
   ctx.lineWidth = 30; ctx.strokeStyle = `rgb(${Math.round(31 + 150 * hot)},${Math.round(39 + 10 * hot)},${Math.round(80 - 40 * hot)})`; ctx.stroke();
+  ctx.lineWidth = 12; ctx.strokeStyle = `rgba(${Math.round(120 + 120 * hot)},${Math.round(140 - 40 * hot)},255,0.07)`; ctx.stroke();
+  if (G.coolT > 0) { ctx.save(); ctx.shadowColor = '#7fe3ff'; ctx.shadowBlur = 16; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(127,227,255,${0.35 + 0.25 * Math.sin(G.t * 6)})`; ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 1.5; // plaka ekleri
+  for (let q = G.off % 18; q < LP.len; q += 18) { const p = LP.at(q), nx = -Math.sin(p.a), ny = Math.cos(p.a); ctx.beginPath(); ctx.moveTo(p.x - nx * 14, p.y - ny * 14); ctx.lineTo(p.x + nx * 14, p.y + ny * 14); ctx.stroke(); }
+  ctx.restore();
   if (hv > 0.55) { ctx.save(); ctx.shadowColor = '#ff4d3c'; ctx.shadowBlur = 20 * (0.6 + 0.4 * Math.sin(G.t * 9)); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,90,60,0.7)'; ctx.stroke(); ctx.restore(); }
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(120,150,255,0.25)';
   rr(x - 15, y - 15, w + 30, h + 30, r + 15); ctx.stroke(); rr(x + 15, y + 15, w - 30, h - 30, Math.max(4, r - 15)); ctx.stroke();
@@ -636,6 +735,59 @@ function drawDocks() {
     ctx.restore();
   }
 }
+function drawLoad(s) { // rıhtımdaki geminin doluluk halkası
+  if (s.st !== 'dock' || !s.arrived) return;
+  const f = 1 - s.left / s.cap, r = G.ss * 0.62;
+  ctx.save(); ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke();
+  if (f > 0) { ctx.strokeStyle = ORES[s.c].c; ctx.shadowColor = ORES[s.c].c; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(s.x, s.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); }
+  ctx.restore();
+}
+function coinIcon(x, y, r) {
+  ctx.save();
+  const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, '#fff1a8'); g.addColorStop(0.5, '#ffc93c'); g.addColorStop(1, '#d98a00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,60,0,0.6)'; ctx.lineWidth = Math.max(1, r * 0.14); ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, TAU); ctx.stroke();
+  ctx.fillStyle = 'rgba(140,70,0,0.75)'; glyph('star', x, y + r * 0.04, r * 0.42); ctx.restore();
+}
+function coinPill(x, y) {
+  font(15, 900); const txt = String(S.coins), w = ctx.measureText(txt).width + 46;
+  ctx.save(); rr(x, y - 16, w, 32, 16); ctx.fillStyle = 'rgba(8,12,36,0.7)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,201,60,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+  coinIcon(x + 17, y, 10); ctx.fillStyle = '#ffe39a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + 33, y + 1); ctx.restore();
+  return w;
+}
+function boostIcon(k, x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (k === 'beam') { // çekici ışın
+    const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, 'rgba(127,227,255,0.95)'); g.addColorStop(1, 'rgba(127,227,255,0.1)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-r * 0.25, -r * 0.55); ctx.lineTo(r * 0.25, -r * 0.55); ctx.lineTo(r * 0.75, r); ctx.lineTo(-r * 0.75, r); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8f8ff'; ctx.beginPath(); ctx.ellipse(0, -r * 0.65, r * 0.7, r * 0.28, 0, 0, TAU); ctx.fill();
+  } else if (k === 'cool') { // kar tanesi
+    ctx.strokeStyle = '#9be8ff'; ctx.lineWidth = r * 0.2;
+    for (let i = 0; i < 3; i++) { ctx.save(); ctx.rotate(i * Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.moveTo(-r * 0.3, -r * 0.7); ctx.lineTo(0, -r * 0.45); ctx.lineTo(r * 0.3, -r * 0.7); ctx.moveTo(-r * 0.3, r * 0.7); ctx.lineTo(0, r * 0.45); ctx.lineTo(r * 0.3, r * 0.7); ctx.stroke(); ctx.restore(); }
+  } else { // rıhtım
+    ctx.strokeStyle = '#b8a4ff'; ctx.lineWidth = r * 0.18; rr(-r * 0.8, -r * 0.5, r * 1.6, r * 1.2, r * 0.3); ctx.stroke();
+    ctx.lineWidth = r * 0.24; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -r * 0.25); ctx.lineTo(0, r * 0.45); ctx.moveTo(-r * 0.35, r * 0.1); ctx.lineTo(r * 0.35, r * 0.1); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawBoosters() {
+  const ks = ['beam', 'cool', 'dock'], gap = 10, bw = Math.min(118, (W - 32 - gap * 2) / 3), bh = 46, y = LY.barY - bh / 2;
+  const x0 = (W - (bw * 3 + gap * 2)) / 2;
+  ks.forEach((k, i) => {
+    const x = x0 + i * (bw + gap), on = k === 'beam' && G.beam, n = S.boost[k];
+    if (!overlay) UI.push({ x, y, w: bw, h: bh, fn: () => useBoost(k) });
+    ctx.save(); rr(x, y, bw, bh, 16);
+    const g = ctx.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, on ? 'rgba(127,227,255,0.45)' : 'rgba(255,255,255,0.12)'); g.addColorStop(1, on ? 'rgba(127,227,255,0.15)' : 'rgba(255,255,255,0.04)');
+    ctx.fillStyle = g; if (on) { ctx.shadowColor = '#7fe3ff'; ctx.shadowBlur = 18; } ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = on ? '#7fe3ff' : 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1.5; ctx.stroke();
+    boostIcon(k, x + 22, y + bh / 2, 11);
+    font(12, 800); ctx.fillStyle = '#e8ecff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t(k), x + 40, y + bh / 2 - 8);
+    if (n > 0) { font(13, 900); ctx.fillStyle = '#7fe3ff'; ctx.fillText(`×${n}`, x + 40, y + bh / 2 + 9); }
+    else { coinIcon(x + 46, y + bh / 2 + 9, 6); font(12, 900); ctx.fillStyle = '#ffe39a'; ctx.fillText(String(PRICE[k]), x + 55, y + bh / 2 + 10); }
+    ctx.restore();
+  });
+}
 function drawHUD() {
   const y = SAT + 30;
   iconButton(36, y, 20, (x, yy) => { ctx.fillRect(x - 6, yy - 7, 4, 14); ctx.fillRect(x + 2, yy - 7, 4, 14); }, () => { SFX.tap(); overlay = 'pause'; });
@@ -675,22 +827,31 @@ function drawPlay() {
   }
   for (const j of G.junk) drawOre(j.x, j.y, osz * 1.15, DEBRIS, j.rot, Math.max(0, 1 - j.life));
   // gemiler
-  for (const d of G.docks) if (d.ship) drawShip(d.ship, G.ss, false);
+  for (const d of G.docks) if (d.ship) { drawShip(d.ship, G.ss, false); drawLoad(d.ship); }
   const rows = visibleRows();
   G.cols.forEach((col, j) => {
-    col.slice(0, rows).reverse().forEach((s, ri, arr) => drawShip(s, G.ss * (arr.length - 1 - ri === 0 ? 1 : 0.9), arr.length - 1 - ri === 0));
+    col.slice(0, rows).reverse().forEach((s, ri, arr) => {
+      const front = arr.length - 1 - ri === 0;
+      if (G.beam && !front) { ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.t * 8); ctx.strokeStyle = '#7fe3ff'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(s.x, s.y, G.ss * 0.62, 0, TAU); ctx.stroke(); ctx.restore(); }
+      ctx.save(); if (!front && !G.beam) ctx.globalAlpha = 0.5;
+      drawShip(s, G.ss * (front ? 1 : 0.86), front); ctx.restore();
+    });
     if (col.length > rows) { const p = queuePos(j, rows - 1); font(12, 800); ctx.fillStyle = 'rgba(232,236,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(`+${col.length - rows}`, p.x + G.ss * 0.7, p.y); }
   });
   if (G.going) for (const s of G.going) drawShip(s, G.ss, false);
+  for (const q of G.rings) { const e = q.t / 0.6; ctx.globalAlpha = 1 - e; ctx.strokeStyle = q.c; ctx.lineWidth = 3 * (1 - e) + 1; ctx.beginPath(); ctx.arc(q.x, q.y, G.ss * (0.4 + e * 1.2), 0, TAU); ctx.stroke(); }
+  ctx.globalAlpha = 1;
   // uçan kargo
   for (const f of G.fly) {
     const e = ease(Math.min(1, f.t)), tx = f.s.x, ty = f.s.y - G.ss * 0.25;
     drawOre(lerp(f.x0, tx, e), lerp(f.y0, ty, e) - Math.sin(e * Math.PI) * 18, osz * (1 - e * 0.35), f.c, e * 3);
   }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const p of G.parts) { ctx.globalAlpha = Math.max(0, 1 - p.life / p.max); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill(); }
-  ctx.globalAlpha = 1;
+  ctx.restore(); ctx.globalAlpha = 1;
+  for (const q of G.pops) { ctx.save(); ctx.globalAlpha = Math.min(1, (0.8 - q.t) * 3); font(18 + q.t * 6, 900); ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillStyle = q.c; ctx.fillText(q.txt, q.x, q.y); ctx.restore(); }
   ctx.restore();
-  drawHUD();
+  drawHUD(); drawBoosters();
   // ipucu / uyarı
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (G.tip && (G.tip === 'tip1' ? G.n === 1 && G.done < 4 : G.tipT < 9)) {
@@ -713,7 +874,7 @@ function drawToast() {
   const a = Math.min(1, (1.6 - toastMsg.t) * 4);
   ctx.save(); ctx.globalAlpha = a; font(15, 800); const tw = ctx.measureText(toastMsg.msg).width + 36;
   const y = LP ? LP.y + LP.h * 0.3 : H * 0.4;
-  rr(W / 2 - tw / 2, y - 20, tw, 40, 20); ctx.fillStyle = 'rgba(255,80,100,0.92)'; ctx.fill();
+  rr(W / 2 - tw / 2, y - 20, tw, 40, 20); ctx.fillStyle = toastMsg.good ? 'rgba(40,150,255,0.92)' : 'rgba(255,80,100,0.92)'; ctx.fill();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(toastMsg.msg, W / 2, y + 1); ctx.restore();
 }
 function panel(h) {
@@ -722,7 +883,9 @@ function panel(h) {
   ctx.save(); rr(px, py, pw, h, 26);
   const g = ctx.createLinearGradient(0, py, 0, py + h); g.addColorStop(0, '#18204a'); g.addColorStop(1, '#0c1130');
   ctx.fillStyle = g; ctx.shadowColor = 'rgba(94,231,255,0.25)'; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(94,231,255,0.3)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = 'rgba(94,231,255,0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
+  const hl = ctx.createLinearGradient(px, 0, px + pw, 0); hl.addColorStop(0, 'rgba(94,231,255,0)'); hl.addColorStop(0.5, 'rgba(160,240,255,0.8)'); hl.addColorStop(1, 'rgba(181,108,255,0)');
+  ctx.fillStyle = hl; ctx.fillRect(px + 30, py, pw - 60, 2); ctx.restore();
   return { px, py, pw };
 }
 function title(txt, y, size = 28, col = '#fff') { ctx.save(); font(size, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.shadowColor = 'rgba(94,231,255,0.6)'; ctx.shadowBlur = 14; ctx.fillText(txt, W / 2, y); ctx.restore(); }
@@ -755,14 +918,21 @@ function drawOverlay() {
     }
     button(bx, py + h - 74, bw, 52, t('start'), 'pri', () => { overlay = null; });
   } else if (overlay === 'win') {
-    const { py, pw } = panel(400);
-    title(t('win'), py + 50, 28, '#fff');
-    font(14, 700); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(`${t('level')} ${G.n} · ${secName(G.def.si)}`, W / 2, py + 84);
-    drawShipIcon(W / 2, py + 140);
-    rr((W - pw) / 2 + 20, py + 186, pw - 40, 120, 18); ctx.fillStyle = 'rgba(94,231,255,0.08)'; ctx.fill();
-    font(12, 900); ctx.fillStyle = '#5ee7ff'; ctx.fillText(t('fact'), W / 2, py + 208);
-    font(15, 700); ctx.fillStyle = '#e8ecff'; ctx.textBaseline = 'middle'; wrapText(G.fact[lang() === 'tr' ? 0 : 1], W / 2, py + 236, pw - 72, 20);
-    button(bx, py + 322, bw, 54, t('cont'), 'pri', () => nextLevel());
+    const ch = G.chest ? 24 : 0, ph = 486 + ch, { py, pw } = panel(ph);
+    title(t('win'), py + 46, 28, '#fff');
+    font(14, 700); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(`${t('level')} ${G.n} · ${secName(G.def.si)}`, W / 2, py + 78);
+    drawShipIcon(W / 2, py + 128);
+    // kazanılan jeton
+    const gain = G.gain * (G.x2 ? 2 : 1) + (G.chest ? 100 : 0);
+    font(24, 900); const gt = `+${gain}`, gw = ctx.measureText(gt).width;
+    coinIcon(W / 2 - gw / 2 - 8, py + 180, 13); ctx.fillStyle = '#ffe39a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(gt, W / 2 - gw / 2 + 12, py + 181);
+    if (G.chest) { font(12, 800); ctx.fillStyle = '#ffc93c'; ctx.textAlign = 'center'; wrapText(t('chest'), W / 2, py + 206, pw - 60, 15); }
+    const fy = py + 206 + ch;
+    rr((W - pw) / 2 + 20, fy, pw - 40, 118, 18); ctx.fillStyle = 'rgba(94,231,255,0.08)'; ctx.fill();
+    font(12, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'center'; ctx.fillText(t('fact'), W / 2, fy + 22);
+    font(15, 700); ctx.fillStyle = '#e8ecff'; ctx.textBaseline = 'middle'; wrapText(G.fact[lang() === 'tr' ? 0 : 1], W / 2, fy + 50, pw - 72, 20);
+    if (!G.x2) button(bx - 10, fy + 134, bw + 20, 50, t('x2'), 'ad', () => { prevOverlayForAd = 'win'; Ads.rewarded(doubleCoins); }, { size: 16 });
+    button(bx, fy + (G.x2 ? 150 : 196), bw, 54, t('cont'), 'pri', () => nextLevel());
   } else if (overlay === 'lose') {
     const { py, pw } = panel(330);
     const hot = G.why === 'heat';
@@ -772,7 +942,67 @@ function drawOverlay() {
     button(bx, py + (G.adUsed ? 170 : 228), bw, 50, t('retry'), G.adUsed ? 'pri' : 'sec', () => startLevel(G.n), { size: 17 });
   } else if (overlay === 'ad') {
     drawAd();
+  } else if (overlay === 'shop') {
+    drawShop();
+  } else if (overlay === 'daily') {
+    const { py, pw, px } = panel(372);
+    title(t('daily'), py + 44, 24, '#ffe39a');
+    font(13, 700); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(t('dailySub'), W / 2, py + 74);
+    const nd = dailyNext(), cw = (pw - 40 - 6 * 6) / 7;
+    for (let i = 0; i < 7; i++) {
+      const x = px + 20 + i * (cw + 6), y = py + 96, cur = i + 1 === nd, done = i + 1 < nd;
+      ctx.save(); rr(x, y, cw, 88, 12);
+      ctx.fillStyle = cur ? 'rgba(255,201,60,0.22)' : 'rgba(255,255,255,0.06)'; if (cur) { ctx.shadowColor = '#ffc93c'; ctx.shadowBlur = 14; } ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = cur ? '#ffc93c' : 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5; ctx.stroke();
+      font(10, 800); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`${i + 1}`, x + cw / 2, y + 14);
+      ctx.globalAlpha = done ? 0.4 : 1; coinIcon(x + cw / 2, y + 42, Math.min(12, cw * 0.3));
+      if (i === 6) boostIcon('beam', x + cw / 2 + 9, y + 32, 6);
+      font(11, 900); ctx.fillStyle = '#ffe39a'; ctx.fillText(String(DAILY[i]), x + cw / 2, y + 70);
+      ctx.restore();
+    }
+    font(14, 800); ctx.fillStyle = '#e8ecff'; ctx.textAlign = 'center'; ctx.fillText(`${t('day')} ${nd} · +${DAILY[nd - 1]} ${t('coins')}`, W / 2, py + 210);
+    button(bx - 10, py + 234, bw + 20, 50, t('claimX2'), 'ad', () => { prevOverlayForAd = null; Ads.rewarded(() => claimDaily(2), () => claimDaily(1)); }, { size: 16 });
+    button(bx, py + 296, bw, 50, t('claim'), 'pri', () => claimDaily(1));
   }
+}
+function drawShop() {
+  ctx.fillStyle = 'rgba(3,5,15,0.92)'; ctx.fillRect(0, 0, W, H);
+  const top = SAT + 12, m = 16, cw = W - m * 2;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  title(t('shop'), top + 26, 24); coinPill(m, top + 26);
+  iconButton(W - 36, top + 26, 18, (x, y) => { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke(); }, () => { overlay = shopBack; });
+  const avail = H - top - 60 - SAB - 10, rh = clamp((avail - 70) / 8.2, 48, 66);
+  let y = top + 60;
+  const section = txt => { font(11, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'left'; ctx.fillText(txt, m + 4, y + 10); y += 24; };
+  const row = (icon, name, desc, right) => {
+    rr(m, y, cw, rh - 8, 16); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1; ctx.stroke();
+    const cy = y + (rh - 8) / 2; icon(m + 26, cy);
+    font(14, 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(name, m + 50, cy - 9);
+    font(11, 600); ctx.fillStyle = 'rgba(200,215,255,0.7)'; ctx.fillText(desc, m + 50, cy + 9);
+    right(m + cw - 10, cy); y += rh;
+  };
+  const priceBtn = (label, coinsCost, fn, kind = 'pri') => (rx, cy) => {
+    const bw2 = 84, bh2 = Math.min(36, rh - 18);
+    button(rx - bw2, cy - bh2 / 2, bw2, bh2, coinsCost ? `   ${label}` : label, kind, fn, { size: 13 });
+    if (coinsCost) coinIcon(rx - bw2 + 20, cy, 8);
+  };
+  section(t('boosters'));
+  for (const k of ['beam', 'cool', 'dock']) row((x, cy) => boostIcon(k, x, cy, 13), `${t(k)}  ·  ${t('youHave')} ${S.boost[k]}`, t(k + 'D'), priceBtn(String(PRICE[k]), true, () => buyBoost(k)));
+  const fl = freeCoinsLeft();
+  row((x, cy) => coinIcon(x, cy, 13), t('freeCoins'), `${fl} ${t('freeLeft')}`, priceBtn('+25', false, () => freeCoins(), fl ? 'ad' : 'sec'));
+  y += 6; section(t('realMoney'));
+  const soon = () => { SFX.tap(); toast(t('soonStore')); };
+  row((x, cy) => { ctx.fillStyle = '#ff6b81'; font(18, 900); ctx.textAlign = 'center'; ctx.fillText('AD', x, cy + 1); ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 14, cy + 12); ctx.lineTo(x + 14, cy - 12); ctx.stroke(); },
+    t('pNoAds'), S.noAds ? t('owned') : t('pNoAdsD'), priceBtn('99,99 ₺', false, soon, 'sec'));
+  row((x, cy) => { boostIcon('beam', x - 5, cy, 9); coinIcon(x + 8, cy + 5, 8); }, t('pStarter'), t('pStarterD'), priceBtn('79,99 ₺', false, soon, 'sec'));
+  row((x, cy) => { coinIcon(x - 4, cy + 3, 10); coinIcon(x + 5, cy - 4, 10); }, t('pCoinsS'), t('pCoinsD'), priceBtn('39,99 ₺', false, soon, 'sec'));
+  row((x, cy) => { coinIcon(x - 6, cy + 5, 9); coinIcon(x + 6, cy + 5, 9); coinIcon(x, cy - 6, 10); }, t('pCoinsL'), t('pCoinsD'), priceBtn('99,99 ₺', false, soon, 'sec'));
+  ctx.restore();
+}
+function drawCoinFx() {
+  if (!coinFx.length) return;
+  const tx = 34, ty = SAT + 30;
+  for (const c of coinFx) { if (c.t < 0) continue; const e = ease(Math.min(1, c.t / 0.9)); coinIcon(lerp(c.x, tx, e), lerp(c.y, ty, e) - Math.sin(e * Math.PI) * 60, 9 * (1 - e * 0.4)); }
 }
 let settingsBack = null;
 function drawShipIcon(x, y) { const s = { c: (G ? G.n : 1) % 5, x, y, sc: 1, left: 0, st: 'x', flash: 0 }; s.left = '★'; drawShip(s, 52, true); }
@@ -810,14 +1040,17 @@ function drawHome() {
   button(bx, by, bw, 62, `${t('play')} · ${t('level')} ${S.level}`, 'pri', () => { audioUnlock(); startLevel(S.level); }, { size: 20 });
   ctx.save(); font(13, 700); ctx.fillStyle = 'rgba(200,215,255,0.75)'; ctx.textAlign = 'center';
   ctx.fillText(S.level > 100 ? t('allDone') : `${t('sector')} ${si + 1}: ${secName(si)} · ${t('levels')}`, W / 2, by + 84); ctx.restore();
-  button(bx + 20, by + 104, bw - 40, 44, t('noAds'), 'sec', () => toast(t('soon')), { size: 15 });
+  button(bx + 20, by + 104, bw - 40, 46, `     ${t('shop')}`, 'sec', () => openShop(), { size: 15 });
+  ctx.save(); ctx.translate(0, 0); const tw2 = (font(15, 800), ctx.measureText(t('shop')).width); coinIcon(W / 2 - tw2 / 2 - 6, by + 127, 9); ctx.restore();
+  coinPill(16, SAT + 30);
+  if (!overlay && dailyDue() && homeT > 0.6) overlay = 'daily';
   iconButton(W - 36, SAT + 30, 20, (x, y) => { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.stroke(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.fillRect(x + Math.cos(a) * 9 - 2, y + Math.sin(a) * 9 - 2, 4, 4); } }, () => { overlay = 'settings'; settingsBack = null; });
 }
 function render() {
   UI.length = 0;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (scene === 'home') drawHome(); else drawPlay();
-  drawOverlay(); drawToast();
+  drawOverlay(); drawCoinFx(); drawToast();
 }
 
 // ============================================================ dokunma
@@ -832,8 +1065,16 @@ function tap(x, y) {
     const q = i * sp + G.off, p = LP.at(q);
     if (Math.hypot(p.x - x, p.y - y) < 30) { if (inAir(q)) ejectSlot(i); else { SFX.bad(); hap('warn'); toast(t('ejectHere')); } return; }
   }
-  // ön sıradaki gemiler
-  G.cols.forEach((col, j) => { if (!col.length) return; const s = col[0]; if (Math.abs(x - s.x) < G.ss * 0.75 && Math.abs(y - s.y) < G.ss * 0.8) launch(j); });
+  // sıradaki gemiler: en yakın görünen gemi
+  const rows = visibleRows(); let bj = -1, bi = -1, bd = 1e9;
+  G.cols.forEach((col, j) => col.slice(0, rows).forEach((s, i) => {
+    const dx = Math.abs(x - s.x), dy = Math.abs(y - s.y);
+    if (dx < G.ss * 0.75 && dy < G.ss * 0.8 && dx + dy < bd) { bd = dx + dy; bj = j; bi = i; }
+  }));
+  if (bj < 0) return;
+  if (bi === 0 || G.beam) return launch(bj, bi);
+  G.cols[bj][bi].flash = 0.35; G.cols[bj][0].pulse = 1; SFX.bad(); hap('warn');
+  toast(t(S.boost.beam > 0 ? 'frontBeam' : 'frontOnly'));
 }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); tap(e.clientX, e.clientY); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play' && !overlay) overlay = 'pause'; });
@@ -848,7 +1089,7 @@ resize();
 let last = performance.now();
 function frame(now) { const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; step(dt); render(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__AK = { bot: false, step, render, tap, startLevel, levelDef, solvable, resize, get G() { return G; }, get LP() { return LP; }, get scene() { return scene; }, get overlay() { return overlay; }, set overlay(v) { overlay = v; }, S };
+window.__AK = { bot: false, step, render, tap, startLevel, useBoost, levelDef, solvable, resize, get G() { return G; }, get LP() { return LP; }, get scene() { return scene; }, get overlay() { return overlay; }, set overlay(v) { overlay = v; }, S };
 })();
 </script>
 </body>
