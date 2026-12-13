@@ -52,5 +52,5 @@ if (mode === 'solve') {
   AK.startLevel(4); AK.overlay = null; AK.bot = true; for (let i = 0; i < 9000 && AK.overlay !== 'win'; i++) AK.step(1 / 30); AK.bot = false; run(0.5); snap('09-kazanma');
   AK.startLevel(12); AK.overlay = 'pause'; snap('10-duraklat');
   AK.startLevel(31); AK.overlay = null; AK.bot = true; run(6); AK.bot = false; AK.useBoost('beam'); run(0.3); snap('12-isinla');
-  AK.overlay = 'shop'; snap('13-magaza');
+  run(1.8); AK.overlay = 'shop'; snap('13-magaza');
 }

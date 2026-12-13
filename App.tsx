@@ -5,14 +5,15 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { getLocales } from 'expo-localization';
 import * as Haptics from 'expo-haptics';
 import { HTML } from './src/html';
+import { useGameEndAds } from './src/useGameEndAds';
 
 // Oyunun tamamı tek bir canvas sayfasıdır (web/index.html → src/html.ts).
-// Yerel taraf yalnız dil, titreşim ve arka plana geçince duraklatmayı sağlar.
+// Yerel taraf dil, titreşim, duraklatma ve oyun sonu geçiş reklamını sağlar.
 const DEVICE_LANG = getLocales()[0]?.languageCode ?? 'tr';
 const LANG_JS = `window.DEVICE_LANG=${JSON.stringify(DEVICE_LANG)};true;`;
 const BG = '#060a1c';
 
-type Msg = { t: 'hap'; k: string };
+type Msg = { t: 'hap'; k: string } | { t: 'round-ended'; run: number; outcome: 'win' | 'lose' };
 
 function haptic(k: string) {
   switch (k) {
@@ -27,6 +28,7 @@ function haptic(k: string) {
 
 export default function App() {
   const web = useRef<React.ElementRef<typeof WebView>>(null);
+  const { onRoundEnded, onPageLoadStart } = useGameEndAds();
 
   const send = useCallback((data: object) => {
     web.current?.injectJavaScript(`window.onNative&&window.onNative(${JSON.stringify(data)});true;`);
@@ -41,8 +43,10 @@ export default function App() {
   const onMessage = useCallback((e: WebViewMessageEvent) => {
     let m: Msg;
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
+    if (!m || typeof m !== 'object') return;
     if (m.t === 'hap') haptic(String(m.k))?.catch(() => {});
-  }, []);
+    if (m.t === 'round-ended' && (m.outcome === 'win' || m.outcome === 'lose')) onRoundEnded(m.run);
+  }, [onRoundEnded]);
 
   return (
     <View style={styles.root}>
@@ -53,6 +57,7 @@ export default function App() {
         originWhitelist={['*']}
         source={{ html: HTML, baseUrl: 'https://astrokargo.local/' }}
         injectedJavaScriptBeforeContentLoaded={LANG_JS}
+        onLoadStart={onPageLoadStart}
         onMessage={onMessage}
         domStorageEnabled
         javaScriptEnabled

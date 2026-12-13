@@ -31,8 +31,8 @@ function rr(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beg
 
 // ============================================================ kayıt + dil
 const SKEY = 'astrokargo.v1';
-const S = { level: 1, maxColor: -1, sfx: true, hap: true, lang: 'auto', noAds: false, wins: 0, seenDebris: false,
-  coins: 100, boost: { beam: 2, cool: 2, dock: 1 }, dayKey: '', streak: 0, freeDay: '', freeN: 0, seenBeam: false };
+const S = { level: 1, maxColor: -1, sfx: true, hap: true, lang: 'auto', wins: 0, seenDebris: false,
+  coins: 100, boost: { beam: 2, cool: 2, dock: 1 }, dayKey: '', streak: 0, seenBeam: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
 S.boost = Object.assign({ beam: 0, cool: 0, dock: 0 }, S.boost);
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
@@ -42,46 +42,46 @@ const STR = {
   tr: {
     play: 'OYNA', level: 'SEVİYE', next: 'SIRADAKİ', docksFull: 'Rıhtımlar dolu!', airlock: 'HAVA KİLİDİ',
     ejectHere: 'Çöpü hava kilidindeyken at!', win: 'SEVİYE TAMAM!', fact: 'BİLİYOR MUYDUN?', cont: 'DEVAM',
-    lose: 'İSTASYON TIKANDI!', loseSub: 'Bant doldu ve hiçbir gemi kargo alamıyor.', loseHeat: 'MOTOR AŞIRI ISINDI!', loseHeatSub: 'Kimsenin almadığı kargo turlayıp durdu, bant motoru yandı.', heat: 'ISI', watch: 'Reklam izle: +1 rıhtım',
+    lose: 'İSTASYON TIKANDI!', loseSub: 'Bant doldu ve hiçbir gemi kargo alamıyor.', loseHeat: 'MOTOR AŞIRI ISINDI!', loseHeatSub: 'Kimsenin almadığı kargo turlayıp durdu, bant motoru yandı.', heat: 'ISI',
     retry: 'TEKRAR DENE', resume: 'DEVAM ET', restart: 'Seviyeyi baştan başlat', menu: 'Ana menü',
     sound: 'Ses', haptic: 'Titreşim', language: 'Dil', on: 'Açık', off: 'Kapalı', auto: 'Otomatik',
-    noAds: 'Reklamları kaldır', soon: 'Yakında: tek ödemeyle reklamsız oyun', newSector: 'YENİ SEKTÖR',
-    newCargo: 'Yeni kargo keşfedildi', start: 'BAŞLA', testAd: 'TEST REKLAMI', adNote: 'AdMob onaylanınca gerçek reklam burada çıkacak',
-    close: 'Kapat', rewardIn: 'Ödül için', skip: 'Ödülsüz kapat', warn: 'BANT DOLUYOR',
+    newSector: 'YENİ SEKTÖR',
+    newCargo: 'Yeni kargo keşfedildi', start: 'BAŞLA',
+    close: 'Kapat', warn: 'BANT DOLUYOR',
     tip1: 'Alttaki bir gemiye dokun. Rıhtıma yanaşır ve kendi rengindeki kargoyu toplar.',
     tip2: 'Gemi dolunca kalkar. Kimsenin almadığı kargo tur attıkça motor ısınır; ısı dolarsa kaybedersin!',
     tip3: 'Gri uzay çöpü hiçbir gemiye girmez. Sağdaki HAVA KİLİDİ\'nden geçerken üstüne dokunup at.',
     paused: 'DURAKLATILDI', settings: 'AYARLAR', tagline: 'Kargoyu doğru gemiye yolla', sector: 'SEKTÖR',
-    allDone: 'Bütün sektörler bitti, seviyeler devam ediyor!', ships: 'gemi', levels: '100 seviye · 10 sektör', reward: 'Ödül: +1 rıhtım',
+    allDone: 'Bütün sektörler bitti, seviyeler devam ediyor!', ships: 'gemi', levels: '100 seviye · 10 sektör',
     shop: 'MAĞAZA', coins: 'jeton', boosters: 'GÜÇLENDİRİCİLER', realMoney: 'PAKETLER', soonStore: 'Yakında: App Store ile satın alma',
     beam: 'Işınla', beamD: 'Sıranın gerisindeki bir gemiyi seç', cool: 'Soğutucu', coolD: 'Motor ısısını sıfırlar, 10 sn korur', dock: '+1 Rıhtım', dockD: 'Bu seviyede bir rıhtım daha',
     frontOnly: 'Sadece en öndeki gemi kalkabilir', frontBeam: 'Arkadakini seçmek için Işınla\'yı kullan', beamOn: 'Işınla açık: istediğin gemiye dokun',
     notEnough: 'Yeterli jeton yok', bought: 'Satın alındı', cooled: 'Motor soğutuldu', dockAdded: '+1 rıhtım eklendi', maxDock: 'Rıhtım sayısı en fazla',
-    daily: 'GÜNLÜK HEDİYE', day: 'Gün', claim: 'AL', claimX2: 'Reklam izle: 2 katı', dailySub: 'Her gün gel, hediye büyüsün',
-    freeCoins: 'Reklam izle: +25 jeton', freeLeft: 'bugün kalan', x2: 'Reklam izle: jetonları 2 katı', chest: 'SEKTÖR SANDIĞI: +100 jeton ve her güçlendiriciden 1',
+    daily: 'GÜNLÜK HEDİYE', day: 'Gün', claim: 'AL', dailySub: 'Her gün gel, hediye büyüsün',
+    chest: 'SEKTÖR SANDIĞI: +100 jeton ve her güçlendiriciden 1',
     pNoAds: 'Reklamları kaldır', pNoAdsD: 'Geçiş reklamları tamamen kapanır', pStarter: 'Başlangıç paketi', pStarterD: 'Reklamsız + 1.500 jeton + 3 Işınla',
     pCoinsS: '1.000 jeton', pCoinsL: '3.000 jeton', pCoinsD: 'Güçlendirici almak için', owned: 'Sende', youHave: 'Sende',
   },
   en: {
     play: 'PLAY', level: 'LEVEL', next: 'NEXT', docksFull: 'All docks are busy!', airlock: 'AIRLOCK',
     ejectHere: 'Eject junk inside the airlock!', win: 'LEVEL CLEAR!', fact: 'DID YOU KNOW?', cont: 'CONTINUE',
-    lose: 'STATION JAMMED!', loseSub: 'The belt is full and no ship can take cargo.', loseHeat: 'MOTOR OVERHEATED!', loseHeatSub: 'Unclaimed cargo kept looping and burned out the belt motor.', heat: 'HEAT', watch: 'Watch ad: +1 dock',
+    lose: 'STATION JAMMED!', loseSub: 'The belt is full and no ship can take cargo.', loseHeat: 'MOTOR OVERHEATED!', loseHeatSub: 'Unclaimed cargo kept looping and burned out the belt motor.', heat: 'HEAT',
     retry: 'TRY AGAIN', resume: 'RESUME', restart: 'Restart level', menu: 'Main menu',
     sound: 'Sound', haptic: 'Haptics', language: 'Language', on: 'On', off: 'Off', auto: 'Auto',
-    noAds: 'Remove ads', soon: 'Coming soon: one-time purchase, no ads', newSector: 'NEW SECTOR',
-    newCargo: 'New cargo discovered', start: 'START', testAd: 'TEST AD', adNote: 'Real ads will show here once AdMob is approved',
-    close: 'Close', rewardIn: 'Reward in', skip: 'Close without reward', warn: 'BELT FILLING UP',
+    newSector: 'NEW SECTOR',
+    newCargo: 'New cargo discovered', start: 'START',
+    close: 'Close', warn: 'BELT FILLING UP',
     tip1: 'Tap a ship below. It docks and collects cargo of its own colour.',
     tip2: 'Full ships take off. Cargo nobody takes heats the motor each lap; let it max out and you lose!',
     tip3: 'Grey space junk fits no ship. Tap it while it passes the AIRLOCK on the right to eject it.',
     paused: 'PAUSED', settings: 'SETTINGS', tagline: 'Send each cargo to the right ship', sector: 'SECTOR',
-    allDone: 'Every sector cleared, the levels keep going!', ships: 'ships', levels: '100 levels · 10 sectors', reward: 'Reward: +1 dock',
+    allDone: 'Every sector cleared, the levels keep going!', ships: 'ships', levels: '100 levels · 10 sectors',
     shop: 'SHOP', coins: 'coins', boosters: 'BOOSTERS', realMoney: 'PACKS', soonStore: 'Coming soon: buy via the App Store',
     beam: 'Beam', beamD: 'Pick a ship from the back of the line', cool: 'Coolant', coolD: 'Resets motor heat, shields 10 s', dock: '+1 Dock', dockD: 'One more dock this level',
     frontOnly: 'Only the front ship can launch', frontBeam: 'Use Beam to pick a ship from the back', beamOn: 'Beam on: tap any ship',
     notEnough: 'Not enough coins', bought: 'Purchased', cooled: 'Motor cooled', dockAdded: '+1 dock added', maxDock: 'Docks are maxed out',
-    daily: 'DAILY GIFT', day: 'Day', claim: 'CLAIM', claimX2: 'Watch ad: double it', dailySub: 'Come back daily, the gift grows',
-    freeCoins: 'Watch ad: +25 coins', freeLeft: 'left today', x2: 'Watch ad: double coins', chest: 'SECTOR CHEST: +100 coins and 1 of each booster',
+    daily: 'DAILY GIFT', day: 'Day', claim: 'CLAIM', dailySub: 'Come back daily, the gift grows',
+    chest: 'SECTOR CHEST: +100 coins and 1 of each booster',
     pNoAds: 'Remove ads', pNoAdsD: 'Turns off interstitial ads for good', pStarter: 'Starter pack', pStarterD: 'No ads + 1,500 coins + 3 Beams',
     pCoinsS: '1,000 coins', pCoinsL: '3,000 coins', pCoinsD: 'To buy boosters', owned: 'Owned', youHave: 'You have',
   },
@@ -240,26 +240,16 @@ function hap(k) {
   window.ReactNativeWebView.postMessage(JSON.stringify({ t: 'hap', k }));
 }
 
-// ============================================================ reklam yerleri (şimdilik test reklamı)
-// AdMob onaylanınca: uygulama window.NATIVE_ADS=true yapar, bu modül yerel reklamı ister,
-// sonucu window.onNative({t:'ad',id,ok}) ile alır. O zamana kadar oyun içi TEST REKLAMI gösterilir.
-let adReq = null, adSeq = 0;
-const Ads = {
-  interstitial(done) { if (S.noAds) return done(); this._show('int', () => done()); },
-  rewarded(onReward, onCancel) { this._show('rew', ok => ok ? onReward() : onCancel && onCancel()); },
-  _show(kind, cb) {
-    const id = ++adSeq;
-    adReq = { kind, cb, id, t: 0, native: !!(window.NATIVE_ADS && window.ReactNativeWebView) };
-    if (adReq.native) window.ReactNativeWebView.postMessage(JSON.stringify({ t: 'ad', kind, id }));
-    overlay = 'ad';
-  },
-  _finish(ok) { const r = adReq; adReq = null; overlay = prevOverlayForAd; if (r) r.cb(ok); },
-};
-let prevOverlayForAd = null;
+// Sonuç ekranı reklamdan bağımsızdır; hazır değilse reklam beklenmez.
+let finishedRuns = 0;
+function reportRoundEnd(outcome) {
+  const run = ++finishedRuns;
+  try {
+    window.ReactNativeWebView?.postMessage(JSON.stringify({ t: 'round-ended', run, outcome }));
+  } catch {} // Reklam köprüsü başarısızsa sonuç ekranı ve puan değişmez.
+}
 window.onNative = m => {
-  if (!m) return;
-  if (m.t === 'pause' && scene === 'play' && !overlay) overlay = 'pause';
-  if (m.t === 'ad' && adReq && adReq.id === m.id) Ads._finish(!!m.ok);
+  if (m?.t === 'pause' && scene === 'play' && !overlay) overlay = 'pause';
 };
 
 // ============================================================ oyun durumu
@@ -326,7 +316,7 @@ function startLevel(n) {
     n, def, D: def.D, B: def.B, off: 0, slots: new Array(def.B).fill(null), hopper: def.ores.slice(),
     cols: def.cols.map(c => c.map(s => ({ c: s.c, cap: s.cap, i: s.i, left: s.cap, inc: 0, st: 'q', x: 0, y: 0, sc: 1, flash: 0 }))),
     docks: [], fly: [], parts: [], junk: [], done: 0, total: def.ores.filter(o => o !== DEBRIS).length,
-    stuckT: 0, winT: 0, adUsed: false, beam: false, coolT: 0, extraDock: 0, gain: 0, x2: false, chest: false, pops: [], rings: [], heat: 0, hotT: 0, maxHeat: 0, t: 0, shake: 0, combo: 0, comboT: 0, sid: 0, warnT: 0, ended: false,
+    stuckT: 0, winT: 0, beam: false, coolT: 0, extraDock: 0, gain: 0, chest: false, pops: [], rings: [], heat: 0, hotT: 0, maxHeat: 0, t: 0, shake: 0, combo: 0, comboT: 0, sid: 0, warnT: 0, ended: false,
     tip: n === 1 ? 'tip1' : n === 2 ? 'tip2' : (def.deb && !S.seenDebris) ? 'tip3' : null, tipT: 0, fact: FACTS[(n * 7) % FACTS.length],
   };
   buildDocks();
@@ -397,12 +387,6 @@ function claimDaily(mult) {
 }
 const coinFx = [];
 function coinRain(x, y, n) { for (let i = 0; i < n; i++) coinFx.push({ x: x + (Math.random() - 0.5) * 80, y: y + (Math.random() - 0.5) * 40, t: -i * 0.04 }); }
-function freeCoinsLeft() { return S.freeDay === dayStr(new Date()) ? Math.max(0, 5 - S.freeN) : 5; }
-function freeCoins() {
-  if (!freeCoinsLeft()) return;
-  prevOverlayForAd = 'shop';
-  Ads.rewarded(() => { if (S.freeDay !== dayStr(new Date())) { S.freeDay = dayStr(new Date()); S.freeN = 0; } S.freeN++; addCoins(25); SFX.buy(); toast(`+25 ${t('coins')}`); });
-}
 
 function ejectSlot(i) {
   const o = G.slots[i], p = LP.at(i * (LP.len / G.B) + G.off);
@@ -415,7 +399,6 @@ function step(dt) {
   homeT += dt;
   if (toastMsg) { toastMsg.t += dt; if (toastMsg.t > 1.6) toastMsg = null; }
   for (const c of coinFx) c.t += dt; while (coinFx.length && coinFx[0].t > 0.9) coinFx.shift();
-  if (overlay === 'ad' && adReq && !adReq.native) adReq.t += dt;
   if (scene !== 'play' || !G) return;
   // efektler her zaman akar
   for (const p of G.parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; }
@@ -488,22 +471,21 @@ function step(dt) {
   if ((G.stuckT > 1.3 || G.heat >= 1) && !G.ended) lose(G.heat >= 1 ? 'heat' : 'jam');
 }
 function win() {
+  if (G.ended) return;
   G.ended = true; overlay = 'win'; SFX.win(); hap('success'); S.wins++; G.beam = false;
   G.gain = coinsFor(G.n); S.coins += G.gain;
   if (G.n % 10 === 0) { G.chest = true; S.coins += 100; S.boost.beam++; S.boost.cool++; S.boost.dock++; }
   coinRain(W / 2, H * 0.42, 10);
   for (let i = 0; i < 5; i++) burst(W * (0.2 + 0.15 * i), H * 0.3, ORES[i % ORES.length].c, 18, 260, 4);
   S.level = G.n + 1; save();
+  reportRoundEnd('win');
 }
-function lose(why) { G.why = why; G.ended = true; overlay = 'lose'; G.shake = 1; SFX.lose(); hap('error'); }
-function doubleCoins() { G.x2 = true; addCoins(G.gain); coinRain(W / 2, H * 0.5, 12); SFX.buy(); toast(`+${G.gain} ${t('coins')}`); }
-function continueAfterAd() { G.adUsed = true; G.D += 1; G.heat = Math.min(G.heat, 0.35); buildDocks(); G.ended = false; G.stuckT = 0; overlay = null; toast(t('reward')); }
-function nextLevel() {
-  const n = G.n + 1;
-  // geçiş reklamı: 4. seviyeden sonra her 3 seviyede bir
-  if (G.n >= 4 && G.n % 3 === 0) { prevOverlayForAd = null; Ads.interstitial(() => startLevel(n)); }
-  else startLevel(n);
+function lose(why) {
+  if (G.ended) return;
+  G.why = why; G.ended = true; overlay = 'lose'; G.shake = 1; SFX.lose(); hap('error');
+  reportRoundEnd('lose');
 }
+function nextLevel() { startLevel(G.n + 1); }
 
 // Test botu (yalnız otomatik denemelerde): gemileri üretim sırasıyla yollar, çöpü hava kilidinde atar.
 function botAct() {
@@ -918,12 +900,12 @@ function drawOverlay() {
     }
     button(bx, py + h - 74, bw, 52, t('start'), 'pri', () => { overlay = null; });
   } else if (overlay === 'win') {
-    const ch = G.chest ? 24 : 0, ph = 486 + ch, { py, pw } = panel(ph);
+    const ch = G.chest ? 24 : 0, ph = 430 + ch, { py, pw } = panel(ph);
     title(t('win'), py + 46, 28, '#fff');
     font(14, 700); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(`${t('level')} ${G.n} · ${secName(G.def.si)}`, W / 2, py + 78);
     drawShipIcon(W / 2, py + 128);
     // kazanılan jeton
-    const gain = G.gain * (G.x2 ? 2 : 1) + (G.chest ? 100 : 0);
+    const gain = G.gain + (G.chest ? 100 : 0);
     font(24, 900); const gt = `+${gain}`, gw = ctx.measureText(gt).width;
     coinIcon(W / 2 - gw / 2 - 8, py + 180, 13); ctx.fillStyle = '#ffe39a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(gt, W / 2 - gw / 2 + 12, py + 181);
     if (G.chest) { font(12, 800); ctx.fillStyle = '#ffc93c'; ctx.textAlign = 'center'; wrapText(t('chest'), W / 2, py + 206, pw - 60, 15); }
@@ -931,21 +913,17 @@ function drawOverlay() {
     rr((W - pw) / 2 + 20, fy, pw - 40, 118, 18); ctx.fillStyle = 'rgba(94,231,255,0.08)'; ctx.fill();
     font(12, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'center'; ctx.fillText(t('fact'), W / 2, fy + 22);
     font(15, 700); ctx.fillStyle = '#e8ecff'; ctx.textBaseline = 'middle'; wrapText(G.fact[lang() === 'tr' ? 0 : 1], W / 2, fy + 50, pw - 72, 20);
-    if (!G.x2) button(bx - 10, fy + 134, bw + 20, 50, t('x2'), 'ad', () => { prevOverlayForAd = 'win'; Ads.rewarded(doubleCoins); }, { size: 16 });
-    button(bx, fy + (G.x2 ? 150 : 196), bw, 54, t('cont'), 'pri', () => nextLevel());
+    button(bx, fy + 140, bw, 54, t('cont'), 'pri', () => nextLevel());
   } else if (overlay === 'lose') {
     const { py, pw } = panel(330);
     const hot = G.why === 'heat';
     title(t(hot ? 'loseHeat' : 'lose'), py + 50, 25, '#ff6b81');
     font(14, 700); ctx.fillStyle = 'rgba(200,215,255,0.85)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; wrapText(t(hot ? 'loseHeatSub' : 'loseSub'), W / 2, py + 96, pw - 60, 19);
-    if (!G.adUsed) button(bx - 10, py + 152, bw + 20, 56, t('watch'), 'ad', () => { prevOverlayForAd = 'lose'; Ads.rewarded(continueAfterAd); }, { size: 17 });
-    button(bx, py + (G.adUsed ? 170 : 228), bw, 50, t('retry'), G.adUsed ? 'pri' : 'sec', () => startLevel(G.n), { size: 17 });
-  } else if (overlay === 'ad') {
-    drawAd();
+    button(bx, py + 170, bw, 50, t('retry'), 'pri', () => startLevel(G.n), { size: 17 });
   } else if (overlay === 'shop') {
     drawShop();
   } else if (overlay === 'daily') {
-    const { py, pw, px } = panel(372);
+    const { py, pw, px } = panel(320);
     title(t('daily'), py + 44, 24, '#ffe39a');
     font(13, 700); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(t('dailySub'), W / 2, py + 74);
     const nd = dailyNext(), cw = (pw - 40 - 6 * 6) / 7;
@@ -961,8 +939,7 @@ function drawOverlay() {
       ctx.restore();
     }
     font(14, 800); ctx.fillStyle = '#e8ecff'; ctx.textAlign = 'center'; ctx.fillText(`${t('day')} ${nd} · +${DAILY[nd - 1]} ${t('coins')}`, W / 2, py + 210);
-    button(bx - 10, py + 234, bw + 20, 50, t('claimX2'), 'ad', () => { prevOverlayForAd = null; Ads.rewarded(() => claimDaily(2), () => claimDaily(1)); }, { size: 16 });
-    button(bx, py + 296, bw, 50, t('claim'), 'pri', () => claimDaily(1));
+    button(bx, py + 244, bw, 52, t('claim'), 'pri', () => claimDaily(1));
   }
 }
 function drawShop() {
@@ -971,7 +948,7 @@ function drawShop() {
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   title(t('shop'), top + 26, 24); coinPill(m, top + 26);
   iconButton(W - 36, top + 26, 18, (x, y) => { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke(); }, () => { overlay = shopBack; });
-  const avail = H - top - 60 - SAB - 10, rh = clamp((avail - 70) / 8.2, 48, 66);
+  const avail = H - top - 60 - SAB - 10, rh = clamp((avail - 70) / 7.2, 48, 66);
   let y = top + 60;
   const section = txt => { font(11, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'left'; ctx.fillText(txt, m + 4, y + 10); y += 24; };
   const row = (icon, name, desc, right) => {
@@ -988,12 +965,10 @@ function drawShop() {
   };
   section(t('boosters'));
   for (const k of ['beam', 'cool', 'dock']) row((x, cy) => boostIcon(k, x, cy, 13), `${t(k)}  ·  ${t('youHave')} ${S.boost[k]}`, t(k + 'D'), priceBtn(String(PRICE[k]), true, () => buyBoost(k)));
-  const fl = freeCoinsLeft();
-  row((x, cy) => coinIcon(x, cy, 13), t('freeCoins'), `${fl} ${t('freeLeft')}`, priceBtn('+25', false, () => freeCoins(), fl ? 'ad' : 'sec'));
   y += 6; section(t('realMoney'));
   const soon = () => { SFX.tap(); toast(t('soonStore')); };
   row((x, cy) => { ctx.fillStyle = '#ff6b81'; font(18, 900); ctx.textAlign = 'center'; ctx.fillText('AD', x, cy + 1); ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 14, cy + 12); ctx.lineTo(x + 14, cy - 12); ctx.stroke(); },
-    t('pNoAds'), S.noAds ? t('owned') : t('pNoAdsD'), priceBtn('99,99 ₺', false, soon, 'sec'));
+    t('pNoAds'), t('pNoAdsD'), priceBtn('99,99 ₺', false, soon, 'sec'));
   row((x, cy) => { boostIcon('beam', x - 5, cy, 9); coinIcon(x + 8, cy + 5, 8); }, t('pStarter'), t('pStarterD'), priceBtn('79,99 ₺', false, soon, 'sec'));
   row((x, cy) => { coinIcon(x - 4, cy + 3, 10); coinIcon(x + 5, cy - 4, 10); }, t('pCoinsS'), t('pCoinsD'), priceBtn('39,99 ₺', false, soon, 'sec'));
   row((x, cy) => { coinIcon(x - 6, cy + 5, 9); coinIcon(x + 6, cy + 5, 9); coinIcon(x, cy - 6, 10); }, t('pCoinsL'), t('pCoinsD'), priceBtn('99,99 ₺', false, soon, 'sec'));
@@ -1006,21 +981,6 @@ function drawCoinFx() {
 }
 let settingsBack = null;
 function drawShipIcon(x, y) { const s = { c: (G ? G.n : 1) % 5, x, y, sc: 1, left: 0, st: 'x', flash: 0 }; s.left = '★'; drawShip(s, 52, true); }
-function drawAd() {
-  ctx.fillStyle = '#05070f'; ctx.fillRect(0, 0, W, H);
-  const r = adReq; if (!r) return;
-  if (r.native) { font(14, 700); ctx.fillStyle = '#889'; ctx.textAlign = 'center'; ctx.fillText('…', W / 2, H / 2); return; }
-  const dur = r.kind === 'rew' ? 5 : 3, left = Math.max(0, Math.ceil(dur - r.t));
-  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  rr(30, H * 0.25, W - 60, H * 0.4, 24); const g = ctx.createLinearGradient(0, H * 0.25, 0, H * 0.65); g.addColorStop(0, '#2b1d6b'); g.addColorStop(1, '#0d3a52'); ctx.fillStyle = g; ctx.fill();
-  font(30, 900); ctx.fillStyle = '#fff'; ctx.fillText(t('testAd'), W / 2, H * 0.39);
-  font(13, 700); ctx.fillStyle = 'rgba(220,230,255,0.75)'; wrapText(t('adNote'), W / 2, H * 0.46, W - 120, 18);
-  if (r.kind === 'rew') { font(15, 800); ctx.fillStyle = '#5cf08f'; ctx.fillText(left > 0 ? `${t('rewardIn')} ${left}` : t('reward'), W / 2, H * 0.56); }
-  ctx.restore();
-  if (left <= 0) button((W - 220) / 2, H * 0.72, 220, 50, t('close'), 'pri', () => Ads._finish(true));
-  else if (r.kind === 'rew') button((W - 220) / 2, H * 0.72, 220, 44, t('skip'), 'sec', () => Ads._finish(false), { size: 15 });
-  else { font(14, 800); ctx.fillStyle = '#aab'; ctx.textAlign = 'center'; ctx.fillText(String(left), W / 2, H * 0.72 + 22); }
-}
 function drawHome() {
   drawBg(sectorOf(S.level));
   const si = sectorOf(S.level);
