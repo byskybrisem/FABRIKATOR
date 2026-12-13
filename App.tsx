@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { AppState, StyleSheet, View, useColorScheme } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { getLocales } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { ExtensionStorage } from '@bacons/apple-targets';
@@ -20,6 +21,9 @@ Notifications.setNotificationHandler({
 // Sayfanın gönderdiği hatırlatma planı: haftalık (gün + saat) veya günlük (saat).
 type Plan = { title: string; body: string; weekday?: number; hour: number; minute: number };
 type Msg = { t: 'perm' } | { t: 'status' } | { t: 'sched'; list: Plan[] } | { t: 'off' } | { t: 'widget'; d: unknown };
+
+const DEVICE_LANG = getLocales()[0]?.languageCode ?? 'tr';
+const LANG_JS = `window.DEVICE_LANG=${JSON.stringify(DEVICE_LANG)};true;`;
 
 export default function App() {
   const bg = useColorScheme() === 'dark' ? '#111312' : '#ffffff';
@@ -79,6 +83,7 @@ export default function App() {
         style={[styles.root, { backgroundColor: bg }]}
         originWhitelist={['*']}
         source={{ html: HTML, baseUrl: 'https://ritim.local/' }}
+        injectedJavaScriptBeforeContentLoaded={LANG_JS}
         onMessage={onMessage}
         onLoadEnd={status}
         domStorageEnabled

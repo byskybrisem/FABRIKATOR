@@ -14,7 +14,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "Koç fotoğrafını uygulamaya eklemek için galerinden bir fotoğraf seçebilirsin.",
-        "NSCameraUsageDescription": "Koç fotoğrafını uygulamaya eklemek için kamerayla fotoğraf çekebilirsin."
+        "NSCameraUsageDescription": "Koç fotoğrafını uygulamaya eklemek için kamerayla fotoğraf çekebilirsin.",
+        "CFBundleAllowMixedLocalizations": true
       },
       "entitlements": {
         "keychain-access-groups": [
@@ -48,7 +49,26 @@
           "backgroundColor": "#e8432e"
         }
       ],
-      "@bacons/apple-targets"
-    ]
+      "@bacons/apple-targets",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "tr",
+              "en"
+            ],
+            "android": [
+              "tr",
+              "en"
+            ]
+          }
+        }
+      ]
+    ],
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
+    }
   }
 }

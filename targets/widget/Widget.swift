@@ -4,6 +4,10 @@ import UIKit
 import Security
 
 // Uygulamanın (expo-secure-store) paylaşılan anahtarlık grubuna yazdığı özet.
+let devTR = Locale.preferredLanguages.first?.lowercased().hasPrefix("tr") ?? true
+func isTR(_ d: WData?) -> Bool { if let l = d?.lg { return l == "tr" }; return devTR }
+func T(_ d: WData?, _ tr: String, _ en: String) -> String { isTR(d) ? tr : en }
+
 struct WPlan: Codable {
   let n: String
   let f: String
@@ -24,6 +28,7 @@ struct WData: Codable {
   let ds: Int
   let st: Int
   let wt: Int
+  var lg: String? = nil
 }
 
 enum WStore {
@@ -42,8 +47,9 @@ enum WStore {
 
   static let sample = WData(
     app: "Son Tekrar", name: "Eren", ac: "#e8432e", date: "", plan: [
-      WPlan(n: "Tüm vücut A", f: "Bacak", m: 35), nil, WPlan(n: "Tüm vücut B", f: "Kalça", m: 35), nil,
-      WPlan(n: "Tüm vücut C", f: "Kondisyon", m: 30), nil, nil,
+      WPlan(n: T(nil, "Tüm vücut A", "Full body A"), f: T(nil, "Bacak", "Legs"), m: 35), nil,
+      WPlan(n: T(nil, "Tüm vücut B", "Full body B"), f: T(nil, "Kalça", "Glutes"), m: 35), nil,
+      WPlan(n: T(nil, "Tüm vücut C", "Full body C"), f: T(nil, "Kondisyon", "Conditioning"), m: 30), nil, nil,
     ], dd: [], kc: 850, goal: 2200, pro: 60, proG: 130, ds: 4, st: 12, wt: 3)
 }
 
@@ -61,7 +67,8 @@ struct WState {
   let nextName: String
   let nextWhen: String
 
-  static let dayNames = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+  static let dayNamesTR = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+  static let dayNamesEN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
   init(_ d: WData, at date: Date) {
     var cal = Calendar(identifier: .gregorian)
@@ -90,7 +97,7 @@ struct WState {
     for k in 1..<8 {
       if let p = plan[(wd + k) % 7] {
         nn = p.n
-        nw = k == 1 ? "Yarın" : WState.dayNames[(wd + k) % 7]
+        nw = k == 1 ? T(d, "Yarın", "Tomorrow") : (isTR(d) ? WState.dayNamesTR : WState.dayNamesEN)[(wd + k) % 7]
         break
       }
     }
@@ -109,15 +116,17 @@ struct WState {
 
   var restDay: Bool { today == nil }
   var title: String {
-    if doneToday { return "Antrenman tamam" }
+    if doneToday { return T(d, "Antrenman tamam", "Workout done") }
     if let t = today { return t.n }
-    return "Dinlenme günü"
+    return T(d, "Dinlenme günü", "Rest day")
   }
   var subtitle: String {
     if let t = today, !doneToday {
-      return ds > 0 ? "\(ds)/\(st) set · \(t.m) dk" : "\(t.m) dk · odak: \(t.f.lowercased(with: Locale(identifier: "tr")))"
+      let mn = T(d, "dk", "min")
+      let lc = Locale(identifier: isTR(d) ? "tr" : "en")
+      return ds > 0 ? "\(ds)/\(st) set · \(t.m) \(mn)" : "\(t.m) \(mn) · \(T(d, "odak", "focus")): \(t.f.lowercased(with: lc))"
     }
-    return nextName.isEmpty ? "" : "Sıradaki: \(nextWhen.lowercased(with: Locale(identifier: "tr")))"
+    return nextName.isEmpty ? "" : "\(T(d, "Sıradaki", "Next")): \(isTR(d) ? nextWhen.lowercased(with: Locale(identifier: "tr")) : nextWhen)"
   }
 }
 
@@ -178,7 +187,7 @@ struct WorkoutBlock: View {
   let ac: Color
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(s.restDay && !s.doneToday ? "BUGÜN" : (s.doneToday ? "BUGÜN ✓" : "BUGÜNKÜ ANTRENMAN"))
+      Text(s.restDay && !s.doneToday ? T(s.d, "BUGÜN", "TODAY") : (s.doneToday ? T(s.d, "BUGÜN ✓", "TODAY ✓") : T(s.d, "BUGÜNKÜ ANTRENMAN", "TODAY'S WORKOUT")))
         .font(.system(size: 10, weight: .bold))
         .foregroundStyle(ac)
       Text(s.title)
@@ -216,7 +225,7 @@ struct EmptyView2: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       Text("Son Tekrar").font(.system(size: 15, weight: .bold))
-      Text("Programını oluşturmak için uygulamayı aç.").font(.system(size: 12)).foregroundStyle(.secondary)
+      Text(T(nil, "Programını oluşturmak için uygulamayı aç.", "Open the app to build your program.")).font(.system(size: 12)).foregroundStyle(.secondary)
     }
   }
 }
@@ -245,22 +254,22 @@ struct WidgetView: View {
         VStack(alignment: .leading, spacing: 1) {
           Text(s.title).font(.headline).lineLimit(1)
           Text(s.subtitle).font(.caption).lineLimit(1)
-          Text("\(s.kc)/\(d.goal) kcal · hafta \(s.weekDone)/\(d.wt)").font(.caption).lineLimit(1)
+          Text("\(s.kc)/\(d.goal) kcal · \(T(d, "hafta", "week")) \(s.weekDone)/\(d.wt)").font(.caption).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       case .accessoryInline:
-        Text(s.restDay || s.doneToday ? "\(s.title) · \(s.kc)/\(d.goal) kcal" : "Bugün: \(s.title) · \(s.today?.m ?? 0) dk")
+        Text(s.restDay || s.doneToday ? "\(s.title) · \(s.kc)/\(d.goal) kcal" : "\(T(d, "Bugün", "Today")): \(s.title) · \(s.today?.m ?? 0) \(T(d, "dk", "min"))")
       case .systemMedium:
         HStack(alignment: .top, spacing: 14) {
           VStack(alignment: .leading, spacing: 8) {
             WorkoutBlock(s: s, ac: ac)
             Spacer(minLength: 0)
             WeekDots(s: s, ac: ac)
-            Text("Bu hafta \(s.weekDone)/\(d.wt) antrenman").font(.system(size: 11)).foregroundStyle(.secondary)
+            Text(T(d, "Bu hafta \(s.weekDone)/\(d.wt) antrenman", "This week \(s.weekDone)/\(d.wt) workouts")).font(.system(size: 11)).foregroundStyle(.secondary)
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           VStack(alignment: .leading, spacing: 6) {
-            Text("BESLENME").font(.system(size: 10, weight: .bold)).foregroundStyle(ac)
+            Text(T(d, "BESLENME", "NUTRITION")).font(.system(size: 10, weight: .bold)).foregroundStyle(ac)
             Text("\(s.kc)").font(.system(size: 22, weight: .bold)) + Text(" / \(d.goal) kcal").font(.system(size: 11)).foregroundColor(.secondary)
             Bar(value: Double(s.kc) / Double(max(d.goal, 1)), color: ac)
             Text("Protein \(s.pro)/\(d.proG) g").font(.system(size: 11)).foregroundStyle(.secondary).padding(.top, 4)
@@ -297,7 +306,7 @@ struct SonTekrarWidget: Widget {
       WidgetView(entry: entry)
     }
     .configurationDisplayName("Son Tekrar")
-    .description("Bugünkü antrenmanın, kalorin ve haftalık ilerlemen.")
+    .description(T(nil, "Bugünkü antrenmanın, kalorin ve haftalık ilerlemen.", "Today's workout, your calories and weekly progress."))
     .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
   }
 }
