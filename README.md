@@ -6,7 +6,20 @@ Uzay istasyonunda akan kargoyu doğru renkteki gemilere toplatan özgün bir bul
 - Deneme: `npm i --no-save @napi-rs/canvas` sonra `node tools/sim.mjs solve` (100 seviye botla) ve `node tools/sim.mjs shots /tmp/shots`.
 - Simge ve açılış görseli: `node tools/icon.mjs`.
 - iOS: bu dala push → GitHub macOS'ta derleme → TestFlight (`.github/workflows/astro-ios.yml`). Uygulama kaydı App Store Connect'te yoksa TestFlight adımı durur.
-- iOS: yalnız kazanılan/kaybedilen turun sonunda, hazırsa ödülsüz tam ekran AdMob geçiş reklamı gösterilir. İki reklam arasında en az 3 tur ve 90 saniye gerekir. Reklam yoksa veya yüklenmemişse sonuç ekranı ve oynanış devam eder. Banner/ödül reklamı yoktur.
+- iOS: yalnız kazanılan/kaybedilen turun sonunda, hazırsa ödülsüz tam ekran AdMob geçiş reklamı gösterilir. İki reklam arasında en az 3 tur ve 90 saniye gerekir. Reklam yoksa veya yüklenmemişse sonuç ekranı ve oynanış devam eder. Banner yoktur. Oyuncu isterse ödüllü reklam izler (kaybedince +1 rıhtımla devam, kazanınca 2 kat jeton, günlük hediye 2 katı, mağazada günde 5 kez +25 jeton); canlı ödüllü birim kimliği `src/useGameEndAds.ts` içinde `LIVE_REWARDED` boşken canlı yapıda bu düğmeler görünmez. Reklamları kaldır veya Başlangıç paketi alınınca geçiş reklamı gösterilmez.
 - Geliştirme ve TestFlight varsayılanında Google test reklamı kullanılır. Canlı App Store dağıtımı için mağaza ve AdMob uygulama onayı, varsa gerekli bölgesel izin mesajları ve App Privacy beyanları tamamlandıktan sonra, yalnız o dağıtım profilinde `EXPO_PUBLIC_ASTRO_LIVE_ADS=true` seçilir.
 
 Bu dal FABRİKATÖR'den bağımsızdır, ana dala birleştirilmez.
+
+## App Store satın almaları (expo-iap)
+
+`src/store.ts`. Ürünler (App Store Connect'te aynı kimlikle açılmalı):
+
+| Ürün kimliği | Tür | Önerilen fiyat |
+| --- | --- | --- |
+| com.lvstedy.astrokargo.noads | Non-Consumable | 99,99 ₺ |
+| com.lvstedy.astrokargo.starter | Non-Consumable (reklamsız + 1.500 jeton + 3 Işınla) | 149,99 ₺ |
+| com.lvstedy.astrokargo.coins1000 | Consumable | 39,99 ₺ |
+| com.lvstedy.astrokargo.coins3000 | Consumable | 99,99 ₺ |
+
+Fiyatlar mağazadan (`displayPrice`) gelir. Jeton işlem kimliği başına bir kez verilir; geri yükleme yalnız reklamsızlığı geri getirir, jeton vermez.

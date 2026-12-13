@@ -22,6 +22,7 @@ function makeGame({ bridge = true, bridgeError = false } = {}) {
     requestAnimationFrame: () => {},
     addEventListener: () => {},
     performance: { now: () => 0 },
+    navigator: { language: 'tr' },
     ...(bridge ? {
       ReactNativeWebView: { postMessage: raw => {
         const value = JSON.parse(raw);
@@ -32,7 +33,7 @@ function makeGame({ bridge = true, bridgeError = false } = {}) {
   });
   scope.window = scope;
   vm.runInContext(HTML.slice(HTML.indexOf('<script>') + 8, HTML.lastIndexOf('</script>')), scope);
-  return { game: scope.__AK, stores, ads: () => messages.filter(m => m.t === 'round-ended') };
+  return { game: scope.__AK, scope, messages, stores, ads: () => messages.filter(m => m.t === 'round-ended') };
 }
 
 function playFirstLevel(game) {
@@ -58,17 +59,20 @@ test('actual WebView payload reports only completed wins and losses, once each',
   assert.deepEqual(ads(), []);
   runUntilWon(game);
   assert.equal(game.S.level, 2);
-  assert.deepEqual(ads(), [{ t: 'round-ended', run: 1, outcome: 'win' }]);
+  assert.deepEqual(ads(), [{ t: 'round-ended', run: 1, outcome: 'win', noAds: false }]);
   game.step(1 / 30);
   playFirstLevel(game);
   forceLoss(game);
   game.step(1 / 30);
   assert.deepEqual(ads(), [
-    { t: 'round-ended', run: 1, outcome: 'win' },
-    { t: 'round-ended', run: 2, outcome: 'lose' },
+    { t: 'round-ended', run: 1, outcome: 'win', noAds: false },
+    { t: 'round-ended', run: 2, outcome: 'lose', noAds: false },
   ]);
   playFirstLevel(game); // Retry immediately without waiting for an ad callback.
   assert.equal(game.G.ended, false);
+  game.S.noAds = true; // Remove-ads purchase tells the native side to skip interstitials.
+  forceLoss(game);
+  assert.deepEqual(ads().at(-1), { t: 'round-ended', run: 3, outcome: 'lose', noAds: true });
 });
 
 test('standalone browser and a failed native bridge do not block game progress', () => {
@@ -98,4 +102,19 @@ test('native gate drops duplicates and unavailable ads, applies both caps and su
   assert.equal(gate.tryShow(2, true), false);
   assert.equal(gate.tryShow(3, true), true);
   assert.equal(gate.tryShow(4, true), false);
+});
+
+test('store purchases are granted once per transaction and restore gives no coins', () => {
+  const { game, scope, messages } = makeGame();
+  assert.ok(messages.some(m => m.t === 'iap-ready'));
+  const coins = game.S.coins;
+  scope.onNative({ t: 'iap-grant', sku: 'com.lvstedy.astrokargo.coins1000', tx: 't1', origin: 'live' });
+  scope.onNative({ t: 'iap-grant', sku: 'com.lvstedy.astrokargo.coins1000', tx: 't1', origin: 'live' });
+  assert.equal(game.S.coins, coins + 1000);
+  assert.equal(messages.filter(m => m.t === 'iap-done' && m.tx === 't1').length, 2); // both finish, one grant
+  scope.onNative({ t: 'iap-grant', sku: 'com.lvstedy.astrokargo.starter', tx: 's9', origin: 'restore' });
+  assert.equal(game.S.coins, coins + 1000);
+  assert.equal(game.S.noAds, true);
+  scope.onNative({ t: 'iap-grant', sku: 'com.evil.other', tx: 'x', origin: 'live' });
+  assert.ok(!messages.some(m => m.t === 'iap-done' && m.tx === 'x'));
 });

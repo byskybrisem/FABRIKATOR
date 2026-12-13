@@ -45,9 +45,19 @@
       [
         "expo-localization",
         {
-          "supportedLocales": { "ios": ["tr", "en"], "android": ["tr", "en"] }
+          "supportedLocales": {
+            "ios": [
+              "tr",
+              "en"
+            ],
+            "android": [
+              "tr",
+              "en"
+            ]
+          }
         }
-      ]
+      ],
+      "expo-iap"
     ]
   }
 }

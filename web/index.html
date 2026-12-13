@@ -32,7 +32,7 @@ function rr(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beg
 // ============================================================ kayıt + dil
 const SKEY = 'astrokargo.v1';
 const S = { level: 1, maxColor: -1, sfx: true, hap: true, lang: 'auto', wins: 0, seenDebris: false,
-  coins: 100, boost: { beam: 2, cool: 2, dock: 1 }, dayKey: '', streak: 0, seenBeam: false };
+  coins: 100, boost: { beam: 2, cool: 2, dock: 1 }, dayKey: '', streak: 0, noAds: false, starter: false, txs: [], seenBeam: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
 S.boost = Object.assign({ beam: 0, cool: 0, dock: 0 }, S.boost);
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
@@ -53,7 +53,7 @@ const STR = {
     tip3: 'Gri uzay çöpü hiçbir gemiye girmez. Sağdaki HAVA KİLİDİ\'nden geçerken üstüne dokunup at.',
     paused: 'DURAKLATILDI', settings: 'AYARLAR', tagline: 'Kargoyu doğru gemiye yolla', sector: 'SEKTÖR',
     allDone: 'Bütün sektörler bitti, seviyeler devam ediyor!', ships: 'gemi', levels: '100 seviye · 10 sektör',
-    shop: 'MAĞAZA', coins: 'jeton', boosters: 'GÜÇLENDİRİCİLER', realMoney: 'PAKETLER', soonStore: 'Yakında: App Store ile satın alma',
+    shop: 'MAĞAZA', coins: 'jeton', boosters: 'GÜÇLENDİRİCİLER', realMoney: 'PAKETLER', soonStore: 'Satın alma yalnız uygulamada', storeNA: 'App Store şu an yanıt vermiyor, biraz sonra dene', restore: 'Satın alımları geri yükle', restored: 'Geri yüklendi', noRestore: 'Geri yüklenecek satın alım yok', thanks: 'Teşekkürler! Satın alım tamam', adNA: 'Reklam şu an hazır değil', noReward: 'Reklam bitmeden kapandı', watch: 'Reklam izle: +1 rıhtım ile devam', x2: 'Reklam izle: jetonları 2 katı', claimX2: 'Reklam izle: 2 katı', freeCoins: 'Reklam izle: +25 jeton', freeLeft: 'bugün kalan', reward: 'Ödül: +1 rıhtım', wait: 'Bekle…',
     beam: 'Işınla', beamD: 'Sıranın gerisindeki bir gemiyi seç', cool: 'Soğutucu', coolD: 'Motor ısısını sıfırlar, 10 sn korur', dock: '+1 Rıhtım', dockD: 'Bu seviyede bir rıhtım daha',
     frontOnly: 'Sadece en öndeki gemi kalkabilir', frontBeam: 'Arkadakini seçmek için Işınla\'yı kullan', beamOn: 'Işınla açık: istediğin gemiye dokun',
     notEnough: 'Yeterli jeton yok', bought: 'Satın alındı', cooled: 'Motor soğutuldu', dockAdded: '+1 rıhtım eklendi', maxDock: 'Rıhtım sayısı en fazla',
@@ -76,7 +76,7 @@ const STR = {
     tip3: 'Grey space junk fits no ship. Tap it while it passes the AIRLOCK on the right to eject it.',
     paused: 'PAUSED', settings: 'SETTINGS', tagline: 'Send each cargo to the right ship', sector: 'SECTOR',
     allDone: 'Every sector cleared, the levels keep going!', ships: 'ships', levels: '100 levels · 10 sectors',
-    shop: 'SHOP', coins: 'coins', boosters: 'BOOSTERS', realMoney: 'PACKS', soonStore: 'Coming soon: buy via the App Store',
+    shop: 'SHOP', coins: 'coins', boosters: 'BOOSTERS', realMoney: 'PACKS', soonStore: 'Purchases work in the app only', storeNA: 'The App Store is not responding, try again soon', restore: 'Restore purchases', restored: 'Restored', noRestore: 'Nothing to restore', thanks: 'Thanks! Purchase complete', adNA: 'No ad ready right now', noReward: 'Ad closed before the end', watch: 'Watch ad: continue with +1 dock', x2: 'Watch ad: double coins', claimX2: 'Watch ad: double it', freeCoins: 'Watch ad: +25 coins', freeLeft: 'left today', reward: 'Reward: +1 dock', wait: 'Wait…',
     beam: 'Beam', beamD: 'Pick a ship from the back of the line', cool: 'Coolant', coolD: 'Resets motor heat, shields 10 s', dock: '+1 Dock', dockD: 'One more dock this level',
     frontOnly: 'Only the front ship can launch', frontBeam: 'Use Beam to pick a ship from the back', beamOn: 'Beam on: tap any ship',
     notEnough: 'Not enough coins', bought: 'Purchased', cooled: 'Motor cooled', dockAdded: '+1 dock added', maxDock: 'Docks are maxed out',
@@ -245,12 +245,53 @@ let finishedRuns = 0;
 function reportRoundEnd(outcome) {
   const run = ++finishedRuns;
   try {
-    window.ReactNativeWebView?.postMessage(JSON.stringify({ t: 'round-ended', run, outcome }));
+    window.ReactNativeWebView?.postMessage(JSON.stringify({ t: 'round-ended', run, outcome, noAds: !!S.noAds }));
   } catch {} // Reklam köprüsü başarısızsa sonuç ekranı ve puan değişmez.
 }
+const NATIVE = !!window.ReactNativeWebView;
+function post(o) { try { window.ReactNativeWebView?.postMessage(JSON.stringify(o)); } catch {} }
+// Ödüllü reklam: yalnız oyuncu dokununca. Köprü yoksa (tarayıcı testleri) ödül hemen verilir.
+let rewAvail = !NATIVE, rewReq = null, rewSeq = 0;
+function rewarded(ok, fail) {
+  if (rewReq) return;
+  if (!NATIVE) { ok(); return; }
+  if (!rewAvail) { toast(t('adNA')); if (fail) fail(); return; }
+  rewReq = { id: ++rewSeq, ok, fail }; post({ t: 'rew', id: rewReq.id });
+}
+// App Store: fiyatlar yerelden gelir; jeton ürünleri işlem başına bir kez verilir.
+const SKU = { noads: 'com.lvstedy.astrokargo.noads', starter: 'com.lvstedy.astrokargo.starter', coins1000: 'com.lvstedy.astrokargo.coins1000', coins3000: 'com.lvstedy.astrokargo.coins3000' };
+let iapPrices = {}, buying = null;
+function grantIap(sku, tx, origin) {
+  if (!Array.isArray(S.txs)) S.txs = [];
+  if (S.txs.includes(tx)) { post({ t: 'iap-done', tx }); return; }
+  if (sku === SKU.noads) S.noAds = true;
+  else if (sku === SKU.starter) { S.noAds = true; S.starter = true; if (origin !== 'restore') { S.coins += 1500; S.boost.beam += 3; } }
+  else if (sku === SKU.coins1000) S.coins += 1000;
+  else if (sku === SKU.coins3000) S.coins += 3000;
+  else return;
+  S.txs.push(tx); if (S.txs.length > 200) S.txs.splice(0, S.txs.length - 200);
+  save(); post({ t: 'iap-done', tx });
+  buying = null;
+  if (origin !== 'restore') { SFX.buy(); hap('success'); coinRain(W / 2, H * 0.5, 14); toast(t('thanks')); }
+}
+function buyIap(sku) {
+  SFX.tap();
+  if (!NATIVE) { toast(t('soonStore')); return; }
+  if (!iapPrices[sku]) { toast(t('storeNA')); return; }
+  if (buying) return;
+  buying = sku; post({ t: 'iap-buy', sku });
+}
 window.onNative = m => {
-  if (m?.t === 'pause' && scene === 'play' && !overlay) overlay = 'pause';
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'pause' && scene === 'play' && !overlay) overlay = 'pause';
+  if (m.t === 'rew-avail') rewAvail = !!m.ok;
+  if (m.t === 'ad' && rewReq && m.id === rewReq.id) { const r = rewReq; rewReq = null; if (m.ok) r.ok(); else { toast(t('noReward')); if (r.fail) r.fail(); } }
+  if (m.t === 'iap-prices' && m.prices && typeof m.prices === 'object') iapPrices = m.prices;
+  if (m.t === 'iap-grant' && typeof m.sku === 'string' && typeof m.tx === 'string') grantIap(m.sku, m.tx, m.origin);
+  if (m.t === 'iap-fail') { buying = null; if (!m.cancelled) toast(t('storeNA')); }
+  if (m.t === 'iap-restored') { buying = null; toast(t(m.n ? 'restored' : 'noRestore')); }
 };
+post({ t: 'iap-ready' });
 
 // ============================================================ oyun durumu
 let scene = 'home', overlay = null, G = null, LP = null, LY = null, toastMsg = null, homeT = 0;
@@ -316,7 +357,7 @@ function startLevel(n) {
     n, def, D: def.D, B: def.B, off: 0, slots: new Array(def.B).fill(null), hopper: def.ores.slice(),
     cols: def.cols.map(c => c.map(s => ({ c: s.c, cap: s.cap, i: s.i, left: s.cap, inc: 0, st: 'q', x: 0, y: 0, sc: 1, flash: 0 }))),
     docks: [], fly: [], parts: [], junk: [], done: 0, total: def.ores.filter(o => o !== DEBRIS).length,
-    stuckT: 0, winT: 0, beam: false, coolT: 0, extraDock: 0, gain: 0, chest: false, pops: [], rings: [], heat: 0, hotT: 0, maxHeat: 0, t: 0, shake: 0, combo: 0, comboT: 0, sid: 0, warnT: 0, ended: false,
+    stuckT: 0, winT: 0, adUsed: false, x2: false, beam: false, coolT: 0, extraDock: 0, gain: 0, chest: false, pops: [], rings: [], heat: 0, hotT: 0, maxHeat: 0, t: 0, shake: 0, combo: 0, comboT: 0, sid: 0, warnT: 0, ended: false,
     tip: n === 1 ? 'tip1' : n === 2 ? 'tip2' : (def.deb && !S.seenDebris) ? 'tip3' : null, tipT: 0, fact: FACTS[(n * 7) % FACTS.length],
   };
   buildDocks();
@@ -486,6 +527,13 @@ function lose(why) {
   reportRoundEnd('lose');
 }
 function nextLevel() { startLevel(G.n + 1); }
+function doubleCoins() { G.x2 = true; addCoins(G.gain); coinRain(W / 2, H * 0.5, 12); SFX.buy(); toast(`+${G.gain} ${t('coins')}`); }
+function continueAfterAd() { G.adUsed = true; G.D = Math.min(6, G.D + 1); G.heat = Math.min(G.heat, 0.35); buildDocks(); G.ended = false; G.stuckT = 0; overlay = null; toast(t('reward')); }
+function freeCoinsLeft() { return S.freeDay === dayStr(new Date()) ? Math.max(0, 5 - (S.freeN || 0)) : 5; }
+function freeCoins() {
+  if (!freeCoinsLeft()) return;
+  rewarded(() => { const d = dayStr(new Date()); if (S.freeDay !== d) { S.freeDay = d; S.freeN = 0; } S.freeN++; addCoins(25); SFX.buy(); coinRain(W / 2, H * 0.4, 6); toast(`+25 ${t('coins')}`); });
+}
 
 // Test botu (yalnız otomatik denemelerde): gemileri üretim sırasıyla yollar, çöpü hava kilidinde atar.
 function botAct() {
@@ -900,12 +948,12 @@ function drawOverlay() {
     }
     button(bx, py + h - 74, bw, 52, t('start'), 'pri', () => { overlay = null; });
   } else if (overlay === 'win') {
-    const ch = G.chest ? 24 : 0, ph = 430 + ch, { py, pw } = panel(ph);
+    const ch = G.chest ? 24 : 0, ph = 430 + ch + (!G.x2 && rewAvail ? 56 : 0), { py, pw } = panel(ph);
     title(t('win'), py + 46, 28, '#fff');
     font(14, 700); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(`${t('level')} ${G.n} · ${secName(G.def.si)}`, W / 2, py + 78);
     drawShipIcon(W / 2, py + 128);
     // kazanılan jeton
-    const gain = G.gain + (G.chest ? 100 : 0);
+    const gain = G.gain * (G.x2 ? 2 : 1) + (G.chest ? 100 : 0);
     font(24, 900); const gt = `+${gain}`, gw = ctx.measureText(gt).width;
     coinIcon(W / 2 - gw / 2 - 8, py + 180, 13); ctx.fillStyle = '#ffe39a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(gt, W / 2 - gw / 2 + 12, py + 181);
     if (G.chest) { font(12, 800); ctx.fillStyle = '#ffc93c'; ctx.textAlign = 'center'; wrapText(t('chest'), W / 2, py + 206, pw - 60, 15); }
@@ -913,17 +961,21 @@ function drawOverlay() {
     rr((W - pw) / 2 + 20, fy, pw - 40, 118, 18); ctx.fillStyle = 'rgba(94,231,255,0.08)'; ctx.fill();
     font(12, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'center'; ctx.fillText(t('fact'), W / 2, fy + 22);
     font(15, 700); ctx.fillStyle = '#e8ecff'; ctx.textBaseline = 'middle'; wrapText(G.fact[lang() === 'tr' ? 0 : 1], W / 2, fy + 50, pw - 72, 20);
-    button(bx, fy + 140, bw, 54, t('cont'), 'pri', () => nextLevel());
+    const wx = !G.x2 && rewAvail;
+    if (wx) button(bx - 10, fy + 134, bw + 20, 50, t('x2'), 'ad', () => rewarded(doubleCoins), { size: 16 });
+    button(bx, fy + (wx ? 196 : 140), bw, 54, t('cont'), 'pri', () => nextLevel());
   } else if (overlay === 'lose') {
     const { py, pw } = panel(330);
     const hot = G.why === 'heat';
     title(t(hot ? 'loseHeat' : 'lose'), py + 50, 25, '#ff6b81');
     font(14, 700); ctx.fillStyle = 'rgba(200,215,255,0.85)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; wrapText(t(hot ? 'loseHeatSub' : 'loseSub'), W / 2, py + 96, pw - 60, 19);
-    button(bx, py + 170, bw, 50, t('retry'), 'pri', () => startLevel(G.n), { size: 17 });
+    const lc = !G.adUsed && rewAvail;
+    if (lc) button(bx - 10, py + 152, bw + 20, 56, t('watch'), 'ad', () => rewarded(continueAfterAd), { size: 16 });
+    button(bx, py + (lc ? 228 : 170), bw, 50, t('retry'), lc ? 'sec' : 'pri', () => startLevel(G.n), { size: 17 });
   } else if (overlay === 'shop') {
     drawShop();
   } else if (overlay === 'daily') {
-    const { py, pw, px } = panel(320);
+    const dx2 = rewAvail, { py, pw, px } = panel(dx2 ? 372 : 320);
     title(t('daily'), py + 44, 24, '#ffe39a');
     font(13, 700); ctx.fillStyle = 'rgba(200,215,255,0.8)'; ctx.textAlign = 'center'; ctx.fillText(t('dailySub'), W / 2, py + 74);
     const nd = dailyNext(), cw = (pw - 40 - 6 * 6) / 7;
@@ -939,7 +991,8 @@ function drawOverlay() {
       ctx.restore();
     }
     font(14, 800); ctx.fillStyle = '#e8ecff'; ctx.textAlign = 'center'; ctx.fillText(`${t('day')} ${nd} · +${DAILY[nd - 1]} ${t('coins')}`, W / 2, py + 210);
-    button(bx, py + 244, bw, 52, t('claim'), 'pri', () => claimDaily(1));
+    if (dx2) button(bx - 10, py + 234, bw + 20, 50, t('claimX2'), 'ad', () => rewarded(() => claimDaily(2)), { size: 16 });
+    button(bx, py + (dx2 ? 296 : 244), bw, 52, t('claim'), 'pri', () => claimDaily(1));
   }
 }
 function drawShop() {
@@ -948,7 +1001,7 @@ function drawShop() {
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   title(t('shop'), top + 26, 24); coinPill(m, top + 26);
   iconButton(W - 36, top + 26, 18, (x, y) => { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke(); }, () => { overlay = shopBack; });
-  const avail = H - top - 60 - SAB - 10, rh = clamp((avail - 70) / 7.2, 48, 66);
+  const avail = H - top - 60 - SAB - 10, rh = clamp((avail - 120) / ((rewAvail ? 8 : 7) + 0.2), 46, 66);
   let y = top + 60;
   const section = txt => { font(11, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'left'; ctx.fillText(txt, m + 4, y + 10); y += 24; };
   const row = (icon, name, desc, right) => {
@@ -965,13 +1018,16 @@ function drawShop() {
   };
   section(t('boosters'));
   for (const k of ['beam', 'cool', 'dock']) row((x, cy) => boostIcon(k, x, cy, 13), `${t(k)}  ·  ${t('youHave')} ${S.boost[k]}`, t(k + 'D'), priceBtn(String(PRICE[k]), true, () => buyBoost(k)));
+  if (rewAvail) { const fl = freeCoinsLeft(); row((x, cy) => coinIcon(x, cy, 13), t('freeCoins'), `${fl} ${t('freeLeft')}`, priceBtn('+25', false, () => freeCoins(), fl ? 'ad' : 'sec')); }
   y += 6; section(t('realMoney'));
-  const soon = () => { SFX.tap(); toast(t('soonStore')); };
+  const pb = (sku, fb, owned) => owned ? priceBtn(t('owned'), false, () => {}, 'sec') : priceBtn(buying === sku ? t('wait') : (iapPrices[sku] || fb), false, () => buyIap(sku), 'pri');
   row((x, cy) => { ctx.fillStyle = '#ff6b81'; font(18, 900); ctx.textAlign = 'center'; ctx.fillText('AD', x, cy + 1); ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 14, cy + 12); ctx.lineTo(x + 14, cy - 12); ctx.stroke(); },
-    t('pNoAds'), t('pNoAdsD'), priceBtn('99,99 ₺', false, soon, 'sec'));
-  row((x, cy) => { boostIcon('beam', x - 5, cy, 9); coinIcon(x + 8, cy + 5, 8); }, t('pStarter'), t('pStarterD'), priceBtn('79,99 ₺', false, soon, 'sec'));
-  row((x, cy) => { coinIcon(x - 4, cy + 3, 10); coinIcon(x + 5, cy - 4, 10); }, t('pCoinsS'), t('pCoinsD'), priceBtn('39,99 ₺', false, soon, 'sec'));
-  row((x, cy) => { coinIcon(x - 6, cy + 5, 9); coinIcon(x + 6, cy + 5, 9); coinIcon(x, cy - 6, 10); }, t('pCoinsL'), t('pCoinsD'), priceBtn('99,99 ₺', false, soon, 'sec'));
+    t('pNoAds'), t('pNoAdsD'), pb(SKU.noads, '99,99 ₺', S.noAds));
+  row((x, cy) => { boostIcon('beam', x - 5, cy, 9); coinIcon(x + 8, cy + 5, 8); }, t('pStarter'), t('pStarterD'), pb(SKU.starter, '149,99 ₺', S.starter));
+  row((x, cy) => { coinIcon(x - 4, cy + 3, 10); coinIcon(x + 5, cy - 4, 10); }, t('pCoinsS'), t('pCoinsD'), pb(SKU.coins1000, '39,99 ₺', false));
+  row((x, cy) => { coinIcon(x - 6, cy + 5, 9); coinIcon(x + 6, cy + 5, 9); coinIcon(x, cy - 6, 10); }, t('pCoinsL'), t('pCoinsD'), pb(SKU.coins3000, '99,99 ₺', false));
+  y += 4; const rw = Math.min(260, cw);
+  button((W - rw) / 2, y, rw, 40, t('restore'), 'sec', () => { SFX.tap(); if (!NATIVE) { toast(t('soonStore')); return; } post({ t: 'iap-restore' }); }, { size: 13 });
   ctx.restore();
 }
 function drawCoinFx() {

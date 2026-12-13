@@ -6,14 +6,19 @@ import { getLocales } from 'expo-localization';
 import * as Haptics from 'expo-haptics';
 import { HTML } from './src/html';
 import { useGameEndAds } from './src/useGameEndAds';
+import { useStore } from './src/store';
 
 // Oyunun tamamı tek bir canvas sayfasıdır (web/index.html → src/html.ts).
-// Yerel taraf dil, titreşim, duraklatma ve oyun sonu geçiş reklamını sağlar.
+// Yerel taraf dil, titreşim, duraklatma, reklamlar ve App Store satın almalarını sağlar.
 const DEVICE_LANG = getLocales()[0]?.languageCode ?? 'tr';
 const LANG_JS = `window.DEVICE_LANG=${JSON.stringify(DEVICE_LANG)};true;`;
 const BG = '#060a1c';
 
-type Msg = { t: 'hap'; k: string } | { t: 'round-ended'; run: number; outcome: 'win' | 'lose' };
+type Msg =
+  | { t: 'hap'; k: string }
+  | { t: 'round-ended'; run: number; outcome: 'win' | 'lose'; noAds?: boolean }
+  | { t: 'rew'; id: number }
+  | { t: 'iap-ready' | 'iap-buy' | 'iap-done' | 'iap-restore'; sku?: string; tx?: string };
 
 function haptic(k: string) {
   switch (k) {
@@ -28,11 +33,11 @@ function haptic(k: string) {
 
 export default function App() {
   const web = useRef<React.ElementRef<typeof WebView>>(null);
-  const { onRoundEnded, onPageLoadStart } = useGameEndAds();
-
   const send = useCallback((data: object) => {
     web.current?.injectJavaScript(`window.onNative&&window.onNative(${JSON.stringify(data)});true;`);
   }, []);
+  const { onRoundEnded, onPageLoadStart, showRewarded } = useGameEndAds(send);
+  const { onGameMessage: onStoreMessage } = useStore(send);
 
   // Uygulama arka plana geçerse oyun duraklasın.
   useEffect(() => {
@@ -45,8 +50,10 @@ export default function App() {
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (!m || typeof m !== 'object') return;
     if (m.t === 'hap') haptic(String(m.k))?.catch(() => {});
-    if (m.t === 'round-ended' && (m.outcome === 'win' || m.outcome === 'lose')) onRoundEnded(m.run);
-  }, [onRoundEnded]);
+    if (m.t === 'round-ended' && (m.outcome === 'win' || m.outcome === 'lose')) onRoundEnded(m.run, m.noAds === true);
+    if (m.t === 'rew' && Number.isSafeInteger(m.id)) showRewarded(m.id);
+    if (typeof m.t === 'string' && m.t.startsWith('iap-')) onStoreMessage(m as { t: string; sku?: string; tx?: string });
+  }, [onRoundEnded, showRewarded, onStoreMessage]);
 
   return (
     <View style={styles.root}>

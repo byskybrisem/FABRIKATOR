@@ -3,8 +3,15 @@ import { AppState, Platform } from 'react-native';
 import { createGameEndGate } from './gameEndAds';
 
 const LIVE_UNIT = 'ca-app-pub-9601930001788206/7348278337';
+// Ödüllü reklam birimi henüz yok: canlı yapıda boş kalırsa ödüllü düğmeler görünmez.
+const LIVE_REWARDED = '';
 
-export function useGameEndAds() {
+type Send = (data: object) => void;
+
+export function useGameEndAds(send: Send) {
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  const showRew = useRef<(id: number) => void>(id => sendRef.current({ t: 'ad', id, ok: false }));
   const gate = useRef(createGameEndGate());
   const present = useRef<(run: number) => void>(() => {});
 
@@ -61,18 +68,49 @@ export function useGameEndAds() {
         for (const unsubscribe of unsubscribers) unsubscribe();
       };
       scheduleLoad(0);
+
+      // Ödüllü reklam: yalnız oyuncu isteyince. Ödül EARNED_REWARD gelirse verilir.
+      const rewUnit = live ? LIVE_REWARDED : sdk.TestIds.REWARDED;
+      if (rewUnit) {
+        const rew = sdk.RewardedAd.createForAdRequest(rewUnit);
+        let rReady = false, rId = 0, earned = false, rRetries = 0;
+        let rTimer: ReturnType<typeof setTimeout> | undefined;
+        const avail = (ok: boolean) => sendRef.current({ t: 'rew-avail', ok });
+        const rLoad = (delay: number) => {
+          if (!active || rTimer !== undefined) return;
+          rTimer = setTimeout(() => { rTimer = undefined; try { rew.load(); } catch { rFail(); } }, delay);
+        };
+        const finish = () => { if (rId) { sendRef.current({ t: 'ad', id: rId, ok: earned }); rId = 0; } earned = false; };
+        const rFail = () => { rReady = false; avail(false); finish(); rLoad(Math.min(60_000, 5_000 * 2 ** Math.min(rRetries++, 4))); };
+        const rSubs = [
+          rew.addAdEventListener(sdk.RewardedAdEventType.LOADED, () => { rReady = true; rRetries = 0; avail(true); }),
+          rew.addAdEventListener(sdk.RewardedAdEventType.EARNED_REWARD, () => { earned = true; }),
+          rew.addAdEventListener(sdk.AdEventType.CLOSED, () => { rReady = false; avail(false); finish(); rLoad(0); }),
+          rew.addAdEventListener(sdk.AdEventType.ERROR, rFail),
+        ];
+        showRew.current = id => {
+          if (!rReady || rId) { sendRef.current({ t: 'ad', id, ok: false }); return; }
+          rId = id; earned = false; rReady = false; avail(false);
+          try { void rew.show().catch(rFail); } catch { rFail(); }
+        };
+        const prev = dispose;
+        dispose = () => { prev?.(); if (rTimer !== undefined) clearTimeout(rTimer); for (const u of rSubs) u(); };
+        rLoad(0);
+      }
     };
 
     void setup().catch(() => {}); // Fail closed: no ad, no dependency on ad availability.
     return () => {
       active = false;
       present.current = () => {};
+      showRew.current = id => sendRef.current({ t: 'ad', id, ok: false });
       dispose?.();
     };
   }, []);
 
   return {
-    onRoundEnded: useCallback((run: number) => present.current(run), []),
+    onRoundEnded: useCallback((run: number, noAds = false) => { if (!noAds) present.current(run); }, []),
+    showRewarded: useCallback((id: number) => showRew.current(id), []),
     onPageLoadStart: useCallback(() => gate.current.pageLoaded(), []),
   };
 }
