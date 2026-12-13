@@ -29,10 +29,11 @@ if (mode === 'solve') {
   let fails = 0, total = 0;
   for (let n = 1; n <= 100; n++) {
     const L = AK.levelDef(n); if (L.n !== n) { console.log('FALLBACK', n); fails++; }
+    { let r = 1; for (let i = 1; i < L.ores.length; i++) { r = L.ores[i] >= 0 && L.ores[i] === L.ores[i - 1] ? r + 1 : 1; if (r > 2) { console.log('RUN3', n, i); break; } } }
     AK.startLevel(n); AK.overlay = null; AK.bot = true;
     let t = 0; while (!AK.G.ended && t < 900) { AK.step(1 / 30); t += 1 / 30; }
     const res = AK.overlay; total += t;
-    if (res !== 'win') { fails++; console.log('LEVEL', n, 'result', res, 't', t.toFixed(0), 'done', AK.G.done, '/', AK.G.total); }
+    if (res !== 'win') { fails++; console.log('LEVEL', n, 'result', res, AK.G.why, 'heat', AK.G.maxHeat.toFixed(2), 't', t.toFixed(0), 'done', AK.G.done, '/', AK.G.total); }
     if (n % 10 === 0 || n <= 3) console.log(`n=${n} k=${L.k} ships=${L.order.length} ores=${AK.G.total} B=${L.B} deb=${L.deb} t=${t.toFixed(0)}s ${res}`);
   }
   console.log('fails', fails, 'avg sec', (total / 100).toFixed(1));
@@ -54,4 +55,7 @@ if (mode === 'solve') {
   AK.startLevel(31); AK.overlay = null; AK.bot = true; run(6); AK.bot = false; AK.useBoost('beam'); run(0.3); snap('12-isinla');
   run(1.8); AK.overlay = 'shop'; snap('13-magaza');
   AK.shopScroll = 99999; AK.render(); snap('14-magaza-paketler'); AK.shopScroll = 0;
+  AK.startLevel(8); AK.overlay = null; run(0.5);
+  for (const [nm, o] of [['15-teklif-paket', { kind: 'pack', k: 'welcome' }], ['16-teklif-reklam', { kind: 'ad2x' }], ['17-teklif-jeton', { kind: 'coins', k: 'coins3000' }]]) { AK.offer = { ...o, t0: -99, then() {} }; AK.overlay = 'offer'; snap(nm); }
+  AK.offer = null; AK.overlay = null;
 }

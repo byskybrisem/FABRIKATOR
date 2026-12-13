@@ -4,7 +4,7 @@ import { createGameEndGate } from './gameEndAds';
 
 const LIVE_UNIT = 'ca-app-pub-9601930001788206/7348278337';
 // Ödüllü reklam birimi henüz yok: canlı yapıda boş kalırsa ödüllü düğmeler görünmez.
-const LIVE_REWARDED = '';
+const LIVE_REWARDED = 'ca-app-pub-9601930001788206/5849821848';
 
 type Send = (data: object) => void;
 

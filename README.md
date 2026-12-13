@@ -23,10 +23,10 @@ Bu dal FABRİKATÖR'den bağımsızdır, ana dala birleştirilmez.
 | com.lvstedy.astrokargo.admiral | Non-Consumable (reklamsız + 12.000 jeton + 20'şer güçlendirici) | 349,99 ₺ |
 | com.lvstedy.astrokargo.boosters10 | Consumable (her güçlendiriciden 10) | 79,99 ₺ |
 | com.lvstedy.astrokargo.captain | Consumable (6.000 jeton + her güçlendiriciden 10) | 199,99 ₺ |
-| com.lvstedy.astrokargo.coins1000 | Consumable | 39,99 ₺ |
-| com.lvstedy.astrokargo.coins3000 | Consumable | 99,99 ₺ |
-| com.lvstedy.astrokargo.coins8000 | Consumable | 249,99 ₺ |
-| com.lvstedy.astrokargo.coins15000 | Consumable | 399,99 ₺ |
+| com.lvstedy.astrokargo.coins1000 | Consumable | 29,99 ₺ |
+| com.lvstedy.astrokargo.coins3000 | Consumable | 79,99 ₺ |
+| com.lvstedy.astrokargo.coins8000 | Consumable | 199,99 ₺ |
+| com.lvstedy.astrokargo.coins15000 | Consumable | 349,99 ₺ |
 | com.lvstedy.astrokargo.coins30000 | Consumable | 599,99 ₺ |
 
 Fiyatlar mağazadan (`displayPrice`) gelir. Jeton işlem kimliği başına bir kez verilir; geri yükleme yalnız reklamsızlığı geri getirir, jeton vermez.
