@@ -31,8 +31,8 @@ function rr(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beg
 
 // ============================================================ kayıt + dil
 const SKEY = 'astrokargo.v1';
-const S = { level: 1, maxColor: -1, sfx: true, hap: true, lang: 'auto', wins: 0, seenDebris: false,
-  coins: 100, boost: { beam: 2, cool: 2, dock: 1 }, dayKey: '', streak: 0, noAds: false, starter: false, txs: [], seenBeam: false };
+const S = { level: 1, maxColor: -1, sfx: true, music: true, hap: true, lang: 'auto', wins: 0, seenDebris: false,
+  coins: 100, boost: { beam: 2, cool: 2, dock: 1 }, dayKey: '', streak: 0, noAds: false, starter: false, welcome: false, admiral: false, txs: [], seenBeam: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
 S.boost = Object.assign({ beam: 0, cool: 0, dock: 0 }, S.boost);
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
@@ -61,6 +61,10 @@ const STR = {
     chest: 'SEKTÖR SANDIĞI: +100 jeton ve her güçlendiriciden 1',
     pNoAds: 'Reklamları kaldır', pNoAdsD: 'Geçiş reklamları tamamen kapanır', pStarter: 'Başlangıç paketi', pStarterD: 'Reklamsız + 1.500 jeton + 3 Işınla',
     pCoinsS: '1.000 jeton', pCoinsL: '3.000 jeton', pCoinsD: 'Güçlendirici almak için', owned: 'Sende', youHave: 'Sende',
+    pWelcome: 'Hoş geldin paketi', pWelcomeD: '800 jeton + her güçlendiriciden 2', pBoost10: 'Güçlendirici kasası', pBoost10D: 'Her güçlendiriciden 10 adet',
+    pCaptain: 'Kaptan paketi', pCaptainD: '6.000 jeton + her güçlendiriciden 10', pAdmiral: 'Amiral paketi', pAdmiralD: 'Reklamsız + 12.000 jeton + 20’şer güçlendirici',
+    pCoins8: '8.000 jeton', pCoins15: '15.000 jeton', pCoins30: '30.000 jeton', pCoinsBig: 'Büyük filo için', starterPacks: 'BAŞLANGIÇ PAKETLERİ', coinPacks: 'JETON PAKETLERİ',
+    bestValue: 'EN AVANTAJLI', popular: 'POPÜLER', onceOnly: 'TEK SEFER', music: 'Müzik',
   },
   en: {
     play: 'PLAY', level: 'LEVEL', next: 'NEXT', docksFull: 'All docks are busy!', airlock: 'AIRLOCK',
@@ -84,6 +88,10 @@ const STR = {
     chest: 'SECTOR CHEST: +100 coins and 1 of each booster',
     pNoAds: 'Remove ads', pNoAdsD: 'Turns off interstitial ads for good', pStarter: 'Starter pack', pStarterD: 'No ads + 1,500 coins + 3 Beams',
     pCoinsS: '1,000 coins', pCoinsL: '3,000 coins', pCoinsD: 'To buy boosters', owned: 'Owned', youHave: 'You have',
+    pWelcome: 'Welcome pack', pWelcomeD: '800 coins + 2 of each booster', pBoost10: 'Booster crate', pBoost10D: '10 of each booster',
+    pCaptain: 'Captain pack', pCaptainD: '6,000 coins + 10 of each booster', pAdmiral: 'Admiral pack', pAdmiralD: 'No ads + 12,000 coins + 20 of each booster',
+    pCoins8: '8,000 coins', pCoins15: '15,000 coins', pCoins30: '30,000 coins', pCoinsBig: 'For a bigger fleet', starterPacks: 'STARTER PACKS', coinPacks: 'COIN PACKS',
+    bestValue: 'BEST VALUE', popular: 'POPULAR', onceOnly: 'ONE-TIME', music: 'Music',
   },
 };
 const t = k => (STR[lang()] || STR.tr)[k] || k;
@@ -233,6 +241,45 @@ const SFX = {
   buy: () => [880, 1175, 1568].forEach((f, i) => tone(f, 0.12, 'triangle', 0.07, 0, i * 0.06)),
   dockIn: () => tone(140, 0.1, 'sine', 0.08, 90),
 };
+// Uzay ambiyans müziği: WebAudio ile üretilir, dosya ve lisans gerekmez.
+let MUS = null;
+const CHORDS = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [55, 59, 62, 67]];
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+function musicStart() {
+  try {
+    const out = AC.createGain(); out.gain.setValueAtTime(0.0001, AC.currentTime); out.gain.exponentialRampToValueAtTime(0.16, AC.currentTime + 2.5);
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const dl = AC.createDelay(1.5), fb = AC.createGain(), wet = AC.createGain(); dl.delayTime.value = 0.56; fb.gain.value = 0.38; wet.gain.value = 0.5;
+    lp.connect(out); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(out); out.connect(AC.destination);
+    MUS = { out, bus: lp, next: AC.currentTime + 0.1, i: 0 };
+  } catch (e) { MUS = null; }
+}
+function musicStop() {
+  if (!MUS) return; const m = MUS; MUS = null;
+  try { m.out.gain.cancelScheduledValues(AC.currentTime); m.out.gain.setValueAtTime(m.out.gain.value, AC.currentTime); m.out.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.6); setTimeout(() => { try { m.out.disconnect(); } catch (e) {} }, 900); } catch (e) {}
+}
+function mNote(f, t0, d, type, v, att) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + att); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  o.connect(g); g.connect(MUS.bus); o.start(t0); o.stop(t0 + d + 0.05);
+}
+function musicTick() {
+  const want = AC && S.music && !document.hidden && !(scene === 'play' && overlay === 'pause');
+  if (!want) { if (MUS) musicStop(); return; }
+  if (!MUS) musicStart(); if (!MUS) return;
+  const STEP = 0.375;
+  try {
+    while (MUS.next < AC.currentTime + 0.8) {
+      const t0 = MUS.next, i = MUS.i, ch = CHORDS[Math.floor(i / 16) % 4], k = i % 16;
+      if (k === 0) { for (const n of ch.slice(0, 3)) { mNote(midi(n), t0, STEP * 16, 'triangle', 0.05, 1.6); mNote(midi(n) * 1.004, t0, STEP * 16, 'sine', 0.04, 2); } mNote(midi(ch[0] - 24), t0, STEP * 8, 'sine', 0.12, 0.2); }
+      if (k === 8) mNote(midi(ch[0] - 24), t0, STEP * 8, 'sine', 0.1, 0.2);
+      const pat = [0, 2, 1, 3, 2, 1, 3, 2];
+      if (k % 2 === 0 && (k % 8 !== 6 || i % 32 < 16)) mNote(midi(ch[pat[(k / 2) % 8]] + 12), t0, 0.9, 'sine', 0.035, 0.01);
+      if (k === 14 && i % 64 === 62) mNote(midi(ch[3] + 24), t0, 2.4, 'sine', 0.025, 0.05);
+      MUS.next += STEP; MUS.i++;
+    }
+  } catch (e) {}
+}
 let lastHap = 0;
 function hap(k) {
   if (!S.hap || !window.ReactNativeWebView) return;
@@ -259,16 +306,22 @@ function rewarded(ok, fail) {
   rewReq = { id: ++rewSeq, ok, fail }; post({ t: 'rew', id: rewReq.id });
 }
 // App Store: fiyatlar yerelden gelir; jeton ürünleri işlem başına bir kez verilir.
-const SKU = { noads: 'com.lvstedy.astrokargo.noads', starter: 'com.lvstedy.astrokargo.starter', coins1000: 'com.lvstedy.astrokargo.coins1000', coins3000: 'com.lvstedy.astrokargo.coins3000' };
+const SKU = {}, IAP = {};
+const ALL3 = n => ({ beam: n, cool: n, dock: n });
+for (const [k, d] of Object.entries({
+  noads: { noAds: true, flag: 'noAds' }, starter: { noAds: true, flag: 'starter', coins: 1500, b: { beam: 3 } },
+  welcome: { flag: 'welcome', coins: 800, b: ALL3(2) }, admiral: { noAds: true, flag: 'admiral', coins: 12000, b: ALL3(20) },
+  coins1000: { coins: 1000 }, coins3000: { coins: 3000 }, coins8000: { coins: 8000 }, coins15000: { coins: 15000 }, coins30000: { coins: 30000 },
+  boosters10: { b: ALL3(10) }, captain: { coins: 6000, b: ALL3(10) },
+})) { SKU[k] = 'com.lvstedy.astrokargo.' + k; IAP[SKU[k]] = d; }
 let iapPrices = {}, buying = null;
 function grantIap(sku, tx, origin) {
   if (!Array.isArray(S.txs)) S.txs = [];
   if (S.txs.includes(tx)) { post({ t: 'iap-done', tx }); return; }
-  if (sku === SKU.noads) S.noAds = true;
-  else if (sku === SKU.starter) { S.noAds = true; S.starter = true; if (origin !== 'restore') { S.coins += 1500; S.boost.beam += 3; } }
-  else if (sku === SKU.coins1000) S.coins += 1000;
-  else if (sku === SKU.coins3000) S.coins += 3000;
-  else return;
+  const d = IAP[sku]; if (!d) return;
+  if (d.noAds) S.noAds = true;
+  if (d.flag) S[d.flag] = true;
+  if (origin !== 'restore') { S.coins += d.coins || 0; for (const k in d.b || {}) S.boost[k] = (S.boost[k] || 0) + d.b[k]; }
   S.txs.push(tx); if (S.txs.length > 200) S.txs.splice(0, S.txs.length - 200);
   save(); post({ t: 'iap-done', tx });
   buying = null;
@@ -284,6 +337,7 @@ function buyIap(sku) {
 window.onNative = m => {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'pause' && scene === 'play' && !overlay) overlay = 'pause';
+  if (m.t === 'insets' && Number.isFinite(m.top)) { window.SAFE_T = m.top; window.SAFE_B = m.bottom; resize(); }
   if (m.t === 'rew-avail') rewAvail = !!m.ok;
   if (m.t === 'ad' && rewReq && m.id === rewReq.id) { const r = rewReq; rewReq = null; if (m.ok) r.ok(); else { toast(t('noReward')); if (r.fail) r.fail(); } }
   if (m.t === 'iap-prices' && m.prices && typeof m.prices === 'object') iapPrices = m.prices;
@@ -416,7 +470,7 @@ function useBoost(k) {
 }
 let shopBack = null;
 function openShop() { shopBack = overlay; overlay = 'shop'; shopScroll = 0; SFX.tap(); }
-let shopScroll = 0;
+let shopScroll = 0, shopMax = 0;
 const dayStr = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 function dailyDue() { return S.dayKey !== dayStr(new Date()); }
 function dailyNext() { const y = new Date(); y.setDate(y.getDate() - 1); return S.dayKey === dayStr(y) ? (S.streak % 7) + 1 : 1; }
@@ -437,6 +491,7 @@ function ejectSlot(i) {
 }
 
 function step(dt) {
+  musicTick();
   homeT += dt;
   if (toastMsg) { toastMsg.t += dt; if (toastMsg.t > 1.6) toastMsg = null; }
   for (const c of coinFx) c.t += dt; while (coinFx.length && coinFx[0].t > 0.9) coinFx.shift();
@@ -930,13 +985,14 @@ function drawOverlay() {
     button(bx, py + 204, bw, 46, t('settings'), 'sec', () => { overlay = 'settings'; settingsBack = 'pause'; }, { size: 16 });
     button(bx, py + 260, bw, 46, t('menu'), 'sec', () => { scene = 'home'; overlay = null; }, { size: 16 });
   } else if (overlay === 'settings') {
-    const { py } = panel(330);
+    const { py } = panel(386);
     title(t('settings'), py + 46, 24);
     const lt = S.lang === 'auto' ? t('auto') : S.lang === 'tr' ? 'Türkçe' : 'English';
     button(bx, py + 84, bw, 46, `${t('sound')}: ${S.sfx ? t('on') : t('off')}`, 'sec', () => { S.sfx = !S.sfx; save(); }, { size: 16 });
-    button(bx, py + 140, bw, 46, `${t('haptic')}: ${S.hap ? t('on') : t('off')}`, 'sec', () => { S.hap = !S.hap; save(); hap('medium'); }, { size: 16 });
-    button(bx, py + 196, bw, 46, `${t('language')}: ${lt}`, 'sec', () => { S.lang = S.lang === 'auto' ? 'tr' : S.lang === 'tr' ? 'en' : 'auto'; save(); }, { size: 16 });
-    button(bx, py + 260, bw, 50, t('close'), 'pri', () => { overlay = settingsBack; });
+    button(bx, py + 140, bw, 46, `${t('music')}: ${S.music ? t('on') : t('off')}`, 'sec', () => { S.music = !S.music; save(); }, { size: 16 });
+    button(bx, py + 196, bw, 46, `${t('haptic')}: ${S.hap ? t('on') : t('off')}`, 'sec', () => { S.hap = !S.hap; save(); hap('medium'); }, { size: 16 });
+    button(bx, py + 252, bw, 46, `${t('language')}: ${lt}`, 'sec', () => { S.lang = S.lang === 'auto' ? 'tr' : S.lang === 'tr' ? 'en' : 'auto'; save(); }, { size: 16 });
+    button(bx, py + 316, bw, 50, t('close'), 'pri', () => { overlay = settingsBack; });
   } else if (overlay === 'intro') {
     const nc = G.intro.newColor, h = nc >= 0 ? 380 : 320, { py } = panel(h);
     font(12, 800); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'center'; ctx.fillText(`${t('newSector')} · ${t('level')} ${G.n}`, W / 2, py + 34);
@@ -996,40 +1052,62 @@ function drawOverlay() {
   }
 }
 function drawShop() {
-  ctx.fillStyle = 'rgba(3,5,15,0.92)'; ctx.fillRect(0, 0, W, H);
-  const top = SAT + 12, m = 16, cw = W - m * 2;
+  drawBg(sectorOf(S.level)); ctx.fillStyle = 'rgba(4,6,18,0.78)'; ctx.fillRect(0, 0, W, H);
+  const top = SAT + 8, head = top + 56, m = 16, cw = W - m * 2, rh = 66, viewB = H - SAB;
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  title(t('shop'), top + 26, 24); coinPill(m, top + 26);
-  iconButton(W - 36, top + 26, 18, (x, y) => { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke(); }, () => { overlay = shopBack; });
-  const avail = H - top - 60 - SAB - 10, rh = clamp((avail - 120) / ((rewAvail ? 8 : 7) + 0.2), 46, 66);
-  let y = top + 60;
-  const section = txt => { font(11, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'left'; ctx.fillText(txt, m + 4, y + 10); y += 24; };
-  const row = (icon, name, desc, right) => {
-    rr(m, y, cw, rh - 8, 16); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1; ctx.stroke();
+  const ui0 = UI.length;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, head, W, viewB - head); ctx.clip();
+  let y = head + 10 - shopScroll;
+  const section = txt => { y += 6; font(11, 900); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'left'; ctx.fillText(txt, m + 4, y + 10); y += 26; };
+  const row = (icon, name, desc, right, badge, glow) => {
+    rr(m, y, cw, rh - 8, 16);
+    const g = ctx.createLinearGradient(m, y, m + cw, y); g.addColorStop(0, glow ? 'rgba(255,201,60,0.16)' : 'rgba(255,255,255,0.07)'); g.addColorStop(1, 'rgba(255,255,255,0.03)');
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = glow ? 'rgba(255,201,60,0.55)' : 'rgba(255,255,255,0.1)'; ctx.lineWidth = glow ? 1.5 : 1; ctx.stroke();
     const cy = y + (rh - 8) / 2; icon(m + 26, cy);
     font(14, 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(name, m + 50, cy - 9);
-    font(11, 600); ctx.fillStyle = 'rgba(200,215,255,0.7)'; ctx.fillText(desc, m + 50, cy + 9);
+    font(11, 600); ctx.fillStyle = 'rgba(200,215,255,0.72)'; ctx.fillText(fitText(desc, cw - 50 - 100), m + 50, cy + 9);
+    if (badge) { font(9, 900); const bwid = ctx.measureText(badge).width + 14; rr(m + cw - bwid - 10, y - 7, bwid, 16, 8); ctx.fillStyle = badge === t('bestValue') ? '#ffc93c' : badge === t('popular') ? '#ff6b81' : '#5ee7ff'; ctx.fill(); ctx.fillStyle = '#0a0f24'; ctx.textAlign = 'center'; ctx.fillText(badge, m + cw - bwid / 2 - 10, y + 1); }
     right(m + cw - 10, cy); y += rh;
   };
   const priceBtn = (label, coinsCost, fn, kind = 'pri') => (rx, cy) => {
-    const bw2 = 84, bh2 = Math.min(36, rh - 18);
+    const bw2 = 88, bh2 = 36;
     button(rx - bw2, cy - bh2 / 2, bw2, bh2, coinsCost ? `   ${label}` : label, kind, fn, { size: 13 });
     if (coinsCost) coinIcon(rx - bw2 + 20, cy, 8);
   };
+  const pb = (k, fb, owned) => owned ? priceBtn(t('owned'), false, () => {}, 'sec') : priceBtn(buying === SKU[k] ? t('wait') : (iapPrices[SKU[k]] || fb), false, () => buyIap(SKU[k]), 'pri');
+  const coins = n => (x, cy) => { for (let i = 0; i < n; i++) coinIcon(x + (i - (n - 1) / 2) * 7, cy + (i % 2 ? -5 : 4), 9); };
+  const boxes = (x, cy) => { boostIcon('beam', x - 9, cy - 4, 7); boostIcon('cool', x + 8, cy - 4, 7); boostIcon('dock', x, cy + 8, 7); };
   section(t('boosters'));
   for (const k of ['beam', 'cool', 'dock']) row((x, cy) => boostIcon(k, x, cy, 13), `${t(k)}  ·  ${t('youHave')} ${S.boost[k]}`, t(k + 'D'), priceBtn(String(PRICE[k]), true, () => buyBoost(k)));
   if (rewAvail) { const fl = freeCoinsLeft(); row((x, cy) => coinIcon(x, cy, 13), t('freeCoins'), `${fl} ${t('freeLeft')}`, priceBtn('+25', false, () => freeCoins(), fl ? 'ad' : 'sec')); }
-  y += 6; section(t('realMoney'));
-  const pb = (sku, fb, owned) => owned ? priceBtn(t('owned'), false, () => {}, 'sec') : priceBtn(buying === sku ? t('wait') : (iapPrices[sku] || fb), false, () => buyIap(sku), 'pri');
-  row((x, cy) => { ctx.fillStyle = '#ff6b81'; font(18, 900); ctx.textAlign = 'center'; ctx.fillText('AD', x, cy + 1); ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 14, cy + 12); ctx.lineTo(x + 14, cy - 12); ctx.stroke(); },
-    t('pNoAds'), t('pNoAdsD'), pb(SKU.noads, '99,99 ₺', S.noAds));
-  row((x, cy) => { boostIcon('beam', x - 5, cy, 9); coinIcon(x + 8, cy + 5, 8); }, t('pStarter'), t('pStarterD'), pb(SKU.starter, '149,99 ₺', S.starter));
-  row((x, cy) => { coinIcon(x - 4, cy + 3, 10); coinIcon(x + 5, cy - 4, 10); }, t('pCoinsS'), t('pCoinsD'), pb(SKU.coins1000, '39,99 ₺', false));
-  row((x, cy) => { coinIcon(x - 6, cy + 5, 9); coinIcon(x + 6, cy + 5, 9); coinIcon(x, cy - 6, 10); }, t('pCoinsL'), t('pCoinsD'), pb(SKU.coins3000, '99,99 ₺', false));
-  y += 4; const rw = Math.min(260, cw);
+  section(t('starterPacks'));
+  row((x, cy) => { boxes(x, cy); }, t('pWelcome'), t('pWelcomeD'), pb('welcome', '29,99 ₺', S.welcome), t('onceOnly'));
+  row((x, cy) => { ctx.fillStyle = '#ff6b81'; font(18, 900); ctx.textAlign = 'center'; ctx.fillText('AD', x, cy + 1); ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 14, cy + 12); ctx.lineTo(x + 14, cy - 12); ctx.stroke(); }, t('pNoAds'), t('pNoAdsD'), pb('noads', '99,99 ₺', S.noAds));
+  row((x, cy) => { boostIcon('beam', x - 5, cy, 9); coinIcon(x + 8, cy + 5, 8); }, t('pStarter'), t('pStarterD'), pb('starter', '149,99 ₺', S.starter));
+  row(boxes, t('pBoost10'), t('pBoost10D'), pb('boosters10', '79,99 ₺', false));
+  row((x, cy) => { coins(3)(x, cy + 3); boostIcon('beam', x + 12, cy - 9, 6); }, t('pCaptain'), t('pCaptainD'), pb('captain', '199,99 ₺', false), t('popular'), true);
+  row((x, cy) => { coins(4)(x, cy + 3); boostIcon('dock', x - 10, cy - 10, 6); boostIcon('cool', x + 10, cy - 10, 6); }, t('pAdmiral'), t('pAdmiralD'), pb('admiral', '349,99 ₺', S.admiral), t('bestValue'), true);
+  section(t('coinPacks'));
+  row(coins(2), t('pCoinsS'), t('pCoinsD'), pb('coins1000', '39,99 ₺', false));
+  row(coins(3), t('pCoinsL'), t('pCoinsD'), pb('coins3000', '99,99 ₺', false));
+  row(coins(4), t('pCoins8'), t('pCoinsBig'), pb('coins8000', '249,99 ₺', false));
+  row(coins(5), t('pCoins15'), t('pCoinsBig'), pb('coins15000', '399,99 ₺', false), t('popular'));
+  row(coins(6), t('pCoins30'), t('pCoinsBig'), pb('coins30000', '599,99 ₺', false), t('bestValue'), true);
+  y += 8; const rw = Math.min(260, cw);
   button((W - rw) / 2, y, rw, 40, t('restore'), 'sec', () => { SFX.tap(); if (!NATIVE) { toast(t('soonStore')); return; } post({ t: 'iap-restore' }); }, { size: 13 });
+  y += 56;
+  ctx.restore();
+  shopMax = Math.max(0, y + shopScroll - viewB); shopScroll = clamp(shopScroll, 0, shopMax);
+  for (let i = UI.length - 1; i >= ui0; i--) { const b = UI[i], c = b.y + b.h / 2; if (c < head || c > viewB) UI.splice(i, 1); }
+  if (shopMax > 0) { const th = (viewB - head) * (viewB - head) / (viewB - head + shopMax), ty = head + (viewB - head - th) * (shopScroll / shopMax); rr(W - 5, ty, 3, th, 2); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fill(); }
+  // sabit başlık
+  const hg = ctx.createLinearGradient(0, 0, 0, head + 14); hg.addColorStop(0, '#060a1d'); hg.addColorStop(0.85, '#0a1030'); hg.addColorStop(1, 'rgba(10,16,48,0)');
+  ctx.fillStyle = hg; ctx.fillRect(0, 0, W, head + 14);
+  title(t('shop'), top + 26, 24); coinPill(m, top + 26);
+  iconButton(W - 36, top + 26, 18, (x, y2) => { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y2 - 6); ctx.lineTo(x + 6, y2 + 6); ctx.moveTo(x + 6, y2 - 6); ctx.lineTo(x - 6, y2 + 6); ctx.stroke(); }, () => { overlay = shopBack; });
   ctx.restore();
 }
+function fitText(s2, w) { if (ctx.measureText(s2).width <= w) return s2; while (s2.length > 3 && ctx.measureText(s2 + '…').width > w) s2 = s2.slice(0, -1); return s2 + '…'; }
 function drawCoinFx() {
   if (!coinFx.length) return;
   const tx = 34, ty = SAT + 30;
@@ -1092,20 +1170,24 @@ function tap(x, y) {
   G.cols[bj][bi].flash = 0.35; G.cols[bj][0].pulse = 1; SFX.bad(); hap('warn');
   toast(t(S.boost.beam > 0 ? 'frontBeam' : 'frontOnly'));
 }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); tap(e.clientX, e.clientY); });
+let drag = null;
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (overlay === 'shop') { audioUnlock(); drag = { x: e.clientX, y: e.clientY, sy: shopScroll, moved: false }; return; } tap(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const dy = e.clientY - drag.y; if (Math.abs(dy) > 8) drag.moved = true; if (drag.moved) shopScroll = clamp(drag.sy - dy, 0, shopMax); });
+cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && !d.moved) tap(e.clientX, e.clientY); });
+cv.addEventListener('pointercancel', () => { drag = null; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play' && !overlay) overlay = 'pause'; });
 function resize() {
   W = window.innerWidth; H = window.innerHeight; DPR = Math.min(3, window.devicePixelRatio || 1);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  const r = document.getElementById('sa').getBoundingClientRect(); SAT = r.top; SAB = Math.max(0, H - r.bottom);
+  const r = document.getElementById('sa').getBoundingClientRect(); SAT = Math.max(r.top, +window.SAFE_T || 0); SAB = Math.max(0, H - r.bottom, +window.SAFE_B || 0);
   layout();
 }
 window.addEventListener('resize', resize);
-resize();
+resize(); setTimeout(resize, 300); setTimeout(resize, 1200);
 let last = performance.now();
 function frame(now) { const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; step(dt); render(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__AK = { bot: false, step, render, tap, startLevel, useBoost, levelDef, solvable, resize, get G() { return G; }, get LP() { return LP; }, get scene() { return scene; }, get overlay() { return overlay; }, set overlay(v) { overlay = v; }, S };
+window.__AK = { get shopScroll() { return shopScroll; }, set shopScroll(v) { shopScroll = v; }, bot: false, step, render, tap, startLevel, useBoost, levelDef, solvable, resize, get G() { return G; }, get LP() { return LP; }, get scene() { return scene; }, get overlay() { return overlay; }, set overlay(v) { overlay = v; }, S };
 })();
 </script>
 </body>

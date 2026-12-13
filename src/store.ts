@@ -6,10 +6,19 @@ import { Platform } from 'react-native';
 export const SKUS = {
   noads: 'com.lvstedy.astrokargo.noads',
   starter: 'com.lvstedy.astrokargo.starter',
+  welcome: 'com.lvstedy.astrokargo.welcome',
+  admiral: 'com.lvstedy.astrokargo.admiral',
   coins1000: 'com.lvstedy.astrokargo.coins1000',
   coins3000: 'com.lvstedy.astrokargo.coins3000',
+  coins8000: 'com.lvstedy.astrokargo.coins8000',
+  coins15000: 'com.lvstedy.astrokargo.coins15000',
+  coins30000: 'com.lvstedy.astrokargo.coins30000',
+  boosters10: 'com.lvstedy.astrokargo.boosters10',
+  captain: 'com.lvstedy.astrokargo.captain',
 } as const;
-const CONSUMABLE = new Set<string>([SKUS.coins1000, SKUS.coins3000]);
+const CONSUMABLE = new Set<string>([
+  SKUS.coins1000, SKUS.coins3000, SKUS.coins8000, SKUS.coins15000, SKUS.coins30000, SKUS.boosters10, SKUS.captain,
+]);
 const ALL = Object.values(SKUS) as string[];
 
 type Send = (data: object) => void;

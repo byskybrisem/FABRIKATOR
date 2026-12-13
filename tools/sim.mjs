@@ -8,7 +8,7 @@ const { createCanvas } = require('@napi-rs/canvas');
 const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 const code = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 const [mode, out = '/tmp/shots'] = process.argv.slice(2);
-const W = Number(process.env.W || 430), H = Number(process.env.H || 932), SAT = Number(process.env.SAT ?? 47), SAB = Number(process.env.SAB ?? 34), DPR = 2;
+const W = Number(process.env.W || 430), H = Number(process.env.H || 932), SAT = Number(process.env.SAT ?? 47), SAB = Number(process.env.SAB ?? 34), DPR = Number(process.env.DPR || 2);
 let canvas = createCanvas(W * DPR, H * DPR);
 const store = {};
 const el = {
@@ -53,4 +53,5 @@ if (mode === 'solve') {
   AK.startLevel(12); AK.overlay = 'pause'; snap('10-duraklat');
   AK.startLevel(31); AK.overlay = null; AK.bot = true; run(6); AK.bot = false; AK.useBoost('beam'); run(0.3); snap('12-isinla');
   run(1.8); AK.overlay = 'shop'; snap('13-magaza');
+  AK.shopScroll = 99999; AK.render(); snap('14-magaza-paketler'); AK.shopScroll = 0;
 }

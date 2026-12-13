@@ -22,6 +22,7 @@ function makeGame({ bridge = true, bridgeError = false } = {}) {
     requestAnimationFrame: () => {},
     addEventListener: () => {},
     performance: { now: () => 0 },
+    setTimeout: () => 0,
     navigator: { language: 'tr' },
     ...(bridge ? {
       ReactNativeWebView: { postMessage: raw => {
@@ -117,4 +118,11 @@ test('store purchases are granted once per transaction and restore gives no coin
   assert.equal(game.S.noAds, true);
   scope.onNative({ t: 'iap-grant', sku: 'com.evil.other', tx: 'x', origin: 'live' });
   assert.ok(!messages.some(m => m.t === 'iap-done' && m.tx === 'x'));
+  const b = { ...game.S.boost }, c2 = game.S.coins;
+  scope.onNative({ t: 'iap-grant', sku: 'com.lvstedy.astrokargo.captain', tx: 'c1', origin: 'live' });
+  assert.equal(game.S.coins, c2 + 6000);
+  assert.equal(game.S.boost.dock, b.dock + 10);
+  scope.onNative({ t: 'iap-grant', sku: 'com.lvstedy.astrokargo.admiral', tx: 'a1', origin: 'restore' });
+  assert.equal(game.S.coins, c2 + 6000);
+  assert.equal(game.S.admiral, true);
 });

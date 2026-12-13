@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider, initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { getLocales } from 'expo-localization';
 import * as Haptics from 'expo-haptics';
@@ -32,12 +33,25 @@ function haptic(k: string) {
 }
 
 export default function App() {
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <Game />
+    </SafeAreaProvider>
+  );
+}
+
+function Game() {
+  const insets = useSafeAreaInsets();
+  const insetJs = useRef(`window.SAFE_T=${Math.round(insets.top)};window.SAFE_B=${Math.round(insets.bottom)};`).current;
   const web = useRef<React.ElementRef<typeof WebView>>(null);
   const send = useCallback((data: object) => {
     web.current?.injectJavaScript(`window.onNative&&window.onNative(${JSON.stringify(data)});true;`);
   }, []);
   const { onRoundEnded, onPageLoadStart, showRewarded } = useGameEndAds(send);
   const { onGameMessage: onStoreMessage } = useStore(send);
+
+  // Güvenli alan değişirse (döndürme vb.) oyuna bildir.
+  useEffect(() => { send({ t: 'insets', top: Math.round(insets.top), bottom: Math.round(insets.bottom) }); }, [send, insets.top, insets.bottom]);
 
   // Uygulama arka plana geçerse oyun duraklasın.
   useEffect(() => {
@@ -63,7 +77,7 @@ export default function App() {
         style={styles.root}
         originWhitelist={['*']}
         source={{ html: HTML, baseUrl: 'https://astrokargo.local/' }}
-        injectedJavaScriptBeforeContentLoaded={LANG_JS}
+        injectedJavaScriptBeforeContentLoaded={insetJs + LANG_JS}
         onLoadStart={onPageLoadStart}
         onMessage={onMessage}
         domStorageEnabled
