@@ -6,6 +6,7 @@
   "build": {
     "production": {
       "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_ASTRO_LIVE_ADS": "false" },
       "ios": { "resourceClass": "default" }
     }
   },

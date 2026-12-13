@@ -27,6 +27,13 @@
     },
     "plugins": [
       [
+        "react-native-google-mobile-ads",
+        {
+          "iosAppId": "ca-app-pub-9601930001788206~2588399537",
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
