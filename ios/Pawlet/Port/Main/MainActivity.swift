@@ -92,6 +92,11 @@ final class MainActivity: Activity {
         // iOS: uygulama içi ada (inApp PetView + InApp.listener) yerine IslandOverlayView pencereye eklenir (onResume)
         setContentView(outer)
         // iOS: Billing.get(this).onChange, Ads.start ve tryBanner atlandı (reklam/satın alma)
+        // CI ekran görüntüleri: -pawletTab N onboarding'i geçip N sekmesini açar
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-pawletTab"), i + 1 < args.count, let t = Int(args[i + 1]) {
+            sp.edit().putBoolean("ob_done", true).apply(); curTab = t
+        }
         render()
         if !Onboard.done() { h.postDelayed({ [self] in if !isFinishing() { Onboard.show(self) } }, 300) }
     }
@@ -117,7 +122,8 @@ final class MainActivity: Activity {
     override func onResume() {
         super.onResume()
         Pet.invalidate()
-        // iOS: Billing.get(this).restore() atlandı
+        Billing.get().onChange = Runnable { [weak self] in self?.render() }
+        Billing.get().restore()
         room?.reload(); render(); h.removeCallbacks(tick); h.post(tick); Tier.remind(self)
         // ana pencere hazır: ada ve widget
         attachIsland()

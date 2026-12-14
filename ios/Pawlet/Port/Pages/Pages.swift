@@ -153,20 +153,7 @@ enum Pages {
         }
         list.addView(line(a, "Kamera analizi: Basketbol, Futbol, Bisiklet ve Yürüyüş dışındaki tüm branşlar. Top ve raket gibi nesneler takip edilmez.", 12, Ui.SUB, false))
         a.page.addView(list, cardLp())
-        let md = Ui.card("Kamera modeli")
-        let rd = PoseModel.ready()
-        let mdTxt: String
-        if rd {
-            mdTxt = "İndirildi (\(pgLen(PoseModel.file()) / 1048576) MB) · çevrimdışı çalışır"
-        } else {
-            mdTxt = "İndirilmedi · " + PoseModel.SIZE + " · " + PoseModel.RAM + " (cihaz: " + pgF(Float(PoseModel.ramMb()) / 1024) + " GB)"
-        }
-        md.addView(line(a, mdTxt, 13, Ui.SUB, false))
-        md.addView(line(a, "Kamera görüntüsü kaydedilmez, cihaz dışına çıkmaz.", 12, Ui.SUB, false))
-        md.addView(Ui.btn(rd ? "Modeli sil" : "Modeli indir", {
-            if PoseModel.ready() { PoseModel.delete(); a.render() } else { Pages.askModel(a, nil) }
-        }))
-        a.page.addView(md, cardLp())
+        // iOS: kamera modeli Apple Vision ile cihazda hazır; indirme kartı yok
     }
 
     /// branş ilk seçildiğinde amacı sorar; plan buna göre şekillenir

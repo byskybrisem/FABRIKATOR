@@ -47,6 +47,12 @@ jobs:
           xcrun simctl launch "$UDID" com.pawlet.islandpet -pawletDemo
           sleep 8
           xcrun simctl io "$UDID" screenshot shots/2-besle-oyna-sev.png
+          for t in 0:3-ana-ekran 1:4-oda 2:5-oyunlar 6:6-spor 7:7-asistan; do
+            xcrun simctl terminate "$UDID" com.pawlet.islandpet || true
+            xcrun simctl launch "$UDID" com.pawlet.islandpet -pawletTab "${t%%:*}"
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "shots/${t#*:}.png"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
