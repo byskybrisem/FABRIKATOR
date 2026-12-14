@@ -7,6 +7,6 @@ let package = Package(
     products: [.library(name: "PawletCore", targets: ["PawletCore"])],
     targets: [
         .target(name: "PawletCore", resources: [.copy("Resources/game-data.json")]),
-        .testTarget(name: "PawletCoreTests", dependencies: ["PawletCore"]),
+        .testTarget(name: "PawletCoreTests", dependencies: ["PawletCore"], resources: [.copy("Resources/daily-quests-test.json")]),
     ]
 )

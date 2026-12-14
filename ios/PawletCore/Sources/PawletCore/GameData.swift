@@ -9,6 +9,8 @@ public struct GameData: Decodable {
     public let moods: Moods
     public let economy: Economy
     public let quests: QuestRules
+    /// schemaVersion 2: üyelik katmanları (Lite/Pro/Max/Ultra)
+    public let membership: Membership?
 
     public static func bundled() throws -> GameData {
         guard let url = Bundle.module.url(forResource: "game-data", withExtension: "json") else {
@@ -100,4 +102,17 @@ public struct QuestRules: Decodable {
     public let pool: [QuestInfo]
     public let perDay: Int
     public let selection: Selection
+}
+
+public struct Membership: Decodable {
+    public struct IOS: Decodable { public let productIds: [String] }
+    public struct Price: Decodable { public let monthly: Int; public let yearly: Int }
+    public struct TierInfo: Decodable {
+        public let tier: Int
+        public let id: String
+        public let name: String
+        public let ios: IOS?
+        public let fallbackPriceTRY: Price?
+    }
+    public let tiers: [TierInfo]
 }

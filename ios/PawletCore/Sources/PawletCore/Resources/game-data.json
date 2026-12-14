@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generatedFrom": {
     "app": "com.pawlet.islandpet",
     "versionName": "1.1.1",
@@ -1265,5 +1265,209 @@
       },
       "socialLimitWarnRatio": 0.8
     }
-  }
+  },
+  "membership": {
+    "note": "Android Tier.java, Billing.java ve server/worker.js'ten alındı. Katman numarası sunucunun imzaladığı entitlement jetonundaki 'tier' alanıdır.",
+    "tiers": [
+      {
+        "tier": 0,
+        "id": "lite",
+        "name": "Lite",
+        "icon": "🌱",
+        "color": "#FF8FB996",
+        "android": null,
+        "ios": null,
+        "fallbackPriceTRY": {
+          "monthly": 0,
+          "yearly": 0
+        },
+        "paywallFeatures": [
+          "Pawlet Lite yapay zekâ ve 1 uzman koç",
+          "Kamera: günde 15 dk, haftada 60 dk",
+          "Sohbet: günde 30 dk, haftada 90 dk",
+          "Reklamlı, animasyonsuz"
+        ]
+      },
+      {
+        "tier": 1,
+        "id": "pro",
+        "name": "Pro",
+        "icon": "⭐",
+        "color": "#FFF28C38",
+        "android": {
+          "productId": "pawlet_pro",
+          "basePlans": [
+            "aylik",
+            "yillik"
+          ]
+        },
+        "ios": {
+          "productIds": [
+            "pawlet_pro_aylik",
+            "pawlet_pro_yillik"
+          ]
+        },
+        "fallbackPriceTRY": {
+          "monthly": 199,
+          "yearly": 1990
+        },
+        "paywallFeatures": [
+          "Reklamsız, sınırsız kamera ve sohbet",
+          "Tüm uzman koçlar",
+          "Pawlet Pro yapay zekâ",
+          "Tüm ada animasyonları ve sesli koç"
+        ]
+      },
+      {
+        "tier": 2,
+        "id": "max",
+        "name": "Max",
+        "icon": "💎",
+        "color": "#FF7FA7C9",
+        "android": {
+          "productId": "pawlet_max",
+          "basePlans": [
+            "aylik",
+            "yillik"
+          ]
+        },
+        "ios": {
+          "productIds": [
+            "pawlet_max_aylik",
+            "pawlet_max_yillik"
+          ]
+        },
+        "fallbackPriceTRY": {
+          "monthly": 299,
+          "yearly": 2990
+        },
+        "paywallFeatures": [
+          "Pro'daki her şey",
+          "Fotoğrafından piksel dost",
+          "Tüm eşyalar, temalar ve ortamlar",
+          "Yeni koçlara erken erişim"
+        ]
+      },
+      {
+        "tier": 3,
+        "id": "ultra",
+        "name": "Ultra",
+        "icon": "👑",
+        "color": "#FFF2C14E",
+        "android": {
+          "productId": "pawlet_ultra",
+          "basePlans": [
+            "aylik",
+            "yillik"
+          ]
+        },
+        "ios": {
+          "productIds": [
+            "pawlet_ultra_aylik",
+            "pawlet_ultra_yillik"
+          ]
+        },
+        "fallbackPriceTRY": {
+          "monthly": 399,
+          "yearly": 3990
+        },
+        "paywallFeatures": [
+          "Max'taki her şey",
+          "Sunucu sürümüne ilk erişim (3 ay içinde)",
+          "En büyük Pawlet modeli",
+          "Öncelikli destek"
+        ]
+      }
+    ],
+    "fallbackPriceNote": "Fiyat mağazadan (Play/App Store) okunur; bu TL değerleri yalnızca mağaza fiyatı gelmezse gösterilir. Yıllık = 2 ay bedava.",
+    "liteLimitsMinutes": {
+      "cameraPerDay": 15,
+      "cameraPerWeek": 60,
+      "chatPerDay": 30,
+      "chatPerWeek": 90
+    },
+    "paidLimits": "Pro ve üstünde kamera ve sohbet süresi sınırsız.",
+    "usageWindow": "Gün anahtarı Sport.day(); hafta = bugün dahil son 7 gün.",
+    "trial": {
+      "days": 3,
+      "grants": "Pro özellikleri (katman 1); kullanım süreleri Lite sınırlarında kalır.",
+      "verifiedMode": "Sunucu doğrulaması açıkken (ENT_PUBKEY + PACK_SERVER dolu) deneme yerel saatten değil, mağazanın Pro ücretsiz deneme teklifinden gelir."
+    },
+    "gates": [
+      {
+        "feature": "Reklamsızlık",
+        "minTier": 1,
+        "trial": false
+      },
+      {
+        "feature": "Sınırsız kamera ve sohbet",
+        "minTier": 1,
+        "trial": false
+      },
+      {
+        "feature": "Tüm uzman koçlar ve koç paketleri",
+        "minTier": 1,
+        "trial": true
+      },
+      {
+        "feature": "Pawlet Pro yapay zekâ modeli",
+        "minTier": 1,
+        "trial": false
+      },
+      {
+        "feature": "Ada animasyonları (ücretsiz olmayanlar)",
+        "minTier": 1,
+        "trial": true
+      },
+      {
+        "feature": "Haftalık market listesi",
+        "minTier": 1,
+        "trial": true
+      },
+      {
+        "feature": "İlerleme fotoğrafları",
+        "minTier": 1,
+        "trial": true
+      },
+      {
+        "feature": "Plato tespiti ve plan uyarlaması",
+        "minTier": 1,
+        "trial": true
+      },
+      {
+        "feature": "Fotoğrafla öğün tahmini",
+        "minTier": 2
+      },
+      {
+        "feature": "Fotoğrafından piksel dost",
+        "minTier": 2
+      },
+      {
+        "feature": "Tüm kilitli içerik (economy.lockedKeys: türler, aksesuarlar, eşyalar)",
+        "minTier": 2
+      }
+    ],
+    "ultraNote": "Ultra'ya özel maddeler (sunucu sürümüne erken erişim, en büyük model, öncelikli destek) şimdilik yalnızca fiyat listesinde; Android kodunda katman 3'e bağlı bir kilit yok.",
+    "legacy": {
+      "productId": "pawlet_premium",
+      "type": "one-time",
+      "mapsToTier": 1
+    },
+    "entitlementToken": {
+      "alg": "RS256",
+      "fields": {
+        "pkg": "com.pawlet.islandpet",
+        "tier": "0-3",
+        "exp": "unix saniye, en fazla 14 gün",
+        "plat": "yalnızca iOS jetonunda: ios"
+      }
+    }
+  },
+  "changelog": [
+    {
+      "schemaVersion": 2,
+      "date": "2026-12-14",
+      "change": "membership bölümü eklendi (Lite/Pro/Max/Ultra). Mevcut alan ve ID'ler değişmedi."
+    }
+  ]
 }
