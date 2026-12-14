@@ -48,16 +48,19 @@ jobs:
           brew install xcodegen
           xcodegen generate
           xcodebuild -version
-      - name: Arşivle (otomatik imza; paket kimlikleri ve App Group gerekirse kaydedilir)
+      - name: Arşivle (imzasız; ekipte cihaz olmadığı için geliştirme profili yok, imzayı dışa aktarma yapar)
         working-directory: ios
         run: |
           xcodebuild archive -project Pawlet.xcodeproj -scheme Pawlet -configuration Release \
             -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Pawlet.xcarchive" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NO" \
-            -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NO" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error|Error" "$RUNNER_TEMP/archive.log" | sed 's#.*/ios/##' | sort -u | head -80; exit 1; }
-          tail -n 5 "$RUNNER_TEMP/archive.log"
+          tail -n 3 "$RUNNER_TEMP/archive.log"
+          # yetkileri (App Group, HealthKit) imzaya göm; dışa aktarma bunları dağıtım imzasına taşır
+          app="$RUNNER_TEMP/Pawlet.xcarchive/Products/Applications/Pawlet.app"
+          codesign -f -s - --entitlements PawletWidget/PawletWidget.entitlements "$app/PlugIns/PawletWidget.appex"
+          codesign -f -s - --entitlements Pawlet/Pawlet.entitlements "$app"
+          codesign -d --entitlements - "$app" | head -20
       - name: App Store Connect kaydını kontrol et
         run: |
           pip3 install --quiet --break-system-packages "PyJWT[crypto]" || pip3 install --quiet "PyJWT[crypto]"
