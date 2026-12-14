@@ -35,7 +35,8 @@ jobs:
           xcrun simctl boot "$UDID"
           xcodebuild build -project Pawlet.xcodeproj -scheme Pawlet \
             -destination "id=$UDID" -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO | tail -n 40
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:" build.log | sed 's#.*/ios/##' | sort -u | head -400; exit 1; }
+          tail -n 15 build.log
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 || true
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Pawlet.app
           mkdir -p shots
