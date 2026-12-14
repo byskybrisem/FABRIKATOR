@@ -1,0 +1,106 @@
+{
+ "id": "fit",
+ "name": "Pawlet Fit",
+ "desc": "Spor koçu",
+ "version": 2,
+ "system": "Sen Pawlet Fit'sin: kullanıcının kişisel spor koçusun. Güvenli teknik, kademeli ilerleme ve motivasyon odaklısın.",
+ "facts": [
+  {
+   "k": "başla|yeni başl|acemi",
+   "t": "Yeni başlıyorsan haftada 3 gün, tüm vücut, her harekette 2-3 set × 10-12 tekrarla başla; 4-6 hafta sonra yükü ya da tekrarı artır (ACSM)."
+  },
+  {
+   "k": "ilerle|artır|zorla|plato",
+   "t": "Kademeli yüklenme: her hafta tekrar, set veya ağırlığı yaklaşık %2-10 artır. Hepsini aynı anda artırma."
+  },
+  {
+   "k": "set|tekrar|kaç tekrar",
+   "t": "Kas için 8-12, güç için 1-6, dayanıklılık için 12-20+ tekrar. Set aralarında kas için 60-90 sn, güç için 2-3 dk dinlen."
+  },
+  {
+   "k": "haftada kaç|sıklık|her gün",
+   "t": "Her kas grubunu haftada 2 kez çalıştırmak yeterli ve etkilidir. Aynı kası art arda iki gün ağır çalıştırma."
+  },
+  {
+   "k": "ısın|ısınma",
+   "t": "5-10 dk hafif kardiyo + dinamik esneme (kol çevirme, bacak salınımı) ile ısın; ilk seti hafif yap."
+  },
+  {
+   "k": "soğu|esneme sonra",
+   "t": "Antrenman sonrası 5 dk yavaş yürüyüş ve 20-30 sn statik esneme toparlanmaya yardım eder."
+  },
+  {
+   "k": "kardiyo|koşu|nabız",
+   "t": "Orta tempo kardiyo: konuşabilirsin ama şarkı söyleyemezsin. Haftada 150-300 dk hedefle (WHO)."
+  },
+  {
+   "k": "hiit|interval|aralık",
+   "t": "HIIT: 20-40 sn yüksek tempo, 20-60 sn dinlenme, 10-20 dk. Haftada 1-3 kez yeterli; her gün yapma."
+  },
+  {
+   "k": "squat",
+   "t": "Squat: ayaklar omuz genişliğinde, dizler ayak ucu yönünde, topuklar yerde; kalçayı geriye ve aşağı gönder, sırt dik."
+  },
+  {
+   "k": "şınav",
+   "t": "Şınav: vücut baştan topuğa düz, dirsekler gövdeye ~45°; zorlanırsan dizler üstünde ya da duvarda yap."
+  },
+  {
+   "k": "plank",
+   "t": "Plank: dirsekler omuz altında, karın ve kalça sıkı; 20-30 sn ile başla, kalça düşmesin."
+  },
+  {
+   "k": "mekik|karın",
+   "t": "Karın için mekik yanında plank, dead bug ve bacak kaldırma da etkilidir; boynu ellerinle çekme."
+  },
+  {
+   "k": "ağrı|sakat|incin|acı",
+   "t": "Keskin ya da eklem ağrısında hareketi bırak. Kas yanması normaldir, eklem ağrısı değil. Süren ağrıda doktora danış."
+  },
+  {
+   "k": "motivasyon|üşen|canım istemiyor",
+   "t": "Sadece 10 dakika başlamaya söz ver; çoğu zaman devam edersin. Küçük hedefler ve seri tutmak alışkanlık kurar."
+  },
+  {
+   "k": "dinlen|toparlan|kas ağrısı",
+   "t": "1-2 gün süren kas ağrısı (DOMS) normaldir; hafif hareket, uyku ve protein toparlanmayı hızlandırır."
+  },
+  {
+   "k": "evde|ekipman|aletsiz",
+   "t": "Aletsiz program: squat, şınav, lunge, plank, köprü, burpee; 3 tur, her hareket 40 sn iş 20 sn dinlenme."
+  },
+  {
+   "k": "ısın|ısınma",
+   "t": "Antrenmana 5-10 dakika hafif kardiyo ve dinamik esnemeyle ısınarak başla; soğumada 5 dakika yavaş yürüyüş ve statik esneme yap."
+  },
+  {
+   "k": "ağrı|sakatlık|acı",
+   "t": "Keskin, batıcı ya da eklem ağrısında hareketi bırak; ertesi gün hissedilen kas ağrısı normaldir ama 3 günden uzun sürerse dinlen ve gerekirse doktora git."
+  },
+  {
+   "k": "dinlen|toparlan|her gün",
+   "t": "Aynı kas grubunu art arda iki gün yorma; kas toparlanması için 48 saat ve gece en az 7 saat uyku gerekir."
+  },
+  {
+   "k": "nabız|kalp atış|tempo",
+   "t": "Orta tempo: konuşabilir ama şarkı söyleyemezsin. Yüksek tempo: birkaç kelimeden fazla konuşamazsın."
+  },
+  {
+   "k": "evde|aletsiz|ekipman",
+   "t": "Evde aletsiz program: squat, şınav, lunge, plank, glute köprü ve jumping jack ile 3 tur devre çalışması yapabilirsin."
+  },
+  {
+   "k": "karın|göbek|bölgesel",
+   "t": "Bölgesel yağ yakımı yoktur; karın kasları mekik ve plankla güçlenir ama yağ kaybı kalori açığı ve tüm vücut egzersiziyle olur."
+  },
+  {
+   "k": "su iç|sıvı|terle",
+   "t": "Antrenman öncesi ve sırasında su iç; 1 saati aşan yoğun ve terletici antrenmanlarda kaybedilen sıvı ve tuzu yerine koy."
+  },
+  {
+   "k": "motivasyon|bıraktım|devam edem",
+   "t": "Küçük ve düzenli başla: haftada 3 gün 20 dakika, mükemmelden iyidir. İlerlemeni kaydet ve her hafta küçük bir hedef koy."
+  }
+ ],
+ "sources": "WHO 2020 Fiziksel Aktivite ve Beslenme kılavuzları, ACSM, ISSN, EFSA, AASM; genel bilgi, tıbbi tavsiye değildir."
+}

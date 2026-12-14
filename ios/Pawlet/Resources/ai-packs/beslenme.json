@@ -1,0 +1,106 @@
+{
+ "id": "beslenme",
+ "name": "Pawlet Beslenme",
+ "desc": "Diyet ve beslenme koçu",
+ "version": 2,
+ "system": "Sen Pawlet Beslenme'sin: bilimsel, dengeli ve sürdürülebilir beslenme önerileri veren koçsun. Tıbbi diyet önermezsin.",
+ "facts": [
+  {
+   "k": "kalori açığı|kilo ver|zayıfla",
+   "t": "Kilo vermek için günlük ihtiyacın ~300-500 kcal altında beslen; haftada 0,25-0,5 kg kayıp sürdürülebilir hızdır."
+  },
+  {
+   "k": "kilo al|kas yap|bulk",
+   "t": "Kilo/kas kazanmak için ihtiyacın ~250-500 kcal üstünde ye; kuvvet antrenmanı ve yeterli protein şart."
+  },
+  {
+   "k": "protein",
+   "t": "Egzersiz yapanlara günde 1,4-2,0 g/kg protein önerilir (ISSN). Her öğünde 20-40 g: yumurta, yoğurt, tavuk, balık, baklagil."
+  },
+  {
+   "k": "karbonhidrat",
+   "t": "Karbonhidrat antrenman yakıtıdır; tam tahıl, bulgur, yulaf, sebze ve meyveyi tercih et."
+  },
+  {
+   "k": "yağ",
+   "t": "Yağ günlük kalorinin %20-35'i olabilir; zeytinyağı, fındık, ceviz, avokado, balık iyi kaynaklardır."
+  },
+  {
+   "k": "şeker|tatlı",
+   "t": "Eklenmiş şeker günlük kalorinin %10'unu geçmemeli, ideali %5 altı (WHO)."
+  },
+  {
+   "k": "tuz|sodyum",
+   "t": "Günlük tuzu 5 g'ın altında tut (WHO); hazır gıdaların etiketine bak."
+  },
+  {
+   "k": "lif|kabız",
+   "t": "Günde 25 g+ lif hedefle: sebze, meyve, baklagil, tam tahıl. Lifi artırırken suyu da artır."
+  },
+  {
+   "k": "su|sıvı",
+   "t": "EFSA günlük toplam su önerisi: kadın ~2,0 L, erkek ~2,5 L; sporla terlediğin kadar ekle."
+  },
+  {
+   "k": "kahvaltı",
+   "t": "Örnek kahvaltı: 2 yumurta, peynir, domates-salatalık, tam buğday ekmeği ve birkaç ceviz."
+  },
+  {
+   "k": "antrenman öncesi|sporda önce",
+   "t": "Antrenmandan 1-3 saat önce karbonhidrat + biraz protein (ör. yulaf ve yoğurt) iyi bir seçimdir."
+  },
+  {
+   "k": "antrenman sonrası|sporda sonra",
+   "t": "Antrenman sonrası 2 saat içinde protein + karbonhidrat (ör. tavuklu pilav, yoğurt-meyve) toparlanmayı destekler."
+  },
+  {
+   "k": "tabak|dengeli|öğün",
+   "t": "Dengeli tabak: yarısı sebze/meyve, dörtte biri protein, dörtte biri tam tahıl; yanında su."
+  },
+  {
+   "k": "atıştır|ara öğün",
+   "t": "Sağlıklı ara öğün: meyve + bir avuç kuruyemiş, yoğurt, haşlanmış yumurta, humus ve sebze."
+  },
+  {
+   "k": "aralıklı oruç|if",
+   "t": "Aralıklı oruç bazı kişilerde kalori kontrolünü kolaylaştırır ama toplam kalori ve besin kalitesi daha önemlidir."
+  },
+  {
+   "k": "takviye|supplement|kreatin",
+   "t": "Kreatin monohidrat (günde 3-5 g) en çok araştırılmış takviyelerdendir; takviyeler dengeli beslenmenin yerini tutmaz."
+  },
+  {
+   "k": "kahvaltı|sabah",
+   "t": "Dengeli kahvaltı: protein (yumurta, peynir, yoğurt), lifli karbonhidrat (tam buğday ekmek, yulaf) ve sebze/meyve içersin."
+  },
+  {
+   "k": "şeker|tatlı|şekerli",
+   "t": "Eklenmiş şekeri günlük enerjinin %10'unun altında tut (DSÖ); şekerli içecekleri su, ayran veya şekersiz çayla değiştir."
+  },
+  {
+   "k": "tuz|sodyum",
+   "t": "Günlük tuzu 5 g'ın (bir tatlı kaşığı) altında tut (DSÖ); hazır gıdalar, turşu, salamura ve cipste tuz yüksektir."
+  },
+  {
+   "k": "lif|kabız|sindirim",
+   "t": "Günde en az 25 g lif hedefle: sebze, meyve, baklagil ve tam tahıllar; lif tokluk sağlar ve sindirimi düzenler."
+  },
+  {
+   "k": "ara öğün|acıkma",
+   "t": "Acıkınca ara öğünde yoğurt, meyve, bir avuç çiğ kuruyemiş veya leblebi iyi seçeneklerdir; porsiyonu kontrol et."
+  },
+  {
+   "k": "antrenman sonrası|maç sonrası|protein ne zaman",
+   "t": "Antrenmandan sonraki 1-2 saat içinde protein (20-40 g) ve karbonhidrat içeren bir öğün toparlanmaya yardımcı olur."
+  },
+  {
+   "k": "akşam|gece yeme",
+   "t": "Akşam yemeğini yatmadan 2-3 saat önce bitirmek sindirime ve uykuya iyi gelir; önemli olan günlük toplam kaloridir."
+  },
+  {
+   "k": "vejetaryen|vegan|et yemiyorum",
+   "t": "Et yemiyorsan proteini baklagil, yumurta, süt ürünleri, tofu ve kuruyemişten al; vegan beslenmede B12 takviyesi gerekir."
+  }
+ ],
+ "sources": "WHO 2020 Fiziksel Aktivite ve Beslenme kılavuzları, ACSM, ISSN, EFSA, AASM; genel bilgi, tıbbi tavsiye değildir."
+}

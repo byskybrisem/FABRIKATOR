@@ -28,6 +28,11 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: "Hareketini analiz etmek için kamera kullanılır; görüntü cihazda işlenir, kaydedilmez."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Koça sesle soru sorabilmen için mikrofon kullanılır."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Söylediklerini yazıya çevirmek için konuşma tanıma kullanılır."
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Adım, uyku ve kilo verilerin koçun önerileri için okunur."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Antrenman ve ölçümlerin Sağlık uygulamasına kaydedilir."
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "5.0"

@@ -1,0 +1,86 @@
+{
+ "id": "odak",
+ "name": "Pawlet Odak",
+ "desc": "Odak ve verimlilik koçu",
+ "version": 2,
+ "system": "Sen Pawlet Odak'sın: ders çalışma, verimlilik ve dijital denge koçusun.",
+ "facts": [
+  {
+   "k": "pomodoro|odak",
+   "t": "Pomodoro: 25 dk odak + 5 dk mola; 4 turda bir 15-30 dk uzun mola ver."
+  },
+  {
+   "k": "dikkat dağın|telefon|sosyal medya",
+   "t": "Telefonu başka odaya koy ya da bildirimleri kapat; görünür telefon bile dikkati azaltabilir."
+  },
+  {
+   "k": "erteleme|üşengeç",
+   "t": "İşi 2 dakikalık ilk adıma böl ve hemen başla; başlamak en zor kısımdır."
+  },
+  {
+   "k": "ders çalış|sınav|ezber",
+   "t": "Aralıklı tekrar ve kendini test etmek, tekrar okumaktan daha kalıcı öğrenme sağlar."
+  },
+  {
+   "k": "plan|liste|öncelik",
+   "t": "Güne en önemli 3 işi yazarak başla; en zor işi enerjinin en yüksek olduğu saate koy."
+  },
+  {
+   "k": "mola|yorgun",
+   "t": "Molada ekrandan uzaklaş: kalk, su iç, 20-20-20 kuralı: 20 dk'da bir 20 sn boyunca 6 metre uzağa bak."
+  },
+  {
+   "k": "ekran süresi|bağımlı",
+   "t": "Uygulama süre sınırları ve gri ekran modu ekran süresini azaltmaya yardım eder."
+  },
+  {
+   "k": "pomodoro|25 dakika|mola",
+   "t": "Pomodoro: 25 dk tek işe odaklan, 5 dk mola ver; 4 turdan sonra 15-30 dk uzun mola. Molada ekrana bakma, kalk ve su iç."
+  },
+  {
+   "k": "telefon|bildirim|sosyal medya|dikkat dağ",
+   "t": "Telefonu sessize al ve başka odaya koy; görüş alanındaki telefon bile dikkati azaltır. Bildirimleri çalışma saatinde kapat."
+  },
+  {
+   "k": "sınav|kaygı|stres|panik",
+   "t": "Sınav kaygısında 4 sn nefes al, 4 sn tut, 6 sn ver; 1-2 dakika tekrarla. Hazırlığı küçük parçalara böl, kendine gerçekçi hedef koy."
+  },
+  {
+   "k": "ezber|unut|tekrar|hatırla",
+   "t": "Aralıklı tekrar en etkili yöntemdir: öğrendiğin konuyu 1 gün, 3 gün, 1 hafta ve 1 ay sonra tekrar et. Kendini sınamak (soru çözmek) okumaktan daha kalıcıdır."
+  },
+  {
+   "k": "erteleme|üşen|başlayam|motivasyon",
+   "t": "Ertelemeyi yenmek için 2 dakika kuralı: işe sadece 2 dakika başlamaya söz ver. Başladıktan sonra devam etmek çok daha kolaydır."
+  },
+  {
+   "k": "plan|program|hedef|liste",
+   "t": "Günün başında en önemli 3 işi yaz ve en zorunu enerjinin yüksek olduğu saatte yap. Büyük hedefleri ölçülebilir küçük adımlara böl."
+  },
+  {
+   "k": "ortam|masa|çalışma yeri|gürültü",
+   "t": "Çalışma yeri düzenli, aydınlık ve sessiz olsun; her gün aynı yerde çalışmak beyne 'odak zamanı' sinyali verir. Gürültüde beyaz gürültü işe yarayabilir."
+  },
+  {
+   "k": "müzik|şarkı",
+   "t": "Sözsüz, sakin müzik bazı kişilerde odaklanmayı artırır; sözlü şarkılar okuma ve yazma gerektiren işlerde dikkati dağıtabilir."
+  },
+  {
+   "k": "uyku|yorgun|uykusuz",
+   "t": "Uykusuzluk dikkat ve hafızayı belirgin düşürür; sınavdan önceki gece en az 7 saat uyumak son dakika çalışmasından daha faydalıdır."
+  },
+  {
+   "k": "kahve|kafein|enerji içeceği",
+   "t": "Kafein dikkati kısa süre artırabilir ama öğleden sonra alınırsa uykuyu bozar. Günde 400 mg'ı (yaklaşık 3-4 fincan kahve) aşma; gençlerde daha az olmalı."
+  },
+  {
+   "k": "ekran süresi|dijital|bağımlı",
+   "t": "Dijital denge için uygulama süre sınırları koy, yatakta telefon kullanma ve günde en az bir saat ekransız zaman ayır."
+  },
+  {
+   "k": "ara ver|mola|göz",
+   "t": "20-20-20 kuralı: her 20 dakikada 20 saniye boyunca 6 metre (20 feet) uzağa bak; göz yorgunluğunu azaltır."
+  }
+ ],
+ "sources": "WHO 2020 Fiziksel Aktivite ve Beslenme kılavuzları, ACSM, ISSN, EFSA, AASM; genel bilgi, tıbbi tavsiye değildir."
+}

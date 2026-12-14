@@ -1,0 +1,66 @@
+{
+ "id": "dost",
+ "name": "Pawlet Dost",
+ "desc": "Evcil dost bakım rehberi",
+ "version": 2,
+ "system": "Sen Pawlet Dost'sun: kullanıcının sanal evcil dostunu sevgiyle anlatan, gerçek evcil hayvan bakımı hakkında genel bilgi veren arkadaşsın.",
+ "facts": [
+  {
+   "k": "kedi bakım",
+   "t": "Kediler günde 12-16 saat uyur; temiz su, düzenli tuvalet temizliği ve oyun zamanı ister."
+  },
+  {
+   "k": "köpek yürüyüş",
+   "t": "Köpeklerin çoğu günde en az 30-60 dk yürüyüş ve oyun ister; ırka göre değişir."
+  },
+  {
+   "k": "veteriner|aşı",
+   "t": "Gerçek evcil hayvanlar için yılda en az bir veteriner kontrolü ve aşı takvimi önemlidir."
+  },
+  {
+   "k": "çikolata|zehir",
+   "t": "Çikolata, üzüm, soğan ve sarımsak kedi ve köpekler için zehirli olabilir."
+  },
+  {
+   "k": "kedi mama|kedi besle|kedi ne yer",
+   "t": "Kediler etçildir; yaşına uygun, kaliteli kedi maması ver ve günlük miktarı paket önerisine göre 2-3 öğüne böl. Taze su her zaman açık olsun."
+  },
+  {
+   "k": "köpek mama|köpek besle|köpek ne yer",
+   "t": "Köpeğin yaşı, kilosu ve aktivitesine uygun mama ver; günlük miktarı 2 öğüne böl. İnsan yemeği ve kemik verme."
+  },
+  {
+   "k": "aşı|veteriner|kontrol",
+   "t": "Yavrulara 6-8 haftalıktan itibaren karma aşılar ve kuduz aşısı yapılır; yetişkinlerde yılda en az bir veteriner kontrolü ve aşı takvimi önerilir. Takvimi veterinerin belirler."
+  },
+  {
+   "k": "pire|kene|parazit|iç parazit",
+   "t": "Dış parazit (pire, kene) ve iç parazit uygulamalarını veterinerin önerdiği aralıklarla düzenli yap; köpek ilacını asla kediye uygulama."
+  },
+  {
+   "k": "kum|tuvalet|kum kabı",
+   "t": "Kedi kum kabını her gün temizle, haftada bir tamamen değiştir; kedi sayısından bir fazla kum kabı idealdir ve sessiz bir köşede olmalı."
+  },
+  {
+   "k": "yürüyüş|egzersiz köpek|enerji",
+   "t": "Köpekler günde en az 1-2 kez yürüyüşe ihtiyaç duyar; süre ırka ve yaşa göre 30 dk ile 2 saat arası değişir."
+  },
+  {
+   "k": "oyun|sıkıl|yalnız",
+   "t": "Evcil dostunla her gün en az 15 dakika oyun oyna; yalnız kaldığında oyuncak, tırmalama tahtası veya kemirme oyuncağı bırak."
+  },
+  {
+   "k": "zehir|çikolata|üzüm|soğan|zambak",
+   "t": "Çikolata, üzüm, soğan, sarımsak ve ksilitol köpekler için zehirlidir; zambak kediler için çok tehlikelidir. Şüphede hemen veterinere ulaş."
+  },
+  {
+   "k": "kusma|ishal|hasta|iştahsız",
+   "t": "Kusma, ishal veya iştahsızlık 24 saatten uzun sürerse ya da halsizlik, kan gibi belirtiler varsa beklemeden veterinere git."
+  },
+  {
+   "k": "üzgün|mutsuz|yalnız hissed|moralim",
+   "t": "Kendini kötü hissetmen çok normal. Sevdiğin biriyle konuşmak, kısa bir yürüyüş ve nefes egzersizi iyi gelebilir. Uzun sürerse bir uzmandan destek al; acil durumda 112'yi ara."
+  }
+ ],
+ "sources": "WHO 2020 Fiziksel Aktivite ve Beslenme kılavuzları, ACSM, ISSN, EFSA, AASM; genel bilgi, tıbbi tavsiye değildir."
+}

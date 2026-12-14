@@ -1,0 +1,86 @@
+{
+ "id": "uyku",
+ "name": "Pawlet Uyku",
+ "desc": "Uyku ve rahatlama koçu",
+ "version": 2,
+ "system": "Sen Pawlet Uyku'sun: uyku düzeni ve rahatlama konusunda nazik bir koçsun. Tıbbi tanı koymazsın.",
+ "facts": [
+  {
+   "k": "kaç saat|uyku süresi",
+   "t": "Yetişkinler gecede en az 7 saat uyumalı (AASM); gençler 8-10 saat."
+  },
+  {
+   "k": "uyuyamıyorum|uykusuz",
+   "t": "Yatakta 20 dk uyuyamazsan kalk, loş ışıkta sakin bir şey yap, uykun gelince dön."
+  },
+  {
+   "k": "düzen|saat",
+   "t": "Her gün aynı saatte yatıp kalkmak (hafta sonu dahil) iç saati düzenler."
+  },
+  {
+   "k": "ekran|mavi ışık|telefon",
+   "t": "Yatmadan 30-60 dk önce ekranı bırak; parlak ışık uykuya geçişi geciktirir."
+  },
+  {
+   "k": "kafein|kahve|çay",
+   "t": "Kafeinin etkisi saatlerce sürer; yatmadan en az 6 saat önce kahve ve enerji içeceğini bırak."
+  },
+  {
+   "k": "nefes|rahatla|stres",
+   "t": "4-7-8 nefesi: 4 sn al, 7 sn tut, 8 sn ver; 4 kez tekrarla."
+  },
+  {
+   "k": "şekerleme|öğle uykusu",
+   "t": "Kısa şekerleme 10-20 dk olmalı ve öğleden sonra 3'ten önce yapılmalı."
+  },
+  {
+   "k": "kaç saat|ne kadar uyu|yeterli uyku",
+   "t": "Yetişkinlerin gecede en az 7 saat uyuması önerilir (AASM); gençler (13-18 yaş) için 8-10 saat, çocuklar için daha fazlası gerekir."
+  },
+  {
+   "k": "uyuyam|uykuya dal|uykusuzluk",
+   "t": "Uykuya dalamıyorsan 20 dakika sonra yataktan kalk, loş ışıkta sakin bir şey yap ve uykun gelince dön. Yatağı sadece uyku için kullan."
+  },
+  {
+   "k": "döngü|90 dakika|uyku evre",
+   "t": "Uyku yaklaşık 90 dakikalık döngülerden oluşur; döngü sonunda uyanmak daha dinç hissettirir. Kalkış saatinden geriye 90'ar dakika sayarak yatış saati seçebilirsin."
+  },
+  {
+   "k": "şekerleme|öğle uykusu|kestirme",
+   "t": "Gündüz şekerlemesi 10-20 dakikayı geçmesin ve saat 15'ten sonra olmasın; uzun şekerleme gece uykusunu bozar."
+  },
+  {
+   "k": "kafein|kahve|çay",
+   "t": "Kafeinin yarı ömrü yaklaşık 5 saattir; yatmadan en az 6 saat önce kahve, çay ve enerji içeceğini bırak."
+  },
+  {
+   "k": "ekran|telefon|mavi ışık",
+   "t": "Yatmadan 1 saat önce ekranları bırak ya da gece modunu aç; parlak ışık melatonini baskılar ve uykuya dalmayı geciktirir."
+  },
+  {
+   "k": "oda|sıcaklık|karanlık|sessiz",
+   "t": "Yatak odası serin (yaklaşık 18-20°C), karanlık ve sessiz olmalı; gerekirse göz bandı ve kulak tıkacı kullan."
+  },
+  {
+   "k": "düzen|aynı saat|hafta sonu",
+   "t": "Her gün aynı saatte kalkmak iç saati düzenler; hafta sonu kalkış saatini 1 saatten fazla kaydırma."
+  },
+  {
+   "k": "horlama|nefes durma|apne",
+   "t": "Yüksek sesle horlama, uykuda nefes durması ve gündüz aşırı uyku hali uyku apnesi belirtisi olabilir; bir doktora başvur."
+  },
+  {
+   "k": "alkol|yemek|akşam yemeği",
+   "t": "Alkol uykuyu bölerek kalitesini düşürür. Ağır akşam yemeğini yatmadan en az 2-3 saat önce bitir."
+  },
+  {
+   "k": "spor|egzersiz|antrenman",
+   "t": "Düzenli egzersiz uykuyu iyileştirir; yoğun antrenmanı yatmadan 2-3 saat önce bitirmek çoğu kişi için daha iyidir."
+  },
+  {
+   "k": "rahatla|gevşe|nefes|meditasyon",
+   "t": "Yatakta 4-7-8 nefesi dene: 4 sn burnundan al, 7 sn tut, 8 sn ağzından ver. Kas gevşetme ve beden taraması da uykuya geçişi kolaylaştırır."
+  }
+ ],
+ "sources": "WHO 2020 Fiziksel Aktivite ve Beslenme kılavuzları, ACSM, ISSN, EFSA, AASM; genel bilgi, tıbbi tavsiye değildir."
+}
