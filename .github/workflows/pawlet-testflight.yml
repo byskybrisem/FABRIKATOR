@@ -1,0 +1,80 @@
+name: Pawlet iOS (TestFlight)
+# Yalnız byskybrisem/fabrikator içindeki kopya dalda çalışır (App Store Connect anahtarı orada).
+# Build TestFlight'a yüklenir; App Review'a gönderilmez.
+on:
+  push:
+    branches: [claude/project-thread-xqqq99]
+    paths: ["ios/**", ".github/workflows/pawlet-testflight.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pawlet-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    if: github.repository == 'byskybrisem/fabrikator'
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      BUNDLE_ID: com.pawlet.islandpet
+      BUILD_NO: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect API anahtarı
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$ASC_KEY" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::error::ASC_* / APPLE_TEAM_ID secret'ları eksik"; exit 1
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          key=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8; umask 077; printf '%s\n' "$ASC_KEY" > "$key"
+          { echo "ASC_KEY_PATH=$key"; echo "ASC_KEY_ID=$ASC_KEY_ID"; echo "ASC_ISSUER_ID=$ASC_ISSUER_ID"; echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"; } >> "$GITHUB_ENV"
+      - name: Projeyi üret
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -version
+      - name: Arşivle (otomatik imza; paket kimlikleri ve App Group gerekirse kaydedilir)
+        working-directory: ios
+        run: |
+          xcodebuild archive -project Pawlet.xcodeproj -scheme Pawlet -configuration Release \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Pawlet.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NO" \
+            -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error|Error" "$RUNNER_TEMP/archive.log" | sed 's#.*/ios/##' | sort -u | head -80; exit 1; }
+          tail -n 5 "$RUNNER_TEMP/archive.log"
+      - name: App Store Connect kaydını kontrol et
+        run: |
+          pip3 install --quiet --break-system-packages "PyJWT[crypto]" || pip3 install --quiet "PyJWT[crypto]"
+          python3 ios/scripts/asc_app.py
+      - name: TestFlight'a yükle
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Pawlet.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$RUNNER_TEMP/export.log" 2>&1 || { grep -E "error|Error" "$RUNNER_TEMP/export.log" | sort -u | head -60; exit 1; }
+          tail -n 8 "$RUNNER_TEMP/export.log"
+          echo "### Pawlet iOS 0.1.0 ($BUILD_NO) TestFlight'a yüklendi (incelemeye gönderilmedi)" >> "$GITHUB_STEP_SUMMARY"

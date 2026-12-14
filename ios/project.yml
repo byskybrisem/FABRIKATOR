@@ -33,6 +33,8 @@ targets:
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Söylediklerini yazıya çevirmek için konuşma tanıma kullanılır."
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Adım, uyku ve kilo verilerin koçun önerileri için okunur."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Antrenman ve ölçümlerin Sağlık uygulamasına kaydedilir."
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "5.0"
