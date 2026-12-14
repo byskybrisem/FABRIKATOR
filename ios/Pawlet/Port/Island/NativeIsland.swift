@@ -57,10 +57,10 @@ enum NativeIsland {
         endWork?.cancel(); endWork = nil
         Task { @MainActor in
             do {
-                if let a = Activity<PawletActivityAttributes>.activities.first {
+                if let a = ActivityKit.Activity<PawletActivityAttributes>.activities.first {
                     await a.update(content)
                 } else {
-                    _ = try Activity<PawletActivityAttributes>.request(attributes: PawletActivityAttributes(),
+                    _ = try ActivityKit.Activity<PawletActivityAttributes>.request(attributes: PawletActivityAttributes(),
                                                                        content: content, pushType: nil)
                 }
             } catch {
@@ -77,7 +77,7 @@ enum NativeIsland {
     static func cancel() {
         endWork?.cancel(); endWork = nil
         Task {
-            for a in Activity<PawletActivityAttributes>.activities {
+            for a in ActivityKit.Activity<PawletActivityAttributes>.activities {
                 await a.end(nil, dismissalPolicy: .immediate)
             }
         }

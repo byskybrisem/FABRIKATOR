@@ -3,14 +3,14 @@ import PawletCore
 
 /// 1. adım ekranı: ihtiyaçlar, eylemler, altın/seviye ve günlük görevler.
 /// Hayvan ve oda çizimi 2. adımda gelecek.
-struct HomeView: View {
+struct HomeView: SwiftUI.View {
     @EnvironmentObject var model: GameModel
 
-    var body: some View {
+    var body: some SwiftUI.View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             let game = model.game
             let mood = game.mood
-            ScrollView {
+            SwiftUI.ScrollView {
                 VStack(spacing: 16) {
                     header(game)
                     Text("🐱").font(.system(size: 96)).opacity(mood.isAsleep ? 0.5 : 1)
@@ -34,7 +34,7 @@ struct HomeView: View {
         }
     }
 
-    func header(_ game: Game) -> some View {
+    func header(_ game: Game) -> some SwiftUI.View {
         HStack {
             Text("Sv \(game.state.level)").bold()
             ProgressView(value: Double(game.state.xp), total: Double(Game.xpToNext(level: game.state.level)))
@@ -42,7 +42,7 @@ struct HomeView: View {
         }
     }
 
-    func needBar(_ title: String, _ value: Double) -> some View {
+    func needBar(_ title: String, _ value: Double) -> some SwiftUI.View {
         HStack {
             Text(title).frame(width: 64, alignment: .leading)
             ProgressView(value: value, total: 100)
@@ -51,7 +51,7 @@ struct HomeView: View {
         }
     }
 
-    var actions: some View {
+    var actions: some SwiftUI.View {
         HStack {
             button("Besle", .feed)
             button("Oyna", .play)
@@ -61,13 +61,13 @@ struct HomeView: View {
         }
     }
 
-    func button(_ title: String, _ action: PetAction) -> some View {
-        Button(title) { model.perform(action) }
+    func button(_ title: String, _ action: PetAction) -> some SwiftUI.View {
+        SwiftUI.Button(title) { model.perform(action) }
             .buttonStyle(.bordered)
             .font(.footnote)
     }
 
-    func quests(_ game: Game) -> some View {
+    func quests(_ game: Game) -> some SwiftUI.View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Günlük görevler").font(.headline)
             ForEach(game.todayQuests, id: \.id) { q in
@@ -77,7 +77,7 @@ struct HomeView: View {
                     if game.isClaimed(q) {
                         Text("✓")
                     } else if game.isDone(q) {
-                        Button("+\(q.reward)") { model.claim(q) }.buttonStyle(.borderedProminent)
+                        SwiftUI.Button("+\(q.reward)") { model.claim(q) }.buttonStyle(.borderedProminent)
                     } else {
                         Text("\(min(game.progress(q), q.target))/\(q.target)").monospacedDigit()
                     }
