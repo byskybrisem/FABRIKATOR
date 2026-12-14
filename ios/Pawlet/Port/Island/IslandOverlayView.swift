@@ -138,7 +138,8 @@ final class IslandOverlayView: CanvasView {
         if UIDevice.current.userInterfaceIdiom == .phone && top >= 51 {
             let rW = IslandOverlayView.DI_W, rH = IslandOverlayView.DI_H, rTop = IslandOverlayView.DI_Y
             lpH = max(lpH, min(44, rH + 8))
-            lpW = max(lpW, rW + lpH * 4)
+            // iOS: saat ve durum simgeleri adanın iki yanında; Android gibi geniş çizilirse üstlerine biner
+            lpW = rW + lpH * 2
             lpX = 0
             lpY = max(0, rTop + rH / 2 - lpH / 2)
             Hub.cutout = "Dynamic Island"
