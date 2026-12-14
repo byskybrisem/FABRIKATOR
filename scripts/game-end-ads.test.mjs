@@ -7,7 +7,14 @@ import { createGameEndGate, selectIosAdMode } from '../src/gameEndAds.ts';
 function makeGame({ bridge = true, bridgeError = false } = {}) {
   const messages = [];
   const events = {};
-  const canvas = { getContext: () => ({}), addEventListener: (name, cb) => { events[name] = cb; } };
+  const canvasText = [];
+  const canvasContext = new Proxy({
+    fillText: (label, x, y) => canvasText.push({ label, x, y }),
+    measureText: label => ({ width: String(label).length * 8 }),
+    createLinearGradient: () => ({ addColorStop: () => {} }),
+    createRadialGradient: () => ({ addColorStop: () => {} }),
+  }, { get: (target, key) => target[key] ?? (() => {}) });
+  const canvas = { getContext: () => canvasContext, addEventListener: (name, cb) => { events[name] = cb; } };
   const stores = new Map();
   const scope = vm.createContext({
     innerWidth: 430,
@@ -34,7 +41,7 @@ function makeGame({ bridge = true, bridgeError = false } = {}) {
   });
   scope.window = scope;
   vm.runInContext(HTML.slice(HTML.indexOf('<script>') + 8, HTML.lastIndexOf('</script>')), scope);
-  return { game: scope.__AK, scope, messages, stores, ads: () => messages.filter(m => m.t === 'round-ended') };
+  return { game: scope.__AK, scope, canvasText, messages, stores, ads: () => messages.filter(m => m.t === 'round-ended') };
 }
 
 function playFirstLevel(game) {
@@ -134,4 +141,26 @@ test('live advertising needs both opt-in and verified App Store production', () 
   assert.equal(selectIosAdMode(true, null), 'disabled');
   assert.equal(selectIosAdMode(true, 'unknown'), 'disabled');
   assert.equal(selectIosAdMode(false, 'production'), 'test');
+});
+
+test('actual Settings canvas only offers and opens the UMP form when required', () => {
+  const { game, scope, canvasText, messages } = makeGame();
+  game.S.lang = 'en';
+  game.overlay = 'settings';
+  game.render();
+  assert.equal(canvasText.find(item => item.label === 'Ad privacy'), undefined);
+  assert.ok(messages.some(message => message.t === 'ad-privacy-ready'));
+
+  scope.onNative({ t: 'ad-privacy-availability', required: true });
+  canvasText.length = 0;
+  game.render();
+  const button = canvasText.find(item => item.label === 'Ad privacy');
+  assert.ok(button);
+  game.tap(button.x, button.y);
+  assert.ok(messages.some(message => message.t === 'ad-privacy-open'));
+
+  scope.onNative({ t: 'ad-privacy-availability', required: false });
+  canvasText.length = 0;
+  game.render();
+  assert.equal(canvasText.find(item => item.label === 'Ad privacy'), undefined);
 });

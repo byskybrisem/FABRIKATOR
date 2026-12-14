@@ -51,7 +51,7 @@ const STR = {
     tip1: 'Alttaki bir gemiye dokun. Rıhtıma yanaşır ve kendi rengindeki kargoyu toplar.',
     tip2: 'Gemi dolunca kalkar. Kimsenin almadığı kargo tur attıkça motor ısınır; ısı dolarsa kaybedersin!',
     tip3: 'Gri uzay çöpü hiçbir gemiye girmez. Sağdaki HAVA KİLİDİ\'nden geçerken üstüne dokunup at.',
-    paused: 'DURAKLATILDI', settings: 'AYARLAR', tagline: 'Kargoyu doğru gemiye yolla', sector: 'SEKTÖR',
+    paused: 'DURAKLATILDI', settings: 'AYARLAR', privacyOptions: 'Reklam gizliliği', privacyError: 'Gizlilik seçenekleri açılamadı. Tekrar dene.', tagline: 'Kargoyu doğru gemiye yolla', sector: 'SEKTÖR',
     allDone: 'Bütün sektörler bitti, seviyeler devam ediyor!', ships: 'gemi', levels: '100 seviye · 10 sektör',
     shop: 'MAĞAZA', coins: 'jeton', boosters: 'GÜÇLENDİRİCİLER', realMoney: 'PAKETLER', soonStore: 'Satın alma yalnız uygulamada', storeNA: 'App Store şu an yanıt vermiyor, biraz sonra dene', restore: 'Satın alımları geri yükle', restored: 'Geri yüklendi', noRestore: 'Geri yüklenecek satın alım yok', thanks: 'Teşekkürler! Satın alım tamam', adNA: 'Reklam şu an hazır değil', noReward: 'Reklam bitmeden kapandı', watch: 'Reklam izle: +1 rıhtım ile devam', x2: 'Reklam izle: jetonları 2 katı', claimX2: 'Reklam izle: 2 katı', freeCoins: 'Reklam izle: +25 jeton', freeLeft: 'bugün kalan', reward: 'Ödül: +1 rıhtım', wait: 'Bekle…',
     beam: 'Işınla', beamD: 'Sıranın gerisindeki bir gemiyi seç', cool: 'Soğutucu', coolD: 'Motor ısısını sıfırlar, 10 sn korur', dock: '+1 Rıhtım', dockD: 'Bu seviyede bir rıhtım daha',
@@ -80,7 +80,7 @@ const STR = {
     tip1: 'Tap a ship below. It docks and collects cargo of its own colour.',
     tip2: 'Full ships take off. Cargo nobody takes heats the motor each lap; let it max out and you lose!',
     tip3: 'Grey space junk fits no ship. Tap it while it passes the AIRLOCK on the right to eject it.',
-    paused: 'PAUSED', settings: 'SETTINGS', tagline: 'Send each cargo to the right ship', sector: 'SECTOR',
+    paused: 'PAUSED', settings: 'SETTINGS', privacyOptions: 'Ad privacy', privacyError: 'Could not open privacy options. Try again.', tagline: 'Send each cargo to the right ship', sector: 'SECTOR',
     allDone: 'Every sector cleared, the levels keep going!', ships: 'ships', levels: '100 levels · 10 sectors',
     shop: 'SHOP', coins: 'coins', boosters: 'BOOSTERS', realMoney: 'PACKS', soonStore: 'Purchases work in the app only', storeNA: 'The App Store is not responding, try again soon', restore: 'Restore purchases', restored: 'Restored', noRestore: 'Nothing to restore', thanks: 'Thanks! Purchase complete', adNA: 'No ad ready right now', noReward: 'Ad closed before the end', watch: 'Watch ad: continue with +1 dock', x2: 'Watch ad: double coins', claimX2: 'Watch ad: double it', freeCoins: 'Watch ad: +25 coins', freeLeft: 'left today', reward: 'Reward: +1 dock', wait: 'Wait…',
     beam: 'Beam', beamD: 'Pick a ship from the back of the line', cool: 'Coolant', coolD: 'Resets motor heat, shields 10 s', dock: '+1 Dock', dockD: 'One more dock this level',
@@ -305,7 +305,7 @@ function reportRoundEnd(outcome) {
 const NATIVE = !!window.ReactNativeWebView;
 function post(o) { try { window.ReactNativeWebView?.postMessage(JSON.stringify(o)); } catch {} }
 // Ödüllü reklam: yalnız oyuncu dokununca. Köprü yoksa (tarayıcı testleri) ödül hemen verilir.
-let rewAvail = !NATIVE, rewReq = null, rewSeq = 0;
+let rewAvail = !NATIVE, rewReq = null, rewSeq = 0, adPrivacyRequired = false;
 function rewarded(ok, fail) {
   if (rewReq) return;
   if (!NATIVE) { ok(); return; }
@@ -347,6 +347,8 @@ window.onNative = m => {
   if (m.t === 'pause' && scene === 'play' && !overlay) overlay = 'pause';
   if (m.t === 'insets' && Number.isFinite(m.top)) { window.SAFE_T = m.top; window.SAFE_B = m.bottom; resize(); }
   if (m.t === 'rew-avail') rewAvail = !!m.ok;
+  if (m.t === 'ad-privacy-availability') adPrivacyRequired = m.required === true;
+  if (m.t === 'ad-privacy-error') toast(t('privacyError'));
   if (m.t === 'ad' && rewReq && m.id === rewReq.id) { const r = rewReq; rewReq = null; if (m.ok) r.ok(); else { toast(t('noReward')); if (r.fail) r.fail(); } }
   if (m.t === 'iap-prices' && m.prices && typeof m.prices === 'object') iapPrices = m.prices;
   if (m.t === 'iap-grant' && typeof m.sku === 'string' && typeof m.tx === 'string') grantIap(m.sku, m.tx, m.origin);
@@ -354,6 +356,7 @@ window.onNative = m => {
   if (m.t === 'iap-restored') { buying = null; toast(t(m.n ? 'restored' : 'noRestore')); }
 };
 post({ t: 'iap-ready' });
+post({ t: 'ad-privacy-ready' });
 
 // ============================================================ oyun durumu
 let scene = 'home', overlay = null, G = null, LP = null, LY = null, toastMsg = null, homeT = 0;
@@ -1085,14 +1088,15 @@ function drawOverlay() {
     button(bx, py + 204, bw, 46, t('settings'), 'sec', () => { overlay = 'settings'; settingsBack = 'pause'; }, { size: 16 });
     button(bx, py + 260, bw, 46, t('menu'), 'sec', () => { scene = 'home'; overlay = null; }, { size: 16 });
   } else if (overlay === 'settings') {
-    const { py } = panel(386);
+    const { py } = panel(adPrivacyRequired ? 442 : 386);
     title(t('settings'), py + 46, 24);
     const lt = S.lang === 'auto' ? t('auto') : S.lang === 'tr' ? 'Türkçe' : 'English';
     button(bx, py + 84, bw, 46, `${t('sound')}: ${S.sfx ? t('on') : t('off')}`, 'sec', () => { S.sfx = !S.sfx; save(); }, { size: 16 });
     button(bx, py + 140, bw, 46, `${t('music')}: ${S.music ? t('on') : t('off')}`, 'sec', () => { S.music = !S.music; save(); }, { size: 16 });
     button(bx, py + 196, bw, 46, `${t('haptic')}: ${S.hap ? t('on') : t('off')}`, 'sec', () => { S.hap = !S.hap; save(); hap('medium'); }, { size: 16 });
     button(bx, py + 252, bw, 46, `${t('language')}: ${lt}`, 'sec', () => { S.lang = S.lang === 'auto' ? 'tr' : S.lang === 'tr' ? 'en' : 'auto'; save(); }, { size: 16 });
-    button(bx, py + 316, bw, 50, t('close'), 'pri', () => { overlay = settingsBack; });
+    if (adPrivacyRequired) button(bx, py + 308, bw, 46, t('privacyOptions'), 'sec', () => post({ t: 'ad-privacy-open' }), { size: 16 });
+    button(bx, py + (adPrivacyRequired ? 372 : 316), bw, 50, t('close'), 'pri', () => { overlay = settingsBack; });
   } else if (overlay === 'intro') {
     const nc = G.intro.newColor, h = nc >= 0 ? 380 : 320, { py } = panel(h);
     font(12, 800); ctx.fillStyle = '#5ee7ff'; ctx.textAlign = 'center'; ctx.fillText(`${t('newSector')} · ${t('level')} ${G.n}`, W / 2, py + 34);

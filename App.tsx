@@ -19,6 +19,7 @@ type Msg =
   | { t: 'hap'; k: string }
   | { t: 'round-ended'; run: number; outcome: 'win' | 'lose'; noAds?: boolean }
   | { t: 'rew'; id: number }
+  | { t: 'ad-privacy-ready' | 'ad-privacy-open' }
   | { t: 'iap-ready' | 'iap-buy' | 'iap-done' | 'iap-restore'; sku?: string; tx?: string };
 
 function haptic(k: string) {
@@ -47,7 +48,7 @@ function Game() {
   const send = useCallback((data: object) => {
     web.current?.injectJavaScript(`window.onNative&&window.onNative(${JSON.stringify(data)});true;`);
   }, []);
-  const { onRoundEnded, onPageLoadStart, showRewarded } = useGameEndAds(send);
+  const { onRoundEnded, onPageLoadStart, showRewarded, pushPrivacyAvailability, showPrivacyOptions } = useGameEndAds(send);
   const { onGameMessage: onStoreMessage } = useStore(send);
 
   // Güvenli alan değişirse (döndürme vb.) oyuna bildir.
@@ -66,8 +67,10 @@ function Game() {
     if (m.t === 'hap') haptic(String(m.k))?.catch(() => {});
     if (m.t === 'round-ended' && (m.outcome === 'win' || m.outcome === 'lose')) onRoundEnded(m.run, m.noAds === true);
     if (m.t === 'rew' && Number.isSafeInteger(m.id)) showRewarded(m.id);
+    if (m.t === 'ad-privacy-ready') pushPrivacyAvailability();
+    if (m.t === 'ad-privacy-open') showPrivacyOptions();
     if (typeof m.t === 'string' && m.t.startsWith('iap-')) onStoreMessage(m as { t: string; sku?: string; tx?: string });
-  }, [onRoundEnded, showRewarded, onStoreMessage]);
+  }, [onRoundEnded, showRewarded, pushPrivacyAvailability, showPrivacyOptions, onStoreMessage]);
 
   return (
     <View style={styles.root}>

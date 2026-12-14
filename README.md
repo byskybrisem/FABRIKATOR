@@ -9,6 +9,8 @@ Uzay istasyonunda akan kargoyu doğru renkteki gemilere toplatan özgün bir bul
 - iOS: yalnız kazanılan/kaybedilen turun sonunda, hazırsa ödülsüz tam ekran AdMob geçiş reklamı gösterilir. İki reklam arasında en az 3 tur ve 90 saniye gerekir. Reklam yoksa veya yüklenmemişse sonuç ekranı ve oynanış devam eder. Banner yoktur. Oyuncu isterse ödüllü reklam izler (kaybedince +1 rıhtımla devam, kazanınca 2 kat jeton, günlük hediye 2 katı, mağazada günde 5 kez +25 jeton); ödüllü düğmeler yalnız ilgili reklam hazırken görünür. Reklamları kaldır, Başlangıç veya Amiral paketi alınınca geçiş reklamı gösterilmez.
 - Geliştirme ve StoreKit sandbox (TestFlight ve App Review) Google test reklamı kullanır. Canlı reklam için `EXPO_PUBLIC_ASTRO_LIVE_ADS=true`, doğrulanmış App Store üretim ortamı ve AdMob izin kontrolü gerekir. Ortam doğrulanamazsa dağıtım yapısı reklam istemez. Mağaza ve AdMob uygulama onayı, gerekli bölgesel izin mesajları ve App Privacy beyanları mağaza yayını öncesinde tamamlanmalıdır.
 
+- iOS uygulama açılışında Google SDK için sınırlı reklam ayarı uygulanır ve yayıncı birinci taraf reklam kimliği kapatılır; UMP izin kontrolü korunur. Bu, reklam sunumunda SDK tarafından hiç veri işlenmediği anlamına gelmez.
+
 Bu dal FABRİKATÖR'den bağımsızdır, ana dala birleştirilmez.
 
 ## App Store satın almaları (expo-iap)
