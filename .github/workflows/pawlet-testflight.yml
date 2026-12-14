@@ -1,5 +1,5 @@
 name: Pawlet iOS (TestFlight)
-# Yalnız byskybrisem/fabrikator içindeki kopya dalda çalışır (App Store Connect anahtarı orada).
+# App Store Connect anahtarı repo secret'larından okunur (ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID).
 # Build TestFlight'a yüklenir; App Review'a gönderilmez.
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   testflight:
-    if: github.repository == 'byskybrisem/fabrikator'
+    if: github.repository == 'byskybrisem/Pawlet' || github.repository == 'byskybrisem/fabrikator'
     runs-on: macos-26
     timeout-minutes: 90
     env:
