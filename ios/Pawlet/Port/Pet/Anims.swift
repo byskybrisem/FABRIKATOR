@@ -1,6 +1,6 @@
 import UIKit
 
-/// Adadaki hayvan animasyonları. 5 tanesi ücretsiz; diğerleri reklamla (ya da Premium ile) açılır. Aynı anda en fazla 5 tanesi seçili olur. (Android Anims.java)
+/// Adadaki hayvan animasyonları. Pawlet Pro ve üstünde açılır; Lite'ta hayvan yalnız sakin bekler. Aynı anda en fazla 5 tanesi seçili olur. (Android Anims.java)
 enum Anims {
     static let ALL = -1, MAX = 5
     // id, ad, tür (-1 hepsi; 0 kedi,1 köpek,2 tavşan,3 tilki,4 panda,5 penguen), süre (sn), simge
@@ -15,7 +15,7 @@ enum Anims {
         return -1
     }
     static func free(_ i: Int) -> Bool { i < 5 }
-    static func has(_ i: Int) -> Bool { Anims.free(i) || Store.premium() || SharedPreferences.p.getBoolean("unl_an_" + ID[i], false) }
+    static func has(_ i: Int) -> Bool { Tier.at(1) }
     static func unlock(_ i: Int) { SharedPreferences.p.edit().putBoolean("unl_an_" + ID[i], true).apply() }
     static func fits(_ i: Int, _ species: Int) -> Bool { SP[i] == ALL || SP[i] == species }
     static func selected() -> [String] {
@@ -32,7 +32,7 @@ enum Anims {
             let i = idx(s)
             if i >= 0 && has(i) && fits(i, species) { r.append(i) }
         }
-        if r.isEmpty { for i in 0..<5 { r.append(i) } }
+        if r.isEmpty { if Tier.at(1) { for i in 0..<5 { r.append(i) } } else { r.append(idx("look")) } }
         return r
     }
     static func unlockedCount() -> Int {

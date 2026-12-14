@@ -13,6 +13,12 @@ targets:
     sources: [Pawlet, Shared]
     dependencies:
       - package: PawletCore
+      - target: PawletWidget
+        embed: true
+    entitlements:
+      path: Pawlet/Pawlet.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.pawlet.islandpet]
     scheme: {}
     settings:
       base:
@@ -21,7 +27,32 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Pawlet
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+  PawletWidget:
+    type: app-extension
+    platform: iOS
+    sources: [PawletWidget, Shared/Island]
+    info:
+      path: PawletWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Pawlet
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: PawletWidget/PawletWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.pawlet.islandpet]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pawlet.islandpet.widget
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES

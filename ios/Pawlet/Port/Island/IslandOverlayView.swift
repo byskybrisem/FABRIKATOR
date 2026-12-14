@@ -1,23 +1,32 @@
 import UIKit
 
-/// Uygulama içi ada: Android PetView (kapalı ada + Akıllı Ada genişlemesi + animasyonlar) ve
-/// PetAccessibility'deki ada yerleşimi (apply/cutout/expand/collapsed, dokunma) birebir.
+/// Uygulama içi ada: Android PetView (kapalı ada + Akıllı Ada genişlemesi + animasyonlar) ile
+/// PetAccessibility'deki ada yönetimi (apply/cutout/clamp/expand/collapsed, dokunma, hayvan paneli,
+/// "Adayı düzenle" modu, pil/şarj olayları, saniyelik iş: widget yenileme + ihtiyaç hatırlatmaları) birebir.
 /// iOS başka uygulamaların üstüne çizemediği için ada uygulama penceresinin en üstünde,
-/// Dynamic Island hizasında durur.
+/// Dynamic Island hizasında durur; erişilebilirlik servisi yerine bu görünüm çalışır.
 /// Farklar / atlananlar:
-/// - Erişilebilirlik servisi, pil yayını, sosyal medya süre sayacı, Reels sayımı, uygulamadan atma,
-///   yatay ekran kayıtları ve "Adayı düzenle" (sürükleme/boyut) modu iOS'ta yok.
-/// - Kapalı adanın sağ yazısındaki Instagram/TikTok dönüşümlü sayaç yok (Usage iOS'ta boş).
+/// - Sosyal medya süre sayacı, Reels sayımı, uygulamadan atma, ön plandaki uygulama takibi yok
+///   (Usage iOS'ta boş): kapalı adadaki sayaç, paneldeki "bugün" satırı ve "Mola zamanı" olayı yok.
+/// - Uygulama yalnız dikey: yatay ekran kayıtları ("_l" anahtarları) ve döndürme işlemesi yok.
 /// - Görünüm hep genişlemiş boyutta durur; dokunma yalnız çizilen ada şeklinde alınır (point(inside:)).
 /// - Kamera deliği yerine Dynamic Island: yükseklik Android formülüyle (en çok 44), genişlik
 ///   adanın iki yanında 2H pay bırakır (Android 1.5H; iOS adası çok daha geniş).
+/// - Pil yayını yerine UIDevice pil bildirimleri (yalnız uygulama açıkken gelir); şarj seviyesi
+///   Canlı Etkinliği mod 0'da da güncellenir (iOS'ta yüzen servis yok, mod 0 = yerel ada).
+///   Şarj olayının rengi Android'de 0 (bildirim renk kullanmaz); burada 0xFF8FD18A verilir.
+/// - onSharedPreferenceChanged anahtar bilmez (UserDefaults bildirimi): Pet.invalidate burada yapılmaz.
 /// - Gecikmeli yeniden çizim tek iş öğesiyle yapılır (üst üste zamanlayıcı birikmesin).
-/// - Hayvan paneli (togglePanel): ada yalnız poke() yapar ve onTogglePanel'i çağırır; paneli ana ekran açar.
+/// - Uygulama arka plana geçince widget resmi yenilenir ve ihtiyaçlar kaydedilir (Android'de servis sürekli çalışır).
 final class IslandOverlayView: CanvasView {
     // Dynamic Island donanım ölçüsü (nokta, dikey ekran)
     static let DI_W: CGFloat = 126
     static let DI_H: CGFloat = 37
     static let DI_Y: CGFloat = 11
+    // Android pil yayını eylemleri
+    static let ACTION_POWER_CONNECTED = "android.intent.action.ACTION_POWER_CONNECTED"
+    static let ACTION_POWER_DISCONNECTED = "android.intent.action.ACTION_POWER_DISCONNECTED"
+    static let ACTION_BATTERY_CHANGED = "android.intent.action.BATTERY_CHANGED"
 
     let p = Paint(Paint.ANTI_ALIAS_FLAG)
     let t0 = JSys.currentTimeMillis()
@@ -31,12 +40,25 @@ final class IslandOverlayView: CanvasView {
     var acts = [0, 1, 2, 3, 4]
     var actsAt = 0
     var actsSp = -1
-    /// Olay yokken adaya dokununca (Android togglePanel): hayvan panelini ana ekran açar.
-    var onTogglePanel: (() -> Void)?
     var expanded = false
     private var shape = CGRect.zero
     private var frameWork: DispatchWorkItem?
     private var prefObs: NSObjectProtocol?
+
+    // PetAccessibility.lp karşılığı: kapalı ada (pencere koordinatı; x ekran ortasına göre kayma)
+    var lpX: CGFloat = 0, lpY: CGFloat = 6, lpW: CGFloat = 170, lpH: CGFloat = 34
+    /// hayvan paneli ve düzenleme araçları (Android: ayrı pencereler)
+    var panel: LinearLayout?
+    var tools: LinearLayout?
+    var downX: CGFloat = 0, downY: CGFloat = 0, startX: CGFloat = 0, startY: CGFloat = 0
+    var moved = false
+    // pil ve şarj
+    var lastLevel = -1
+    var wasCharging = false, fullShown = false, lowShown = false
+    private var appObs: [NSObjectProtocol] = []
+    // saniyelik iş
+    private var secTimer: Timer?
+    var secN = 0
 
     private static weak var shared: IslandOverlayView?
 
@@ -52,9 +74,15 @@ final class IslandOverlayView: CanvasView {
         v.accessibilityTraits = .button
         v.onCollapsed = { [weak v] in v?.collapsed() }
         v.setOnClickListener { [weak v] in v?.click() }
+        v.setOnLongClickListener { [weak v] in
+            guard let v, !Hub.editing else { return }
+            v.performHapticFeedback(0)
+            v.startEdit()
+        }
         window.addSubview(v)
         shared = v
         v.apply()
+        DispatchQueue.main.async { [weak v] in v?.apply() }
         Island.inAppListener = { [weak v] in
             DispatchQueue.main.async { v?.expand() }
         }
@@ -83,50 +111,74 @@ final class IslandOverlayView: CanvasView {
         return CGFloat(1 - exp(-z * w * xd) * cos(w * (1 - z * z).squareRoot() * xd))
     }
 
-    // MARK: - yerleşim (PetAccessibility.apply / cutout / expand / collapsed)
+    // MARK: - yerleşim (PetAccessibility.apply / cutout / clamp / expand / collapsed)
+
+    /// ekran (pencere) boyu
+    func screen() -> CGSize { superview?.bounds.size ?? .zero }
 
     func apply() {
-        guard let host = superview else { return }
+        if expanded { return }
+        guard let host = superview, host.bounds.width > 0 else { return }
         let sp = SharedPreferences.p
-        let scW = host.bounds.width
-        if scW <= 0 { return }
-        var lw = CGFloat(sp.getInt("w", 170)), lh = CGFloat(sp.getInt("h", 34))
-        var ly = CGFloat(sp.getInt("y", 6)), lx = CGFloat(sp.getInt("x", 0))
-        // kamera (Dynamic Island) konumu: kullanıcı elle taşımadıysa
-        if sp.getBoolean("isl_cut", true) && !sp.contains("x") && !sp.contains("y") {
-            let top = host.safeAreaInsets.top
-            if UIDevice.current.userInterfaceIdiom == .phone && top >= 51 {
-                let rW = IslandOverlayView.DI_W, rH = IslandOverlayView.DI_H, rTop = IslandOverlayView.DI_Y
-                lh = max(lh, min(44, rH + 8))
-                lw = max(lw, rW + lh * 4)
-                lx = 0
-                ly = max(0, rTop + rH / 2 - lh / 2)
-                Hub.cutout = "Dynamic Island"
-            } else {
-                Hub.cutout = top > 24 ? "Çentik" : "Çentik yok"
-            }
+        lpW = CGFloat(sp.getInt("w", 170)); lpH = CGFloat(sp.getInt("h", 34))
+        lpY = CGFloat(sp.getInt("y", 6)); lpX = CGFloat(sp.getInt("x", 0))
+        cutout()
+        clamp()
+        isHidden = !sp.getBoolean("on", true)
+        if !(Hub.editing && moved) { layoutIsland() }
+        if panel != nil && !sp.getBoolean("on", true) { togglePanel() }
+    }
+
+    /// kamera (Dynamic Island) konumuna göre varsayılan yer (kullanıcı elle taşımadıysa)
+    func cutout() {
+        let sp = SharedPreferences.p
+        if !sp.getBoolean("isl_cut", true) || sp.contains("x") || sp.contains("y") { return }
+        guard let host = superview else { return }
+        let top = host.safeAreaInsets.top
+        if UIDevice.current.userInterfaceIdiom == .phone && top >= 51 {
+            let rW = IslandOverlayView.DI_W, rH = IslandOverlayView.DI_H, rTop = IslandOverlayView.DI_Y
+            lpH = max(lpH, min(44, rH + 8))
+            lpW = max(lpW, rW + lpH * 4)
+            lpX = 0
+            lpY = max(0, rTop + rH / 2 - lpH / 2)
+            Hub.cutout = "Dynamic Island"
+        } else {
+            Hub.cutout = top > 24 ? "Çentik" : "Çentik yok"
         }
-        lw = min(lw, scW)
-        let mx0 = max(0, (scW - lw) / 2)
-        lx = max(-mx0, min(mx0, lx))
-        let pillCx = scW / 2 + lx
+    }
+
+    @discardableResult
+    func clamp() -> Bool {
+        let sc = screen()
+        let ox = lpX, oy = lpY
+        lpW = min(lpW, sc.width); lpH = min(lpH, sc.height)
+        let mx = CGFloat(max(0, ji(sc.width - lpW) / 2))
+        lpX = max(-mx, min(mx, lpX))
+        lpY = max(0, min(sc.height - lpH, lpY))
+        return ox != lpX || oy != lpY
+    }
+
+    /// Görünümü genişlemiş ada boyunda yerleştirir; kapalı ada içinde (cw, ch, ccx) çizilir.
+    func layoutIsland() {
+        let scW = screen().width
+        if scW <= 0 { return }
+        let pillCx = scW / 2 + lpX
         // genişlemiş ada (PetAccessibility.expand)
         let ew = min(scW - 16, 360)
-        let eh = min(max(CGFloat(ji(lh * 2.2)), 72), 96)
+        let eh = min(max(CGFloat(ji(lpH * 2.2)), 72), 96)
         let mx = (scW - ew) / 2
         let ox = max(-mx, min(mx, pillCx - scW / 2))
         let left = mx + ox
-        let f = CGRect(x: left, y: ly, width: ew, height: max(eh, lh))
+        let f = CGRect(x: left, y: lpY, width: ew, height: max(eh, lpH))
         if frame != f { frame = f }
-        geometry(lw, lh, pillCx - left)
-        isHidden = !sp.getBoolean("on", true)
-        host.bringSubviewToFront(self)
+        geometry(lpW, lpH, pillCx - left)
+        superview?.bringSubviewToFront(self)
     }
 
     /// Akıllı Ada olayı geldi: genişlemeye başla
     func expand() {
-        if Hub.editing || !SharedPreferences.p.getBoolean("on", true) { Island.cur = nil; return }
-        apply()
+        if Hub.editing || panel != nil || !SharedPreferences.p.getBoolean("on", true) { Island.cur = nil; return }
+        if !expanded { apply() }
         expanded = true
         frameWork?.cancel(); frameWork = nil
         invalidate()
@@ -137,26 +189,269 @@ final class IslandOverlayView: CanvasView {
     /// Android: v.setOnClickListener(x->{if(Hub.editing)return; if(Island.active())Island.dismiss(); else togglePanel();})
     func click() {
         if Hub.editing { return }
-        if Island.active() { Island.dismiss(); invalidate() } else { poke(); onTogglePanel?() }
+        if Island.active() { Island.dismiss(); invalidate() } else { togglePanel() }
     }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         !isHidden && shape.insetBy(dx: -4, dy: -4).contains(point)
     }
 
+    // MARK: - düzenleme modu (adaya basılı tut)
+
+    override func onTouchEvent(_ e: MotionEvent) -> Bool { drag(e) }
+
+    func drag(_ e: MotionEvent) -> Bool {
+        if !Hub.editing { return false }
+        switch e.getActionMasked() {
+        case MotionEvent.ACTION_DOWN:
+            downX = e.getRawX(); downY = e.getRawY(); startX = lpX; startY = lpY; moved = false
+            return true
+        case MotionEvent.ACTION_MOVE:
+            lpX = startX + CGFloat(ji(e.getRawX() - downX)); lpY = startY + CGFloat(ji(e.getRawY() - downY))
+            moved = true; clamp(); layoutIsland()
+            return true
+        case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL:
+            save()
+            return true
+        default:
+            return true
+        }
+    }
+
+    func save() {
+        SharedPreferences.p.edit().putInt("x", jround(lpX)).putInt("y", jround(lpY))
+            .putInt("w", jround(lpW)).putInt("h", jround(lpH)).apply()
+    }
+
+    func size(_ dw: Int, _ dh: Int) {
+        lpW = max(80, min(360, lpW + CGFloat(dw)))
+        lpH = max(20, min(64, lpH + CGFloat(dh)))
+        clamp(); layoutIsland(); save()
+    }
+
+    func startEdit() {
+        guard let host = superview else { return }
+        if panel != nil { togglePanel() }
+        Hub.editing = true
+        let c = Ui.col()
+        c.setBackground(Ui.bg(0xF7FFF8EC, Ui.LINE, 18)); c.setPadding(16, 14, 16, 14)
+        c.addView(Ui.text("Adayı düzenle", 17, Ui.TEXT, true))
+        let hnt = Ui.text("Adayı parmağınla sürükleyip kameranın üstüne taşı.", 12.5, Ui.SUB, false)
+        hnt.setPadding(0, 4, 0, 8); c.addView(hnt)
+        c.addView(sizeRow("Genişlik", { [weak self] in self?.size(-10, 0) }, { [weak self] in self?.size(10, 0) }))
+        c.addView(sizeRow("Yükseklik", { [weak self] in self?.size(0, -2) }, { [weak self] in self?.size(0, 2) }))
+        let r = Ui.row(); r.setPadding(0, 12, 0, 0)
+        r.addView(Ui.btn("Sıfırla", { [weak self] in
+            SharedPreferences.p.edit().remove("x").remove("y").remove("w").remove("h").apply()
+            self?.moved = false
+            self?.apply()
+        }), LinearLayout.LayoutParams(0, -2, 1))
+        r.addView(View(), LinearLayout.LayoutParams(10, 1))
+        let done = Ui.btn("Bitti", { [weak self] in self?.endEdit() })
+        done.setBackground(Ui.bg(Ui.ACC, 0, 10)); done.setTextColor(Ui.ON_ACC)
+        r.addView(done, LinearLayout.LayoutParams(0, -2, 1))
+        c.addView(r)
+        tools = c
+        place(c, host, 280, nil)
+        Ui.pop(c)
+        invalidate()
+    }
+
+    func sizeRow(_ name: String, _ minus: @escaping () -> Void, _ plus: @escaping () -> Void) -> LinearLayout {
+        let r = Ui.row(); r.setPadding(0, 6, 0, 6)
+        r.addView(Ui.text(name, 14.5, Ui.TEXT, false), LinearLayout.LayoutParams(0, -2, 1))
+        let m = Ui.btn("−", minus); m.setTextSize(CGFloat(18)); r.addView(m, LinearLayout.LayoutParams(52, 40))
+        r.addView(View(), LinearLayout.LayoutParams(8, 1))
+        let pl = Ui.btn("+", plus); pl.setTextSize(CGFloat(18)); r.addView(pl, LinearLayout.LayoutParams(52, 40))
+        return r
+    }
+
+    func endEdit() {
+        Hub.editing = false
+        if let t = tools { t.removeFromSuperview(); tools = nil }
+        save()
+        invalidate()
+    }
+
+    /// Android WindowManager.addView karşılığı: görünümü pencereye ekler, genişliği w,
+    /// yüksekliği içeriğe göre ölçer; top nil ise ekranın ortasına, değilse yatayda ortaya ve top'a koyar.
+    private func place(_ c: UIView, _ host: UIView, _ w: CGFloat, _ top: CGFloat?) {
+        host.addSubview(c)
+        c.layer.zPosition = 1001
+        let ww = ji(min(w, host.bounds.width))
+        awMeasure(c, MeasureSpec.makeMeasureSpec(ww, MeasureSpec.EXACTLY),
+                  MeasureSpec.makeMeasureSpec(ji(host.bounds.height), MeasureSpec.AT_MOST))
+        let h = c.getMeasuredHeight()
+        let x = (ji(host.bounds.width) - ww) / 2
+        let y = top.map { ji($0) } ?? (ji(host.bounds.height) - h) / 2
+        awLayout(c, x, y, x + ww, y + h)
+    }
+
+    // MARK: - hayvan paneli (adaya dokununca)
+
+    func togglePanel() {
+        poke()
+        if let pn = panel {
+            panel = nil
+            pn.animate().alpha(0).scaleX(0.92).scaleY(0.92).setDuration(140)
+                .withEndAction { pn.removeFromSuperview() }.start()
+            return
+        }
+        guard let host = superview else { return }
+        let sc = screen()
+        let c = Ui.col()
+        c.setBackground(Ui.bg(0xF7FFF8EC, Ui.LINE, 26)); c.setPadding(18, 14, 18, 16)
+        c.addView(StageView(0), LinearLayout.LayoutParams(-1, 130))
+        let st = Mood.get()
+        let m = Ui.text(Mood.TXT[st], 18, Mood.COL[st], true); m.setGravity(Gravity.CENTER); c.addView(m)
+        let u = Mood.until(st)
+        if !u.isEmpty { let ut = Ui.text(u, 12.5, Ui.SUB, false); ut.setGravity(Gravity.CENTER); c.addView(ut) }
+        let nm = ["Tokluk", "Neşe", "Enerji", "Temizlik"]
+        for i in 0..<4 {
+            let l = LinearLayout.LayoutParams(-1, 30); l.topMargin = 8
+            c.addView(NeedBar(i, nm[i]), l)
+        }
+        let r = Ui.row(); r.setPadding(0, 14, 0, 0)
+        let an = ["🍖 Besle", "🧶 Oyna", "🤍 Sev"]
+        let ar: [() -> Void] = [
+            { Needs.feed(); Hub.note("Afiyet olsun!", 0xFFA9C4A0) },
+            { Needs.play(); Hub.note("Yaşasın, oyun!", 0xFFD9C08A) },
+            { Needs.pet() },
+        ]
+        for i in 0..<3 {
+            let b = Ui.btn(an[i], ar[i])
+            let l = LinearLayout.LayoutParams(0, -2, 1); if i > 0 { l.leftMargin = 8 }
+            r.addView(b, l)
+        }
+        c.addView(r)
+        // Android: ön plandaki Instagram/TikTok için "bugün: N Reels · süre" satırı (iOS'ta Usage yok)
+        let close = Ui.text("kapatmak için adaya dokun", 11, Ui.MUTED, false)
+        close.setGravity(Gravity.CENTER); close.setPadding(0, 10, 0, 0); c.addView(close)
+        c.setOnClickListener { [weak self] in self?.togglePanel() }
+        panel = c
+        place(c, host, min(sc.width - 24, 320), max(8, lpY + lpH + 8))
+        c.setPivotY(0); c.setAlpha(0); c.setScaleX(0.9); c.setScaleY(0.6)
+        c.animate().alpha(1).scaleX(1).scaleY(1).setDuration(300).setInterpolator(OvershootInterpolator(1.2)).start()
+    }
+
+    // MARK: - Akıllı Ada: pil ve şarj
+
+    /// UIDevice pil bildirimi → Android yayını (takıldı / çıkarıldı / değişti)
+    func batteryEvent(_ stateChange: Bool) {
+        let s = UIDevice.current.batteryState
+        if s == .unknown { return }
+        let chg = s == .charging || s == .full
+        if stateChange && chg && !wasCharging { battery(IslandOverlayView.ACTION_POWER_CONNECTED) }
+        else if stateChange && !chg && wasCharging { battery(IslandOverlayView.ACTION_POWER_DISCONNECTED) }
+        battery(IslandOverlayView.ACTION_BATTERY_CHANGED)
+    }
+
+    func battery(_ a: String) {
+        var lv = Island.battery()
+        if a == IslandOverlayView.ACTION_POWER_CONNECTED {
+            fullShown = false; lowShown = false; Mood.eatUntil = JSys.currentTimeMillis() + 6000
+            Island.post("charge", Island.A_EAT, "Şarja takıldı", "Mama zamanı! Afiyetle yiyorum", "%\(lv)", 0xFF8FD18A,
+                        CGFloat(lv) / 100, 6000, 15000)
+            return
+        }
+        if a == IslandOverlayView.ACTION_POWER_DISCONNECTED { NativeIsland.cancel(); wasCharging = false; return }
+        let s = UIDevice.current.batteryState
+        let chg = s == .charging || s == .full
+        let l = UIDevice.current.batteryLevel
+        if l >= 0 { lv = jround(CGFloat(l) * 100) }
+        let m = Island.mode()
+        if chg && lv != lastLevel && Island.on() && Island.catOn("charge") && NativeIsland.supported()
+            && (m == 0 || m == 2 || m == 3) {
+            let e = Island.Ev()
+            e.cat = "charge"; e.title = "Şarj oluyor · %\(lv)"; e.sub = lv >= 100 ? "Doydum!" : "Hayvanın mama yiyor"
+            e.right = "%\(lv)"; e.progress = CGFloat(lv) / 100; e.dur = 0
+            e.anim = Island.A_EAT; e.color = 0xFF8FD18A
+            NativeIsland.show(e)
+        }
+        if chg && lv >= 100 && !fullShown {
+            fullShown = true
+            Island.post("charge", Island.A_FULL, "Şarj tamam", "Karnım tıka basa doydu!", "%100", 0xFF8FD18A, 1, 5000, 0)
+        }
+        if !chg && lv <= 15 && lastLevel > 15 && !lowShown {
+            lowShown = true
+            Island.post("battery", Island.A_HUNGRY, "Pil %\(lv)", "Karnım guruldadı… şarja takar mısın?", "%\(lv)",
+                        0xFFE57373, CGFloat(lv) / 100, 6000, 30 * 60000)
+        }
+        if lv > 20 { lowShown = false }
+        lastLevel = lv; wasCharging = chg
+    }
+
+    // MARK: - saniyelik iş ve hatırlatmalar
+
+    func second() {
+        secN += 1
+        if secN % 60 == 1 { CatWidget.refresh() }
+        if secN % 30 == 5 { watch() }
+    }
+
+    /// ihtiyaç hatırlatmaları (sosyal medya süresi kısmı iOS'ta yok)
+    func watch() {
+        Needs.update()
+        if Needs.food < 25 {
+            Island.post("hunger", Island.A_HUNGRY, "Acıktım!", "Tokluk %\(jround(Needs.food)) · beni besler misin?", "🍖",
+                        0xFFF0B45A, -1, 5500, 2 * 3600000)
+        } else if Needs.fun < 20 {
+            Island.post("hunger", Island.A_SLEEPY, "Sıkıldım…", "Biraz oynayalım mı?", "🧶", 0xFF9FB4E8, -1, 5500, 2 * 3600000)
+        } else if Needs.food > 85 && Needs.fun > 85 && Needs.energy > 60 {
+            Island.post("happy", Island.A_HAPPY, "Çok mutluyum", "İyi bakıyorsun bana ♥", "♥", 0xFFF08AA8, -1, 4500, 4 * 3600000)
+        }
+        Quests.check()
+    }
+
+    // MARK: - yaşam döngüsü (onServiceConnected / onDestroy)
+
     override func onAttachedToWindow() {
+        let nc = NotificationCenter.default
         if prefObs == nil {
             // Android onSharedPreferenceChanged → apply()
-            prefObs = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil,
-                                                             queue: .main) { [weak self] _ in
+            prefObs = nc.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
                 if !Hub.editing { self?.apply() }
             }
+        }
+        if appObs.isEmpty {
+            UIDevice.current.isBatteryMonitoringEnabled = true
+            appObs = [
+                nc.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                    self?.batteryEvent(true)
+                },
+                nc.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                    self?.batteryEvent(false)
+                },
+                nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                    self?.batteryEvent(true)
+                },
+                nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+                    CatWidget.refresh()
+                    Needs.save()
+                },
+            ]
+            // Android: kayıtlı ACTION_BATTERY_CHANGED yayını hemen gelir
+            battery(IslandOverlayView.ACTION_BATTERY_CHANGED)
+        }
+        if secTimer == nil {
+            let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.second() }
+            RunLoop.main.add(t, forMode: .common)
+            secTimer = t
         }
     }
 
     override func onDetachedFromWindow() {
-        if let o = prefObs { NotificationCenter.default.removeObserver(o); prefObs = nil }
+        let nc = NotificationCenter.default
+        if let o = prefObs { nc.removeObserver(o); prefObs = nil }
+        appObs.forEach { nc.removeObserver($0) }
+        appObs.removeAll()
+        secTimer?.invalidate(); secTimer = nil
         frameWork?.cancel(); frameWork = nil
+        NativeIsland.cancel()
+        Needs.save()
+        Hub.editing = false
+        tools?.removeFromSuperview(); tools = nil
+        panel?.removeFromSuperview(); panel = nil
     }
 
     private func schedule(_ ms: Int) {

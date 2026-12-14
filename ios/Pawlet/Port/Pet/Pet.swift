@@ -49,7 +49,9 @@ enum Pet {
         c.drawBitmap(Pix.sheet, Rect(f * Pix.FW, 0, f * Pix.FW + Pix.FW, Pix.FH), RectF(cx - w / 2, bot - size, cx + w / 2, bot), q)
         c.restore()
     }
-    static func icon(_ spc: Int) -> Bitmap {
+    static func icon(_ spc0: Int) -> Bitmap {
+        var spc = spc0
+        if spc < 0 { spc = species(); if !pixel() { return Toon.headFor(-1) } }
         if !pixel() { return Toon.headFor(spc) }
         if spc == 6 || (spc < 0 && species() == 6) { return Pix.headFor(spc) }
         let b = Toon.headFor(spc)

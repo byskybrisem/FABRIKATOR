@@ -56,12 +56,13 @@ enum Pix {
         build(); dirty = false
     }
     /** önizleme: global durumu bozmadan bir türün kafasını üretir */
-    static func headFor(_ spc: Int) -> Bitmap {
+    static func headFor(_ spc0: Int) -> Bitmap {
         lock.lock(); defer { lock.unlock() }
+        let spc = spc0 < 0 ? SharedPreferences.p.getInt("species", 0) : spc0
         let h0 = head, s0 = sheet, w0 = hw, h1 = hh, f0 = fur, fd0 = furD, mx = mouthX, my = mouthY, sp0 = species
         let m0 = eyeMask, e0 = eyes, d0 = dirty
         let sp = SharedPreferences.p
-        make(spc, DEF_PAL[spc] < 0 ? 0 : DEF_PAL[spc], DEF_EYE[spc], spc == 0 ? 1 : 0, spc == 6 ? sp.getString("custom", nil) : nil, true)
+        make(spc, DEF_PAL[Toon.base(spc)] < 0 ? 0 : DEF_PAL[Toon.base(spc)], DEF_EYE[Toon.base(spc)], spc == 0 ? 1 : 0, spc == 6 ? sp.getString("custom", nil) : nil, true)
         let out: Bitmap = head
         head = h0; sheet = s0; hw = w0; hh = h1; fur = f0; furD = fd0; mouthX = mx; mouthY = my; species = sp0; eyeMask = m0; eyes = e0; dirty = d0
         return out
@@ -70,9 +71,10 @@ enum Pix {
         loadPal()
         let sp = SharedPreferences.p
         let spc = sp.getInt("species", 0)
-        make(spc, sp.getInt("pal", DEF_PAL[spc] < 0 ? 0 : DEF_PAL[spc]), sp.getInt("eye", DEF_EYE[spc]), sp.getInt("pattern", spc == 0 ? 1 : 0), sp.getString("custom", nil), false)
+        make(spc, sp.getInt("pal", DEF_PAL[Toon.base(spc)] < 0 ? 0 : DEF_PAL[Toon.base(spc)]), sp.getInt("eye", DEF_EYE[Toon.base(spc)]), sp.getInt("pattern", spc == 0 ? 1 : 0), sp.getString("custom", nil), false)
     }
-    static func make(_ spc: Int, _ pal: Int, _ eye: Int, _ pat: Int, _ cust: String?, _ headOnly: Bool) {
+    static func make(_ spc0: Int, _ pal: Int, _ eye: Int, _ pat: Int, _ cust: String?, _ headOnly: Bool) {
+        let spc = Toon.base(spc0)
         species = spc
         EYE = EYES[max(0, min(3, eye))]; PAT = pat
         let pa = PAL[max(0, min(PAL.count - 1, pal))]

@@ -5,6 +5,8 @@ import PawletCore
 // Android'deki Needs, Mood, Coins, Quests, Store, Hub, Island sınıflarının Java adlarıyla
 // iOS karşılığı. Mantık PawletCore.Game'de (test edildi); burası yalnız köprü.
 // Kural: Java'daki Context parametresi düşer. Needs.feed(c) -> Needs.feed()
+// Güncel Java'dan eklenenler: Needs.clean (temizlik, PawletCore'da yok: "n_cl" anahtarında burada tutulur),
+// Store.premium/has → Tier, Island.update + "sport"/"focus" kategorileri, Mood.calc.
 
 /// SwiftUI ekranlarını yenilemek için ortak sinyal.
 final class AppBus: ObservableObject {
@@ -53,17 +55,34 @@ enum Needs {
     static var food: CGFloat { CGFloat(Core.game.state.food) }
     static var fun: CGFloat { CGFloat(Core.game.state.fun) }
     static var energy: CGFloat { CGFloat(Core.game.state.energy) }
+    /// temizlik (0-100): saatte 3 azalır, tımar +35. PawletCore kaydında yok; Android'deki gibi "n_cl" anahtarında.
+    static var clean: CGFloat {
+        get { updateClean(); return cleanV }
+        set { updateClean(); cleanV = max(0, min(100, newValue)); saveClean() }
+    }
+    private static var cleanV: CGFloat = -1
+    private static var cleanAt = 0
+    private static func updateClean() {
+        let now = JSys.currentTimeMillis(), sp = SharedPreferences.p
+        if cleanV < 0 { cleanV = sp.getFloat("n_cl", 90); cleanAt = sp.getLong("n_cl_at", now) }
+        var h = CGFloat(now - cleanAt) / 3_600_000
+        if h < 0.0005 { return }
+        cleanAt = now; h = min(h, 72)
+        cleanV = max(0, min(100, cleanV - 3 * h)); saveClean()
+    }
+    private static func saveClean() { SharedPreferences.p.edit().putFloat("n_cl", cleanV).putLong("n_cl_at", cleanAt).apply() }
+    static func clamp() { if cleanV >= 0 { cleanV = max(0, min(100, cleanV)) } }
     static var xp: Int { Core.game.state.xp }
     static var level: Int { Core.game.state.level }
     static var leveledAt = 0
 
-    static func update() { Core.game.update() }
-    static func save() { Core.game.save() }
+    static func update() { Core.game.update(); updateClean() }
+    static func save() { Core.game.save(); if cleanV >= 0 { saveClean() } }
     static func feed() { act(.feed) }
     static func play() { act(.play) }
     static func pet() { act(.pet) }
     static func rest() { act(.rest); Mood.refresh() }
-    static func groom() { act(.groom) }
+    static func groom() { act(.groom); clean += 35 }
     static func treat() { act(.treat) }
     static func pounce() { act(.pounce) }
     static func color(_ v: CGFloat) -> Int { v > 50 ? 0xFF8FB38A : v > 25 ? 0xFFC9A45C : 0xFFC97B6E }
@@ -84,6 +103,8 @@ enum Mood {
     static func bat() -> Int { Core.game.device.batteryPercent }
     static func charging() -> Bool { Core.game.device.isCharging }
     static func sleepTime() -> Bool { Core.game.isSleepTime(Date()) }
+    /// Java Mood.calc: önbelleksiz durum
+    static func calc() -> Int { Core.game.update(); return Core.game.mood.rawValue }
 
     private static var cacheAt = 0, cache = 1
     static func get() -> Int {
@@ -147,9 +168,12 @@ enum Quests {
 
 enum Store {
     static var LOCKED: Set<String> { Set(Core.game.data.economy.lockedKeys) }
-    static func premium() -> Bool { Core.game.state.premium }
+    static func premium() -> Bool { Tier.paid() }
     static func setPremium(_ v: Bool) { Core.game.setPremium(v); Core.flush() }
-    static func has(_ key: String) -> Bool { Core.game.has(key) }
+    static func has(_ key: String) -> Bool {
+        if !LOCKED.contains(key) || Tier.at(2) { return true }
+        return Core.game.state.unlocked.contains(key)
+    }
     static func unlock(_ key: String) { Core.game.unlock(key); Core.flush() }
     static func lockedLeft() -> Int { LOCKED.filter { !has($0) }.count }
 }
@@ -193,8 +217,8 @@ enum Usage {
 
 /// Akıllı Ada olayları (Android Island). iOS'ta: uygulama içi ada + Canlı Etkinlik (Dynamic Island).
 enum Island {
-    static let CAT = ["charge", "battery", "hunger", "happy", "goal", "reward", "remind", "level", "social"]
-    static let CAT_N = ["Şarj", "Düşük pil", "Açlık ve ihtiyaçlar", "Mutluluk", "Günlük hedefler", "Oyun ödülleri", "Hatırlatmalar", "Seviye atlama", "Sosyal medya süresi"]
+    static let CAT = ["charge", "battery", "hunger", "happy", "goal", "reward", "remind", "level", "social", "sport", "focus"]
+    static let CAT_N = ["Şarj", "Düşük pil", "Açlık ve ihtiyaçlar", "Mutluluk", "Günlük hedefler", "Oyun ödülleri", "Hatırlatmalar", "Seviye atlama", "Sosyal medya süresi", "Aktif spor", "Pomodoro"]
     static let A_EAT = 0, A_HUNGRY = 1, A_HAPPY = 2, A_COIN = 3, A_STAR = 4, A_BELL = 5, A_SLEEPY = 6, A_FULL = 7
 
     final class Ev {
@@ -205,10 +229,17 @@ enum Island {
     }
 
     static var cur: Ev?
-    static var lastBy = [Int](repeating: 0, count: 9)
+    static var lastBy = [Int](repeating: 0, count: CAT.count)
     /// Uygulama içi ada çizimi yeni olayı göstersin (Android InApp.listener).
     static var inAppListener: (() -> Void)?
 
+    /** canlı olayı (spor/pomodoro) yerinde günceller; ada yeniden açılmaz */
+    static func update(_ cat: String, _ sub: String?, _ right: String?, _ progress: CGFloat) {
+        guard let e = cur, cat == e.cat else { return }
+        if let sub = sub { e.sub = sub }
+        e.right = right ?? ""; e.progress = progress
+        AppBus.shared.bump()
+    }
     static func sp() -> SharedPreferences { SharedPreferences.p }
     static func on() -> Bool { sp().getBoolean("isl_on", true) }
     static func catOn(_ cat: String) -> Bool { sp().getBoolean("isl_cat_" + cat, true) }

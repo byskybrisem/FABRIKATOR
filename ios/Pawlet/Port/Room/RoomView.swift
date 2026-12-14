@@ -112,19 +112,21 @@ final class RoomView: CanvasView {
         let ds = max(1, traitCollection.displayScale)
         let bw = pix ? 240 : ji(CGFloat(getWidth()) * ds), bh = pix ? 120 : ji(CGFloat(getHeight()) * ds); let k: CGFloat = pix ? 2 : u * ds
         // durağan katman: duvar, zemin, eşyalar (değişince ya da 5 dakikada bir yeniden çizilir)
+        let bio = Biome.of()
         var hs = Hasher()
-        hs.combine(items.toString()); hs.combine(wall); hs.combine(floor); hs.combine(wpat); hs.combine(fpat); hs.combine(pix); hs.combine(bw); hs.combine(bh); hs.combine(ji(h * 12))
+        hs.combine(items.toString()); hs.combine(wall); hs.combine(floor); hs.combine(wpat); hs.combine(fpat); hs.combine(pix); hs.combine(bw); hs.combine(bh); hs.combine(ji(h * 12)); hs.combine(bio)
         var key = hs.finalize(); if key == 0 { key = 1 }
         if stat == nil || stat!.getWidth() != bw || stat!.getHeight() != bh {
             let b = Bitmap.createBitmap(bw, bh, .ARGB_8888); stat = b; statC = Canvas(b); statKey = 0
         }
         if key != statKey, let sc = statC {
             statKey = key; sc.drawColor(0, .CLEAR); sc.save(); sc.scale(k, k); RoomArt.use(sc, !pix)
-            RoomArt.background(wc, wpat, fc, fpat, h)
-            if let wx = items.get("window") { RoomArt.windowLight(wx, h) }
+            if !Biome.bg(bio, h) { RoomArt.background(wc, wpat, fc, fpat, h) }
+            if bio == Biome.HOME, let wx = items.get("window") { RoomArt.windowLight(wx, h) }
             for pass in 0..<3 {
                 for e in items.entrySet() {
                     let kd = Furniture.KIND[Furniture.idx(e.key)]
+                    if kd == 0 && Biome.outdoor(bio) { continue }
                     if (pass == 0 && kd == 0) || (pass == 1 && kd == 2) || (pass == 2 && kd == 1) { RoomArt.item(e.key, e.value, h) }
                 }
             }
@@ -139,7 +141,7 @@ final class RoomView: CanvasView {
         let gk: CGFloat = pix ? 2 : u
         g.save(); g.scale(gk, gk); RoomArt.use(g, !pix)
         RoomArt.food = t < foodUntil || st == 2
-        for e in items.entrySet() { RoomArt.anim(e.key, e.value, t, h) }
+        for e in items.entrySet() { if Furniture.KIND[Furniture.idx(e.key)] == 0 && Biome.outdoor(bio) { continue }; RoomArt.anim(e.key, e.value, t, h) }
         // yumak
         ballX += ballV * dt; ballV *= CGFloat(pow(0.25, Double(dt))); if abs(ballV) < 1 { ballV = 0 }
         if ballX < 4 { ballX = 4; ballV = -ballV * 0.6 }
@@ -217,7 +219,7 @@ final class RoomView: CanvasView {
         fx = keep
         p.setAlpha(255)
         // gece/akşam ışığı, sonra parlayan şeyler üste
-        RoomArt.use(g, !pix); RoomArt.tintAll(h)
+        RoomArt.use(g, !pix); Biome.fx(bio, t, h); RoomArt.tintAll(h)
         for e in items.entrySet() { let id = e.key; if id == "lamp" || id == "fire" || id == "tv" { RoomArt.anim(id, e.value, t, h) } }
         g.restore()
         if pix, let fb = frame_ { c.drawBitmap(fb, nil, Rect(0, 0, getWidth(), getHeight()), bp) }

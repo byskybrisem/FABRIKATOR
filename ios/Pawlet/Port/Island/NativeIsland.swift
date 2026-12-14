@@ -6,7 +6,9 @@ import WidgetKit
 /// Android NativeIsland karşılığı: yerel ada = iOS Canlı Etkinlik (Dynamic Island + kilit ekranı).
 /// Android'deki bildirim kanalı ve Intent iOS'ta yok; settings() uygulama ayarlarını açar.
 /// Farklar: supported() bildirim iznini şart koşmaz (Canlı Etkinlik izinsiz çalışır);
-/// süreli olaylar (şarj dışı) Android'deki setTimeoutAfter gibi max(4 sn, süre+2 sn) sonra kapanır.
+/// süreli olaylar (şarj dışı) Android'deki setTimeoutAfter gibi max(4 sn, süre+2 sn) sonra kapanır
+/// (uygulama askıdaysa ilk açılışta). Bildirimin küçük ikonu yerine hayvan başı resmi gösterilir.
+/// `Activity` modülde Android Activity sınıfı olduğu için her yerde `ActivityKit.Activity` yazılır.
 enum NativeIsland {
     static let CH = "island_live"
     static let ID = 4711
@@ -32,6 +34,9 @@ enum NativeIsland {
 
     static func supported() -> Bool { canPromote() }
 
+    /// Android channel(): iOS'ta kanal yok
+    static func channel() {}
+
     static func show(_ e: Island.Ev) {
         if !canPromote() { return }
         // olaydaki yüz ifadesiyle küçük baş resmi (IslandArt.expanded ile aynı göz/ağız)
@@ -40,7 +45,7 @@ enum NativeIsland {
         case Island.A_EAT: eye = 0; mouth = 1
         case Island.A_HUNGRY: eye = 2
         case Island.A_HAPPY, Island.A_COIN, Island.A_STAR: eye = 3; mouth = 1
-        case Island.A_BELL: eye = 0
+        case Island.A_BELL: eye = 3
         case Island.A_SLEEPY: eye = 1
         default: eye = 3
         }
@@ -57,11 +62,13 @@ enum NativeIsland {
         endWork?.cancel(); endWork = nil
         Task { @MainActor in
             do {
-                if let a = ActivityKit.Activity<PawletActivityAttributes>.activities.first {
+                let list = ActivityKit.Activity<PawletActivityAttributes>.activities
+                if let a = list.first {
                     await a.update(content)
+                    for extra in list.dropFirst() { await extra.end(nil, dismissalPolicy: .immediate) }
                 } else {
-                    _ = try ActivityKit.Activity<PawletActivityAttributes>.request(attributes: PawletActivityAttributes(),
-                                                                       content: content, pushType: nil)
+                    _ = try ActivityKit.Activity<PawletActivityAttributes>.request(
+                        attributes: PawletActivityAttributes(), content: content, pushType: nil)
                 }
             } catch {
                 Crash.log("yerel ada", error)
@@ -90,50 +97,58 @@ enum NativeIsland {
     }
 }
 
-/// Android CatWidget karşılığı. Widget uzantısı hayvanı çizmez: burada Pet.draw ile çizilen resim
-/// App Group kapsayıcısına PNG olarak, durum bilgisi SharedPreferences.p'ye yazılır.
-/// Fark: Android art() tüm kartı tek resim çizer; burada yalnız hayvan + arka daire çizilir,
-/// yazılar ve çubuklar widget'ta SwiftUI ile aynı yerlere konur. Instagram/TikTok satırı yok.
+/// Android CatWidget karşılığı. Android'deki gibi kartın tamamı (arka plan, hayvan, ruh hali,
+/// ihtiyaç çubukları) tek resim olarak çizilir; widget uzantısı bu PNG'yi fitCenter gösterir.
+/// Farklar: resim App Group klasörüne yazılır ve WidgetCenter yenilenir (RemoteViews yok);
+/// Instagram/TikTok satırı yok (iOS'ta kullanım sayacı yok); widget eklenmemiş olsa da çizilir
+/// (iOS'ta widget eklenince uygulamayı uyandıramaz); 1.5x piksel çizilir.
 enum CatWidget {
     static func refresh() {
-        let st = Mood.get()
-        let u = Mood.until(st)
-        SharedPreferences.p.edit()
-            .putInt(PawletShared.K_ST, st)
-            .putString(PawletShared.K_MOOD, Mood.TXT[st])
-            .putInt(PawletShared.K_MOODCOL, Mood.COL[st])
-            .putString(PawletShared.K_LINE, (u.isEmpty ? "" : u + " · ") + "pil %\(Mood.bat())")
-            .putFloat(PawletShared.K_FOOD, Needs.food)
-            .putFloat(PawletShared.K_FUN, Needs.fun)
-            .putFloat(PawletShared.K_ENERGY, Needs.energy)
-            .putLong(PawletShared.K_AT, JSys.currentTimeMillis())
-            .apply()
-        write(art(300, 300), PawletShared.petFile)
-        let sl = Mood.asleep(st)
-        head(sl ? 1 : st == 5 ? 2 : st == 3 ? 3 : 0, (st == 4 || st == 2) ? 1 : 0)
-        WidgetCenter.shared.reloadAllTimelines()
+        let b = art(720, 330)
+        write(b, PawletShared.widgetFile)
+        SharedPreferences.p.edit().putLong(PawletShared.K_AT, JSys.currentTimeMillis()).apply()
+        WidgetCenter.shared.reloadTimelines(ofKind: PawletShared.widgetKind)
     }
 
-    /// Hayvan resmi: Android art() içindeki koyu daire + hayvan + uyku "z"leri.
-    /// Android'de daire merkezi (146, H/2+6); burada resmin ortası (W/2, H/2). 2x piksel.
     static func art(_ W: Int, _ H: Int) -> Bitmap {
-        let S: CGFloat = 2
+        let S: CGFloat = 1.5
         let b = Bitmap.createBitmap(ji(CGFloat(W) * S), ji(CGFloat(H) * S), .ARGB_8888)
         let k = Canvas(b)
         k.scale(S, S)
+        let Wf = CGFloat(W), Hf = CGFloat(H)
         let p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.setColor(0xF2151518); k.drawRoundRect(0, 0, Wf, Hf, 44, 44, p)
+        p.setStyle(.STROKE); p.setStrokeWidth(2); p.setColor(0xFF26262B); k.drawRoundRect(1, 1, Wf - 1, Hf - 1, 44, 44, p)
+        p.setStyle(.FILL)
         let st = Mood.get()
         let ps = Toon.pose(1.2, Mood.asleep(st) ? 1 : st == 5 ? 2 : st == 3 ? 3 : 0, st == 4 ? 1 : 0, 0)
         ps.lie = Mood.asleep(st)
         ps.shadow = false
-        let cx = CGFloat(W) / 2, cy = CGFloat(H) / 2
-        p.setColor(0xFF0F0F12)
-        k.drawCircle(cx, cy, 124, p)
-        Pet.draw(k, cx, cy + 96, Pet.pixel() ? 220 : 212, ps)
+        p.setColor(0xFF0F0F12); k.drawCircle(146, Hf / 2 + 6, 124, p)
+        Pet.draw(k, 146, Hf / 2 + 102, Pet.pixel() ? 220 : 212, ps)
         if Mood.asleep(st) {
-            p.setColor(0xFFA8B8D0); p.setTextSize(30); k.drawText("z", cx + 90, cy - 66, p)
-            p.setTextSize(22); k.drawText("z", cx + 112, cy - 94, p)
+            p.setColor(0xFFA8B8D0); p.setTextSize(30); k.drawText("z", 236, Hf / 2 - 60, p)
+            p.setTextSize(22); k.drawText("z", 258, Hf / 2 - 88, p)
         }
+        p.setTextSize(22); p.setColor(0xFF8A8A93); p.setTypeface(Typeface.DEFAULT)
+        let x: CGFloat = 300
+        k.drawText("PAWLET", x, 58, p)
+        p.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); p.setTextSize(44); p.setColor(Mood.COL[st])
+        k.drawText(Mood.TXT[st], x, 108, p)
+        p.setTypeface(Typeface.DEFAULT); p.setTextSize(22); p.setColor(0xFF8A8A93)
+        let u = Mood.until(st)
+        k.drawText((u.isEmpty ? "" : u + " · ") + "pil %\(Mood.bat())", x, 142, p)
+        let nm = ["Tokluk", "Neşe", "Enerji"]
+        let v: [CGFloat] = [Needs.food, Needs.fun, Needs.energy]
+        var y: CGFloat = 184
+        for i in 0..<3 {
+            p.setColor(0xFF8A8A93); p.setTextSize(20); k.drawText(nm[i], x, y, p)
+            let bx = x + 90, bw = Wf - 36 - bx
+            p.setColor(0xFF24242A); k.drawRoundRect(bx, y - 12, bx + bw, y - 2, 5, 5, p)
+            p.setColor(Needs.color(v[i])); k.drawRoundRect(bx, y - 12, bx + max(10, bw * v[i] / 100), y - 2, 5, 5, p)
+            y += 32
+        }
+        // Android: "Instagram N Reels · TikTok N video" satırı (y+8). iOS'ta kullanım sayacı yok.
         return b
     }
 

@@ -3,9 +3,15 @@ import UIKit
 /// Hayvanları vektörle (yumuşak çizgi film) çizer: tüm vücut, nefes, kuyruk, kulak, yürüme. (Android Toon.java)
 /// Not: Java'daki `synchronized` yerine özyinelemeli bir kilit kullanılır (paylaşılan statik çizim durumu yüzünden).
 enum Toon {
-    static var SPECIES = ["Kedi", "Köpek", "Tavşan", "Tilki", "Panda", "Penguen", "Benim hayvanım"]
-    static var DEF_PAL = [0, 5, 3, 1, -1, -1, 4]
-    static var DEF_EYE = [0, 3, 3, 1, 3, 3, 1]
+    static var SPECIES = ["Kedi", "Köpek", "Tavşan", "Tilki", "Panda", "Penguen", "Benim hayvanım", "Hamster", "Ayı", "Koala", "Rakun", "Kurt", "Sincap", "Fare", "Kuzu", "Kaplan"]
+    // 7+ türler kendi renklerini kullanır (F, FD, BL); piksel stilinde en yakın temel türle çizilir
+    static var SP_COL: [[Int]] = [[0xFFE8B67A, 0xFFC48E52, 0xFFFFF3E2], [0xFF8A5A3B, 0xFF62402A, 0xFFC9A07E], [0xFFA3A7AE, 0xFF7C8088, 0xFFE6E8EB], [0xFF8E8E96, 0xFF3E3E46, 0xFFEDEDF0], [0xFF9AA0A8, 0xFF6E747C, 0xFFE9ECEF],
+                                  [0xFFC9783F, 0xFF9A552A, 0xFFF5DCC2], [0xFFB9B4B0, 0xFF8E8985, 0xFFF1EDEA], [0xFFF7F3EA, 0xFFD8D0C0, 0xFFFFFFFF], [0xFFF08A3C, 0xFF2E2A28, 0xFFFFF4E6]]
+    static var BASE = [0, 1, 2, 3, 4, 5, 6, 2, 4, 4, 3, 1, 3, 0, 1, 0]
+    static func base(_ spc: Int) -> Int { spc >= 0 && spc < BASE.count ? BASE[spc] : 0 }
+    static func ownColors(_ spc: Int) -> Bool { spc == 4 || spc == 5 || spc >= 7 }
+    static var DEF_PAL = [0, 5, 3, 1, -1, -1, 4, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+    static var DEF_EYE = [0, 3, 3, 1, 3, 3, 1, 3, 3, 3, 3, 0, 3, 3, 3, 2]
     static var PAL: [[Int]] = [[0xFF8A8D96, 0xFF6C6F78, 0xFFC9CBD0, 0], [0xFFD9965E, 0xFFB0703F, 0xFFF3E1C8, 0], [0xFF3A3A41, 0xFF26262C, 0xFF6A6A73, 0],
                                [0xFFEDEBE6, 0xFFCFCCC6, 0xFFFFFFFF, 0], [0xFFE3C9A0, 0xFFC4A77C, 0xFFF7EBD7, 0], [0xFF8C6448, 0xFF6A4A35, 0xFFC9AA8C, 0], [0xFF7B879A, 0xFF5F6A7C, 0xFFB4BCC9, 0]]
     static var EYES = [0xFF6FB0E0, 0xFF8DBA6A, 0xFFE0BC55, 0xFF9A7552]
@@ -14,9 +20,9 @@ enum Toon {
     static var TAIL_N = ["İnce", "Kısa", "Ponpon", "Gür"]
     static var MUZ_N = ["Kedi", "Köpek", "Tavşan", "Tilki"]
     static var ACC_N = ["Yok", "Fiyonk", "Tasma", "Bere", "Gözlük"]
-    static var SP_EAR = [0, 2, 3, 1, 4, -1]
-    static var SP_TAIL = [0, 1, 2, 3, 4, -1]
-    static var SP_MUZ = [0, 1, 2, 3, 0, 4]
+    static var SP_EAR = [0, 2, 3, 1, 4, -1, 0, 4, 4, 4, 1, 1, 1, 4, 2, 4]
+    static var SP_TAIL = [0, 1, 2, 3, 4, -1, 0, -1, 4, -1, 3, 3, 3, 0, 2, 0]
+    static var SP_MUZ = [0, 1, 2, 3, 0, 4, 0, 2, 1, 1, 3, 1, 2, 0, 1, 0]
     static let OUT = 0xFF24222A, PINK = 0xFFEBA3A6, NOSE = 0xFF3A2E30, BEAK = 0xFFEBA24A, WH = 0xFFFFFFFF
     static var species = 0
     static var dirty = true
@@ -33,8 +39,9 @@ enum Toon {
         load(s, cur, true); species = s; dirty = false
     }
     static func cl(_ v: Int, _ n: Int) -> Int { max(0, min(n - 1, v)) }
-    static func load(_ spc: Int, _ L: Look, _ pr: Bool) {
+    static func load(_ spc0: Int, _ L: Look, _ pr: Bool) {
         let sp = SharedPreferences.p
+        let spc = cl(spc0, DEF_PAL.count)
         let dp = DEF_PAL[spc] < 0 ? 0 : DEF_PAL[spc]
         let pal = pr ? sp.getInt("pal", dp) : dp, eye = pr ? sp.getInt("eye", DEF_EYE[spc]) : DEF_EYE[spc]
         L.pat = pr ? sp.getInt("pattern", spc == 0 ? 1 : 0) : (spc == 0 ? 1 : 0)
@@ -44,6 +51,7 @@ enum Toon {
         L.F = P[0]; L.FD = P[1]; L.BL = P[2]
         if spc == 4 { L.F = 0xFFF3F1EC; L.FD = 0xFF2C2C33; L.BL = 0xFFFBFAF7 }
         if spc == 5 { L.F = 0xFF30333D; L.FD = 0xFF23252D; L.BL = 0xFFF6F5F0 }
+        if spc >= 7 && spc - 7 < SP_COL.count { let q = SP_COL[spc - 7]; L.F = q[0]; L.FD = q[1]; L.BL = q[2]; L.pat = spc == 15 ? 1 : 0 }
         L.EYE = EYES[cl(eye, 4)]
         if spc == 6 { L.ear = sp.getInt("c_ear", 1); L.tail = sp.getInt("c_tail", 0); L.muz = sp.getInt("c_muz", 0) }
         else { L.ear = SP_EAR[spc]; L.tail = SP_TAIL[spc]; L.muz = SP_MUZ[spc] }
@@ -51,8 +59,10 @@ enum Toon {
     static func pose(_ t: CGFloat, _ eye: Int, _ mouth: Int, _ look: CGFloat) -> Pose {
         let p = Pose(); p.t = t; p.eye = eye; p.mouth = mouth; p.look = look; return p
     }
-    static func headFor(_ spc: Int) -> Bitmap {
-        let l = Look(); load(spc, l, spc == 6)
+    static func headFor(_ spc0: Int) -> Bitmap {
+        let me = spc0 < 0
+        let spc = me ? SharedPreferences.p.getInt("species", 0) : spc0
+        let l = Look(); load(spc, l, me || spc == 6)
         let b = Bitmap.createBitmap(128, 128, .ARGB_8888)
         let ps = pose(0, 0, 0, 0); ps.shadow = false
         drawWith(l, Canvas(b), 62, 122, 104, ps)
@@ -71,6 +81,13 @@ enum Toon {
     static func drawWith(_ l: Look, _ cv: Canvas, _ cx: CGFloat, _ bot: CGFloat, _ size: CGFloat, _ ps: Pose) {
         lock.lock(); defer { lock.unlock() }
         c = cv; L = l; S = ps; p.setAntiAlias(aa); c.save(); c.translate(cx, bot); c.scale(size / 100, size / 100)
+        if !ps.head {
+            let br = sin(ps.t * 2.4)
+            var sy = 1 + 0.022 * br, sx = 1 - 0.011 * br
+            if ps.walk >= 0 { let w = abs(sin(ps.walk * .pi)); sy -= 0.035 * w; sx += 0.02 * w }
+            if ps.lie { sy = 1 + 0.03 * br; sx = 1 }
+            c.scale(sx, sy)
+        }
         if S.face < 0 { c.scale(-1, 1) }
         if S.shadow { p.setStyle(.FILL); p.setColor(0x38000000); c.drawOval(-30, -4, 30, 3, p) }
         ol = true; figure(); ol = false; figure(); c.restore(); c = nil
@@ -241,6 +258,10 @@ enum Toon {
             clp.op(tf, .UNION); c.clipPath(clp); dpth(a, L.BL); c.restore()
         }
         if L.spc == 4 { for s in SIDES { c.save(); c.rotate(s * -28, s * 14, -55); dov(s * 14, -55, 8.5, 10.5, L.FD); c.restore() } }
+        if L.spc == 10 { for s in SIDES { c.save(); c.rotate(s * -12, s * 14, -57); dov(s * 15, -57, 12, 7.5, L.FD); c.restore() } } // rakun maskesi
+        if L.spc == 7 { for s in SIDES { dov(s * 24, -46, 9.5, 7.5, L.BL) } } // hamster yanakları
+        if L.spc == 14 { for k in -2...2 { dov(CGFloat(k) * 6.5, -85 + CGFloat(abs(k)) * 1.5, 6, 5, L.BL) } } // kuzu yünü
+        if L.spc == 15 { for s in SIDES { dseg(s * 33, -64, s * 24, -62, 2.6, L.FD); dseg(s * 34, -54, s * 25, -54, 2.6, L.FD) } } // kaplan yanak çizgileri
         shade(0, hy, rx, ry)
         for s in SIDES { dov(s * 23, -45, 5.5, 3.2, 0x66F08A8A) }
         // burun / ağız
@@ -265,6 +286,7 @@ enum Toon {
             }
             if L.muz == 0 { for s in SIDES { dseg(s * 20, -47, s * 34, -49.5, 1.1, 0x50000000); dseg(s * 20, -44, s * 34, -43, 1.1, 0x50000000) } }
         }
+        if L.spc == 9 { dov(0, -49, 6.5, 8.5, NOSE); dov(-2, -52, 1.8, 1.4, 0x88FFFFFF) } // koala burnu
         if S.mouth == 1 { dov(0, my + 1, 4.8, 4.2, 0xFF5A2A30); dov(0, my + 2.6, 3.2, 2, 0xFFEA8C90) }
         // gözler
         let ex: CGFloat = peng ? 10 : 13, ey: CGFloat = -57, lx = S.look * 2.3

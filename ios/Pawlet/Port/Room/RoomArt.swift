@@ -41,7 +41,9 @@ enum RoomArt {
     static func stroke(_ r: RectF, _ rad: CGFloat, _ w: CGFloat, _ col: Int) {
         p.setShader(nil); p.setStyle(.STROKE); p.setStrokeWidth(w); p.setColor(col); c.drawRoundRect(r, rad, rad, p); p.setStyle(.FILL)
     }
-    static func poly(_ col: Int, _ xy: CGFloat...) {
+    static func poly(_ col: Int, _ xy: CGFloat...) { poly(col, xy as [CGFloat]) }
+    /// Java float[] ile çağrı (Biome.hills)
+    static func poly(_ col: Int, _ xy: [CGFloat]) {
         let a = Path(); a.moveTo(xy[0], xy[1])
         var i = 2
         while i < xy.count { a.lineTo(xy[i], xy[i + 1]); i += 2 }
