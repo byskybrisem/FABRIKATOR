@@ -657,7 +657,7 @@ enum Pages {
                 let kb2: [String] = Kb.find(q, 2)
                 Llm.ask(Pages.context() + data + " Koç bilgileri: " + kb2.joined(separator: " "), q, { p in
                     m.v[1] = pgOpt(p) ?? ""
-                    if a.tab == Pages.ASSIST { a.render() }
+                    if a.curTab == Pages.ASSIST { a.render() }
                 }, { ans in
                     let s: String? = pgOpt(ans)
                     if let s = s, !pgTrim(s).isEmpty {
@@ -666,7 +666,7 @@ enum Pages {
                         m.v[1] = (rule0.hasPrefix(Pages.UNKNOWN) ? "" : rule0 + "\n\n") + "⚠️ Yapay zekâ şu an cevap veremedi: " + (pgOpt(Llm.lastErr) ?? "") + ". Ekran görüntüsünü bize gönderirsen hemen düzeltiriz."
                     }
                     Pages.thinking = false
-                    if a.tab == Pages.ASSIST { a.render() }
+                    if a.curTab == Pages.ASSIST { a.render() }
                 })
             }
             while Pages.chat.count > 20 { Pages.chat.remove(at: 0) }
@@ -928,12 +928,12 @@ enum Pages {
             slot.v[1] = head + "düşünüyor…"
             Llm.askAs(k, AiPacks.system(k), context() + " Bilgiler: " + f.joined(separator: " "), q, { p in
                 slot.v[1] = head + (pgOpt(p) ?? "")
-                if a.tab == Pages.ASSIST { a.render() }
+                if a.curTab == Pages.ASSIST { a.render() }
             }, { ans in
                 let s: String? = pgOpt(ans)
                 slot.v[1] = head + (s ?? f[0])
                 Pages.thinking = false
-                if a.tab == Pages.ASSIST { a.render() }
+                if a.curTab == Pages.ASSIST { a.render() }
             })
             return slot.v[1]
         }

@@ -18,7 +18,7 @@ final class MainActivity: Activity {
     let sp = SharedPreferences.p
     var page: LinearLayout!
     var scroll: ScrollView!
-    var tab = 0, stab = 0, qtab = 0, range = 1
+    var curTab = 0, stab = 0, qtab = 0, range = 1
     let h = Handler(Looper.getMainLooper())
     var live: [Runnable] = []
     var navT: [TextView] = []
@@ -99,12 +99,12 @@ final class MainActivity: Activity {
     func topBar() -> UIView {
         let r = Ui.row(); r.setPadding(Ui.dp(14), Ui.dp(10), Ui.dp(14), Ui.dp(6))
         lvT = pill("★ 1", 0xFFFFE9A8, 0xFFE0B040); r.addView(lvT); r.addView(View(), LinearLayout.LayoutParams(Ui.dp(8), 1))
-        coinT = pill("🪙 0", 0xFFFFF3C4, 0xFFE0B040); r.addView(coinT); coinT.setOnClickListener { [self] in tab = 3; qtab = 0; render() }
+        coinT = pill("🪙 0", 0xFFFFF3C4, 0xFFE0B040); r.addView(coinT); coinT.setOnClickListener { [self] in curTab = 3; qtab = 0; render() }
         r.addView(View(), LinearLayout.LayoutParams(0, 1, 1))
         let srch = pill("🔍", Ui.CARD, Ui.BTN_D); srch.setOnClickListener { [self] in Search.open(self) }; r.addView(srch); r.addView(View(), LinearLayout.LayoutParams(Ui.dp(8), 1))
         // iOS: 📊 (sosyal medya istatistiği) düğmesi yok
         let gear = pill("⚙", Ui.CARD, Ui.BTN_D)
-        gear.setOnClickListener { [self] in if roomEdit { endRoomEdit() }; tab = 5; render(); scroll.scrollTo(0, 0) }
+        gear.setOnClickListener { [self] in if roomEdit { endRoomEdit() }; curTab = 5; render(); scroll.scrollTo(0, 0) }
         r.addView(gear)
         return r
     }
@@ -130,7 +130,7 @@ final class MainActivity: Activity {
     }
     override func onStop() { super.onStop(); Icons.apply() }
     override func onBackPressed() {
-        if tab != 0 { go(0); return }
+        if curTab != 0 { go(0); return }
         super.onBackPressed()
     }
     /// adayı pencerenin üstüne ekler (zaten ekliyse ayarları yeniden uygular)
@@ -152,14 +152,14 @@ final class MainActivity: Activity {
     }
     func go(_ k: Int) {
         if roomEdit { endRoomEdit() }
-        if tab == Pages.ASSIST && k != tab { Tier.leaveChat() }
-        tab = k; render(); scroll.scrollTo(0, 0); Ui.pop(navB[MainActivity.slotOf(k)])
+        if curTab == Pages.ASSIST && k != curTab { Tier.leaveChat() }
+        curTab = k; render(); scroll.scrollTo(0, 0); Ui.pop(navB[MainActivity.slotOf(k)])
     }
 
     func render() {
         live.removeAll(); page.removeAllViews(); animPrev = nil
         for i in 0..<5 {
-            let on = i == MainActivity.slotOf(tab)
+            let on = i == MainActivity.slotOf(curTab)
             if on && i != 2 {
                 let pill = GradientDrawable(); pill.setColor(0x26F39A3D); pill.setCornerRadius(Ui.dp(16))
                 navB[i].setBackground(InsetDrawable(pill, Ui.dp(8), Ui.dp(1), Ui.dp(8), Ui.dp(1)))
@@ -172,18 +172,18 @@ final class MainActivity: Activity {
             navT[i].setTextColor(col)
             if i != 2 { navI[i].set(col, on) }
         }
-        navSel = MainActivity.slotOf(tab)
-        if tab == 0 { home() }
-        else if tab == 1 { petRoom(); if !roomEdit { pet() } }
-        else if tab == 2 { games() }
-        else if tab == 3 { quests() }
-        else if tab == 4 { shop() }
-        else if tab == Pages.SPORT { Pages.sport(self) }
-        else if tab == Pages.ASSIST { Pages.assistant(self) }
-        else if tab == Pages.PROFILE { Pages.profile(self) }
+        navSel = MainActivity.slotOf(curTab)
+        if curTab == 0 { home() }
+        else if curTab == 1 { petRoom(); if !roomEdit { pet() } }
+        else if curTab == 2 { games() }
+        else if curTab == 3 { quests() }
+        else if curTab == 4 { shop() }
+        else if curTab == Pages.SPORT { Pages.sport(self) }
+        else if curTab == Pages.ASSIST { Pages.assistant(self) }
+        else if curTab == Pages.PROFILE { Pages.profile(self) }
         else { settings() }
-        if tab == 1 || tab == 2 || tab == 4 {
-            let ps = tab == 1 ? 0 : tab == 2 ? 1 : 2
+        if curTab == 1 || curTab == 2 || curTab == 4 {
+            let ps = curTab == 1 ? 0 : curTab == 2 ? 1 : 2
             let sg = seg(["🐾 Hayvan", "🎮 Oyunlar", "🛍 Mağaza"], ps, { [self] k in go(k == 0 ? 1 : k == 1 ? 2 : 4) })
             let sl = LinearLayout.LayoutParams(-1, -2); sl.setMargins(Ui.dp(16), 0, Ui.dp(16), Ui.dp(6)); page.addView(sg, 0, sl)
         }
@@ -192,7 +192,7 @@ final class MainActivity: Activity {
             lvT.setText("★ \(Needs.level)")
             coinT.setText("🪙 " + MainActivity.grouped(Coins.get()))
         })
-        topV.setVisibility(tab == 0 ? View.GONE : View.VISIBLE); page.setPadding(0, 0, 0, Ui.dp(tab == 0 ? 30 : 44))
+        topV.setVisibility(curTab == 0 ? View.GONE : View.VISIBLE); page.setPadding(0, 0, 0, Ui.dp(curTab == 0 ? 30 : 44))
         if let p = adBox.getParent() { p.removeView(adBox) }
         let al = LinearLayout.LayoutParams(-1, -2); al.setMargins(0, Ui.dp(4), 0, Ui.dp(12)); page.addView(adBox, al)
         for r in live { r.run() }
@@ -347,7 +347,7 @@ final class MainActivity: Activity {
         pv.addView(info(svcOn() ? "Ada açık. Şarja takınca, pil azalınca, acıkınca ve ödül kazanınca genişler." : "Ada kapalı. Açana kadar bildirimler uygulama içinde görünür."))
         let pb = Ui.row(); pb.setPadding(0, Ui.dp(10), 0, 0)
         pb.addView(Ui.btn("▶ Önizle", { Island.preview(0) }), wlp(0))
-        pb.addView(Ui.btn("⚙ Ada ayarları", { [self] in tab = 5; stab = 1; render(); scroll.scrollTo(0, 0) }), wlp(1))
+        pb.addView(Ui.btn("⚙ Ada ayarları", { [self] in curTab = 5; stab = 1; render(); scroll.scrollTo(0, 0) }), wlp(1))
         pv.addView(pb)
         page.addView(pv)
     }

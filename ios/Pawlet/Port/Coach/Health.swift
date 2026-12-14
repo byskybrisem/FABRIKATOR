@@ -149,7 +149,7 @@ enum Health {
             c.addView(Pages.line(a, "Son 7 gün ortalaması: \(av) adım" + (avgSleep() > 0 ? " · " + Food.fmt(CGFloat(jround(avgSleep() * 10)) / 10) + " saat uyku" : ""), 12.5, Ui.SUB, false))
         }
         if JSys.currentTimeMillis() - sp().getLong("hc_sync", 0) > 15 * 60000 {
-            sync({ if a.tab == Pages.SPORT { a.render() } })
+            sync({ if a.curTab == Pages.SPORT { a.render() } })
         }
         into.addView(c, Pages.cardLp())
     }
