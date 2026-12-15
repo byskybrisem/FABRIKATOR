@@ -9,7 +9,7 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
 ## Suay toka kaldırıldı (2026-12-15)
-Kullanıcı isteğiyle `suay-toka` ürünü, modeli, görseli, adları ve econ-ref kaydı silindi (IAP yoktu). Canlı sürümde olduğu için `upgradeGame` içinde `RETIRED_ITEMS` geçişi var: kayıttaki stok/yarı mamul/yoldaki tedarik maliyetle nakde döner, sipariş/teklif/satış sayacı/hat seçimi düşer (`tests/retired-items.test.mjs`). tsc temiz, `npm test` 713/713. main'e alındı, `ios-appstore-local.yml` ile 1.3.1 yeni build. App Review gönderimi kullanıcıda.
+Kullanıcı isteğiyle `suay-toka` ürünü, modeli, görseli, adları ve econ-ref kaydı silindi (IAP yoktu). Canlı sürümde olduğu için `upgradeGame` içinde `RETIRED_ITEMS` geçişi var: kayıttaki stok/yarı mamul/yoldaki tedarik maliyetle nakde döner, sipariş/teklif/satış sayacı/hat seçimi düşer (`tests/retired-items.test.mjs`). tsc temiz, `npm test` 713/713. main (9f6dd2e), `ios-appstore-local.yml` ile 1.3.1 (38) App Store Connect'e yüklendi. Canlıda uzaktan kapatma yok (LiveOps ürün kapatmaz, `ota/store-builds.json` boş). App Review + hızlandırılmış inceleme kullanıcıda.
 
 ## Aktif görev: İlk dakika (2026-12-15)
 Dal `claude/project-thread-mjd6hz`. Neden: canlı panelde ortalama oturum 18 sn, ilk adım tamamlayan 0.
