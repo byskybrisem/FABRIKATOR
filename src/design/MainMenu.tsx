@@ -130,7 +130,7 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
                     label={t.menu.quickPlay}
                     icon="next"
                     onPress={() => {
-                      update(found(prefs, name, emblem, tint, t.menu.defaultName));
+                      update({ ...found(prefs, name, emblem, tint, t.menu.defaultName), named: false });
                       onEnter();
                     }}
                   />

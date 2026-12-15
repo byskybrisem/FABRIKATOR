@@ -14,7 +14,8 @@ Dal `claude/project-thread-mjd6hz`. Neden: canlı panelde ortalama oturum 18 sn,
 - Ana ekran `FirstRunPanel` (`src/game/quickStart.ts`, saf): taze kayıtta tek dokunuş = buy+assign+start (`executeSeq`, her komut ayrı satır); `start` `arg.first` + `firstRun(g)` iken ilk parti `FIRST_CYCLE_MS` 15 sn. Bitince tek dokunuşla ilk satış; sonra `FirstSaleCard` (kapalıyken üretim hatırlatması + coin reklamı).
 - Rehber sırası: produce, sell, quests, buy, assign, ... (TUTORIAL_V=2 korunur; biten oyunculara yeniden çıkmaz).
 - Analitik bağlam kanalı `audienceChannel`: iOS StoreKit ortamı production→`production`, sandbox/xcode→`testflight`, okunamazsa `unverified`, __DEV__→`staging`. Sunucu yönlendirmesi değişmedi. Panel KPI'ları hâlâ tüm kanalları toplar; yalnız mağaza filtresi sunucu değişikliği + deploy ister (yapılmadı).
-- Doğrulama: tsc temiz, `npm test` 708/708, eslint 0 hata. Doğrulanmadı: cihaz/simülatör/Maestro.
+- Sahiplik: Hemen oyna ile gelen oyuncuya ilk satıştan sonra `NameCard` ("Fabrikana isim ver", ad hazır, tek dokunuş) çıkar; `Prefs.named` (eski kayıtta `founded` ise true). Ad HUD'da ve ilk satış kartının başlığında görünür.
+- Doğrulama: tsc temiz, `npm test` 710/710, eslint 0 hata. Doğrulanmadı: cihaz/simülatör/Maestro.
 - Sonraki: kullanıcı onayıyla main'e birleştir → `ios-appstore-local.yml` ile TestFlight (App Review yok).
 
 ## Sınırsız ödüllü reklam (2026-12-11)

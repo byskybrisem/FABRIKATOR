@@ -13,6 +13,8 @@ export type Prefs = {
   /** Şirket kuruldu mu (açılış ekranında "Şirketini kur" yerine "Devam et"). */
   founded: boolean;
   companyName: string;
+  /** Oyuncu şirket adını kendisi seçti mi (Hemen oyna ile gelenlere ilk satıştan sonra sorulur). */
+  named: boolean;
   emblem: Emblem;
   emblemColor: number;
   sound: boolean;
@@ -59,6 +61,7 @@ export const TUTORIAL_DONE = 99;
 export const DEFAULT_PREFS: Prefs = {
   founded: false,
   companyName: "",
+  named: false,
   emblem: "factory",
   emblemColor: 0,
   sound: true,
@@ -128,6 +131,8 @@ export function parsePrefs(raw: string | null): Prefs {
   return {
     founded: bool("founded"),
     companyName: typeof v.companyName === "string" ? cleanName(v.companyName) : "",
+    // Bu alan yokken kurulan şirketler adı formdan seçmişti.
+    named: typeof v.named === "boolean" ? v.named : v.founded === true,
     emblem,
     emblemColor: colorIdx,
     sound: bool("sound"),
@@ -159,5 +164,5 @@ export function parsePrefs(raw: string | null): Prefs {
 
 /** Şirket kurma: yalnızca profil yazılır. Mevcut ekonomi kaydına dokunulmaz. */
 export function found(p: Prefs, name: string, emblem: Emblem, emblemColor: number, fallback: string): Prefs {
-  return { ...p, founded: true, companyName: cleanName(name) || fallback, emblem, emblemColor };
+  return { ...p, founded: true, named: true, companyName: cleanName(name) || fallback, emblem, emblemColor };
 }

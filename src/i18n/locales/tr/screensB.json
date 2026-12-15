@@ -166,7 +166,11 @@
       "sellText": "Toptancıya sat, paran hemen kasaya girsin.",
       "sellButton": "{{n}} sandalyeyi sat",
       "soldTitle": "İlk satışın tamam!",
-      "soldText": "Sıradaki partiyi başlat. Oyundan çıksan da fabrikan yarı hızda üretmeye devam eder; döndüğünde kazancını toplarsın."
+      "soldText": "Sıradaki partiyi başlat. Oyundan çıksan da fabrikan yarı hızda üretmeye devam eder; döndüğünde kazancını toplarsın.",
+      "nameTitle": "Fabrikana isim ver",
+      "nameText": "İlk satışını yaptın, bu fabrika artık senin. Ona bir isim koy, her ekranda tabelada görünsün.",
+      "nameButton": "Bu isim olsun",
+      "nameLabel": "Fabrika adı"
     }
   },
   "gorevler": {

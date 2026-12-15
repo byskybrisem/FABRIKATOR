@@ -102,7 +102,7 @@ export default function Settings() {
           icon="check"
           successLabel={sb.ayarlar.saved}
           disabled={cleanName(name) === prefs.companyName}
-          onPress={() => update({ companyName: cleanName(name) || t.menu.defaultName, founded: true })}
+          onPress={() => update({ companyName: cleanName(name) || t.menu.defaultName, founded: true, named: true })}
         />
         <Txt variant="small" color={color.muted}>{t.menu.nameHint}</Txt>
       </Panel>

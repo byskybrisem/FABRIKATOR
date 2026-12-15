@@ -166,7 +166,11 @@
       "sellText": "Sell them to the wholesaler and the money goes straight to your cash.",
       "sellButton": "Sell {{n}} chairs",
       "soldTitle": "First sale done!",
-      "soldText": "Start the next batch. Your factory keeps producing at half speed while you're away, so come back to collect."
+      "soldText": "Start the next batch. Your factory keeps producing at half speed while you're away, so come back to collect.",
+      "nameTitle": "Name your factory",
+      "nameText": "You made your first sale, this factory is yours now. Give it a name and it shows on the sign on every screen.",
+      "nameButton": "Use this name",
+      "nameLabel": "Factory name"
     }
   },
   "gorevler": {

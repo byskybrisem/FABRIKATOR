@@ -170,6 +170,10 @@ export type ScreensBStrings = {
       "sellButton": (n: number) => string;
       "soldTitle": string;
       "soldText": string;
+      "nameTitle": string;
+      "nameText": string;
+      "nameButton": string;
+      "nameLabel": string;
     };
   };
   "gorevler": {

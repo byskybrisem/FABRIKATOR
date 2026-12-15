@@ -1,5 +1,6 @@
 // Fabrika: canlı 3B sahne + üretim paneli + sıradaki adım + hızlı erişim.
-import { Pressable, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { FactoryStage } from "../src/scene/FactoryStage";
@@ -7,7 +8,10 @@ import { Screen } from "../src/design/Screen";
 import { GameButton, GuideCard, Meter, Panel, Pill, ProductArt, Stat, StatGrid, Txt } from "../src/design/components";
 import { Icon, type IconName } from "../src/design/icons";
 import { clock, count, moneyShort } from "../src/design/format";
-import { color, radius, space } from "../src/design/tokens";
+import { color, font, radius, space } from "../src/design/tokens";
+import { usePrefs } from "../src/prefs";
+import { cleanName, NAME_MAX } from "../src/prefsModel";
+import { t } from "../src/i18n";
 import { nextStep, plan, recommend, ROUTES } from "../src/game/advisor";
 import { activeGoal } from "../src/game/progression";
 import { progress, snapshot } from "../src/game/factoryState";
@@ -90,13 +94,46 @@ function FirstRunPanel({ focus }: { focus: string | null }) {
   );
 }
 
+/** Hemen oyna ile gelen oyuncu ilk satıştan sonra fabrikasına isim verir: ad hazır gelir, tek dokunuşla onaylanır. */
+function NameCard() {
+  const { g } = useAtolye();
+  const { prefs, update } = usePrefs();
+  const [name, setName] = useState(prefs.companyName || t.menu.defaultName);
+  if (!prefs.founded || prefs.named || (g.sold === 0 && g.delivered === 0)) return null;
+  const f = sb.index.firstRun;
+  return (
+    <Panel kind="accent" overline={f.soldTitle} title={f.nameTitle} testID="first-name">
+      <Txt variant="small" color={color.textDim}>{f.nameText}</Txt>
+      <TextInput
+        testID="first-name-input"
+        value={name}
+        onChangeText={setName}
+        selectTextOnFocus
+        maxLength={NAME_MAX}
+        autoCapitalize="words"
+        autoCorrect={false}
+        returnKeyType="done"
+        accessibilityLabel={f.nameLabel}
+        style={styles.nameInput}
+      />
+      <GameButton
+        testID="first-name-save"
+        label={f.nameButton}
+        icon="factory"
+        onPress={() => update({ companyName: cleanName(name) || t.menu.defaultName, named: true })}
+      />
+    </Panel>
+  );
+}
+
 /** İlk satıştan sonra: kutlama, geri dönme nedeni (kapalıyken üretim) ve isteğe bağlı reklam ödülü. */
 function FirstSaleCard() {
   const { g } = useAtolye();
-  if (!justSoldFirst(g)) return null;
+  const { prefs } = usePrefs();
+  if (!justSoldFirst(g) || (prefs.founded && !prefs.named)) return null;
   const f = sb.index.firstRun;
   return (
-    <Panel kind="plate" overline={f.overline} title={f.soldTitle} right={<Pill text={"+" + count(g.sold)} tone="good" />} testID="first-sale">
+    <Panel kind="plate" overline={prefs.companyName || t.menu.defaultName} title={f.soldTitle} right={<Pill text={"+" + count(g.sold)} tone="good" />} testID="first-sale">
       <Txt variant="small" color={color.textDim}>{f.soldText}</Txt>
       <RewardAdRow kind="coin" compact />
     </Panel>
@@ -135,6 +172,7 @@ export default function FactoryHome() {
       ))}
 
       <FirstRunPanel focus={focus} />
+      <NameCard />
       <FirstSaleCard />
       {quickStartPlan(g) || firstSale(g, now) ? null : <Panel
         kind={g.job ? "accent" : "plate"}
@@ -228,6 +266,17 @@ export default function FactoryHome() {
 
 const styles = StyleSheet.create({
   lit: { borderWidth: 2, borderColor: color.accent, opacity: 1 },
+  nameInput: {
+    fontFamily: font.semibold,
+    fontSize: 20,
+    color: color.text,
+    backgroundColor: color.inset,
+    borderWidth: 1,
+    borderColor: color.lineHi,
+    borderRadius: radius.sm,
+    paddingHorizontal: space.md,
+    minHeight: 52,
+  },
   dim: { opacity: 0.4 },
   quest: {
     flexDirection: "row",
