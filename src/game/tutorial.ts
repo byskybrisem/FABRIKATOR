@@ -23,12 +23,14 @@ export type TutorialStep = {
 
 const made = (g: Game) => g.sold > 0 || g.job > 0 || products.some((p) => g.goods[p].qty > 0);
 
+// İlk dakika önce: tek dokunuşla üretim ve satış (ana ekran paneli), ardından bilgi adımları.
+// Tedarik ve işçi adımları hızlı başlangıçla kendiliğinden tamamlanır; elle oynayana yine gösterilir.
 export const TUTORIAL: TutorialStep[] = [
+  { id: "produce", focus: "home-production", route: "/", manual: false, done: made },
+  { id: "sell", focus: "home-production", route: "/", manual: false, done: (g) => g.sold > 0 || g.delivered > 0 },
   { id: "quests", focus: "quest-bar", route: "/", manual: true, done: () => false },
   { id: "buy", focus: "quick-depo", route: "/depo", manual: false, done: (g) => g.materials.board.qty > 0 || made(g) },
   { id: "assign", focus: "quick-fabrikam", route: "/fabrikam", manual: false, done: (g) => g.workers > 0 || g.sold > 0 },
-  { id: "produce", focus: "home-production", route: "/", manual: false, done: made },
-  { id: "sell", focus: "quick-piyasa", route: "/piyasa", manual: false, done: (g) => g.sold > 0 },
   { id: "orders", focus: "quick-siparisler", route: "/siparisler", manual: true, done: (g) => g.orders.length > 0 },
   { id: "cash", focus: "hud-cash", route: "/finans", manual: true, done: () => false },
   { id: "lines", focus: "tab-uretim", route: "/uretim", manual: true, done: () => false },

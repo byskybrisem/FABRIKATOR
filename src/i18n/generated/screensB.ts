@@ -160,6 +160,17 @@ export type ScreensBStrings = {
       "staffValue": (n: number) => string;
     };
     "nextGoal": string;
+    "firstRun": {
+      "overline": string;
+      "startTitle": string;
+      "startText": string;
+      "startButton": string;
+      "sellTitle": string;
+      "sellText": string;
+      "sellButton": (n: number) => string;
+      "soldTitle": string;
+      "soldText": string;
+    };
   };
   "gorevler": {
     "overline": string;

@@ -140,6 +140,8 @@ export type Arg = NetArg & CorpArg & {
   act?: Record<string, string | number>;
   /** "start": kaliteli malzeme (+1 yıldız, ek nakit). */
   premium?: boolean;
+  /** Hızlı başlangıç: yeni oyuncunun ilk tek partisi kısa sürer (yalnız `firstRun` iken geçerli). */
+  first?: boolean;
 };
 export type Loan = {
   id: string;
@@ -447,6 +449,11 @@ export const materialBuyCost = (p: Pick<Recipe, "boards" | "kits">, qty: number 
 /** Bir ham maddenin `n` birimlik liste bedeli (etkin çarpanlı). */
 export const materialListCost = (m: MaterialId, n: number, now: number = Date.now()) =>
   scaleMoney(n * materials[m].price, rawCostBps(m, now, "furniture"));
+/** Yeni oyuncunun ilk partisi bu kadar sürer (ms): ilk satış ilk dakikaya sığsın. */
+export const FIRST_CYCLE_MS = 15000;
+/** Hiç üretim/satış yapılmamış taze kayıt (hızlı başlangıç ve kısa ilk parti yalnız bu durumda). */
+export const firstRun = (g: Game) =>
+  !g.job && g.sold === 0 && g.delivered === 0 && g.level === 1 && products.every((p) => g.goods[p].qty === 0);
 /** "start" komutunun uyguladığı süre (ms, hız ödülü hariç): etkin süre çarpanı dahil çevrim. */
 export const startCycle = (level: number, lots: number, crew: number, product: ProductId = "chair", now: number = Date.now()) =>
   scaleTime(cycle(level, lots, crew, product), timeBps("furniture", now));
@@ -1363,6 +1370,8 @@ export function advance(
       break;
     }
     case "start": {
+      // Kısa ilk parti: oyuncu yalnız hızlı başlangıçtan (arg.first) ve taze kayıtta yararlanır.
+      const quick = typeof arg === "object" && arg.first === true && qty === 1 && firstRun(g);
       need(
         !g.job && g.workers > 0,
         nc.workshop.lineEmptyAndCrew,
@@ -1397,7 +1406,8 @@ export function advance(
       g.jobProduct = product;
       g.jobStars = batchStars(g.level, g.workers, premium);
       const bps = speedBps(g, g.last);
-      g.ready = g.last + scaleSpan(scaleTime(cycle(g.level, qty, g.workers, product), timeBps("furniture", g.last)), bps);
+      const span = scaleTime(cycle(g.level, qty, g.workers, product), timeBps("furniture", g.last));
+      g.ready = g.last + scaleSpan(quick ? Math.min(FIRST_CYCLE_MS, span) : span, bps);
       if (bps !== 10_000) g.pace.main = bps;
       else delete g.pace.main;
       break;

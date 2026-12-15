@@ -45,7 +45,9 @@
     "defaultName": "Workshop Co.",
     "loading": "Opening factory",
     "fatal": "Couldn't read the factory save. Your save wasn't deleted; try opening it again.",
-    "fatalDetail": "Details:"
+    "fatalDetail": "Details:",
+    "quickPlay": "Play now",
+    "customize": "Customize your company"
   },
   "status": {
     "ready": "Ready to produce",

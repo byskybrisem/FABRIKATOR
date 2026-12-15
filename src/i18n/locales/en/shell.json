@@ -59,6 +59,14 @@
     "restart": "Restart the guide",
     "restartHint": "The game guide starts again from the home screen.",
     "steps": {
+      "produce": {
+        "title": "Start your first production",
+        "text": "Tap the main button on the production panel. Materials and the worker are set up for you; the first batch finishes in 15 seconds."
+      },
+      "sell": {
+        "title": "Make your first sale",
+        "text": "When production ends, tap Sell on the panel; the money goes straight to your cash."
+      },
       "quests": {
         "title": "Follow your quests",
         "text": "The strip at the top shows your next quest. When it is done, tap Claim and the reward goes to your cash."
@@ -70,14 +78,6 @@
       "assign": {
         "title": "Put a worker on the line",
         "text": "Tap the Staff tile and assign a worker to the assembly line."
-      },
-      "produce": {
-        "title": "Make chairs",
-        "text": "Tap the main button in the production panel to start your first batch. Finished goods go to storage."
-      },
-      "sell": {
-        "title": "Sell to the wholesaler",
-        "text": "Tap the Sales tile and sell the chairs you made to the wholesaler."
       },
       "orders": {
         "title": "Contract orders",

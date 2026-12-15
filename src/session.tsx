@@ -30,6 +30,8 @@ type Session = {
   g: Game;
   now: number;
   execute: (cmd: Command, arg?: number | Arg) => ExecResult;
+  /** Ardışık komutlar (ör. hızlı başlangıç): her biri ayrı satır; biri reddedilirse kalanlar çalışmaz. */
+  executeSeq: (steps: { cmd: Command; arg?: number | Arg }[]) => ExecResult;
   log: Entry[];
   error: string;
   clearError: () => void;
@@ -290,6 +292,36 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       busy.current = false;
     }
   }
+  function executeSeq(steps: { cmd: Command; arg?: number | Arg }[]): ExecResult {
+    if (!db || !g) return { ok: false, error: t.menu.loading };
+    if (busy.current) return { ok: false, error: s.session.busy };
+    busy.current = true;
+    let cur = g;
+    try {
+      const time = Date.now();
+      for (const st of steps) {
+        cur = apply(db, st.cmd, cur.rev, time, st.arg ?? {});
+        if (st.cmd === "start") rememberProduct((typeof st.arg === "object" && st.arg.product) || "chair");
+        commands.emit({ kind: "command", cmd: st.cmd, ok: true });
+      }
+      show(db, cur);
+      setNow(time);
+      setError("");
+      return { ok: true };
+    } catch (e) {
+      const message = e instanceof Error ? e.message : s.session.saveFailed;
+      setError(message);
+      try {
+        show(db, resume(db));
+      } catch (e2) {
+        fail("işlem sonrası", e2);
+      }
+      commands.emit({ kind: "command", cmd: steps[steps.length - 1]?.cmd ?? "start", ok: false });
+      return { ok: false, error: message };
+    } finally {
+      busy.current = false;
+    }
+  }
   function grant(source: GrantSource, txId: string, id: string): GrantOutcome {
     if (!db || !g) return { ok: false, error: t.menu.loading };
     if (busy.current) return { ok: false, error: s.session.busy };
@@ -324,7 +356,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <Context.Provider value={{ g, now, log, execute, error, clearError, reset, events, commands, grant, rewarded, away, dismissAway }}>
+    <Context.Provider value={{ g, now, log, execute, executeSeq, error, clearError, reset, events, commands, grant, rewarded, away, dismissAway }}>
       {children}
     </Context.Provider>
   );

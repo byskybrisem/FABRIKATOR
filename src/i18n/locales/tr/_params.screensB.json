@@ -299,5 +299,8 @@
   ],
   "screensB.urun.stars": [
     "stars:string"
+  ],
+  "screensB.index.firstRun.sellButton": [
+    "n:number"
   ]
 }

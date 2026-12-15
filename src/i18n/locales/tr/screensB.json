@@ -156,7 +156,18 @@
       "staff": "Personel",
       "staffValue": "{{n}} kişi"
     },
-    "nextGoal": "SIRADAKİ HEDEF"
+    "nextGoal": "SIRADAKİ HEDEF",
+    "firstRun": {
+      "overline": "İlk dakika",
+      "startTitle": "İlk sandalyelerini üret",
+      "startText": "Tek dokunuş: malzeme alınır, işçin hatta geçer, üretim başlar. İlk parti 15 saniye sürer.",
+      "startButton": "İlk üretimi başlat",
+      "sellTitle": "Sandalyelerin hazır!",
+      "sellText": "Toptancıya sat, paran hemen kasaya girsin.",
+      "sellButton": "{{n}} sandalyeyi sat",
+      "soldTitle": "İlk satışın tamam!",
+      "soldText": "Sıradaki partiyi başlat. Oyundan çıksan da fabrikan yarı hızda üretmeye devam eder; döndüğünde kazancını toplarsın."
+    }
   },
   "gorevler": {
     "overline": "İlerleme ve hedefler",

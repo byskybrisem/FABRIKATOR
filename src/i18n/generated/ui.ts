@@ -49,6 +49,8 @@ export type UiStrings = {
     "loading": string;
     "fatal": string;
     "fatalDetail": string;
+    "quickPlay": string;
+    "customize": string;
   };
   "status": {
     "ready": string;

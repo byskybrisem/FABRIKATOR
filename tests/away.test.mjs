@@ -95,29 +95,62 @@ test("kayıt: tek satır yazılır, yeniden açılış defterle tutarlı, aynı 
   resume(d, 10 + 8 * H);
 });
 
-test("rehber: görev şeridinden başlar, yapılan adımlar kayıttan atlanır, sekmeler ve mağaza tanıtılır", async () => {
+test("rehber: ilk üretim ve satışla başlar, hızlı başlangıç tedarik/işçi adımlarını atlatır, sekmeler ve mağaza tanıtılır", async () => {
   const { tutorialSettle, tutorialNext, TUTORIAL } = await import("../src/game/tutorial.ts");
   const { TUTORIAL_DONE } = await import("../src/prefsModel.ts");
+  const { quickStartPlan, firstSale } = await import("../src/game/quickStart.ts");
   const at = (id) => TUTORIAL.findIndex((s) => s.id === id);
-  assert.deepEqual(TUTORIAL.map((s) => s.id), ["quests", "buy", "assign", "produce", "sell", "orders", "cash", "lines", "company", "tasks", "store", "upgrade"]);
+  assert.deepEqual(TUTORIAL.map((s) => s.id), ["produce", "sell", "quests", "buy", "assign", "orders", "cash", "lines", "company", "tasks", "store", "upgrade"]);
   let g = initial(0);
-  assert.equal(tutorialSettle(0, g), 0); // bilgi adımı oyuncuyu bekler
-  assert.equal(tutorialNext(0), at("buy"));
-  assert.equal(tutorialSettle(at("buy"), g), at("buy"));
-  g = advance(g, "buy", 0, 2);
-  assert.equal(tutorialSettle(at("buy"), g), at("assign"));
-  g = advance(g, "assign", 0);
-  g = advance(g, "start", 0, { product: "chair", qty: 1 });
-  assert.equal(TUTORIAL[tutorialSettle(at("buy"), g)].id, "sell");
+  assert.equal(tutorialSettle(0, g), 0); // ilk üretimi bekler
+  for (const st of quickStartPlan(g)) g = advance(g, st.cmd, 0, st.arg);
+  assert.equal(TUTORIAL[tutorialSettle(0, g)].id, "sell");
   g = advance(g, "finish", g.ready);
-  g = advance(g, "sell", g.last, 1);
-  const s = tutorialSettle(at("buy"), g);
-  assert.equal(TUTORIAL[s].id, "orders");
+  const sale = firstSale(g, g.last);
+  g = advance(g, "sell", g.last, sale);
+  const q = tutorialSettle(0, g);
+  assert.equal(TUTORIAL[q].id, "quests"); // bilgi adımı oyuncuyu bekler
+  const s = tutorialSettle(tutorialNext(q), g);
+  assert.equal(TUTORIAL[s].id, "orders"); // tedarik ve işçi kayıttan tamam
   assert.equal(tutorialSettle(s, g), s);
   let n = s;
   for (const id of ["cash", "lines", "company", "tasks", "store", "upgrade"]) assert.equal(TUTORIAL[(n = tutorialNext(n))].id, id);
   assert.equal(tutorialNext(n), TUTORIAL_DONE);
   assert.equal(tutorialSettle(TUTORIAL_DONE, g), TUTORIAL_DONE);
+});
+
+test("ilk dakika: hızlı başlangıç taze kayıtta ilk partiyi 15 sn'de bitirir, ilk satış 60 sn'nin altında", async () => {
+  const { quickStartPlan, firstSale, justSoldFirst } = await import("../src/game/quickStart.ts");
+  const { FIRST_CYCLE_MS, cycle } = await import("../src/workshop.ts");
+  let g = initial(0);
+  const plan = quickStartPlan(g);
+  assert.deepEqual(plan.map((s) => s.cmd), ["buy", "assign", "start"]);
+  for (const st of plan) g = advance(g, st.cmd, 1000, st.arg);
+  assert.ok(g.job > 0);
+  assert.ok(g.ready - 1000 <= FIRST_CYCLE_MS && g.ready - 1000 < cycle(1, 1, 1, "chair"));
+  assert.equal(quickStartPlan(g), null); // üretim sürerken yok
+  assert.equal(firstSale(g, g.ready), null);
+  g = advance(g, "finish", g.ready);
+  const sale = firstSale(g, g.last);
+  assert.ok(sale && sale.qty > 0 && sale.product === "chair");
+  const cash = g.cash;
+  g = advance(g, "sell", g.last, sale);
+  assert.ok(g.cash > cash && g.sold === sale.qty);
+  assert.ok(g.last - 0 < 60000, "ilk satış ilk dakikada");
+  assert.equal(firstSale(g, g.last), null);
+  assert.equal(justSoldFirst(g), true);
+  // İkinci parti normal sürer; kısa parti bayrağı taze olmayan kayıtta etkisizdir.
+  for (const st of [{ cmd: "buy", arg: { product: "chair", qty: 1 } }, { cmd: "start", arg: { product: "chair", qty: 1, first: true } }]) g = advance(g, st.cmd, g.last, st.arg);
+  assert.equal(g.ready - g.last, cycle(1, 1, 1, "chair"));
+  assert.equal(justSoldFirst(g), false);
+});
+
+test("ilk dakika: bayraksız başlangıç (elle oynayan, eski kayıt) değişmez", async () => {
+  const { cycle } = await import("../src/workshop.ts");
+  let g = initial(0);
+  for (const cmd of ["buy", "assign"]) g = advance(g, cmd, 0, cmd === "buy" ? 1 : undefined);
+  g = advance(g, "start", 0, { product: "chair", qty: 1 });
+  assert.equal(g.ready, cycle(1, 1, 1, "chair"));
 });
 
 test("rehber sürümü: eski kayıtlı oyuncuya yeni rehber bir kez gösterilir, sonra hatırlanır", async () => {

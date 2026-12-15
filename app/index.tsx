@@ -22,6 +22,7 @@ import { screensB as sb } from "../src/i18n/screensB";
 import { monetization as m } from "../src/i18n/monetization";
 import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
 import { useTutorialFocus } from "../src/design/TutorialCoach";
+import { firstSale, justSoldFirst, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
 
 const go = (path: string) => router.navigate(path as never);
 
@@ -67,6 +68,41 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
   );
 }
 
+/** İlk dakika: taze kayıtta tek dokunuşla ilk üretim, bitince tek dokunuşla ilk satış. */
+function FirstRunPanel({ focus }: { focus: string | null }) {
+  const { g, now, executeSeq, execute } = useAtolye();
+  const f = sb.index.firstRun;
+  const plan = quickStartPlan(g);
+  const sale = plan ? null : firstSale(g, now);
+  if (!plan && !sale) return null;
+  return (
+    <Panel kind="accent" overline={f.overline} title={plan ? f.startTitle : f.sellTitle} testID="first-run">
+      <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
+        <ProductArt id={QUICK_PRODUCT} size={76} pulse={!!sale} />
+        <Txt variant="small" color={color.textDim} style={{ flex: 1 }}>{plan ? f.startText : f.sellText}</Txt>
+      </View>
+      {plan ? (
+        <GameButton style={lit(focus, "home-production")} testID="home-production" label={f.startButton} icon="production" onPress={() => executeSeq(plan)} />
+      ) : sale ? (
+        <GameButton style={lit(focus, "home-production")} testID="home-sell" label={f.sellButton(sale.qty)} icon="money" onPress={() => execute("sell", sale)} />
+      ) : null}
+    </Panel>
+  );
+}
+
+/** İlk satıştan sonra: kutlama, geri dönme nedeni (kapalıyken üretim) ve isteğe bağlı reklam ödülü. */
+function FirstSaleCard() {
+  const { g } = useAtolye();
+  if (!justSoldFirst(g)) return null;
+  const f = sb.index.firstRun;
+  return (
+    <Panel kind="plate" overline={f.overline} title={f.soldTitle} right={<Pill text={"+" + count(g.sold)} tone="good" />} testID="first-sale">
+      <Txt variant="small" color={color.textDim}>{f.soldText}</Txt>
+      <RewardAdRow kind="coin" compact />
+    </Panel>
+  );
+}
+
 export default function FactoryHome() {
   const { g, now } = useAtolye();
   const { critical } = useFeedback();
@@ -98,7 +134,9 @@ export default function FactoryHome() {
         </Pressable>
       ))}
 
-      <Panel
+      <FirstRunPanel focus={focus} />
+      <FirstSaleCard />
+      {quickStartPlan(g) || firstSale(g, now) ? null : <Panel
         kind={g.job ? "accent" : "plate"}
         overline={sb.index.panel.overline}
         title={g.job ? catalog[job].name : sb.index.panel.idle}
@@ -158,9 +196,9 @@ export default function FactoryHome() {
             onPress={() => go(fix ? fix.route : rec ? ROUTES.product(rec.id) : ROUTES.production)}
           />
         ) : null}
-      </Panel>
+      </Panel>}
 
-      {step.key !== "running" ? (
+      {step.key !== "running" && !quickStartPlan(g) ? (
         <GuideCard testID="next-step" step={sb.index.nextStep} title={step.title} text={step.text} action={step.action} onAction={() => go(step.route)} />
       ) : null}
 

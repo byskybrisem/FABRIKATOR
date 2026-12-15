@@ -123,7 +123,19 @@ export function MainMenu({ onEnter, onSettings }: { onEnter: () => void; onSetti
               {prefs.founded ? (
                 <GameButton testID="menu-continue" label={t.menu.continue} icon="next" onPress={onEnter} />
               ) : (
-                <GameButton testID="menu-found" label={t.menu.found} icon="factory" onPress={() => setForm(true)} />
+                <>
+                  {/* İlk dakika: yeni oyuncu varsayılan adla doğrudan oyuna girer; ad ve amblem Ayarlar'dan değişir. */}
+                  <GameButton
+                    testID="menu-quick-play"
+                    label={t.menu.quickPlay}
+                    icon="next"
+                    onPress={() => {
+                      update(found(prefs, name, emblem, tint, t.menu.defaultName));
+                      onEnter();
+                    }}
+                  />
+                  <GameButton testID="menu-found" label={t.menu.customize} icon="factory" variant="secondary" size="md" onPress={() => setForm(true)} />
+                </>
               )}
               <GameButton testID="menu-settings" label={t.menu.settings} icon="settings" variant="secondary" size="md" onPress={onSettings} />
             </View>

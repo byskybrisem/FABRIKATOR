@@ -45,7 +45,9 @@
     "defaultName": "Atölye A.Ş.",
     "loading": "Fabrika açılıyor",
     "fatal": "Fabrika kaydı okunamadı. Kayıt silinmedi; tekrar açmayı deneyin.",
-    "fatalDetail": "Ayrıntı:"
+    "fatalDetail": "Ayrıntı:",
+    "quickPlay": "Hemen oyna",
+    "customize": "Şirketini özelleştir"
   },
   "status": {
     "ready": "Üretilebilir",

@@ -8,6 +8,15 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Aktif görev: İlk dakika (2026-12-15)
+Dal `claude/project-thread-mjd6hz`. Neden: canlı panelde ortalama oturum 18 sn, ilk adım tamamlayan 0.
+- Menü: yeni oyuncuya "Hemen oyna" (varsayılan adla kurar, girer); "Şirketini özelleştir" eski forma gider (Maestro `menu-found` aynı).
+- Ana ekran `FirstRunPanel` (`src/game/quickStart.ts`, saf): taze kayıtta tek dokunuş = buy+assign+start (`executeSeq`, her komut ayrı satır); `start` `arg.first` + `firstRun(g)` iken ilk parti `FIRST_CYCLE_MS` 15 sn. Bitince tek dokunuşla ilk satış; sonra `FirstSaleCard` (kapalıyken üretim hatırlatması + coin reklamı).
+- Rehber sırası: produce, sell, quests, buy, assign, ... (TUTORIAL_V=2 korunur; biten oyunculara yeniden çıkmaz).
+- Analitik bağlam kanalı `audienceChannel`: iOS StoreKit ortamı production→`production`, sandbox/xcode→`testflight`, okunamazsa `unverified`, __DEV__→`staging`. Sunucu yönlendirmesi değişmedi. Panel KPI'ları hâlâ tüm kanalları toplar; yalnız mağaza filtresi sunucu değişikliği + deploy ister (yapılmadı).
+- Doğrulama: tsc temiz, `npm test` 708/708, eslint 0 hata. Doğrulanmadı: cihaz/simülatör/Maestro.
+- Sonraki: kullanıcı onayıyla main'e birleştir → `ios-appstore-local.yml` ile TestFlight (App Review yok).
+
 ## Sınırsız ödüllü reklam (2026-12-11)
 - Kullanıcı kararı: sermaye, üretim bonusu, hızlandırma ve verimlilik reklamları sınırsız (`AD_UNLIMITED`); günlük toplam sınır yok. Giriş ikiye katlama ve görev bonusu günde bir.
 - Korunanlar: reklamlar arası 20 sn, bonus birikimi en fazla 60 dk.

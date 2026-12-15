@@ -59,6 +59,14 @@
     "restart": "Rehberi yeniden başlat",
     "restartHint": "Oyun rehberi ana ekranda baştan gösterilir.",
     "steps": {
+      "produce": {
+        "title": "İlk üretimi başlat",
+        "text": "Üretim panelindeki ana butona dokun. Malzeme ve işçi kendiliğinden hazırlanır, ilk parti 15 saniyede biter."
+      },
+      "sell": {
+        "title": "İlk satışını yap",
+        "text": "Üretim bitince paneldeki Sat butonuna dokun; para hemen kasana girer."
+      },
       "quests": {
         "title": "Görevlerini takip et",
         "text": "Ekranın üstündeki şerit sıradaki görevini gösterir. Görev bitince Al'a dokun, ödülün kasana girer."
@@ -70,14 +78,6 @@
       "assign": {
         "title": "İşçiyi hatta ata",
         "text": "Personel kutusuna dokun ve bir çalışanı montaj hattına ata."
-      },
-      "produce": {
-        "title": "Sandalye üret",
-        "text": "Üretim panelindeki ana butona dokunup ilk partiyi başlat. Bitince ürün depoya girer."
-      },
-      "sell": {
-        "title": "Toptancıya sat",
-        "text": "Satış kutusuna dokun ve ürettiğin sandalyeleri toptancıya sat."
       },
       "orders": {
         "title": "Sözleşmeli siparişler",

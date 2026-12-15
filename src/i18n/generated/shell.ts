@@ -62,6 +62,14 @@ export type ShellStrings = {
     "restart": string;
     "restartHint": string;
     "steps": {
+      "produce": {
+        "title": string;
+        "text": string;
+      };
+      "sell": {
+        "title": string;
+        "text": string;
+      };
       "quests": {
         "title": string;
         "text": string;
@@ -71,14 +79,6 @@ export type ShellStrings = {
         "text": string;
       };
       "assign": {
-        "title": string;
-        "text": string;
-      };
-      "produce": {
-        "title": string;
-        "text": string;
-      };
-      "sell": {
         "title": string;
         "text": string;
       };
