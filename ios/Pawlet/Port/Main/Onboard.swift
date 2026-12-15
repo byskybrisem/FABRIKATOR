@@ -110,7 +110,9 @@ enum Onboard {
                     let k = s
                     let c = Ui.col(); c.setGravity(Gravity.CENTER); c.setPadding(0, Ui.dp(10), 0, Ui.dp(10))
                     c.setBackground(Ui.bg2(spc == s ? Ui.ACC : Ui.CARD, spc == s ? Ui.ACC : Ui.LINE, 16, 1.5))
-                    c.addView(Ui.text(EMO[s], 30, Ui.TEXT, false))
+                    // iOS: emoji pati ikonuna dönüşüyordu; hayvanın kendi çizimi gösterilir
+                    let im = ImageView(); im.setImageBitmap(face(s))
+                    c.addView(im, LinearLayout.LayoutParams(Ui.dp(52), Ui.dp(52)))
                     let t = Ui.text(Toon.SPECIES[s], 12, spc == s ? Ui.ON_ACC : Ui.TEXT, true); c.addView(t)
                     c.setOnClickListener { spc = k; draw.v?() }
                     let gl = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, CGFloat(1)), GridLayout.spec(GridLayout.UNDEFINED, CGFloat(1)))
@@ -122,7 +124,9 @@ enum Onboard {
             default:
                 let gi = max(0, g)
                 let pk = PACK[gi]
-                let e = Ui.text(EMO[spc], 64, Ui.TEXT, false); e.setGravity(Gravity.CENTER); e.setPadding(0, Ui.dp(30), 0, Ui.dp(8)); body.addView(e)
+                let e = ImageView(); e.setImageBitmap(face(spc))
+                let el = LinearLayout.LayoutParams(Ui.dp(110), Ui.dp(110)); el.gravity = Gravity.CENTER_HORIZONTAL; el.topMargin = Ui.dp(24); el.bottomMargin = Ui.dp(8)
+                body.addView(e, el)
                 let nm = trim(name.getText())
                 body.addView(center(Ui.text("Hazırsın" + (nm.isEmpty ? "" : ", " + nm + " seni bekliyor") + "!", 23, Ui.TEXT, true)))
                 let s = ["🎯  Amacın: " + GOAL[gi],
@@ -156,6 +160,11 @@ enum Onboard {
         dl.show()
     }
 
+    private static var faces: [Int: Bitmap] = [:]
+    static func face(_ s: Int) -> Bitmap {
+        if let b = faces[s] { return b }
+        let b = Toon.headFor(s); faces[s] = b; return b
+    }
     static var EMO = ["🐱", "🐶", "🐰", "🦊", "🐼", "🐧", "🎨", "🐹", "🐻", "🐨", "🦝", "🐺", "🐿", "🐭", "🐑", "🐯"]
 
     static func kcal(_ male: Bool, _ kg: Int, _ cm: Int, _ age: Int, _ act: Int, _ kb: Int) -> Int {

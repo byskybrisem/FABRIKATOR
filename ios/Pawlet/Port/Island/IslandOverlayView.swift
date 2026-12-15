@@ -355,7 +355,7 @@ final class IslandOverlayView: CanvasView {
                         CGFloat(lv) / 100, 6000, 15000)
             return
         }
-        if a == IslandOverlayView.ACTION_POWER_DISCONNECTED { NativeIsland.cancel(); wasCharging = false; return }
+        if a == IslandOverlayView.ACTION_POWER_DISCONNECTED { wasCharging = false; NativeIsland.endEvent(); return }
         let s = UIDevice.current.batteryState
         let chg = s == .charging || s == .full
         let l = UIDevice.current.batteryLevel
@@ -388,6 +388,7 @@ final class IslandOverlayView: CanvasView {
         secN += 1
         if secN % 60 == 1 { CatWidget.refresh() }
         if secN % 30 == 5 { watch() }
+        if secN % 30 == 12 { NativeIsland.idle() }
     }
 
     /// ihtiyaç hatırlatmaları (sosyal medya süresi kısmı iOS'ta yok)
@@ -429,10 +430,15 @@ final class IslandOverlayView: CanvasView {
                 nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
                     CatWidget.refresh()
                     Needs.save()
+                    NativeIsland.idle(true)   // ada uygulama dışında güncel ruh haliyle kalsın
+                },
+                nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                    NativeIsland.idle(true)   // 8 saatlik sınırla kapandıysa yeniden başlat
                 },
             ]
             // Android: kayıtlı ACTION_BATTERY_CHANGED yayını hemen gelir
             battery(IslandOverlayView.ACTION_BATTERY_CHANGED)
+            NativeIsland.idle(true)
         }
         if secTimer == nil {
             let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.second() }

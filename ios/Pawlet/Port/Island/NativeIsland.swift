@@ -55,7 +55,7 @@ enum NativeIsland {
             cat: e.cat, title: e.title, sub: e.sub, right: e.right, color: e.color,
             progress: Double(e.progress), anim: e.anim, mood: st, moodText: Mood.TXT[st], moodColor: Mood.COL[st],
             at: JSys.currentTimeMillis())
-        let ongoing = e.cat == "charge"
+        let ongoing = e.cat == "charge" || e.cat == IDLE
         let timeout = ongoing ? 0 : max(4000, e.dur + 2000)
         let stale: Date? = ongoing ? nil : Date().addingTimeInterval(Double(timeout) / 1000)
         let content = ActivityContent(state: state, staleDate: stale)
@@ -75,11 +75,54 @@ enum NativeIsland {
             }
         }
         if timeout > 0 {
-            let w = DispatchWorkItem { NativeIsland.cancel() }
+            let w = DispatchWorkItem { NativeIsland.endWork = nil; NativeIsland.idle(true) }
             endWork = w
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(timeout), execute: w)
         }
     }
+
+    /// iOS farkı: Android'de ada kaplaması uygulama dışında da hep görünür. iOS'ta bunun karşılığı,
+    /// olay yokken de açık kalan "dostun" Canlı Etkinliği (ruh hali + baş). Olay bitince buna döner.
+    /// Başlatma yalnız uygulama öndeyken olur; arka planda yalnız güncellenir.
+    static let IDLE = "mood"
+    private static var lastIdle = -1
+    static func idleOn() -> Bool {
+        let m = Island.mode()
+        return Island.on() && canPromote() && (m == 0 || m == 2 || m == 3)
+    }
+    static func idle(_ force: Bool = false) {
+        if !idleOn() {
+            if lastIdle >= 0 || !ActivityKit.Activity<PawletActivityAttributes>.activities.isEmpty { lastIdle = -1; cancel() }
+            return
+        }
+        if endWork != nil { return }   // bir olay gösteriliyor; bitince buraya dönülür
+        if let c = Island.cur, c.cat == "charge", Mood.charging() { return }   // şarj etkinliği sürüyor
+        let st = Mood.get()
+        let none = ActivityKit.Activity<PawletActivityAttributes>.activities.isEmpty
+        if !force && st == lastIdle && !none { return }
+        lastIdle = st
+        let sp = SharedPreferences.p
+        let name = sp.getString("pet_name", "") ?? ""
+        let spc = sp.getInt("species", 0)
+        let e = Island.Ev()
+        e.cat = IDLE
+        e.title = name.isEmpty ? Toon.SPECIES[max(0, min(Toon.SPECIES.count - 1, spc))] : name
+        let u = Mood.until(st)
+        e.sub = Mood.TXT[st] + (u.isEmpty ? "" : " · " + u)
+        e.right = ""
+        e.color = Mood.COL[st]; e.progress = -1; e.dur = 0
+        switch st {
+        case 0, 5, 6: e.anim = Island.A_SLEEPY
+        case 2: e.anim = Island.A_EAT
+        case 3: e.anim = Island.A_HAPPY
+        case 4, 7: e.anim = Island.A_HUNGRY
+        default: e.anim = Island.A_BELL
+        }
+        show(e)
+    }
+
+    /// şarj çıkarıldı gibi süreli olmayan olay bitti: dostun etkinliğine dön
+    static func endEvent() { endWork?.cancel(); endWork = nil; idle(true) }
 
     static func cancel() {
         endWork?.cancel(); endWork = nil
