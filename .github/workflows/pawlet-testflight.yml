@@ -17,7 +17,7 @@ concurrency:
 jobs:
   testflight:
     if: github.repository == 'byskybrisem/FABRIKATOR' && github.ref == 'refs/heads/claude/project-thread-xqqq99'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     env:
       BUNDLE_ID: com.pawlet.islandpet
