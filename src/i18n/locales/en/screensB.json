@@ -171,6 +171,15 @@
       "nameText": "You made your first sale, this factory is yours now. Give it a name and it shows on the sign on every screen.",
       "nameButton": "Use this name",
       "nameLabel": "Factory name"
+    },
+    "share": {
+      "overline": "Gift",
+      "title": "Share FABRİKATÖR on Threads",
+      "text": "Tell your followers about the game. Tap Share and {{amount}} goes straight to your cash.",
+      "button": "Share on Threads",
+      "later": "Later",
+      "post": "I built my own factory, {{company}}, and I'm selling what it makes. Build yours in FABRİKATÖR:",
+      "claimed": "{{amount}} added to your cash. Thanks!"
     }
   },
   "gorevler": {

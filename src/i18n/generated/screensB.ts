@@ -175,6 +175,15 @@ export type ScreensBStrings = {
       "nameButton": string;
       "nameLabel": string;
     };
+    "share": {
+      "overline": string;
+      "title": string;
+      "text": (amount: string) => string;
+      "button": string;
+      "later": string;
+      "post": (company: string) => string;
+      "claimed": (amount: string) => string;
+    };
   };
   "gorevler": {
     "overline": string;

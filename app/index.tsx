@@ -1,6 +1,6 @@
 // Fabrika: canlı 3B sahne + üretim paneli + sıradaki adım + hızlı erişim.
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Linking, Pressable, Share, StyleSheet, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { useAtolye } from "../src/session";
 import { FactoryStage } from "../src/scene/FactoryStage";
@@ -27,6 +27,9 @@ import { monetization as m } from "../src/i18n/monetization";
 import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
 import { useTutorialFocus } from "../src/design/TutorialCoach";
 import { firstSale, justSoldFirst, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
+import { SHARE_SNOOZE_MS, shareCardDue, sharePostText, threadsIntentUrl } from "../src/game/shareCard";
+import { SHARE_GRANT_ID, SHARE_REWARD } from "../src/monetization/rewards";
+import { ArtIcon, BUILDINGS } from "../src/design/art";
 
 const go = (path: string) => router.navigate(path as never);
 
@@ -140,6 +143,37 @@ function FirstSaleCard() {
   );
 }
 
+/**
+ * Ara sıra çıkan Threads paylaşım kartı. Hediye "Paylaş"a basınca verilir (Apple kuralı: paylaşım
+ * doğrulanmaz, kullanıcı adı istenmez); sonra Threads hazır metinle açılır. Bir kez verilir.
+ */
+function ShareCard({ now }: { now: number }) {
+  const { g, grant } = useAtolye();
+  const { prefs, update } = usePrefs();
+  if (!shareCardDue(g, prefs.shareSnoozeUntil, now)) return null;
+  const f = sb.index.share;
+  const share = () => {
+    const nonce = Math.random().toString(36).slice(2, 10);
+    const r = grant("daily", SHARE_GRANT_ID + ":" + nonce, SHARE_GRANT_ID);
+    if (!r.ok) {
+      Alert.alert(f.title, r.error);
+      return;
+    }
+    const text = sharePostText(f.post(prefs.companyName || t.menu.defaultName));
+    Linking.openURL(threadsIntentUrl(text)).catch(() => Share.share({ message: text }).catch(() => undefined));
+  };
+  return (
+    <Panel kind="gold" overline={f.overline} title={f.title} right={<Pill text={"+" + moneyShort(SHARE_REWARD)} tone="gold" icon="money" />} testID="share-card">
+      <View style={styles.shareRow}>
+        <ArtIcon source={BUILDINGS.furniture} size={72} />
+        <Txt variant="small" color={color.textDim} style={{ flex: 1 }}>{f.text(moneyShort(SHARE_REWARD))}</Txt>
+      </View>
+      <GameButton testID="share-threads" label={f.button} icon="money" onPress={share} />
+      <GameButton testID="share-later" variant="ghost" label={f.later} onPress={() => update({ shareSnoozeUntil: Date.now() + SHARE_SNOOZE_MS })} />
+    </Panel>
+  );
+}
+
 export default function FactoryHome() {
   const { g, now } = useAtolye();
   const { critical } = useFeedback();
@@ -174,6 +208,7 @@ export default function FactoryHome() {
       <FirstRunPanel focus={focus} />
       <NameCard />
       <FirstSaleCard />
+      {quickStartPlan(g) || firstSale(g, now) || justSoldFirst(g) ? null : <ShareCard now={now} />}
       {quickStartPlan(g) || firstSale(g, now) ? null : <Panel
         kind={g.job ? "accent" : "plate"}
         overline={sb.index.panel.overline}
@@ -265,6 +300,7 @@ export default function FactoryHome() {
 }
 
 const styles = StyleSheet.create({
+  shareRow: { flexDirection: "row", alignItems: "center", gap: space.md },
   lit: { borderWidth: 2, borderColor: color.accent, opacity: 1 },
   nameInput: {
     fontFamily: font.semibold,

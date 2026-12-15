@@ -302,5 +302,14 @@
   ],
   "screensB.index.firstRun.sellButton": [
     "n:number"
+  ],
+  "screensB.index.share.text": [
+    "amount:string"
+  ],
+  "screensB.index.share.post": [
+    "company:string"
+  ],
+  "screensB.index.share.claimed": [
+    "amount:string"
   ]
 }

@@ -51,6 +51,8 @@ export type Prefs = {
   /** İlk 5 dakika rehberinde sıradaki adım (0..TUTORIAL_STEPS-1); TUTORIAL_DONE = bitti/atlandı. */
   tutorial: number;
   tutorialV: number;
+  /** Threads paylaşım kartı "Sonra" ile ertelendiyse bu zamana (ms) kadar gösterilmez (0 = hiç). */
+  shareSnoozeUntil: number;
 };
 
 export const TUTORIAL_STEPS = 12;
@@ -85,6 +87,7 @@ export const DEFAULT_PREFS: Prefs = {
   language: "auto",
   tutorial: 0,
   tutorialV: TUTORIAL_V,
+  shareSnoozeUntil: 0,
 };
 
 export const NAME_MAX = 24;
@@ -159,6 +162,7 @@ export function parsePrefs(raw: string | null): Prefs {
       ? Math.min(v.tutorial as number, TUTORIAL_DONE)
       : 0,
     tutorialV: TUTORIAL_V,
+    shareSnoozeUntil: day(v.shareSnoozeUntil),
   };
 }
 

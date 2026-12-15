@@ -20,6 +20,8 @@ import {
   type Rewards,
   type TaskId,
   AD_CASH_MULT,
+  SHARE_GRANT_ID,
+  SHARE_REWARD,
 } from "./rewards.ts";
 import { adCoin, freePack, loginRewards, quest } from "../liveops/effective.ts";
 import { entitlementIds, iapProducts, isIapId, MANAGER_MAX_MS, permanentSpeedBps, type Entitlement } from "./catalog.ts";
@@ -167,6 +169,12 @@ export function applyGrant(g: Game, id: string | undefined, tz?: number): number
       ) as Game["plants"];
     }
     amount *= AD_CASH_MULT;
+  } else if (id === SHARE_GRANT_ID) {
+    // Tek seferlik paylaşım hediyesi: paylaşım doğrulanmaz (Apple kuralı), yalnız bir kez verilir.
+    if (r.shared) fail(s.grant.shareClaimed);
+    if (g.sold === 0 && g.delivered === 0) fail(s.grant.shareTooEarly);
+    r.shared = 1;
+    amount = SHARE_REWARD;
   } else fail(s.grant.rewardNotFound);
   g.cash += amount;
   g.grants += amount;
@@ -184,6 +192,7 @@ export function validateRewards(g: Game) {
   if (!Number.isInteger(r.tz) || r.tz < -840 || r.tz > 840) bad();
   for (const k of ["day", "loginDay", "lastAdAt", "boostUntil", "effUntil"] as const) if (!ok(r[k])) bad();
   if (!ok(r.managerMs ?? 0, MANAGER_MAX_MS)) bad();
+  if (!ok(r.shared ?? 0, 1)) bad();
   if (!ok(r.streak, 7) || !ok(r.free, 1) || !ok(r.doubled, 1)) bad();
   if (!r.ads || typeof r.ads !== "object" || Object.entries(r.ads).some(([k, v]) => !Object.hasOwn(adRules, k) || !ok(v, adRules[k as AdKind].cap))) bad();
   if (!Array.isArray(r.tasks) || new Set(r.tasks).size !== r.tasks.length || r.tasks.some((t) => !taskIds.includes(t))) bad();

@@ -282,7 +282,9 @@
     "doubled": "The daily reward was already doubled today.",
     "taskFirst": "Claim a task reward first.",
     "boostLong": "The production boost is already long enough.",
-    "noJob": "No job to speed up with at least 1 minute left."
+    "noJob": "No job to speed up with at least 1 minute left.",
+    "shareClaimed": "You already got the share gift.",
+    "shareTooEarly": "The share gift opens after your first sale."
   },
   "firstSteps": {
     "hintFirstSale": "Buy materials from Supply, assign staff to the line, produce, and sell from the Sales screen.",

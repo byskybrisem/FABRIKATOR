@@ -171,6 +171,15 @@
       "nameText": "İlk satışını yaptın, bu fabrika artık senin. Ona bir isim koy, her ekranda tabelada görünsün.",
       "nameButton": "Bu isim olsun",
       "nameLabel": "Fabrika adı"
+    },
+    "share": {
+      "overline": "Hediye",
+      "title": "FABRİKATÖR'ü Threads'te paylaş",
+      "text": "Oyunu takipçilerine öner. Paylaş'a bastığında {{amount}} hediye hemen kasana girer.",
+      "button": "Threads'te paylaş",
+      "later": "Sonra",
+      "post": "{{company}} adında kendi fabrikamı kurdum, üretip satıyorum. Sen de FABRİKATÖR'de fabrikanı kur:",
+      "claimed": "{{amount}} kasana girdi. Teşekkürler!"
     }
   },
   "gorevler": {

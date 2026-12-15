@@ -281,6 +281,8 @@ export type MonetizationStrings = {
     "taskFirst": string;
     "boostLong": string;
     "noJob": string;
+    "shareClaimed": string;
+    "shareTooEarly": string;
   };
   "firstSteps": {
     "hintFirstSale": string;

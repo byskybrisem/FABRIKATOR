@@ -282,7 +282,9 @@
     "doubled": "Günlük ödül bugün zaten ikiye katlandı.",
     "taskFirst": "Önce bir görev ödülü alın.",
     "boostLong": "Üretim bonusu zaten yeterince uzun.",
-    "noJob": "Hızlandırılacak ve en az 1 dakikası kalan bir iş yok."
+    "noJob": "Hızlandırılacak ve en az 1 dakikası kalan bir iş yok.",
+    "shareClaimed": "Paylaşım hediyesini zaten aldın.",
+    "shareTooEarly": "Paylaşım hediyesi ilk satıştan sonra açılır."
   },
   "firstSteps": {
     "hintFirstSale": "Tedarikten malzeme al, personeli hatta ata, üret ve Satış ekranından sat.",

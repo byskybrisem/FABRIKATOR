@@ -9,6 +9,10 @@ export const DAY_MS = 86_400_000;
 /** 7 günlük giriş serisi; 7. günden sonra başa döner. */
 export const LOGIN_REWARDS = [1000, 1500, 2000, 2500, 3000, 4000, 8000].map((v) => v * TL);
 export const FREE_PACK = 3000 * TL;
+/** Threads paylaşım kartının tek seferlik hediyesi. Apple kuralı: ödül "Paylaş"a basınca verilir;
+ * paylaşımın yapılıp yapılmadığı doğrulanmaz, kullanıcı adı istenmez. */
+export const SHARE_REWARD = 200_000 * TL;
+export const SHARE_GRANT_ID = "share:threads";
 
 export type TaskId = "sell" | "deliver" | "batch";
 export type Counters = { sold: number; delivered: number; cycles: number };
@@ -65,6 +69,8 @@ export type Rewards = {
   effUntil: number;
   /** Satın alınmış, henüz kullanılmamış yönetici süresi (ms). Eski kayıtlarda yoktur (0 sayılır). */
   managerMs?: number;
+  /** Threads paylaşım hediyesi alındı mı (0/1). Eski kayıtlarda yoktur (0 sayılır); göç gerekmez. */
+  shared?: number;
 };
 
 export const initialRewards = (): Rewards => ({
