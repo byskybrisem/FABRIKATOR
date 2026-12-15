@@ -1,0 +1,53 @@
+name: tuborg-render
+on:
+  push:
+    branches: [claude/project-thread-7i9e5g]
+    paths: ['render/job.json']
+  workflow_dispatch:
+concurrency:
+  group: tuborg-render
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: python3 render/plan.py >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+          pip install -q bpy==5.3.1
+          nproc; free -g | head -2
+      - name: render
+        working-directory: render
+        run: |
+          export RES=$(python3 -c "import json;print(json.load(open('job.json'))['res'])")
+          export SPP=$(python3 -c "import json;print(json.load(open('job.json'))['spp'])")
+          export OUT=$PWD/out
+          python scene.py list ${{ matrix.frames }} 2>&1 | grep -E "DONE_FRAME|Error|TP |Traceback|line [0-9]" || true
+          ls out | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.id }}
+          path: render/out/*.png
+          retention-days: 3
+          if-no-files-found: error
