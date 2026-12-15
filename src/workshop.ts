@@ -578,6 +578,48 @@ const markSpecial = (g: Game, o: Pick<Offer, "special">) => {
 };
 
 /** Eski kayıtları (çalışan ve çok ürün sistemi öncesi) güncel biçime taşır. */
+/** Oyundan kaldırılan ağ ürünleri. Eski kayıtta kalan izleri okunurken temizlenir. */
+export const RETIRED_ITEMS: readonly string[] = ["suay-toka"];
+
+/**
+ * Kaldırılan ürünlerin kayıttaki izlerini siler; bağlı para nakde döner, varlık toplamı değişmez.
+ * Depo stoku ve yarı mamul maliyetle, yoldaki tedarik ödenen tutarla nakde eklenir; sipariş, teklif,
+ * satış sayacı ve hat seçimi düşer. Böylece kayıt doğrulaması kaldırılan kimlik yüzünden reddetmez.
+ */
+function dropRetiredItems(g: Record<string, any>) {
+  const gone = new Set(RETIRED_ITEMS);
+  const n = g.net;
+  if (!n || typeof n !== "object") return;
+  let refund = 0;
+  if (n.stock && typeof n.stock === "object")
+    for (const id of Object.keys(n.stock))
+      if (gone.has(id)) {
+        refund += Number.isSafeInteger(n.stock[id]?.cost) ? n.stock[id].cost : 0;
+        delete n.stock[id];
+      }
+  if (n.sales && typeof n.sales === "object") for (const id of Object.keys(n.sales)) if (gone.has(id)) delete n.sales[id];
+  if (Array.isArray(n.lines))
+    for (const l of n.lines) {
+      if (!l || typeof l !== "object") continue;
+      if (gone.has(l.item)) l.item = "";
+      if (Array.isArray(l.jobs))
+        l.jobs = l.jobs.filter((j: any) => {
+          if (!gone.has(j?.item)) return true;
+          refund += Number.isSafeInteger(j.wip) ? j.wip : 0;
+          return false;
+        });
+    }
+  if (Array.isArray(n.deliveries))
+    n.deliveries = n.deliveries.filter((d: any) => {
+      if (!gone.has(d?.item)) return true;
+      refund += Number.isSafeInteger(d.cost) ? d.cost : 0;
+      return false;
+    });
+  if (Array.isArray(g.orders)) g.orders = g.orders.filter((o: any) => !gone.has(o?.product));
+  if (Array.isArray(g.offers)) g.offers = g.offers.filter((o: any) => !gone.has(o?.product));
+  if (refund > 0 && Number.isSafeInteger(g.cash)) g.cash += refund;
+}
+
 export function upgradeGame(raw: unknown): Game {
   if (typeof raw !== "object" || raw === null)
     throw new Error("Atölye kaydı okunamadı.");
@@ -648,6 +690,7 @@ export function upgradeGame(raw: unknown): Game {
   if (g.pace === undefined) g.pace = {};
   // Üretim ağı öncesi kayıt: ağ boş başlar; atölye, sanayi hatları ve stoklar olduğu gibi kalır.
   if (g.net === undefined) g.net = emptyNet();
+  else dropRetiredItems(g);
   // Kurumsal katman öncesi kayıt: kurumsal yapı kapalı başlar; eski ekonomi aynen sürer.
   g.corp = g.corp === undefined ? emptyCorp() : upgradeCorp(g.corp);
   g.act = upgradeAct(g.act);
