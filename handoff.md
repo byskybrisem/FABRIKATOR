@@ -16,7 +16,8 @@ Dal `claude/project-thread-mjd6hz`. Neden: canlı panelde ortalama oturum 18 sn,
 - Analitik bağlam kanalı `audienceChannel`: iOS StoreKit ortamı production→`production`, sandbox/xcode→`testflight`, okunamazsa `unverified`, __DEV__→`staging`. Sunucu yönlendirmesi değişmedi. Panel KPI'ları hâlâ tüm kanalları toplar; yalnız mağaza filtresi sunucu değişikliği + deploy ister (yapılmadı).
 - Sahiplik: Hemen oyna ile gelen oyuncuya ilk satıştan sonra `NameCard` ("Fabrikana isim ver", ad hazır, tek dokunuş) çıkar; `Prefs.named` (eski kayıtta `founded` ise true). Ad HUD'da ve ilk satış kartının başlığında görünür.
 - Doğrulama: tsc temiz, `npm test` 710/710, eslint 0 hata. Doğrulanmadı: cihaz/simülatör/Maestro.
-- Sonraki: kullanıcı onayıyla main'e birleştir → `ios-appstore-local.yml` ile TestFlight (App Review yok).
+- Teslim: 2026-12-15 main'e alındı (419e1c4), `ios-appstore-local.yml` ile 1.3.1 (37) App Store Connect'e yüklendi; App Review'a gönderilmedi. İlk denemede GitHub macOS kapasitesi yüzünden iş alınmadı, yeniden çalıştırınca geçti.
+- Sonraki: Eren TestFlight'ta 37'yi dener; canlı panelde kanal ayrımı yeni build'le gelir.
 
 ## Sınırsız ödüllü reklam (2026-12-11)
 - Kullanıcı kararı: sermaye, üretim bonusu, hızlandırma ve verimlilik reklamları sınırsız (`AD_UNLIMITED`); günlük toplam sınır yok. Giriş ikiye katlama ve görev bonusu günde bir.
