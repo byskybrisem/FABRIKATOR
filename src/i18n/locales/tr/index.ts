@@ -14,6 +14,7 @@ import monetization from "./monetization.json" with { type: "json" };
 import names from "./names.json" with { type: "json" };
 import shell from "./shell.json" with { type: "json" };
 import namesCorp from "./namesCorp.json" with { type: "json" };
+import lifestyle from "./lifestyle.json" with { type: "json" };
 import params_base from "./_params.json" with { type: "json" };
 import params_screensA from "./_params.screensA.json" with { type: "json" };
 import params_screensB from "./_params.screensB.json" with { type: "json" };
@@ -24,6 +25,7 @@ import params_monetization from "./_params.monetization.json" with { type: "json
 import params_names from "./_params.names.json" with { type: "json" };
 import params_shell from "./_params.shell.json" with { type: "json" };
 import params_namesCorp from "./_params.namesCorp.json" with { type: "json" };
+import params_lifestyle from "./_params.lifestyle.json" with { type: "json" };
 
-export const resources = { common, ui, activities, corpGroup, corpOps, screensA, screensB, engineWorkshop, engineEmpire, engineProduction, monetization, names, shell, namesCorp };
-export const params: Record<string, string[]> = { ...params_base, ...params_screensA, ...params_screensB, ...params_engineWorkshop, ...params_engineEmpire, ...params_engineProduction, ...params_monetization, ...params_names, ...params_shell, ...params_namesCorp };
+export const resources = { common, ui, activities, corpGroup, corpOps, screensA, screensB, engineWorkshop, engineEmpire, engineProduction, monetization, names, shell, namesCorp, lifestyle };
+export const params: Record<string, string[]> = { ...params_base, ...params_screensA, ...params_screensB, ...params_engineWorkshop, ...params_engineEmpire, ...params_engineProduction, ...params_monetization, ...params_names, ...params_shell, ...params_namesCorp, ...params_lifestyle };

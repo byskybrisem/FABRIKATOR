@@ -37,6 +37,8 @@ import type { Act } from "./activities/types.ts";
 import { cloneAct, emptyAct, upgradeAct, validateAct } from "./activities/state.ts";
 import { ACT_COMMANDS, actCommand, actDue, type ActCommand } from "./activities/commands.ts";
 import { mulDiv } from "./empire/money.ts";
+import { cloneLux, emptyLux, luxBuy, luxProfit, luxRentDays, luxSell, luxValue, offerPerk, validLux, type Lux } from "./lifestyle.ts";
+import { lifestyle as lx } from "./i18n/lifestyle.ts";
 import {
   BM_MAX_LOTS, BM_PRICE_MULT, PREMIUM_PERCENT, RAID_HEAT_AFTER, addBrand, avgStars, batchStars, brandGain, brandOf, brandOfferBoost,
   brandTier, clampStars, emptyBm, heatAdd, heatNow, qualityPrice, raidBrandLoss, raidChance, raidLoss, raidRoll, starPoints, starsOut,
@@ -120,6 +122,8 @@ export type Command =
   | "borrow"
   | "repay"
   | "bank"
+  /** Lüks Yaşam: araba, saat veya ev satın alma / geri satma (src/lifestyle.ts). */
+  | "luxBuy" | "luxSell"
   | NetCommand
   | CorpCommand
   | ActCommand;
@@ -193,6 +197,8 @@ export type Game = {
   jobStars?: number;
   /** Özel LiveOps siparişi ilerlemesi; eski kayıtlarda yoktur (boş sayılır). */
   lo?: LiveOrders;
+  /** Lüks Yaşam koleksiyonu (araba, saat, ev). Eski kayıtta yoktur (boş sayılır). */
+  lux?: Lux;
   /** Üretim ağı: hatlar, kuyruklar, ağ deposu, tedarik (src/production/engine.ts). */
   net: Net;
   /** Kurumsal katman (src/empire): tesisler, arazi, rakipler, holding. `on` olmadan dönem işlemez. */
@@ -343,7 +349,7 @@ export const operatingProfit = (g: Game) =>
  * kasa–banka transferi kâr değildir; makine yatırımı gider değildir.
  */
 export const profit = (g: Game) =>
-  operatingProfit(g) - g.interest - g.lateFees + g.interestIncome + g.tradingIncome - g.tradingCost + g.dividends + rewardTotal(g.claimed) + corpProfit(corpOf(g));
+  operatingProfit(g) - g.interest - g.lateFees + g.interestIncome + g.tradingIncome - g.tradingCost + g.dividends + rewardTotal(g.claimed) + corpProfit(corpOf(g)) + luxProfit(g.lux);
 /** Toplam kredi borcu (kalan anapara + eklenen gecikme bedelleri). */
 export const debt = (g: Game) => g.loans.reduce((s, l) => s + l.balance, 0);
 /** Özkaynak: başlangıç sermayesi + birikmiş net kâr. */
@@ -508,7 +514,7 @@ export function generateOffers(g: Game, d: number): Offer[] {
     const lots = 1 + Math.floor(rand() * (1 + g.level + who.size)) + boost.lots;
     const qty = p.batch * lots;
     // Bazı teklifler zararlı, bazıları çok kârlı: 0,50 – 1,20 bandı + itibar ve müşteri eğilimi.
-    const factor = 0.5 + rand() * 0.7 + who.bias + g.rep / 2000 + boost.factor;
+    const factor = 0.5 + rand() * 0.7 + who.bias + g.rep / 2000 + boost.factor + offerPerk(g.lux);
     const price = roundTL(qty * scaleMoney(p.basePrice, priceBps(product, branchOf(product), g.last)) * factor);
     const shipping = roundTL(
       qty * p.shippingPerUnit * (0.8 + rand() * 0.8),
@@ -695,6 +701,8 @@ export function upgradeGame(raw: unknown): Game {
   g.corp = g.corp === undefined ? emptyCorp() : upgradeCorp(g.corp);
   g.act = upgradeAct(g.act);
   // LiveOps özel sipariş alanı sonradan eklendi: yoksa boş kalır; varsa yalnız geçerli kimlikler tutulur (≤ 50).
+  // Bozuk Lüks Yaşam kaydı yükleme hatası vermez; koleksiyon boş sayılır.
+  if (g.lux !== undefined && !validLux(g.lux)) delete g.lux;
   if (g.lo !== undefined)
     g.lo = {
       done: Array.isArray(g.lo?.done)
@@ -748,6 +756,7 @@ export function validate(g: Game) {
   if (!Array.isArray(g.claimed) || new Set(g.claimed).size !== g.claimed.length ||
       g.claimed.some(id => !Object.hasOwn(milestones,id) || milestones[id].progress(g) < milestones[id].goal)) bad();
   validateRewards(g);
+  if (!validLux(g.lux)) bad();
   if (
     g.lo !== undefined &&
     (typeof g.lo !== "object" ||
@@ -889,7 +898,7 @@ function pay(g: Game, amount: number) {
 const bankActive = (g: Game) => g.loans.length > 0 || g.bank > 0 || Object.keys(g.portfolio).length > 0;
 /** Varlıklar: kasa, banka, stoklar, yarı mamul ve makine yatırımı. */
 export const assets = (g: Game) =>
-  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment + netValue(netOf(g)) + corpAssets(corpOf(g));
+  g.cash + g.bank + stockValue(g) + industrialValue(g.plants) + bookValue(g.portfolio) + g.wip + g.investment + netValue(netOf(g)) + corpAssets(corpOf(g)) + luxValue(g.lux);
 /**
  * Açıklanabilir kredi notu (0–1000): her kalem ve puanı ayrı döner.
  * Oyuna özgü, kurgusal bir puandır.
@@ -1150,6 +1159,7 @@ export function advance(
     last: Math.max(now, previous.last),
     rev: previous.rev + 1,
   };
+  if (previous.lux) g.lux = cloneLux(previous.lux);
   // Çevrimdışı sınırı: 8 saati aşan kapalı süre üretime sayılmaz (kuyruk o kadar ertelenir).
   shiftOffline(g.net, previous.last, g.last);
   for (const m of materialIds) g.materials[m] = { ...g.materials[m] };
@@ -1161,6 +1171,7 @@ export function advance(
     g.taken = record(products, () => 0);
   }
   payroll(g, today);
+  if (g.lux) luxRentDays(g, g.lux, today);
   // Maaş adımı yalnız maaşı yazar; banka günü (kredi veya mevduat varsa) kendi satırında işlenir.
   if (cmd !== "payroll" || !bankActive(g)) bankDays(g, today);
   if (cmd === "expire") expire(g, today);
@@ -1187,6 +1198,15 @@ export function advance(
   }
   if ((NET_COMMANDS as string[]).includes(cmd)) {
     netCommand(g, cmd as NetCommand, typeof arg === "number" ? { qty: arg } : arg, today);
+    validate(g);
+    return g;
+  }
+  if (cmd === "luxBuy" || cmd === "luxSell") {
+    const errors = { unknown: lx.errors.unknown, owned: lx.errors.owned, notOwned: lx.errors.notOwned, funds: lx.errors.funds };
+    const l = g.lux ?? emptyLux(today);
+    if (cmd === "luxBuy") luxBuy(g, l, id ?? "", today, errors);
+    else luxSell(g, l, id ?? "", errors);
+    g.lux = l;
     validate(g);
     return g;
   }

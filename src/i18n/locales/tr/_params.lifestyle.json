@@ -1,0 +1,18 @@
+{
+  "lifestyle.linkLevel": ["title:string", "points:number"],
+  "lifestyle.hero.points": ["points:number"],
+  "lifestyle.hero.toNext": ["n:number", "title:string"],
+  "lifestyle.hero.perk": ["pct:number"],
+  "lifestyle.card.points": ["n:number"],
+  "lifestyle.card.rent": ["amount:string"],
+  "lifestyle.card.resale": ["amount:string"],
+  "lifestyle.card.short": ["amount:string"],
+  "lifestyle.card.tier": ["n:number"],
+  "lifestyle.confirm.buyTitle": ["name:string"],
+  "lifestyle.confirm.buyBody": ["price:string", "points:number"],
+  "lifestyle.confirm.buyRent": ["amount:string"],
+  "lifestyle.confirm.sellTitle": ["name:string"],
+  "lifestyle.confirm.sellBody": ["back:string", "loss:string"],
+  "lifestyle.done.bought": ["name:string"],
+  "lifestyle.done.sold": ["name:string", "amount:string"]
+}

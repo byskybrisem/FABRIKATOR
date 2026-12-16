@@ -1,0 +1,83 @@
+{
+  "title": "Luxury Life",
+  "overline": "Company",
+  "linkHint": "Buy cars, watches and homes; earn prestige",
+  "linkLevel": "{{title}} · {{points}} prestige",
+  "hero": {
+    "overline": "Your prestige level",
+    "points": "{{points}} prestige points",
+    "toNext": "{{n}} more points to {{title}}",
+    "max": "You are at the top level",
+    "perk": "Customer offers come with +{{pct}}% better prices",
+    "perkNone": "Your first purchase unlocks a price bonus on offers",
+    "value": "Collection",
+    "rent": "Daily rent",
+    "owned": "Owned"
+  },
+  "levels": {
+    "0": "Rookie",
+    "1": "Entrepreneur",
+    "2": "Businessperson",
+    "3": "Industrialist",
+    "4": "Tycoon",
+    "5": "Legend"
+  },
+  "kinds": {
+    "car": "Cars",
+    "watch": "Watches",
+    "house": "Homes"
+  },
+  "collection": {
+    "title": "My collection",
+    "hint": "Every piece you keep gives prestige",
+    "emptyTitle": "The showcase is empty",
+    "emptyText": "Buy your first watch and start earning prestige."
+  },
+  "card": {
+    "points": "+{{n}} prestige",
+    "rent": "{{amount}} rent per day",
+    "resale": "Resale {{amount}}",
+    "buy": "Buy",
+    "sell": "Sell",
+    "owned": "Yours",
+    "short": "{{amount}} short",
+    "tier": "Tier {{n}}"
+  },
+  "confirm": {
+    "buyTitle": "Buy {{name}}?",
+    "buyBody": "{{price}} is paid from cash, then from the bank if needed. While you keep it, it gives +{{points}} prestige points.",
+    "buyRent": "This home earns {{amount}} rent per day.",
+    "sellTitle": "Sell {{name}}?",
+    "sellBody": "Resale price is {{back}}. A loss of {{loss}} against the purchase price is booked and your prestige drops.",
+    "yes": "Yes",
+    "cancel": "Cancel"
+  },
+  "done": {
+    "bought": "{{name}} is yours!",
+    "sold": "{{name}} sold: {{amount}} added to cash"
+  },
+  "how": "Everything you buy is added to your assets at its purchase price; when you sell, cars are bought back at 70%, watches at 80% and homes at 92% of it. Homes earn rent. Your prestige level raises customer order prices by up to 10%.",
+  "items": {
+    "car1": { "name": "Doruk 1.4", "line": "A trusty compact. Second hand, but it never lets you down." },
+    "car2": { "name": "Varna GT", "line": "A long-nosed coupe. The star of weekend getaways." },
+    "car3": { "name": "Saravin S9", "line": "An executive sedan with chrome lines. Arrive with a driver." },
+    "car4": { "name": "Falcetti Strada V12", "line": "A supercar. The whole industrial park turns to look." },
+    "car5": { "name": "Veloce Zero", "line": "An electric hypercar with light strips. Only a few exist." },
+    "watch1": { "name": "Tempra Kadran", "line": "A classic watch on a leather strap. A first-paycheck keepsake." },
+    "watch2": { "name": "Valcour Krono", "line": "A steel chronograph. Times deliveries to the second." },
+    "watch3": { "name": "Orsen Deep Gold", "line": "A gold diver's watch with a green dial." },
+    "watch4": { "name": "Heloire Tourbillon", "line": "A handmade tourbillon movement in a rose gold case." },
+    "watch5": { "name": "Aurex Grand Diamond", "line": "Diamond bezel and moon phase. The crown of the collection." },
+    "house1": { "name": "Industrial Loft", "line": "A brick loft converted from an old workshop." },
+    "house2": { "name": "House with a Garden", "line": "Tiled roof, white fence, shade from a big tree." },
+    "house3": { "name": "Bosphorus View Residence", "line": "A top floor in a glass tower, with bridge and sea views." },
+    "house4": { "name": "Aegean Stone Villa", "line": "A stone villa with a pool, olive and cypress trees." },
+    "house5": { "name": "Private Island Mansion", "line": "A domed mansion with its own pier. The whole island is yours." }
+  },
+  "errors": {
+    "unknown": "This item was not found.",
+    "owned": "You already own this.",
+    "notOwned": "You do not own this item.",
+    "funds": "Your cash and bank balance are not enough."
+  }
+}

@@ -8,6 +8,14 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Lüks Yaşam (2026-12-16)
+Dal `claude/project-thread-iz7hpz`. Kullanıcı isteği: oyuncu araba, saat, ev alabilsin. Şirket > Lüks Yaşam (`app/luks.tsx`, rota `/luks`).
+- Saf modül `src/lifestyle.ts`: 15 tekil ürün (kategori başına 5 kademe, 25K–950M TL). Kayıt alanı `g.lux?` (isteğe bağlı, göç yok; bozuksa `upgradeGame` düşürür). Komutlar `luxBuy`/`luxSell` (`arg.id`).
+- Ekonomi: alış kasadan/bankadan, varlıklara alış bedeliyle eklenir (`assets` + `luxValue`). Satış zararlı (araba %70, saat %80, ev %92 geri alım), zarar `profit`'ten düşer. Ev kirası günde binde 0,8 (mevduattan düşük), kapalı süre en çok 3 gün. Prestij (kademe puanı 1/3/8/20/50, eşikler 1/8/30/80/180) teklif fiyat çarpanına seviye başına +0,02 (en çok +0,10); koleksiyon yoksa teklif dizisi değişmez.
+- Görseller `src/design/luxuryArt.ts` (SVG metni, özgün; gerçek marka yok), RN'de `SvgXml` (`src/design/LuxuryArt.tsx`). i18n ad alanı `lifestyle`.
+- Doğrulama: tsc temiz, `npm test` 730/730 (`tests/lifestyle.test.mjs`). Maestro akışına Lüks Yaşam adımları ve OCR denetimi eklendi (`scripts/ios-scene`).
+- Sonraki: simülatör ekran görüntüleri (ios-scene), main'e alma ve TestFlight build (`ios-appstore-local.yml`); App Review kullanıcıda.
+
 ## Threads paylaşım kartı (2026-12-15)
 Dal `claude/project-thread-dk5n5g`, 2026-12-15 main'e alındı (03910f3); build veya OTA yüklenmedi. Ana ekranda `ShareCard`: ilk teslim + 10 satıştan sonra çıkar (`src/game/shareCard.ts`, saf). "Threads'te paylaş" = önce `grant("daily", …, "share:threads")` 200K (tek sefer, `rewards.shared` isteğe bağlı alan, göç yok, `validateRewards` 0/1), sonra Threads web intent (hazır metin + App Store bağlantısı); açılmazsa sistem paylaşım sayfası. Apple kuralı: paylaşım doğrulanmaz, kullanıcı adı yok. "Sonra" = `prefs.shareSnoozeUntil` 24 saat. Yalnız JS: yeni build veya OTA ile çıkabilir. tsc temiz, `npm test` 720/720 (`tests/share-card.test.mjs`). Doğrulanmadı: cihaz/simülatör, Threads'in gerçekten açılması.
 

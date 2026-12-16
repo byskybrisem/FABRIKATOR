@@ -433,3 +433,84 @@ appId: com.fabrikator.oyun
 - takeScreenshot: kurumsal-raporlar
 - assertVisible:
     id: "btn-gate-found"
+# Lüks Yaşam: Şirket → Lüks Yaşam vitrini, saat satın alma onayı, koleksiyon ve araba/ev listeleri.
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-luks"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: sirket-luks-kart
+- tapOn:
+    id: "company-luks"
+- extendedWaitUntil:
+    visible:
+      id: "screen-luks"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: luks-1-vitrin
+- scrollUntilVisible:
+    element:
+      id: "lux-buy-watch1"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: luks-2-saatler
+- tapOn:
+    id: "lux-buy-watch1"
+- extendedWaitUntil:
+    visible:
+      id: "lux-confirm-yes"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: luks-3-onay
+- tapOn:
+    id: "lux-confirm-yes"
+- scrollUntilVisible:
+    element:
+      id: "lux-points"
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "lux-collection"
+    timeout: 20000
+- takeScreenshot: luks-4-koleksiyon
+- scrollUntilVisible:
+    element:
+      id: "lux-kind-car"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "lux-kind-car"
+- scrollUntilVisible:
+    element:
+      id: "lux-item-car4"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: luks-5-arabalar
+- scrollUntilVisible:
+    element:
+      id: "lux-kind-house"
+    direction: UP
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "lux-kind-house"
+- scrollUntilVisible:
+    element:
+      id: "lux-item-house4"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: luks-6-evler

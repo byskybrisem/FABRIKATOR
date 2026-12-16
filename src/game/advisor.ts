@@ -61,6 +61,7 @@ export const ROUTES = {
   reports: "/raporlar",
   growth: "/gelisim",
   events: "/etkinlikler",
+  luxury: "/luks",
   usedMarket: "/pazar",
   fair: "/fuar",
 } as const;

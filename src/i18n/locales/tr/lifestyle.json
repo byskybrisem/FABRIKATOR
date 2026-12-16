@@ -1,0 +1,83 @@
+{
+  "title": "Lüks Yaşam",
+  "overline": "Şirket",
+  "linkHint": "Araba, saat ve ev al; prestij kazan",
+  "linkLevel": "{{title}} · {{points}} prestij",
+  "hero": {
+    "overline": "Prestij seviyen",
+    "points": "{{points}} prestij puanı",
+    "toNext": "{{title}} için {{n}} puan daha",
+    "max": "En yüksek seviyedesin",
+    "perk": "Müşteri teklifleri +%{{pct}} daha iyi fiyatla gelir",
+    "perkNone": "İlk alışverişinle tekliflerde fiyat bonusu açılır",
+    "value": "Koleksiyon",
+    "rent": "Günlük kira",
+    "owned": "Sahip olunan"
+  },
+  "levels": {
+    "0": "Çaylak",
+    "1": "Girişimci",
+    "2": "İş İnsanı",
+    "3": "Sanayici",
+    "4": "Patron",
+    "5": "Efsane"
+  },
+  "kinds": {
+    "car": "Arabalar",
+    "watch": "Saatler",
+    "house": "Evler"
+  },
+  "collection": {
+    "title": "Koleksiyonum",
+    "hint": "Elinde tuttuğun her parça prestij verir",
+    "emptyTitle": "Vitrin boş",
+    "emptyText": "İlk saatini al, prestij kazanmaya başla."
+  },
+  "card": {
+    "points": "+{{n}} prestij",
+    "rent": "Günde {{amount}} kira",
+    "resale": "Geri satış {{amount}}",
+    "buy": "Satın al",
+    "sell": "Sat",
+    "owned": "Senin",
+    "short": "{{amount}} eksik",
+    "tier": "{{n}}. kademe"
+  },
+  "confirm": {
+    "buyTitle": "{{name}} alınsın mı?",
+    "buyBody": "{{price}} kasadan, yetmezse bankadan ödenir. Elinde tuttukça +{{points}} prestij puanı verir.",
+    "buyRent": "Bu ev günde {{amount}} kira getirir.",
+    "sellTitle": "{{name}} satılsın mı?",
+    "sellBody": "Geri satış bedeli {{back}}. Alış fiyatına göre {{loss}} zarar yazılır ve prestij puanı düşer.",
+    "yes": "Evet",
+    "cancel": "Vazgeç"
+  },
+  "done": {
+    "bought": "{{name}} artık senin!",
+    "sold": "{{name}} satıldı: kasaya {{amount}} girdi"
+  },
+  "how": "Alınan her şey varlıklarına alış fiyatıyla eklenir; satarken araba %70, saat %80, ev %92 değerinden geri alınır. Evler kira getirir. Prestij seviyesi müşteri sipariş fiyatlarını en çok %10 artırır.",
+  "items": {
+    "car1": { "name": "Doruk 1.4", "line": "Emektar kompakt. İkinci el ama yolda bırakmaz." },
+    "car2": { "name": "Varna GT", "line": "Uzun kaputlu kupa. Hafta sonu kaçamaklarının yıldızı." },
+    "car3": { "name": "Saravin S9", "line": "Krom çizgili makam sedanı. Toplantıya şoförle." },
+    "car4": { "name": "Falcetti Strada V12", "line": "Süper spor. Sanayi sitesinde herkes dönüp bakar." },
+    "car5": { "name": "Veloce Zero", "line": "Işık şeritli elektrikli hiper otomobil. Yalnız birkaç tane var." },
+    "watch1": { "name": "Tempra Kadran", "line": "Deri kayışlı klasik saat. İlk maaşın hatırası." },
+    "watch2": { "name": "Valcour Krono", "line": "Çelik kronograf. Teslim saatlerini saniyesiyle tutar." },
+    "watch3": { "name": "Orsen Derinlik Altın", "line": "Altın kasalı dalgıç saati, yeşil kadran." },
+    "watch4": { "name": "Héloire Tourbillon", "line": "Elde yapılmış tourbillon mekanizma, gül altın kasa." },
+    "watch5": { "name": "Aurex Grand Pırlanta", "line": "Pırlanta çerçeve ve ay evresi. Koleksiyonun tacı." },
+    "house1": { "name": "Sanayi Loftu", "line": "Eski bir atölyeden dönüştürülmüş tuğla loft." },
+    "house2": { "name": "Bahçeli Müstakil Ev", "line": "Kiremit çatı, beyaz çit, ağaç gölgesi." },
+    "house3": { "name": "Boğaz Manzaralı Rezidans", "line": "Cam kulede üst kat, köprü ve deniz manzarası." },
+    "house4": { "name": "Ege'de Taş Villa", "line": "Havuzlu taş villa, zeytin ve servi ağaçları." },
+    "house5": { "name": "Özel Ada Köşkü", "line": "Kendi iskelesi olan kubbeli köşk. Ada tamamen senin." }
+  },
+  "errors": {
+    "unknown": "Bu ürün bulunamadı.",
+    "owned": "Buna zaten sahipsin.",
+    "notOwned": "Bu ürün sende değil.",
+    "funds": "Kasa ve bankadaki para yetmiyor."
+  }
+}

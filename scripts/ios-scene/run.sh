@@ -40,7 +40,7 @@ find "$logs" -name '*.png' -exec cp {} "$OUT/" \;
 # Ekran görüntüsünü kanıt saymadan önce gerçekten çizilen metni denetle (PR #11 OCR denetimi).
 if [ "$status" -eq 0 ]; then
   swiftc scripts/ios/check-screen.swift -o "$RUNNER_TEMP/fab-ocr"
-  for pair in "fabrika-running:Üretimde" "ayarlar-ses:Oyun müziği" "sanayi:Dokuma" "borsa:Yatırımlarım"; do
+  for pair in "fabrika-running:Üretimde" "ayarlar-ses:Oyun müziği" "sanayi:Dokuma" "borsa:Yatırımlarım" "luks-4-koleksiyon:Koleksiyonum"; do
     "$RUNNER_TEMP/fab-ocr" "$OUT/${pair%%:*}.png" "${pair#*:}" || status=1
   done
 fi

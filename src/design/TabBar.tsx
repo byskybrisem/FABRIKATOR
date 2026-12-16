@@ -53,6 +53,7 @@ export const PARENT: Record<string, string> = {
   raporlar: "sirket",
   gelisim: "sirket",
   etkinlikler: "sirket",
+  luks: "sirket",
   pazar: "sirket",
   fuar: "sirket",
   hedefler: "gorevler",

@@ -19,6 +19,9 @@ import { hubRows } from "../src/screens/activities";
 import { activities as ac } from "../src/i18n/activities";
 import { intlLocale } from "../src/i18n/core.ts";
 import { screensB as sb } from "../src/i18n/screensB";
+import { lifestyle as lx } from "../src/i18n/lifestyle";
+import { prestige } from "../src/lifestyle";
+import { LuxuryArt } from "../src/design/LuxuryArt";
 
 type Hub = { key: string; icon: IconName; art?: ImageSourcePropType; title: string; hint: string; path: string; badge?: string; tone?: "bad" | "accent" };
 
@@ -118,6 +121,26 @@ export default function Company() {
           <Txt variant="small" color={color.muted} numberOfLines={2}>{ac.hub.linkHint}</Txt>
         </View>
         {hubRows(g, now).some((r) => r.badge) ? <Pill text="!" tone="accent" /> : null}
+      </Pressable>
+      <Pressable
+        testID="company-luks"
+        accessibilityRole="button"
+        accessibilityLabel={lx.title + ", " + lx.linkHint}
+        onPress={() => router.navigate(ROUTES.luxury as never)}
+        style={({ pressed }) => [styles.corpCard, pressed && { backgroundColor: color.surfaceHi }]}
+      >
+        <View style={styles.hubIcon}>
+          <View style={{ width: 87, height: 58 }}>
+            <LuxuryArt id="car4" prefix="hub_car4" />
+          </View>
+        </View>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Txt variant="h3" numberOfLines={1}>{lx.title}</Txt>
+          <Txt variant="small" color={color.muted} numberOfLines={2}>
+            {g.lux && prestige(g.lux).points ? lx.linkLevel(lx.levels[String(prestige(g.lux).level) as keyof typeof lx.levels], prestige(g.lux).points) : lx.linkHint}
+          </Txt>
+        </View>
+        <Pill text={String(prestige(g.lux).level)} tone="gold" icon="crown" />
       </Pressable>
       {g.corp.on ? (
         <View style={styles.grid}>
