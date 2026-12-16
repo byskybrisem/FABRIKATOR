@@ -8,20 +8,25 @@ concurrency:
   group: tuborg-render
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
+env:
+  BRANCH: claude/project-thread-7i9e5g
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      tag: ${{ steps.m.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - id: m
-        run: python3 render/plan.py >> "$GITHUB_OUTPUT"
+        run: |
+          python3 render/plan.py >> "$GITHUB_OUTPUT"
+          echo "tag=$(python3 -c "import json;print(json.load(open('render/job.json'))['tag'])")" >> "$GITHUB_OUTPUT"
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 345
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -35,13 +40,14 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+          which ffmpeg || sudo apt-get install -y -qq ffmpeg >/dev/null
           pip install -q bpy==5.3.1
-          nproc; free -g | head -2
       - name: render
         working-directory: render
         run: |
           export RES=$(python3 -c "import json;print(json.load(open('job.json'))['res'])")
           export SPP=$(python3 -c "import json;print(json.load(open('job.json'))['spp'])")
+          export TLIM=$(python3 -c "import json;print(json.load(open('job.json')).get('tlim',0))")
           export OUT=$PWD/out
           python scene.py list ${{ matrix.frames }} 2>&1 | grep -E "DONE_FRAME|Error|TP |Traceback|line [0-9]" || true
           ls out | wc -l
@@ -51,3 +57,48 @@ jobs:
           path: render/out/*.png
           retention-days: 3
           if-no-files-found: error
+      - name: push previews
+        run: |
+          T=${{ needs.plan.outputs.tag }}
+          mkdir -p previews/$T
+          for f in render/out/*.png; do b=$(basename $f .png); ffmpeg -v error -y -i $f -vf scale=540:-2 -q:v 4 previews/$T/$b.jpg; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add previews/$T
+          git commit -q -m "Tuborg render previews ${{ matrix.id }}"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git pull -q --rebase origin $BRANCH && git push -q origin HEAD:$BRANCH && break
+            sleep $((RANDOM % 15 + 5))
+          done
+  assemble:
+    needs: [plan, render]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-${{ needs.plan.outputs.tag }}-*
+          path: frames
+          merge-multiple: true
+      - name: encode and push
+        run: |
+          T=${{ needs.plan.outputs.tag }}
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          ls frames | wc -l
+          mkdir -p out/$T
+          ls frames | sed 's/^f//;s/\.png$//' | sort -n | tr '\n' ' ' > out/$T/frames.txt
+          CRF=12
+          while :; do
+            ffmpeg -v error -y -framerate 24 -start_number 0 -i frames/f%04d.png -c:v libx264 -preset slow -crf $CRF -pix_fmt yuv420p -movflags +faststart out/$T/master.mp4
+            S=$(stat -c %s out/$T/master.mp4); echo "crf $CRF size $S"
+            [ $S -lt 90000000 ] && break; CRF=$((CRF+2))
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add out/$T
+          git commit -q -m "Tuborg render master $T"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git pull -q --rebase origin $BRANCH && git push -q origin HEAD:$BRANCH && break
+            sleep $((RANDOM % 15 + 5))
+          done

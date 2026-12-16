@@ -1,1 +1,1 @@
-{"tag": "test1", "frames": [20, 75, 110, 165, 225], "chunks": 5, "res": 100, "spp": 256}
+{"tag":"full1","frames":"0-239","chunks":20,"res":100,"spp":256,"tlim":1500}

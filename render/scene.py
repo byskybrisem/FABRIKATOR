@@ -4,6 +4,7 @@ import bpy, bmesh, math, random, os, sys, time
 _T0=time.time()
 def tp(m): print('TP %.1f'%(time.time()-_T0), m, flush=True)
 from mathutils import Vector, Matrix, Euler, Quaternion
+from mathutils import noise as mnoise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 24; NF = 240
@@ -121,7 +122,11 @@ def mat_can():
     p = bsdf(nt, Coat_Weight=0.85, Coat_IOR=1.5, Sheen_Weight=0.12, Sheen_Roughness=0.45)
     p.inputs['Sheen Tint'].default_value = (1, 0.92, 0.92, 1)
     L.new(img.outputs['Color'], p.inputs['Base Color']); L.new(met.outputs['Color'], p.inputs['Metallic'])
-    L.new(rough.outputs['Result'], p.inputs['Roughness']); L.new(crough.outputs['Result'], p.inputs['Coat Roughness'])
+    sv = N.new('ShaderNodeMapRange'); sv.inputs['From Min'].default_value = 0.95; sv.inputs['From Max'].default_value = 1.0
+    L.new(met.outputs['Color'], sv.inputs['Value'])
+    rmx = N.new('ShaderNodeMix'); rmx.data_type = 'FLOAT'; rmx.inputs['B'].default_value = 0.07
+    L.new(sv.outputs['Result'], rmx.inputs['Factor']); L.new(rough.outputs['Result'], rmx.inputs['A'])
+    L.new(rmx.outputs['Result'], p.inputs['Roughness']); L.new(crough.outputs['Result'], p.inputs['Coat Roughness'])
     L.new(bump.outputs['Normal'], p.inputs['Normal']); L.new(bump.outputs['Normal'], p.inputs['Coat Normal'])
     L.new(p.outputs[0], out.inputs['Surface'])
     return m
@@ -143,17 +148,23 @@ def mat_simple(name, **kw):
 def mat_beer():
     m, nt, out = new_mat('beer'); N = nt.nodes; L = nt.links
     p = bsdf(nt, Base_Color=(1.0, 0.9, 0.62, 1), Transmission_Weight=1.0, IOR=1.333, Roughness=0.0)
-    va = N.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (1.0, 0.70, 0.16, 1); va.inputs['Density'].default_value = 13.0
+    va = N.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (1.0, 0.70, 0.18, 1); va.inputs['Density'].default_value = 22.0
     L.new(p.outputs[0], out.inputs['Surface']); L.new(va.outputs[0], out.inputs['Volume']); return m
 
 def mat_foam():
     m, nt, out = new_mat('foam'); N = nt.nodes; L = nt.links
-    p = bsdf(nt, Base_Color=(0.99, 0.96, 0.89, 1), Roughness=0.6, Subsurface_Weight=0.25, Subsurface_Scale=0.002)
+    p = bsdf(nt, Base_Color=(0.96, 0.92, 0.82, 1), Roughness=0.6, Subsurface_Weight=0.5, Subsurface_Scale=0.004)
+    tcg = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(tcg.outputs['Generated'], sep.inputs[0])
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = 0.0; cr.color_ramp.elements[0].color = (0.80, 0.58, 0.24, 1)
+    cr.color_ramp.elements[1].position = 0.38; cr.color_ramp.elements[1].color = (0.95, 0.91, 0.80, 1)
+    L.new(sep.outputs['Z'], cr.inputs['Fac']); L.new(cr.outputs['Color'], p.inputs['Base Color'])
+    vo2 = N.new('ShaderNodeTexVoronoi'); vo2.inputs['Scale'].default_value = 260.0; L.new(tcg.outputs['Object'], vo2.inputs['Vector'])
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.8, 0.5)
     tc = N.new('ShaderNodeTexCoord'); vo = N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 900.0
     L.new(tc.outputs['Object'], vo.inputs['Vector'])
     b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = 0.6; b.inputs['Distance'].default_value = 0.0004
-    L.new(vo.outputs['Distance'], b.inputs['Height']); L.new(b.outputs['Normal'], p.inputs['Normal'])
+    mxh = N.new('ShaderNodeMath'); mxh.operation = 'ADD'; L.new(vo.outputs['Distance'], mxh.inputs[0]); L.new(vo2.outputs['Distance'], mxh.inputs[1])
+    L.new(mxh.outputs[0], b.inputs['Height']); L.new(b.outputs['Normal'], p.inputs['Normal'])
     L.new(p.outputs[0], out.inputs['Surface']); return m
 
 def mat_emit(name, color, strength):
@@ -188,7 +199,7 @@ def bubble_glow(m, col=(1.0, 0.93, 0.75, 1), st=0.9):
     fr = nt.nodes.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.33
     mx = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(fr.outputs[0], mx.inputs['Fac'])
     nt.links.new(src, mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
-bubble_glow(M_BUBBLE)
+bubble_glow(M_BUBBLE, st=0.65)
 
 # cyclorama: noisy emission, red -> amber controlled by node 'warm'
 def mat_cyc():
@@ -318,9 +329,13 @@ def liquid_prof(h):
     return [(0.0006, GZ0 + 0.0004)] + [(r_in(z) - 0.0003, z) for z in zs] + [(0.0006, h)]
 liquid = lathe('liquid', liquid_prof(0.05), N=LQ_N, parent=glass_root); liquid.data.materials.append(M_BEER)
 def foam_prof(h, ft):
-    re = r_in(h + ft * 0.5) - 0.00025
-    return [(0.0006, h + 0.0001), (re, h + 0.0001), (r_in(h + ft) - 0.00025, h + ft * 0.85), (re * 0.93, h + ft * 1.0),
-            (re * 0.7, h + ft * 1.07), (re * 0.4, h + ft * 1.10), (0.0006, h + ft * 1.11)]
+    re = r_in(h) - 0.00025
+    pr = [(0.0006, h + 0.0001)] + [(re * k / 6, h + 0.0001) for k in range(1, 7)]
+    pr += [(r_in(h + ft * k / 6) - 0.00025, h + 0.0001 + ft * 0.85 * k / 6) for k in range(1, 7)]
+    rt = r_in(h + ft) - 0.00025
+    pr += [(rt * math.cos(0.5 * math.pi * k / 8), h + ft * (0.85 + 0.26 * math.sin(0.5 * math.pi * k / 8))) for k in range(1, 8)]
+    pr += [(0.0006, h + ft * 1.11)]
+    return pr
 foam = lathe('foam', foam_prof(0.1, 0.02), N=LQ_N, parent=glass_root); foam.data.materials.append(M_FOAM)
 
 # bubbles: vertex-instanced spheres
@@ -330,11 +345,17 @@ def bubble_system(name, n, radius):
     sme = D.meshes.new(name + '_s'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=radius)
     bm.to_mesh(sme); bm.free(); sme.shade_smooth(); sp = link(D.objects.new(name + '_s', sme), host); sp.data.materials.append(M_BUBBLE)
     return host
-bub_s = bubble_system('bub_s', 700, 0.00035); bub_b = bubble_system('bub_b', 120, 0.0007); bub_w = bubble_system('bub_w', 500, 0.00045)
+bub_s = bubble_system('bub_s', 4200, 0.00024); bub_b = bubble_system('bub_b', 300, 0.0006); bub_w = bubble_system('bub_w', 700, 0.00045)
+bub_c = bubble_system('bub_c', 3600, 0.00030); bub_st = bubble_system('bub_st', 160, 0.00038)
+bub_i = bubble_system('bub_i', 900, 0.00042); bub_t = bubble_system('bub_t', 1400, 0.00028)
 rngb = random.Random(5)
-BUB = {'bub_s': [(rngb.random(), rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(0.025, 0.06)) for _ in range(700)],
-       'bub_b': [(rngb.random(), rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(0.04, 0.08)) for _ in range(120)]}
-WALLB = [(rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(0.6, 1.4)) for _ in range(500)]
+BUB = {'bub_s': [(rngb.random(), rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(0.025, 0.06)) for _ in range(4200)],
+       'bub_b': [(rngb.random(), rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(0.04, 0.08)) for _ in range(300)]}
+CHAINS = [(rngb.uniform(0.55, 0.97) if k % 3 else rngb.uniform(0.05, 0.5), rngb.uniform(0, 2 * math.pi), rngb.uniform(0.03, 0.055), rngb.random()) for k in range(120)]
+IMPB = [(rngb.random(), rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(0.6, 1.6)) for _ in range(900)]
+TRB = [(rngb.random(), rngb.uniform(0, 2 * math.pi), rngb.random() ** 2) for _ in range(1400)]
+STB = [(rngb.random(), rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(1.5, 3.0)) for _ in range(160)]
+WALLB = [(rngb.uniform(0, 2 * math.pi), rngb.random(), rngb.uniform(0.6, 1.4)) for _ in range(700)]
 
 # pour stream
 ST_K = 48; ST_R = 14
@@ -389,10 +410,18 @@ def ft_of(t):
     if t >= 7.5: return 0.026
     p = clamp((t - 4.12) / 1.75)
     if p < 0.03: return 0.0
-    f = 0.003 + 0.031 * p ** 0.8
+    f = 0.0015 + 0.0325 * p ** 2.2
     return f - 0.008 * eio((t - 5.9) / 1.6)
 def tilt_of(t): return math.radians(lerp(100, 132, eio((t - 4.0) / 1.9)))
 MOUTH_L = Vector((0, -0.0195, 0.1650)); MOUTH_W = Vector((0, 0.030, 0.245))
+
+def impact_xy(t, h):
+    Rm = Matrix.Rotation(tilt_of(t), 3, 'X')
+    d = (Rm @ Vector((0, -0.45, 1.0))).normalized(); v0 = d * 0.30
+    A, B, Cq = -4.905, v0.z, MOUTH_W.z - (h + 0.0005)
+    tau = (-B - math.sqrt(max(B * B - 4 * A * Cq, 0))) / (2 * A)
+    P = MOUTH_W + v0 * tau + 0.5 * Vector((0, 0, -9.81)) * tau * tau
+    return P.x, P.y
 
 def shot(t):
     return 1 if t < 2.0 else 2 if t < 4.0 else 3 if t < 7.5 else 4
@@ -407,7 +436,7 @@ def cam_params(t):
         return ((0, -0.004, 0.163), 0.172 - 0.03 * eio((t - 2.4) / 1.6), lerp(-60, -47, q), 40, 60, 2.8)
     def s3a(t):
         a = eo_expo((t - 4.0) / 0.45); q = clamp((t - 4.45) / 1.45)
-        return ((0, 0.004, 0.165), lerp(0.56, 0.37, a) - 0.045 * q, -16 + 10 * clamp((t - 4) / 1.9), lerp(16, 6, a), 50, 4.0)
+        return ((0, 0.004, lerp(0.135, 0.122, q)), lerp(0.60, 0.41, a) - 0.045 * q, -16 + 10 * clamp((t - 4) / 1.9), lerp(16, 6, a), 50, 4.0)
     def s3b(t):
         q = clamp((t - 6.2) / 1.3); h = h_of(t)
         return ((0, 0, h - 0.012), 0.150 - 0.018 * eio(q), lerp(-2, 22, clamp((t - 5.9) / 1.6)), 3, 85, 4.0)
@@ -494,7 +523,9 @@ def apply(t, kf=False):
     burst.data.energy = 0.5 * b if sh == 2 else 0.0
     # glass
     glass_root.location = (0, 0, 0) if sh == 3 else (0.048, 0.030, 0)
-    for o in (glass, liquid, foam, bub_s, bub_b, bub_w): o.hide_render = sh <= 2
+    for o in (glass, liquid, foam, bub_s, bub_b, bub_w, bub_c, bub_t): o.hide_render = sh <= 2
+    bub_w.hide_render = not (sh == 3 and t >= 5.9)
+    bub_s.hide_render = not (sh == 3 and t >= 5.9)
     # environment colour
     w = warm_of(t)
     CYC_WARM.outputs[0].default_value = w
@@ -526,7 +557,22 @@ def update_meshes(t):
     liquid.hide_render = sh <= 2 or h < GZ0 + 0.002
     liquid.data.vertices.foreach_set('co', lathe_coords(liquid_prof(h), LQ_N)); liquid.data.update()
     foam.hide_render = sh <= 2 or ft < 0.001
-    foam.data.vertices.foreach_set('co', lathe_coords(foam_prof(h, max(ft, 0.001)), LQ_N)); foam.data.update()
+    fc = lathe_coords(foam_prof(h, max(ft, 0.001)), LQ_N)
+    ftt = max(ft, 0.001); zc = h + ftt * 0.5; amp = 0.18 * ftt + 0.0006
+    pouring = sh == 3 and 4.04 <= t <= 5.95
+    ix, iy = impact_xy(t, h) if pouring else (0.0, 0.0)
+    pour_w = (1 - clamp((t - 5.6) / 0.4)) if pouring else 0.0
+    for i in range(0, len(fc), 3):
+        x, y, z = fc[i:i + 3]
+        n = mnoise.noise(Vector((x * 150, y * 150, t * 1.3))) + 0.35 * mnoise.noise(Vector((x * 380, y * 380, t * 2.0 + 5)))
+        if z > zc:
+            w = clamp((z - zc) / (ftt * 0.6))
+            mound = pour_w * 0.006 * math.exp(-((x - ix) ** 2 + (y - iy) ** 2) / (2 * 0.011 ** 2))
+            fc[i + 2] = z + amp * w * n + mound * w
+        elif z < h + 0.0003:
+            nb = mnoise.noise(Vector((x * 90, y * 90, t * 0.8 + 11)))
+            fc[i + 2] = z - (0.5 + 0.5 * nb) * (0.0010 + 0.06 * ftt)
+    foam.data.vertices.foreach_set('co', fc); foam.data.update()
     # bubbles
     for host in (bub_s, bub_b):
         co = []
@@ -539,6 +585,37 @@ def update_meshes(t):
             wob = 0.0004 * math.sin(30 * t + a * 7)
             co += [rad * math.cos(a) + wob, rad * math.sin(a), z]
         host.data.vertices.foreach_set('co', co); host.data.update()
+    co = []
+    L = (h - 0.0015) - (GZ0 + 0.002)
+    macro = sh == 3 and t >= 5.9
+    for ci, (rr, a, v, ph) in enumerate(CHAINS):
+        for k in range(30):
+            if L < 0.004 or sh <= 2 or (not macro and ci % 6): co += [0, 0, -1]; continue
+            pass
+            z = GZ0 + 0.002 + (((k / 30.0) + ph) * L + v * t) % L
+            rad = (r_in(z) - 0.0012) * math.sqrt(rr)
+            co += [rad * math.cos(a) + 0.00025 * math.sin(25 * z + ci), rad * math.sin(a), z]
+    bub_c.data.vertices.foreach_set('co', co); bub_c.data.update()
+    # entrained cloud below the stream impact
+    co = []
+    for (rr, a, ph, sp) in IMPB:
+        if not pouring or h < GZ0 + 0.006: co += [0, 0, -1]; continue
+        life = (ph + sp * t * 1.7) % 1.0
+        depth = (h - GZ0 - 0.002) * min(1.0, 0.9) * (1 - life) ** 1.4
+        spread = 0.004 + 0.016 * life
+        x = ix + spread * math.sqrt(rr) * math.cos(a); y = iy + spread * math.sqrt(rr) * math.sin(a)
+        rad = math.hypot(x, y); lim = r_in(h - depth) - 0.0012
+        if rad > lim: x *= lim / rad; y *= lim / rad
+        co += [x, y, h - 0.0008 - depth * pour_w]
+    bub_i.data.vertices.foreach_set('co', co); bub_i.data.update()
+    # dense band of bubbles just below the foam
+    co = []
+    for (rr, a, dz) in TRB:
+        if sh <= 2 or ft < 0.002: co += [0, 0, -1]; continue
+        z = h - 0.0002 - dz * (0.004 + 0.1 * ft) + 0.0003 * math.sin(9 * t + a * 5)
+        rad = (r_in(z) - 0.0006) * math.sqrt(rr)
+        co += [rad * math.cos(a), rad * math.sin(a), z]
+    bub_t.data.vertices.foreach_set('co', co); bub_t.data.update()
     co = []
     for (a, zz, sc_) in WALLB:
         z = GZ0 + 0.003 + zz * (h - GZ0 - 0.006)
@@ -560,7 +637,7 @@ def update_meshes(t):
         A, B, Cq = -4.905, v0.z, P0.z - zt
         tau_end = (-B - math.sqrt(B * B - 4 * A * Cq)) / (2 * A)
         grow = clamp((t - 4.04) / 0.12); fade = 1 - clamp((t - 5.62) / 0.30)
-        rs = 0.0031 * (0.25 + 0.75 * fade) if fade > 0 else 0.0
+        rs = 0.0042 * (0.25 + 0.75 * fade) if fade > 0 else 0.0
         for k in range(ST_K):
             u = k / (ST_K - 1); tau = tau_end * u * grow
             P = P0 + v0 * tau + 0.5 * g * tau * tau
@@ -572,6 +649,19 @@ def update_meshes(t):
                 a = 2 * math.pi * j / ST_R; q = P + (n1 * math.cos(a) + n2 * math.sin(a)) * r
                 i3 = (k * ST_R + j) * 3; co[i3:i3 + 3] = [q.x, q.y, q.z]
     stream.data.vertices.foreach_set('co', co); stream.data.update()
+    bco = []
+    for (u0, a, rr, sp) in STB:
+        if not on or rs <= 0: bco += [0, 0, -1]; continue
+        u = (u0 + sp * t) % 1.0; kf_ = u * (ST_K - 1); k0 = int(kf_); k1 = min(k0 + 1, ST_K - 1); w = kf_ - k0
+        cx = cy = cz = 0.0
+        for j in range(ST_R):
+            for kk, ww in ((k0, 1 - w), (k1, w)):
+                i3 = (kk * ST_R + j) * 3; cx += co[i3] * ww; cy += co[i3 + 1] * ww; cz += co[i3 + 2] * ww
+        cx /= ST_R; cy /= ST_R; cz /= ST_R
+        r = rs * (1 - 0.38 * u) * 0.6 * math.sqrt(rr)
+        bco += [cx + r * math.cos(a), cy + r * math.sin(a), cz]
+    bub_st.data.vertices.foreach_set('co', bco); bub_st.data.update()
+    bub_st.hide_render = not on
 
 # ---------------------------------------------------------------- render settings
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
@@ -580,7 +670,7 @@ sc.render.resolution_x = 1080; sc.render.resolution_y = 1920; sc.render.resoluti
 sc.render.fps = FPS; sc.frame_start = 0; sc.frame_end = NF - 1
 cy = sc.cycles
 cy.samples = int(os.environ.get('SPP', '24')); cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03; cy.adaptive_min_samples = 8
-cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
+cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.time_limit = float(os.environ.get('TLIM', '0'))
 cy.max_bounces = 12; cy.diffuse_bounces = 2; cy.glossy_bounces = 4; cy.transmission_bounces = 12; cy.volume_bounces = 1; cy.transparent_max_bounces = 8
 cy.caustics_reflective = False; cy.caustics_refractive = False; cy.blur_glossy = 0.6; cy.sample_clamp_indirect = 6.0
 sc.render.use_motion_blur = os.environ.get('MB', '1') == '1'; sc.render.motion_blur_shutter = 0.5
