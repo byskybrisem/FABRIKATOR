@@ -507,8 +507,13 @@ appId: com.fabrikator.oyun
 - takeScreenshot: luks-5-arabalar
 - scrollUntilVisible:
     element:
-      id: "lux-kind-house"
+      id: "lux-points"
     direction: UP
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: "lux-kind-house"
+    direction: DOWN
     timeout: 20000
     centerElement: true
 - tapOn:
