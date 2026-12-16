@@ -17,26 +17,52 @@ struct PawletLiveActivity: Widget {
         } dynamicIsland: { ctx in
             let s = ctx.state
             return DynamicIsland {
+                // Kamera adası köşesine taşmasın: baş küçük ve gerekirse kameranın altına iner
                 DynamicIslandExpandedRegion(.leading) {
-                    PawletHead(size: 52)
-                        .padding(.leading, 4)
+                    PawletHead(size: 40, s: s)
+                        .padding(.leading, 6)
+                        .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    PawletRightBlock(s: s, ring: 44)
-                        .padding(.trailing, 4)
+                    PawletRightBlock(s: s, ring: 38)
+                        .padding(.trailing, 6)
+                        .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    PawletTitles(s: s, titleSize: 16, subSize: 12.5)
+                    Text(s.title)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .id("t\(s.at)")
+                        .transition(.push(from: .bottom))
+                }
+                // Alt metin tam genişlikte, iki satıra kadar (tek satırda kesiliyordu)
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack(spacing: 6) {
+                        Circle().fill(Color(argb: s.moodColor)).frame(width: 7, height: 7)
+                        Text(s.sub)
+                            .font(.system(size: 13))
+                            .foregroundColor(Color(argb: 0xFFB9BCC4))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 2)
+                    .id("b\(s.at)")
+                    .transition(.opacity)
                 }
             } compactLeading: {
-                PawletHead(size: 24)
+                PawletHead(size: 24, s: s)
             } compactTrailing: {
                 PawletCompactRight(s: s)
             } minimal: {
                 if s.progress >= 0 {
                     PawletRing(s: s, size: 22, line: 2.5, showText: false)
                 } else {
-                    PawletHead(size: 22)
+                    PawletHead(size: 22, s: s)
                 }
             }
             .keylineTint(Color(argb: s.color))
@@ -49,21 +75,28 @@ struct PawletLiveActivity: Widget {
 /// Uygulamanın App Group'a yazdığı hayvan başı (yoksa pati: Android bildirim ikonu ic_stat_paw)
 struct PawletHead: View {
     let size: CGFloat
+    var s: PawletActivityAttributes.ContentState? = nil
     var body: some View {
-        if let img = PawletFiles.image(PawletShared.headFile) {
-            Image(uiImage: img)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: size, height: size)
-        } else {
-            Image(systemName: "pawprint.fill")
-                .resizable()
-                .scaledToFit()
-                .foregroundColor(.white)
-                .frame(width: size * 0.7, height: size * 0.7)
-                .frame(width: size, height: size)
+        Group {
+            if let img = PawletFiles.image(PawletShared.headFile) {
+                Image(uiImage: img)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            } else {
+                Image(systemName: "pawprint.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundColor(.white)
+                    .frame(width: size * 0.7, height: size * 0.7)
+                    .frame(width: size, height: size)
+            }
         }
+        .clipped()
+        // iOS Canlı Etkinlikte sürekli kare animasyonu yok; her güncellemede baş zıplayarak değişir
+        .id(s.map { "h\($0.at)" } ?? "h")
+        .transition(.push(from: .bottom).combined(with: .scale(scale: 0.7)))
     }
 }
 
@@ -173,8 +206,13 @@ struct PawletCompactRight: View {
         } else if s.progress >= 0 {
             PawletRing(s: s, size: 20, line: 2.5, showText: false)
         } else {
-            Image(systemName: "pawprint.fill")
-                .foregroundColor(Color(argb: s.color))
+            // sağ metin yoksa ruh hali yazısı (ör. "Acıktı"): kompakt ada boş kalmasın
+            Text(s.moodText)
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundColor(Color(argb: s.moodColor))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: 60)
         }
     }
 }
@@ -184,7 +222,7 @@ struct PawletLockView: View {
     let s: PawletActivityAttributes.ContentState
     var body: some View {
         HStack(spacing: 12) {
-            PawletHead(size: 54)
+            PawletHead(size: 54, s: s)
             PawletTitles(s: s, titleSize: 16, subSize: 13)
             PawletRightBlock(s: s, ring: 46)
         }

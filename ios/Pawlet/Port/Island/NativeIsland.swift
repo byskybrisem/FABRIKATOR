@@ -58,7 +58,7 @@ enum NativeIsland {
         let ongoing = e.cat == "charge" || e.cat == IDLE
         let timeout = ongoing ? 0 : max(4000, e.dur + 2000)
         let stale: Date? = ongoing ? nil : Date().addingTimeInterval(Double(timeout) / 1000)
-        let content = ActivityContent(state: state, staleDate: stale)
+        let content = ActivityContent(state: state, staleDate: stale, relevanceScore: e.cat == IDLE ? 50 : 100)
         endWork?.cancel(); endWork = nil
         Task { @MainActor in
             do {
