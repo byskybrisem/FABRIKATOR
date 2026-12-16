@@ -15,6 +15,11 @@ on:
       - 'scripts/ios/**'
       - '.github/workflows/ios-scene.yml'
   workflow_dispatch:
+    inputs:
+      print_shots:
+        description: "Günlüğe küçültülmüş JPEG (base64) olarak basılacak ekran görüntüleri, virgülle (ör. luks-1-vitrin,luks-4-koleksiyon). Artifact indirilemeyen ortamlar için."
+        required: false
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -52,6 +57,17 @@ jobs:
           chmod +x maestro/bin/maestro
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - run: bash scripts/ios-scene/run.sh
+      - name: Seçilen ekran görüntülerini günlüğe bas
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.print_shots != ''
+        env:
+          SHOTS: ${{ inputs.print_shots }}
+        run: |
+          for n in ${SHOTS//,/ }; do
+            case "$n" in *[!A-Za-z0-9_-]*) echo "geçersiz ad: $n"; continue;; esac
+            f="qa/ios-scene/$n.png"; [ -f "$f" ] || { echo "SHOT $n YOK"; continue; }
+            sips -Z 900 -s format jpeg -s formatOptions 70 "$f" --out "$RUNNER_TEMP/$n.jpg" >/dev/null
+            echo "SHOT $n BEGIN"; base64 -i "$RUNNER_TEMP/$n.jpg" -b 76; echo "SHOT $n END"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
