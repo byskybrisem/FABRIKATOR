@@ -440,6 +440,12 @@ appId: com.fabrikator.oyun
     visible:
       id: "screen-company"
     timeout: 20000
+# Lüks Yaşam ekranlarında rehber paneli içeriği örtmesin
+- tapOn:
+    id: "tutorial-skip"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - scrollUntilVisible:
     element:
       id: "company-luks"
