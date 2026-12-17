@@ -10,7 +10,7 @@ export const LIVEOPS_SCHEMA = 1 as const;
 export const TL = 100;
 export const BPS = 10_000;
 
-export const BRANCHES = ["furniture", "textile", "plastics", "food", "metal", "building", "electronics", "automotive"] as const;
+export const BRANCHES = ["furniture", "textile", "plastics", "food", "metal", "building", "electronics", "automotive", "fashion"] as const;
 export type BranchId = (typeof BRANCHES)[number];
 export const TASK_IDS = ["sell", "deliver", "batch"] as const;
 export type QuestId = (typeof TASK_IDS)[number];

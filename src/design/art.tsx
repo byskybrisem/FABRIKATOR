@@ -45,6 +45,7 @@ export const BUILDINGS: Record<string, ImageSourcePropType> = {
   building: require("../../assets/art/buildings/building.webp"),
   electronics: require("../../assets/art/buildings/electronics.webp"),
   automotive: require("../../assets/art/buildings/automotive.webp"),
+  fashion: require("../../assets/art/buildings/fashion.webp"),
 };
 
 /** Saydam arka planlı oyun ikonu (para, külçe, kasa…). Ekran okuyuculardan gizli: etiket yanındaki metindedir. */

@@ -13,6 +13,8 @@ export const sectors = {
   building: sector("", "", "", "", 150, 130000, 40, 11200, 1100, 3, 610, 130),
   electronics: sector("", "", "", "", 200, 175000, 12, 17000, 900, 3, 2450, 155),
   automotive: sector("", "", "", "", 260, 210000, 16, 21500, 1800, 4, 2350, 175),
+  // Sonradan eklendi: sektör sırası pazar döngüsünü etkilediği için sona yazılır (açılış eşiği gıda ile metal arası).
+  fashion: sector("", "", "", "", 90, 95000, 12, 7600, 600, 2, 1100, 105),
 };
 function sector(name: string, machine: string, material: string, product: string, unlockSales: number,
   purchase: number, batch: number, inputs: number, energy: number, crew: number, price: number, seconds: number) {

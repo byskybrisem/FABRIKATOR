@@ -7,8 +7,8 @@
 import { localized } from "../i18n/lazy.ts";
 
 /** Üretim kolu: mobilya atölyesi her zaman açıktır, diğerleri sanayi bölgesindeki fabrikayla açılır. */
-export type Branch = "furniture" | "textile" | "plastics" | "food" | "metal" | "building" | "electronics" | "automotive";
-export const branchIds: Branch[] = ["furniture", "textile", "plastics", "food", "metal", "building", "electronics", "automotive"];
+export type Branch = "furniture" | "textile" | "plastics" | "food" | "metal" | "building" | "electronics" | "automotive" | "fashion";
+export const branchIds: Branch[] = ["furniture", "textile", "plastics", "food", "fashion", "metal", "building", "electronics", "automotive"];
 /** Kol adları: her okunuşta etkin dilde çevrilir (names.json: branch.<kol>); Object.keys/entries korunur. */
 export const branchNames = {} as Record<Branch, string>;
 for (const b of branchIds) localized(branchNames, b, `names:branch.${b}`);
@@ -21,6 +21,7 @@ export const branchRate: Record<Branch, number> = {
   textile: 3200,
   plastics: 3400,
   food: 3600,
+  fashion: 3700,
   metal: 3900,
   building: 4200,
   electronics: 4800,
@@ -54,6 +55,7 @@ export const RAW: RawRow[] = [
   ["pasif-bilesen", "Pasif bileşen seti", "set", "electronics", 45, 1, "kitBox", "#2f6aa3"],
   ["kaucuk", "Kauçuk", "kg", "automotive", 50, 1, "block", "#2b2b2b"],
   ["ambalaj", "Karton ambalaj", "adet", "food", 6, 1, "crate", "#b48a5a"],
+  ["yun", "Ham yün", "kg", "fashion", 55, 1, "sack", "#efe6d2"],
 ];
 
 /** [kimlik, kol, ad, fiyat TL, enerji kuruş/sn, ekip] */
@@ -91,6 +93,9 @@ export const MACHINES: MachineRow[] = [
   ["oto-cnc", "automotive", "CNC işleme merkezi", 1100000, 360, 1],
   ["kaplama", "automotive", "Kaplama ve vulkanizasyon", 850000, 400, 2],
   ["oto-montaj", "automotive", "Otomotiv montaj", 1200000, 220, 4],
+  ["yun-hatti", "fashion", "Yün eğirme ve dokuma", 240000, 220, 1],
+  ["orme", "fashion", "Örme makinesi", 260000, 200, 1],
+  ["moda-atolyesi", "fashion", "Moda atölyesi", 300000, 140, 3],
 ];
 
 /**
@@ -137,6 +142,21 @@ export const RECIPES: RecipeRow[] = [
   ["kot-pantolon", "Kot pantolon", "adet", "konfeksiyon", 2, 6, 80, "denim:8,fermuar:6", 1, "crate", "#2e4a7a"],
   ["is-tulumu", "İş tulumu", "adet", "konfeksiyon", 2, 4, 75, "boyali-kumas:8,fermuar:4", 2, "crate", "#d9822b"],
   ["canta", "Çanta", "adet", "konfeksiyon", 2, 4, 50, "kumas-topu:1,fermuar:4", 2, "crate", "#5b3a29"],
+
+  // ── Moda: yün ve örme → hazır giyim koleksiyonu (tekstil kumaşı ve plastik aksesuarla) ──
+  ["yun-ipligi", "Yün ipliği", "bobin", "yun-hatti", 1, 4, 40, "yun:4", 1, "cones", "#efe6d2"],
+  ["yun-kumas", "Yün kumaş", "m", "yun-hatti", 2, 6, 60, "yun-ipligi:4", 1, "roll", "#6d5a4a"],
+  ["orme-kumas", "Örme kumaş", "m", "orme", 1, 8, 40, "pamuk-ipligi:4", 1, "roll", "#b8c4cc"],
+  ["corap", "Çorap paketi", "paket", "orme", 1, 12, 35, "pamuk-ipligi:2,polyester-iplik:1", 1, "crate", "#e9e2d2"],
+  ["kazak", "Yün kazak", "adet", "orme", 1, 4, 55, "yun-ipligi:3", 1, "crate", "#a0522d"],
+  ["bere-atki", "Bere ve atkı takımı", "takım", "orme", 2, 6, 45, "yun-ipligi:2", 1, "crate", "#c0392b"],
+  ["sweatshirt", "Sweatshirt", "adet", "moda-atolyesi", 1, 6, 55, "orme-kumas:5", 1, "crate", "#7d8a94"],
+  ["elbise", "Elbise", "adet", "moda-atolyesi", 2, 5, 65, "boyali-kumas:5,fermuar:1", 1, "crate", "#c2185b"],
+  ["esofman", "Eşofman takımı", "takım", "moda-atolyesi", 2, 4, 70, "orme-kumas:6,fermuar:2", 2, "crate", "#23395f"],
+  ["spor-ayakkabi", "Spor ayakkabı", "çift", "moda-atolyesi", 2, 4, 75, "orme-kumas:2,kaucuk:2,ambalaj:1", 2, "crate", "#ecece6"],
+  ["mont", "Mont", "adet", "moda-atolyesi", 2, 3, 90, "denim:2,polyester-iplik:4,fermuar:4", 2, "crate", "#2e4a7a"],
+  ["palto", "Yün palto", "adet", "moda-atolyesi", 3, 2, 110, "yun-kumas:6,dugme:6", 2, "crate", "#5b4636"],
+  ["takim-elbise", "Takım elbise", "takım", "moda-atolyesi", 3, 2, 120, "yun-kumas:6,boyali-kumas:2,dugme:6", 2, "crate", "#26292b"],
 
   // ── Plastik: granül → plastik parçalar → endüstriyel bileşenler ──
   ["pe-film", "PE film rulosu", "rulo", "ekstruder", 1, 4, 35, "granul:6", 2, "roll", "#dfe9ef"],
@@ -259,4 +279,5 @@ export const LEGACY_PLANT_ITEMS: Record<string, { sector: Exclude<Branch, "furni
   "yapi-blogu": { sector: "building", name: "Yapı bloğu", unit: "adet" },
   "kontrol-karti": { sector: "electronics", name: "Kontrol kartı", unit: "adet" },
   "mil-yatagi": { sector: "automotive", name: "Mil yatağı", unit: "adet" },
+  "koleksiyon-kolisi": { sector: "fashion", name: "Koleksiyon kolisi", unit: "koli" },
 };

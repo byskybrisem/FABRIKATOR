@@ -843,6 +843,8 @@ export const PRODUCT_ART: Record<string, ImageSourcePropType> = {
   "electronics:material": require("../../assets/products/electronics-material.webp"),
   "automotive:product": require("../../assets/products/automotive-product.webp"),
   "automotive:material": require("../../assets/products/automotive-material.webp"),
+  "fashion:product": require("../../assets/products/fashion-product.webp"),
+  "fashion:material": require("../../assets/products/fashion-material.webp"),
   // Üretim ağı ürünleri ve ham maddeleri (otomatik kayıt: scripts/gen-product-art.mjs).
   ...NET_ART,
 };
@@ -855,6 +857,7 @@ for (const [alias, id] of Object.entries({
   "yapi-blogu": "building:product",
   "kontrol-karti": "electronics:product",
   "mil-yatagi": "automotive:product",
+  "koleksiyon-kolisi": "fashion:product",
 }))
   PRODUCT_ART[alias] = PRODUCT_ART[id];
 

@@ -226,7 +226,7 @@ test("ekonomi: göstergeler, faz, sektör satırları ve 48 dönemlik tahmin", (
   assert.ok(["buyume", "dengeli", "durgunluk"].includes(ph.phase));
   assert.equal(ph.hint, corpOps.eco.phaseHint[ph.phase]);
   const br = branchMacroRows(g, T0);
-  assert.equal(br.length, 8);
+  assert.equal(br.length, 9);
   assert.equal(br[0].mine, true);
   for (const metric of FORECAST_METRICS) {
     const c = forecastChart(g, T0, metric);

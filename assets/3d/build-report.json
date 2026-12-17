@@ -741,6 +741,158 @@
    "seconds": 3.9,
    "source": "blender"
   },
+  "fashion": {
+   "assets": {
+    "fashion.hall": {
+     "bounds": [
+      [
+       -8.12,
+       -8.12,
+       -0.2
+      ],
+      [
+       8.12,
+       8.12,
+       6.4
+      ]
+     ],
+     "markers": [
+      "fashion.hall.mk.dock",
+      "fashion.hall.mk.office",
+      "fashion.hall.mk.ramp"
+     ],
+     "materials": [
+      "glass",
+      "light",
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [],
+     "tris": {
+      "lod0": 8726,
+      "lod1": 2654,
+      "parts": 0
+     }
+    },
+    "fashion.line": {
+     "bounds": [
+      [
+       -3.55,
+       1.06,
+       0.0
+      ],
+      [
+       5.8,
+       4.55,
+       2.52
+      ]
+     ],
+     "markers": [
+      "fashion.line.mk.belt0",
+      "fashion.line.mk.belt1",
+      "fashion.line.mk.crew0",
+      "fashion.line.mk.crew1",
+      "fashion.line.mk.crew2",
+      "fashion.line.mk.crew3",
+      "fashion.line.mk.fx",
+      "fashion.line.mk.raw",
+      "fashion.line.mk.service",
+      "fashion.line.mk.smoke",
+      "fashion.line.mk.stock"
+     ],
+     "materials": [
+      "matte",
+      "metal",
+      "paint",
+      "plastic",
+      "wood"
+     ],
+     "parts": [
+      "fashion.line.a.creel.spin",
+      "fashion.line.a.drum.spin",
+      "fashion.line.a.sew.shake",
+      "fashion.line.andon.lamp_amber",
+      "fashion.line.andon.lamp_green",
+      "fashion.line.andon.lamp_red",
+      "fashion.line.b.sew.shake",
+      "fashion.line.steam.slide"
+     ],
+     "tris": {
+      "lod0": 2680,
+      "lod1": 824,
+      "parts": 1208
+     }
+    },
+    "fashion.tech2": {
+     "bounds": [
+      [
+       -2.15,
+       -0.75,
+       0.0
+      ],
+      [
+       0.01,
+       1.15,
+       2.52
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "matte",
+      "metal",
+      "paint",
+      "plastic"
+     ],
+     "parts": [
+      "fashion.tech2.b.creel.spin",
+      "fashion.tech2.b.drum.spin"
+     ],
+     "tris": {
+      "lod0": 592,
+      "lod1": 516,
+      "parts": 896
+     }
+    },
+    "fashion.tech3": {
+     "bounds": [
+      [
+       -0.3,
+       -2.5,
+       0.0
+      ],
+      [
+       4.56,
+       -0.7,
+       1.47
+      ]
+     ],
+     "markers": [],
+     "materials": [
+      "light",
+      "matte",
+      "metal",
+      "paint"
+     ],
+     "parts": [
+      "fashion.tech3.cut.slide"
+     ],
+     "tris": {
+      "lod0": 412,
+      "lod1": 308,
+      "parts": 88
+     }
+    }
+   },
+   "blender": "5.3.0",
+   "bytes": 1521236,
+   "glb": "assets/3d/glb/fashion.glb",
+   "hash": "6de104c8b89fb860",
+   "license": "original",
+   "seconds": 6.3,
+   "source": "blender"
+  },
   "food": {
    "assets": {
     "food.hall": {

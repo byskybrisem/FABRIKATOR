@@ -279,6 +279,7 @@ export const SECTOR_LOOP: Record<string, LoopId> = {
   textile: "loop_motor",
   plastics: "loop_hydraulic",
   food: "loop_conveyor",
+  fashion: "loop_motor",
   metal: "loop_hydraulic",
   building: "loop_hydraulic",
   electronics: "loop_robot",

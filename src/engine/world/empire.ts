@@ -105,6 +105,7 @@ const COL: Record<string, string> = {
   "branch:textile": "#8a5fb0",
   "branch:plastics": "#2f8fbf",
   "branch:food": "#6aa84f",
+  "branch:fashion": "#c2407a",
   "branch:metal": "#7d8a94",
   "branch:building": "#c9a227",
   "branch:electronics": "#2fb8a0",
@@ -116,6 +117,8 @@ export const empireColor = (key: string) => COL[key] ?? COL.wall;
 
 /** Hücre indeksi → dünya koordinatı. |i| <= 1 mevcut sanayi bölgesidir; dışı 8 m kaydırılır (ağaç kuşağı). */
 const coord = (i: number) => i * CELL_PITCH + (Math.abs(i) >= 2 ? Math.sign(i) * 8 : 0);
+/** Doğu (x+) halkası Moda sütunu (sanayi bölgesi x ≈ 52'ye uzar) kadar dışarıda. */
+const coordX = (i: number) => coord(i) + (i >= 2 ? 20 : 0);
 const GRID: [number, number][] = (() => {
   const out: [number, number][] = [];
   for (let r = 2; r <= 4; r++)
@@ -160,7 +163,7 @@ function owners(view: EmpireView): Owner[] {
 function cellsFor(view: EmpireView): EmpireCell[] {
   return owners(view).map((o, n) => {
     const [i, j] = GRID[n];
-    return { owner: o.id, i, j, x: coord(i), z: coord(j) };
+    return { owner: o.id, i, j, x: coordX(i), z: coord(j) };
   });
 }
 
@@ -170,7 +173,7 @@ export function empireCells(view: EmpireView | undefined): EmpireCell[] {
 }
 
 export type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
-export const BASE_BOUNDS: Bounds = { minX: -32, maxX: 32, minZ: -32, maxZ: 32 };
+export const BASE_BOUNDS: Bounds = { minX: -32, maxX: 52, minZ: -32, maxZ: 32 };
 
 /**
  * Kamera sınırı: taban sınır + kullanılan hücrelerin dışı + pay (kademe 4 ve üstünde bir hücre daha).

@@ -67,7 +67,7 @@ test("yatırım merkezi: devralma bedeli (gizli rezervasyon) gösterilmez ve do�
   const g = corpGame(5);
   const rows = investView(g, { cat: "stratejik", ready: false, sort: "default" }).rows;
   const take = rows.filter((r) => r.id.startsWith("takeover:"));
-  assert.equal(take.length, 16);
+  assert.equal(take.length, 18);
   for (const r of take) {
     assert.equal(r.costKnown, false);
     assert.equal(r.cost, 0);
@@ -162,10 +162,10 @@ test("ihracat pazarları ve sertifikalar: girişte pazar başına tesis satırı
   assert.ok(fx.text.length > 0 && fx.note.length > 0);
 });
 
-test("rakipler: 16 kart, sektör payı çubuğu ve pay fiyatı çekirdek kotasyonla aynı; rezervasyon sızmaz", () => {
+test("rakipler: 18 kart, sektör payı çubuğu ve pay fiyatı çekirdek kotasyonla aynı; rezervasyon sızmaz", () => {
   const g = corpGame(5);
   const rows = rivalRows(g, T0, "all");
-  assert.equal(rows.length, 16);
+  assert.equal(rows.length, 18);
   assert.equal(new Set(rows.map((r) => r.id)).size, rivalIds.length);
   assert.equal(rivalRows(g, T0, "furniture").length, 2);
   for (const r of rows) {

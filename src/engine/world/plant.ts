@@ -27,6 +27,7 @@ import { sectors, type Sector } from "../../industry.ts";
 /** Sektörün süreç efekti (yalnız çalışırken; düşük profilde kapalı). */
 export const SECTOR_FX: Record<Sector, EmitterKind | null> = {
   textile: "lint",
+  fashion: "lint",
   plastics: "steam",
   food: "flour",
   metal: "spark",

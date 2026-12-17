@@ -5,12 +5,13 @@
   "textile",
   "plastics",
   "food",
+  "fashion",
   "metal",
   "building",
   "electronics",
   "automotive"
  ],
- "earlyHourlyProfit": 14326260,
+ "earlyHourlyProfit": 14332800,
  "items": [
   {
    "id": "board",
@@ -162,6 +163,23 @@
    "cost": 150125,
    "costRaws": {},
    "costOther": 150125,
+   "timeMs": 0,
+   "out": 1,
+   "tier": 0,
+   "buyable": false,
+   "sellable": false,
+   "supplyBase": 0
+  },
+  {
+   "id": "koleksiyon-kolisi",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "plant",
+   "price": 110000,
+   "freight": 1500,
+   "cost": 71333,
+   "costRaws": {},
+   "costOther": 71333,
    "timeMs": 0,
    "out": 1,
    "tier": 0,
@@ -871,6 +889,267 @@
    "buyable": true,
    "sellable": true,
    "supplyBase": 78729
+  },
+  {
+   "id": "yun-ipligi",
+   "branch": "fashion",
+   "kind": "part",
+   "store": "net",
+   "price": 51190,
+   "freight": 1024,
+   "cost": 9200,
+   "costRaws": {
+    "yun": 5500
+   },
+   "costOther": 3700,
+   "timeMs": 40000,
+   "out": 4,
+   "tier": 1,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 53750
+  },
+  {
+   "id": "yun-kumas",
+   "branch": "fashion",
+   "kind": "part",
+   "store": "net",
+   "price": 65380,
+   "freight": 1308,
+   "cost": 9833,
+   "costRaws": {
+    "yun": 3666.67
+   },
+   "costOther": 6166.67,
+   "timeMs": 60000,
+   "out": 6,
+   "tier": 2,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 68649
+  },
+  {
+   "id": "orme-kumas",
+   "branch": "fashion",
+   "kind": "part",
+   "store": "net",
+   "price": 27080,
+   "freight": 542,
+   "cost": 4756,
+   "costRaws": {
+    "pamuk": 1562.5
+   },
+   "costOther": 3193.75,
+   "timeMs": 40000,
+   "out": 8,
+   "tier": 1,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 28434
+  },
+  {
+   "id": "corap",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 15130,
+   "freight": 303,
+   "cost": 2548,
+   "costRaws": {
+    "pamuk": 520.83,
+    "granul": 250
+   },
+   "costOther": 1777.08,
+   "timeMs": 35000,
+   "out": 12,
+   "tier": 1,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 15887
+  },
+  {
+   "id": "kazak",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 60390,
+   "freight": 1208,
+   "cost": 11713,
+   "costRaws": {
+    "yun": 4125
+   },
+   "costOther": 7587.5,
+   "timeMs": 55000,
+   "out": 4,
+   "tier": 1,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 63410
+  },
+  {
+   "id": "bere-atki",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 45470,
+   "freight": 909,
+   "cost": 5692,
+   "costRaws": {
+    "yun": 1833.33
+   },
+   "costOther": 3858.33,
+   "timeMs": 45000,
+   "out": 6,
+   "tier": 2,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 47744
+  },
+  {
+   "id": "sweatshirt",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 44270,
+   "freight": 885,
+   "cost": 9372,
+   "costRaws": {
+    "pamuk": 1302.08
+   },
+   "costOther": 8069.79,
+   "timeMs": 55000,
+   "out": 6,
+   "tier": 1,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 46484
+  },
+  {
+   "id": "elbise",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 86850,
+   "freight": 1737,
+   "cost": 15173,
+   "costRaws": {
+    "pamuk": 1250,
+    "tekstil-boyasi": 1400,
+    "granul": 116.67
+   },
+   "costOther": 12406.67,
+   "timeMs": 65000,
+   "out": 5,
+   "tier": 2,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 91193
+  },
+  {
+   "id": "esofman",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 108580,
+   "freight": 2172,
+   "cost": 18530,
+   "costRaws": {
+    "pamuk": 2343.75,
+    "granul": 291.67
+   },
+   "costOther": 15894.79,
+   "timeMs": 70000,
+   "out": 4,
+   "tier": 2,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 114009
+  },
+  {
+   "id": "spor-ayakkabi",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 117710,
+   "freight": 2354,
+   "cost": 16091,
+   "costRaws": {
+    "pamuk": 781.25,
+    "kaucuk": 2500,
+    "ambalaj": 150
+   },
+   "costOther": 12659.38,
+   "timeMs": 75000,
+   "out": 4,
+   "tier": 2,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 123596
+  },
+  {
+   "id": "mont",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 181380,
+   "freight": 3628,
+   "cost": 34669,
+   "costRaws": {
+    "pamuk": 1302.08,
+    "tekstil-boyasi": 1166.67,
+    "granul": 4777.78
+   },
+   "costOther": 27422.57,
+   "timeMs": 90000,
+   "out": 3,
+   "tier": 2,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 190449
+  },
+  {
+   "id": "palto",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 385580,
+   "freight": 7712,
+   "cost": 65925,
+   "costRaws": {
+    "yun": 11000,
+    "granul": 600,
+    "pigment": 1350
+   },
+   "costOther": 52975,
+   "timeMs": 110000,
+   "out": 2,
+   "tier": 3,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 404859
+  },
+  {
+   "id": "takim-elbise",
+   "branch": "fashion",
+   "kind": "product",
+   "store": "net",
+   "price": 412800,
+   "freight": 8256,
+   "cost": 75950,
+   "costRaws": {
+    "yun": 11000,
+    "pamuk": 1250,
+    "tekstil-boyasi": 1400,
+    "granul": 600,
+    "pigment": 1350
+   },
+   "costOther": 60350,
+   "timeMs": 120000,
+   "out": 2,
+   "tier": 3,
+   "buyable": true,
+   "sellable": true,
+   "supplyBase": 433440
   },
   {
    "id": "pe-film",
@@ -2896,6 +3175,11 @@
    "price": 600
   },
   {
+   "id": "yun",
+   "branch": "fashion",
+   "price": 5500
+  },
+  {
    "id": "board",
    "branch": "furniture",
    "price": 15000,
@@ -3068,6 +3352,21 @@
    "id": "oto-montaj",
    "branch": "automotive",
    "price": 120000000
+  },
+  {
+   "id": "yun-hatti",
+   "branch": "fashion",
+   "price": 24000000
+  },
+  {
+   "id": "orme",
+   "branch": "fashion",
+   "price": 26000000
+  },
+  {
+   "id": "moda-atolyesi",
+   "branch": "fashion",
+   "price": 30000000
   }
  ]
 }

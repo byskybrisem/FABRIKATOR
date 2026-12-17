@@ -90,6 +90,7 @@ export const FAC: Record<Branch, FacSpec> = {
   textile: fac("", 1_600, 88, 43, 0.8, 1.6),
   plastics: fac("", 1_900, 127, 51, 0.95, 2.5),
   food: fac("", 2_200, 194, 59, 1.1, 4),
+  fashion: fac("", 3_200, 172, 85, 1.6, 5),
   metal: fac("", 3_800, 185, 101, 1.9, 6),
   building: fac("", 1_300, 892, 35, 0.65, 9),
   electronics: fac("", 9_500, 209, 253, 4.75, 14),
@@ -231,7 +232,8 @@ export const ENERGY_RESALE = 60;
 // ── Rakipler ─────────────────────────────────────────────────────────────────
 export type RivalId =
   | "mese" | "lale" | "pamukova" | "simkes" | "polikent" | "akrilsan" | "bozkir" | "harman"
-  | "orsan" | "dokumpas" | "harcli" | "kirectasi" | "devrekart" | "sinyal" | "rotmil" | "krank";
+  | "orsan" | "dokumpas" | "harcli" | "kirectasi" | "devrekart" | "sinyal" | "rotmil" | "krank"
+  | "nakishan" | "ilmekpark";
 export type Strategy = "agresif" | "dengeli" | "temkinli";
 export type RivalSpec = { name: string; branch: Branch; /** Başlangıç kapasitesi (hat eşdeğeri). */ lines: number; q: number; strategy: Strategy; /** Başlangıç borcu / varlık (bps). */ lev: number; seed: number };
 export const RIVALS: Record<RivalId, RivalSpec> = {
@@ -251,6 +253,8 @@ export const RIVALS: Record<RivalId, RivalSpec> = {
   sinyal: { name: "", branch: "electronics", lines: 6, q: 73, strategy: "dengeli", lev: 2_200, seed: 149 },
   rotmil: { name: "", branch: "automotive", lines: 8, q: 72, strategy: "dengeli", lev: 3_200, seed: 151 },
   krank: { name: "", branch: "automotive", lines: 6, q: 69, strategy: "agresif", lev: 4_800, seed: 163 },
+  nakishan: { name: "", branch: "fashion", lines: 7, q: 70, strategy: "dengeli", lev: 2_600, seed: 173 },
+  ilmekpark: { name: "", branch: "fashion", lines: 6, q: 66, strategy: "agresif", lev: 4_200, seed: 179 },
 };
 export const rivalIds = Object.keys(RIVALS) as RivalId[];
 /** Rakip varlık değeri: kapasite birimi başına kol hat bedelinin bu katı (bina, makine, stok). */
