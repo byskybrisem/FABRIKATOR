@@ -15,7 +15,7 @@ Dal `claude/project-thread-lkk1ew`. Oyuncu yorumu (daha çok ürün, giyim) üze
 - 3B: `scripts/blender/assets/fashion.py` (hall 8726 / line 2680 tris), 14 ürün modeli `src/engine/models/products/fashion.ts`. İkonlar Playwright indirilemediği için Blender ile çizildi; bina ve sektör webp'leri Blender çıktısı (diğer binalar gibi resimli değil, Higgsfield ile yenilenebilir).
 - Test beklentileri güncellendi (rakip 16→18, kol 8→9, IAP yatırım toplamı 270,5M→287,1M; 10M paket oranı eşiği 3,5→3,4, paket fiyatı değişmedi). econ-ref yeniden üretildi.
 - Doğrulama: tsc temiz, `npm test` 730/730, `test:balance` hatasız. Doğrulanmadı: cihaz/simülatör/Maestro.
-- Sonraki: Eren'in onayıyla main'e alma ve TestFlight build.
+- 2026-12-17 Eren'in isteğiyle main'e alındı (bcc3a56, [skip ci]); build, TestFlight ve OTA yapılmadı. Sonraki: build Eren'in onayıyla.
 
 ## Lüks Yaşam (2026-12-16)
 Dal `claude/project-thread-iz7hpz`. Kullanıcı isteği: oyuncu araba, saat, ev alabilsin. Şirket > Lüks Yaşam (`app/luks.tsx`, rota `/luks`).
