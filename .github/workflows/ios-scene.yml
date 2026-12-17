@@ -20,6 +20,10 @@ on:
         description: "Günlüğe küçültülmüş JPEG (base64) olarak basılacak ekran görüntüleri, virgülle (ör. luks-1-vitrin,luks-4-koleksiyon). Artifact indirilemeyen ortamlar için."
         required: false
         default: ""
+      print_size:
+        description: "Günlüğe basılan görüntünün uzun kenarı (piksel, 900–2868). Mağaza görselleri için büyük ver."
+        required: false
+        default: "900"
 permissions:
   contents: read
 concurrency:
@@ -61,11 +65,15 @@ jobs:
         if: always() && github.event_name == 'workflow_dispatch' && inputs.print_shots != ''
         env:
           SHOTS: ${{ inputs.print_shots }}
+          SIZE: ${{ inputs.print_size }}
         run: |
+          case "$SIZE" in ''|*[!0-9]*) SIZE=900;; esac
+          [ "$SIZE" -lt 900 ] && SIZE=900; [ "$SIZE" -gt 2868 ] && SIZE=2868
+          q=70; [ "$SIZE" -gt 900 ] && q=88
           for n in ${SHOTS//,/ }; do
             case "$n" in *[!A-Za-z0-9_-]*) echo "geçersiz ad: $n"; continue;; esac
             f="qa/ios-scene/$n.png"; [ -f "$f" ] || { echo "SHOT $n YOK"; continue; }
-            sips -Z 900 -s format jpeg -s formatOptions 70 "$f" --out "$RUNNER_TEMP/$n.jpg" >/dev/null
+            sips -Z "$SIZE" -s format jpeg -s formatOptions "$q" "$f" --out "$RUNNER_TEMP/$n.jpg" >/dev/null
             echo "SHOT $n BEGIN"; base64 -i "$RUNNER_TEMP/$n.jpg" -b 76; echo "SHOT $n END"
           done
       - uses: actions/upload-artifact@v4
