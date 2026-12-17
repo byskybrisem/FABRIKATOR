@@ -1,0 +1,188 @@
+# App Store ekran görüntüleri için kısa akış: rehber atlanır, üretim başlatılır,
+# öne çıkan ekranlar içerik örtülmeden çekilir. Doğrulama akışı fabrikam.yaml'dır.
+appId: com.fabrikator.oyun
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "analytics-consent"
+    timeout: 120000
+- tapOn:
+    id: "analytics-decline"
+- extendedWaitUntil:
+    visible:
+      id: "main-menu"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: s-menu
+- tapOn:
+    id: "menu-found"
+- extendedWaitUntil:
+    visible:
+      id: "menu-form"
+    timeout: 60000
+- tapOn:
+    id: "menu-start"
+- extendedWaitUntil:
+    visible:
+      id: "factory-stage"
+    timeout: 30000
+- tapOn:
+    id: "tutorial-skip"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- tapOn:
+    id: "company-fabrikam"
+- extendedWaitUntil:
+    visible:
+      id: "screen-staff"
+    timeout: 20000
+- tapOn:
+    id: "staff-assign"
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- tapOn:
+    id: "company-depo"
+- extendedWaitUntil:
+    visible:
+      id: "screen-supply"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "buy-chair"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "buy-chair"
+- tapOn:
+    id: "tab-uretim"
+- extendedWaitUntil:
+    visible:
+      id: "screen-production"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "product-chair"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "product-chair"
+- extendedWaitUntil:
+    visible:
+      id: "screen-product"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "start-production"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+    visibilityPercentage: 90
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    id: "start-production"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    id: "tutorial-skip"
+    optional: true
+- tapOn:
+    id: "tab-index"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible:
+      id: "stage-running"
+    timeout: 30000
+- tapOn:
+    id: "tutorial-skip"
+    optional: true
+- takeScreenshot: s-fabrika
+- tapOn:
+    id: "tab-uretim"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible:
+      id: "screen-production"
+    timeout: 20000
+- takeScreenshot: s-uretim
+- tapOn:
+    id: "tab-magaza"
+- extendedWaitUntil:
+    visible:
+      id: "screen-store"
+    timeout: 30000
+- takeScreenshot: s-magaza
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 60000
+- takeScreenshot: s-sirket
+- scrollUntilVisible:
+    element:
+      id: "company-sanayi"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-sanayi"
+- extendedWaitUntil:
+    visible:
+      id: "screen-industry"
+    timeout: 20000
+- takeScreenshot: s-sanayi
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-borsa"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-borsa"
+- extendedWaitUntil:
+    visible:
+      id: "screen-exchange"
+    timeout: 20000
+- takeScreenshot: s-borsa
+- tapOn:
+    id: "tab-sirket"
+- extendedWaitUntil:
+    visible:
+      id: "screen-company"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "company-luks"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "company-luks"
+- extendedWaitUntil:
+    visible:
+      id: "screen-luks"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: s-luks

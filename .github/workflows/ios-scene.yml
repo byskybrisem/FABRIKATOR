@@ -24,6 +24,10 @@ on:
         description: "Günlüğe basılan görüntünün uzun kenarı (piksel, 900–2868). Mağaza görselleri için büyük ver."
         required: false
         default: "900"
+      flow:
+        description: "Maestro akışı: fabrikam (doğrulama) veya magaza-gorselleri (App Store ekran görüntüleri)."
+        required: false
+        default: "fabrikam"
 permissions:
   contents: read
 concurrency:
@@ -61,6 +65,8 @@ jobs:
           chmod +x maestro/bin/maestro
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - run: bash scripts/ios-scene/run.sh
+        env:
+          FLOW: ${{ inputs.flow || 'fabrikam' }}
       - name: Seçilen ekran görüntülerini günlüğe bas
         if: always() && github.event_name == 'workflow_dispatch' && inputs.print_shots != ''
         env:
