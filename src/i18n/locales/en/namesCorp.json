@@ -71,6 +71,9 @@
     "food": {
       "unit": "Packaged food pallet"
     },
+    "fashion": {
+      "unit": "Apparel box (50 pieces)"
+    },
     "metal": {
       "unit": "Steel profile (ton)"
     },
@@ -247,6 +250,12 @@
     },
     "krank": {
       "name": "Krank Auto Parts"
+    },
+    "nakishan": {
+      "name": "Nakishan Fashion"
+    },
+    "ilmekpark": {
+      "name": "Ilmekpark Knitwear"
     }
   },
   "clients": {
@@ -594,6 +603,12 @@
       "machine": "CNC cell",
       "material": "Alloy billet",
       "product": "Shaft bearing"
+    },
+    "fashion": {
+      "name": "Fashion",
+      "machine": "Knitting machine",
+      "material": "Wool yarn",
+      "product": "Collection box"
     }
   },
   "milestones": {

@@ -452,7 +452,7 @@ export type InvestOption = {
   arg: CmdArg;
 };
 const branchNames = (): Record<Branch, string> => ({
-  furniture: E.branch.furniture, textile: E.branch.textile, plastics: E.branch.plastics, food: E.branch.food,
+  furniture: E.branch.furniture, textile: E.branch.textile, plastics: E.branch.plastics, food: E.branch.food, fashion: E.branch.fashion,
   metal: E.branch.metal, building: E.branch.building, electronics: E.branch.electronics, automotive: E.branch.automotive,
 });
 /** Oyuncunun yapabileceği ve kilitli bütün yatırımlar; her biri `block` ile yapılabilirliğini söyler. */

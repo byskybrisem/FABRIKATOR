@@ -190,8 +190,8 @@ test("katalog: tarif ve üretilebilir ürün sayısı, kimlikler benzersiz", () 
   for (const id of producibleIds) assert.ok(items[id], "katalogda yok: " + id);
 });
 
-test("katalog: 8 kolun her birinde en az 12 tarif; tarifler geçerli makine ve seviyede", () => {
-  assert.equal(branchIds.length, 8);
+test("katalog: 9 kolun her birinde en az 12 tarif; tarifler geçerli makine ve seviyede", () => {
+  assert.equal(branchIds.length, 9);
   for (const b of branchIds) {
     const n = recipeIds.filter((id) => items[id].branch === b).length;
     assert.ok(n >= 12, b + " kolunda yalnız " + n + " tarif");
@@ -259,7 +259,7 @@ test("katalog: eski kimlikler mevcut ve src/catalog.ts, src/industry.ts ile uyum
     assert.ok(items[id].recipe, id + " ağda da üretilebilir");
     assert.ok(items[id].ref <= legacyMaterials[id].price, id + " ağ üretimi liste fiyatından ucuz");
   }
-  assert.deepEqual(Object.keys(LEGACY_PLANT_ITEMS).length, 7);
+  assert.deepEqual(Object.keys(LEGACY_PLANT_ITEMS).length, 8);
   assert.deepEqual(
     Object.values(LEGACY_PLANT_ITEMS).map((v) => v.sector).sort(),
     [...sectorIds].sort(),

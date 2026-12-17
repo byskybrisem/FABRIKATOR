@@ -4,6 +4,7 @@
     "textile": "Tekstil",
     "plastics": "Plastik",
     "food": "Gıda",
+    "fashion": "Moda",
     "metal": "Metal",
     "building": "İnşaat malzemeleri",
     "electronics": "Elektronik",
@@ -105,6 +106,10 @@
     "ambalaj": {
       "name": "Karton ambalaj",
       "unit": "adet"
+    },
+    "yun": {
+      "name": "Ham yün",
+      "unit": "kg"
     }
   },
   "machine": {
@@ -203,6 +208,15 @@
     },
     "oto-montaj": {
       "name": "Otomotiv montaj"
+    },
+    "yun-hatti": {
+      "name": "Yün eğirme ve dokuma"
+    },
+    "orme": {
+      "name": "Örme makinesi"
+    },
+    "moda-atolyesi": {
+      "name": "Moda atölyesi"
     }
   },
   "recipe": {
@@ -717,6 +731,58 @@
     "komple-motor": {
       "name": "Komple motor",
       "unit": "adet"
+    },
+    "yun-ipligi": {
+      "name": "Yün ipliği",
+      "unit": "bobin"
+    },
+    "yun-kumas": {
+      "name": "Yün kumaş",
+      "unit": "m"
+    },
+    "orme-kumas": {
+      "name": "Örme kumaş",
+      "unit": "m"
+    },
+    "corap": {
+      "name": "Çorap paketi",
+      "unit": "paket"
+    },
+    "kazak": {
+      "name": "Yün kazak",
+      "unit": "adet"
+    },
+    "bere-atki": {
+      "name": "Bere ve atkı takımı",
+      "unit": "takım"
+    },
+    "sweatshirt": {
+      "name": "Sweatshirt",
+      "unit": "adet"
+    },
+    "elbise": {
+      "name": "Elbise",
+      "unit": "adet"
+    },
+    "esofman": {
+      "name": "Eşofman takımı",
+      "unit": "takım"
+    },
+    "spor-ayakkabi": {
+      "name": "Spor ayakkabı",
+      "unit": "çift"
+    },
+    "mont": {
+      "name": "Mont",
+      "unit": "adet"
+    },
+    "palto": {
+      "name": "Yün palto",
+      "unit": "adet"
+    },
+    "takim-elbise": {
+      "name": "Takım elbise",
+      "unit": "takım"
     }
   },
   "legacy": {
@@ -747,6 +813,10 @@
     "mil-yatagi": {
       "name": "Mil yatağı",
       "unit": "adet"
+    },
+    "koleksiyon-kolisi": {
+      "name": "Koleksiyon kolisi",
+      "unit": "koli"
     }
   }
 }

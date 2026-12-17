@@ -21,9 +21,16 @@ export const PLOTS: Record<Sector | "workshop" | "depot", [number, number]> = {
   electronics: [-PITCH, PITCH],
   automotive: [PITCH, -PITCH],
   depot: [-PITCH, -PITCH],
+  // Moda sonradan eklendi: doğuya açılan dördüncü sütun (x = 40), x = 50'de yeni bir yol.
+  fashion: [2 * PITCH, 0],
 };
+/** Kuzey-güney (sabit x) yollar; doğuda Moda sütunu için bir yol fazla. */
+export const ROADS_X = [-30, -10, 10, 30, 50];
+/** Doğu-batı (sabit z) yollar. */
 export const ROADS = [-30, -10, 10, 30];
 export const EXTENT = 40;
+/** Bölgenin doğuya taşan payı (Moda sütunu). */
+export const EAST = 20;
 
 const C = {
   asphalt: "#3b3e40",
@@ -44,28 +51,34 @@ export function roadGeometry(assets: AssetManager) {
     const add = (sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string) =>
       parts.push({ geometry: assets.box, matrix: new Matrix4().compose(new Vector3(x, y, z), q, new Vector3(sx, sy, sz)), color });
     const L = EXTENT * 2 + 20;
-    add(L, 0.2, L, 0, -0.32, 0, C.grass);
-    for (const r of ROADS) {
+    const LX = L + EAST;
+    const cx = EAST / 2;
+    add(LX, 0.2, L, cx, -0.32, 0, C.grass);
+    for (const r of ROADS_X) {
       add(4, 0.06, L, r, -0.2, 0, C.asphalt);
-      add(L, 0.062, 4, 0, -0.199, r, C.asphalt);
       for (const side of [-1, 1]) {
         add(0.9, 0.16, L, r + side * 2.45, -0.17, 0, C.walk);
-        add(L, 0.162, 0.9, 0, -0.169, r + side * 2.45, C.walk);
         add(0.12, 0.2, L, r + side * 2.0, -0.15, 0, C.curb);
-        add(L, 0.202, 0.12, 0, -0.149, r + side * 2.0, C.curb);
       }
-      // Orta şerit çizgileri (kesikli), kavşak dışında.
       for (let k = -L / 2 + 1; k < L / 2; k += 3) {
         if (ROADS.some((o) => Math.abs(k - o) < 2.6)) continue;
         add(0.12, 0.01, 1.5, r, -0.165, k, C.line);
+      }
+      for (const o of ROADS)
+        for (let i = -3; i <= 3; i++) add(0.35, 0.01, 1.0, r + i * 0.55, -0.164, o + 2.6, C.line);
+    }
+    for (const r of ROADS) {
+      add(LX, 0.062, 4, cx, -0.199, r, C.asphalt);
+      for (const side of [-1, 1]) {
+        add(LX, 0.162, 0.9, cx, -0.169, r + side * 2.45, C.walk);
+        add(LX, 0.202, 0.12, cx, -0.149, r + side * 2.0, C.curb);
+      }
+      for (let k = -L / 2 + 1; k < L / 2 + EAST; k += 3) {
+        if (ROADS_X.some((o) => Math.abs(k - o) < 2.6)) continue;
         add(1.5, 0.01, 0.12, k, -0.165, r, C.line);
       }
-      // Yaya geçitleri.
-      for (const o of ROADS)
-        for (let i = -3; i <= 3; i++) {
-          add(0.35, 0.01, 1.0, r + i * 0.55, -0.164, o + 2.6, C.line);
-          add(1.0, 0.01, 0.35, o + 2.6, -0.164, r + i * 0.55, C.line);
-        }
+      for (const o of ROADS_X)
+        for (let i = -3; i <= 3; i++) add(1.0, 0.01, 0.35, o + 2.6, -0.164, r + i * 0.55, C.line);
     }
     return mergeParts(parts);
   });
@@ -140,16 +153,15 @@ export class District {
     this.props = new Group();
     const lamps: [number, number, number][] = [];
     const trees: [number, number, number][] = [];
-    for (const a of ROADS)
+    for (const a of ROADS_X)
       for (const b of ROADS) {
         lamps.push([a + 2.5, b + 2.5, 0]);
         lamps.push([a - 2.5, b - 2.5, Math.PI]);
       }
+    for (let k = -EXTENT; k <= EXTENT + EAST; k += 8)
+      for (const edge of [-EXTENT + 2, EXTENT - 2]) trees.push([k + 1.3, edge, k * 7]);
     for (let k = -EXTENT; k <= EXTENT; k += 8)
-      for (const edge of [-EXTENT + 2, EXTENT - 2]) {
-        trees.push([k + 1.3, edge, k * 7]);
-        trees.push([edge, k + 0.7, k * 3]);
-      }
+      for (const edge of [-EXTENT + 2, EXTENT + EAST - 2]) trees.push([edge, k + 0.7, k * 3]);
     const H = pack.header;
     const instancedProp = (asset: string, at: [number, number, number][]) => {
       const root = H.nodes.findIndex((n) => n.n === asset && n.p < 0);

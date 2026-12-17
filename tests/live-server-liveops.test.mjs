@@ -26,7 +26,7 @@ test("taslak: geçerli → validated (fark + simülasyon); katalog dışı kimli
   assert.equal(ok.body.status, "validated");
   assert.ok(ok.body.validation.ok);
   assert.deepEqual(ok.body.diff, [{ path: "econ.adCoin", from: 300000, to: 400000 }]);
-  assert.ok(Array.isArray(ok.body.sim.branches) && ok.body.sim.branches.length === 8);
+  assert.ok(Array.isArray(ok.body.sim.branches) && ok.body.sim.branches.length === 9);
   assert.equal(ok.body.sim.lossMakers.after, 0);
   assert.equal(ok.body.sim.supplyInvariant.ok, true);
   assert.ok(ok.body.sim.adReward.ratio > 0);

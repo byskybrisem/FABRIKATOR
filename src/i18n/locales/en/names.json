@@ -4,6 +4,7 @@
     "textile": "Textiles",
     "plastics": "Plastics",
     "food": "Food",
+    "fashion": "Fashion",
     "metal": "Metal",
     "building": "Building materials",
     "electronics": "Electronics",
@@ -105,6 +106,10 @@
     "ambalaj": {
       "name": "Cardboard packaging",
       "unit": "pcs"
+    },
+    "yun": {
+      "name": "Raw wool",
+      "unit": "kg"
     }
   },
   "machine": {
@@ -203,6 +208,15 @@
     },
     "oto-montaj": {
       "name": "Automotive assembly"
+    },
+    "yun-hatti": {
+      "name": "Wool spinning and weaving"
+    },
+    "orme": {
+      "name": "Knitting machine"
+    },
+    "moda-atolyesi": {
+      "name": "Fashion workshop"
     }
   },
   "recipe": {
@@ -717,6 +731,58 @@
     "komple-motor": {
       "name": "Complete engine",
       "unit": "pcs"
+    },
+    "yun-ipligi": {
+      "name": "Wool yarn",
+      "unit": "bobbins"
+    },
+    "yun-kumas": {
+      "name": "Wool fabric",
+      "unit": "m"
+    },
+    "orme-kumas": {
+      "name": "Knit fabric",
+      "unit": "m"
+    },
+    "corap": {
+      "name": "Sock pack",
+      "unit": "packs"
+    },
+    "kazak": {
+      "name": "Wool sweater",
+      "unit": "pcs"
+    },
+    "bere-atki": {
+      "name": "Beanie and scarf set",
+      "unit": "sets"
+    },
+    "sweatshirt": {
+      "name": "Sweatshirt",
+      "unit": "pcs"
+    },
+    "elbise": {
+      "name": "Dress",
+      "unit": "pcs"
+    },
+    "esofman": {
+      "name": "Tracksuit",
+      "unit": "sets"
+    },
+    "spor-ayakkabi": {
+      "name": "Sneakers",
+      "unit": "pairs"
+    },
+    "mont": {
+      "name": "Jacket",
+      "unit": "pcs"
+    },
+    "palto": {
+      "name": "Wool coat",
+      "unit": "pcs"
+    },
+    "takim-elbise": {
+      "name": "Suit",
+      "unit": "sets"
     }
   },
   "legacy": {
@@ -747,6 +813,10 @@
     "mil-yatagi": {
       "name": "Shaft bearing",
       "unit": "pcs"
+    },
+    "koleksiyon-kolisi": {
+      "name": "Collection box",
+      "unit": "boxes"
     }
   }
 }

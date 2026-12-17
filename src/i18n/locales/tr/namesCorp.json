@@ -71,6 +71,9 @@
     "food": {
       "unit": "Paketli gıda paleti"
     },
+    "fashion": {
+      "unit": "Hazır giyim kolisi (50 parça)"
+    },
     "metal": {
       "unit": "Çelik profil (ton)"
     },
@@ -247,6 +250,12 @@
     },
     "krank": {
       "name": "Krank Yan Sanayi"
+    },
+    "nakishan": {
+      "name": "Nakışhan Moda"
+    },
+    "ilmekpark": {
+      "name": "İlmekpark Triko"
     }
   },
   "clients": {
@@ -594,6 +603,12 @@
       "machine": "CNC hücresi",
       "material": "Alaşım kütüğü",
       "product": "Mil yatağı"
+    },
+    "fashion": {
+      "name": "Moda",
+      "machine": "Örme makinesi",
+      "material": "Yün ipliği",
+      "product": "Koleksiyon kolisi"
     }
   },
   "milestones": {

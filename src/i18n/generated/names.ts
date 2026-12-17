@@ -7,6 +7,7 @@ export type NamesStrings = {
     "textile": string;
     "plastics": string;
     "food": string;
+    "fashion": string;
     "metal": string;
     "building": string;
     "electronics": string;
@@ -109,6 +110,10 @@ export type NamesStrings = {
       "name": string;
       "unit": string;
     };
+    "yun": {
+      "name": string;
+      "unit": string;
+    };
   };
   "machine": {
     "hizar": {
@@ -205,6 +210,15 @@ export type NamesStrings = {
       "name": string;
     };
     "oto-montaj": {
+      "name": string;
+    };
+    "yun-hatti": {
+      "name": string;
+    };
+    "orme": {
+      "name": string;
+    };
+    "moda-atolyesi": {
       "name": string;
     };
   };
@@ -721,6 +735,58 @@ export type NamesStrings = {
       "name": string;
       "unit": string;
     };
+    "yun-ipligi": {
+      "name": string;
+      "unit": string;
+    };
+    "yun-kumas": {
+      "name": string;
+      "unit": string;
+    };
+    "orme-kumas": {
+      "name": string;
+      "unit": string;
+    };
+    "corap": {
+      "name": string;
+      "unit": string;
+    };
+    "kazak": {
+      "name": string;
+      "unit": string;
+    };
+    "bere-atki": {
+      "name": string;
+      "unit": string;
+    };
+    "sweatshirt": {
+      "name": string;
+      "unit": string;
+    };
+    "elbise": {
+      "name": string;
+      "unit": string;
+    };
+    "esofman": {
+      "name": string;
+      "unit": string;
+    };
+    "spor-ayakkabi": {
+      "name": string;
+      "unit": string;
+    };
+    "mont": {
+      "name": string;
+      "unit": string;
+    };
+    "palto": {
+      "name": string;
+      "unit": string;
+    };
+    "takim-elbise": {
+      "name": string;
+      "unit": string;
+    };
   };
   "legacy": {
     "kumas-topu": {
@@ -748,6 +814,10 @@ export type NamesStrings = {
       "unit": string;
     };
     "mil-yatagi": {
+      "name": string;
+      "unit": string;
+    };
+    "koleksiyon-kolisi": {
       "name": string;
       "unit": string;
     };

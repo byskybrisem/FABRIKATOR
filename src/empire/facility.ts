@@ -110,7 +110,7 @@ export function unitPrice(g: G, b: Branch, m: Macro): number {
 
 /** Entegrasyon bağlantıları (üst kol → alt kol): fabrikalar arası malzeme. */
 export const INTEGRATION: [Branch, Branch][] = [
-  ["textile", "furniture"], ["plastics", "electronics"], ["metal", "automotive"], ["metal", "building"], ["electronics", "automotive"],
+  ["textile", "furniture"], ["textile", "fashion"], ["plastics", "electronics"], ["metal", "automotive"], ["metal", "building"], ["electronics", "automotive"],
 ];
 /** Σ min(1, kapasite_üst / kapasite_alt) üst kolu ayakta olan bağlantılar için. */
 export function integrationRatio(b: Branch, cap: (x: Branch) => number): number {

@@ -580,11 +580,11 @@ test("Worker: bilinmeyen ürün, yanlış paket, bozuk gövde, yapılandırılma
 // ---------- Ekonomi ----------
 test("paket karşılığı: yatırım toplamı gerçek oyun verisinden hesaplanır", () => {
   const e = investmentTotal();
-  assert.equal(e.plants, 82_000_000);
-  assert.equal(e.research, 61_500_000);
+  assert.equal(e.plants, 91_500_000);
+  assert.equal(e.research, 68_625_000);
   assert.equal(e.exchange, 127_000_000);
-  assert.equal(e.total, 270_500_000);
-  assert.ok(Math.abs(packRatio(iapProducts.cash_250k.cash) - 0.0924) < 0.001);
+  assert.equal(e.total, 287_125_000);
+  assert.ok(Math.abs(packRatio(iapProducts.cash_250k.cash) - 0.087) < 0.001);
   assert.ok(packRatio(iapProducts.cash_2500k.cash) < 1);
-  assert.ok(packRatio(iapProducts.cash_10000k.cash) > 3.5);
+  assert.ok(packRatio(iapProducts.cash_10000k.cash) > 3.4);
 });

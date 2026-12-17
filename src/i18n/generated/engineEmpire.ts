@@ -223,6 +223,7 @@ export type EngineEmpireStrings = {
     "textile": string;
     "plastics": string;
     "food": string;
+    "fashion": string;
     "metal": string;
     "building": string;
     "electronics": string;

@@ -4,6 +4,7 @@ import { items } from "../../../production/catalog.ts";
 import { MODELS as automotive } from "./automotive.ts";
 import { MODELS as building } from "./building.ts";
 import { MODELS as electronics } from "./electronics.ts";
+import { MODELS as fashion } from "./fashion.ts";
 import { MODELS as food } from "./food.ts";
 import { MODELS as furniture } from "./furniture.ts";
 import { paletteFromColor, withStage, type ModelFn, type PartSpec, type Stage } from "./kit.ts";
@@ -16,6 +17,7 @@ export const PRODUCT_MODELS: Record<string, ModelFn> = {
   ...textile,
   ...plastics,
   ...food,
+  ...fashion,
   ...metal,
   ...building,
   ...electronics,

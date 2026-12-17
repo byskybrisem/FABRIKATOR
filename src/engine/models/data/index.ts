@@ -5,6 +5,7 @@ export const PACK_SOURCES: Record<string, () => Promise<{ default: string }>> = 
   "characters": () => import("./characters.ts"),
   "district": () => import("./district.ts"),
   "electronics": () => import("./electronics.ts"),
+  "fashion": () => import("./fashion.ts"),
   "food": () => import("./food.ts"),
   "metal": () => import("./metal.ts"),
   "plastics": () => import("./plastics.ts"),

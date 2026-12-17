@@ -357,6 +357,8 @@ export const PREFABS: Record<string, Prefab> = {
   "electronics:material": { archetype: "board", tile: "steel", params: { w: 0.34, d: 0.24 }, palette: { main: "#2a7f55", dark: "#26292b", accent: "#c9cdd0" } },
   "automotive:product": { archetype: "housing", tile: "steel", palette: { main: "#5c7d96", dark: "#c8cdd0", accent: "#dfe3e6" } },
   "automotive:material": { archetype: "billets", tile: "steel", palette: { main: "#c8cdd0", dark: "#6d7579", accent: "#d9822b" } },
+  "fashion:product": { archetype: "crate", tile: "steel", palette: { main: "#c2407a", dark: "#6d2244", accent: "#ecece6" } },
+  "fashion:material": { archetype: "cones", tile: "steel", palette: { main: "#efe6d2", dark: "#9b7a52", accent: "#c99a2e" } },
 };
 
 /** Sektör kimliği -> ürün ve ham madde modeli (sanayi kataloğu, industry.ts). */

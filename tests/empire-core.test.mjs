@@ -229,7 +229,7 @@ test("tesis: genişletme teklifi tutarlı", () => {
 
 test("rakipler: değerleme pozitif ve sonlu, sıkıntı tespiti, pay fiyatı", () => {
   const rs = initRivals();
-  assert.equal(rs.length, 16);
+  assert.equal(rs.length, 18);
   for (const r of rs) {
     const v = rivalValue(r);
     assert.ok(Number.isFinite(v) && Number.isSafeInteger(v) && v > 0);
@@ -261,7 +261,7 @@ test("kayıt: emptyCorp geçerli, sıfır toplamlar, cloneCorp bağımsız, upgr
   assert.equal(corpProfit(g.corp), 0);
   assert.equal(g.corp.on, false);
   assert.equal(g.corp.tier, 1);
-  assert.equal(g.corp.rivals.length, 16);
+  assert.equal(g.corp.rivals.length, 18);
   const c = g.corp;
   const k = cloneCorp(c);
   assert.deepEqual(k, c);
@@ -304,7 +304,7 @@ test("kayıt: emptyCorp geçerli, sıfır toplamlar, cloneCorp bağımsız, upgr
   assert.equal(up.on, true);
   assert.equal(up.fac.furniture.lv.hat, 1);
   assert.equal(up.fac.furniture.lv.robot, 0);
-  assert.equal(up.rivals.length, 16);
+  assert.equal(up.rivals.length, 18);
   const gu = game();
   gu.corp = up;
   gu.corp.pd = 0;

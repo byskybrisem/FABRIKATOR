@@ -250,6 +250,22 @@
    "license": "original"
   },
   {
+   "id": "fashion:product",
+   "kind": "product",
+   "source": "procedural",
+   "prefab": "fashion:product",
+   "thumb": "assets/products/fashion-product.webp",
+   "license": "original"
+  },
+  {
+   "id": "fashion:material",
+   "kind": "material",
+   "source": "procedural",
+   "prefab": "fashion:material",
+   "thumb": "assets/products/fashion-material.webp",
+   "license": "original"
+  },
+  {
    "id": "district-roads",
    "kind": "prop",
    "source": "procedural",
@@ -275,6 +291,14 @@
    "kind": "texture",
    "source": "procedural",
    "module": "src/engine/models/materials.ts#detailHeight",
+   "license": "original"
+  },
+  {
+   "id": "sound:all",
+   "kind": "sound",
+   "source": "synth",
+   "module": "scripts/audio/build.py",
+   "file": "assets/audio/manifest.json",
    "license": "original"
   },
   {
@@ -424,7 +448,7 @@
    "glb": "assets/3d/glb/characters.glb",
    "module": "src/engine/models/data/characters.ts",
    "script": "scripts/blender/assets/characters.py",
-   "tris": 3520,
+   "tris": 3456,
    "lod1": 0,
    "animated": [
     "bootL",
@@ -617,6 +641,72 @@
     "t0.reel.lamp_green",
     "t1.reel.lamp_green",
     "t2.reel.lamp_green"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "fashion.hall",
+   "kind": "factory",
+   "source": "blender",
+   "pack": "fashion",
+   "glb": "assets/3d/glb/fashion.glb",
+   "module": "src/engine/models/data/fashion.ts",
+   "script": "scripts/blender/assets/fashion.py",
+   "tris": 8726,
+   "lod1": 2654,
+   "animated": [],
+   "license": "original"
+  },
+  {
+   "id": "fashion.line",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "fashion",
+   "glb": "assets/3d/glb/fashion.glb",
+   "module": "src/engine/models/data/fashion.ts",
+   "script": "scripts/blender/assets/fashion.py",
+   "tris": 3888,
+   "lod1": 824,
+   "animated": [
+    "a.creel.spin",
+    "a.drum.spin",
+    "a.sew.shake",
+    "andon.lamp_amber",
+    "andon.lamp_green",
+    "andon.lamp_red",
+    "b.sew.shake",
+    "steam.slide"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "fashion.tech2",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "fashion",
+   "glb": "assets/3d/glb/fashion.glb",
+   "module": "src/engine/models/data/fashion.ts",
+   "script": "scripts/blender/assets/fashion.py",
+   "tris": 1488,
+   "lod1": 516,
+   "animated": [
+    "b.creel.spin",
+    "b.drum.spin"
+   ],
+   "license": "original"
+  },
+  {
+   "id": "fashion.tech3",
+   "kind": "machine",
+   "source": "blender",
+   "pack": "fashion",
+   "glb": "assets/3d/glb/fashion.glb",
+   "module": "src/engine/models/data/fashion.ts",
+   "script": "scripts/blender/assets/fashion.py",
+   "tris": 500,
+   "lod1": 308,
+   "animated": [
+    "cut.slide"
    ],
    "license": "original"
   },
@@ -1036,14 +1126,6 @@
     "router.slide",
     "router.spindle.spin"
    ],
-   "license": "original"
-  },
-  {
-   "id": "sound:all",
-   "kind": "sound",
-   "source": "synth",
-   "module": "scripts/audio/build.py",
-   "file": "assets/audio/manifest.json",
    "license": "original"
   }
  ],

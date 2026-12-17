@@ -45,6 +45,9 @@ export type NamesCorpStrings = {
     "food": {
       "unit": string;
     };
+    "fashion": {
+      "unit": string;
+    };
     "metal": {
       "unit": string;
     };
@@ -220,6 +223,12 @@ export type NamesCorpStrings = {
       "name": string;
     };
     "krank": {
+      "name": string;
+    };
+    "nakishan": {
+      "name": string;
+    };
+    "ilmekpark": {
       "name": string;
     };
   };
@@ -564,6 +573,12 @@ export type NamesCorpStrings = {
       "product": string;
     };
     "automotive": {
+      "name": string;
+      "machine": string;
+      "material": string;
+      "product": string;
+    };
+    "fashion": {
       "name": string;
       "machine": string;
       "material": string;

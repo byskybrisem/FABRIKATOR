@@ -37,7 +37,7 @@ const TIER_COST = [0, 0, 150, 300];
  * bütün kollara yaklaşık 3–6 ayda ulaşır (qa/progression.json).
  */
 export const BRANCH_EXP: Record<Branch, number> = {
-  furniture: 0, textile: 600, plastics: 2_000, food: 4_500, metal: 9_000, building: 18_000, electronics: 32_000, automotive: 55_000,
+  furniture: 0, textile: 600, plastics: 2_000, food: 4_500, fashion: 6_500, metal: 9_000, building: 18_000, electronics: 32_000, automotive: 55_000,
 };
 /** Hat seviyesi için o hatta tamamlanmış parti (makine öğrenme eğrisi): seviye 2, 3. */
 export const TIER_RUNS = [0, 0, 120, 400];

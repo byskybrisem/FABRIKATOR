@@ -8,6 +8,15 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Moda kolu (2026-12-17)
+Dal `claude/project-thread-lkk1ew`. Oyuncu yorumu (daha çok ürün, giyim) üzerine Eren ayrı Moda kolunu seçti.
+- `fashion` 9. kol (branchIds'te food ile metal arasında, branchRate 3700, BRANCH_EXP 6.500). Ham madde `yun`; makineler yun-hatti, orme, moda-atolyesi; 13 tarif (yün ipliği/kumaş, örme kumaş, çorap … takım elbise). Eski sanayi: `industry.ts` sona `fashion`, LEGACY `koleksiyon-kolisi`. İmparatorluk: FAC, 2 rakip (nakishan, ilmekpark), entegrasyon textile→fashion. TR/EN adlar i18n'de.
+- Sanayi bölgesi: doğuya yeni sütun (x=40, yol x=50); imparatorluk doğu halkası 20 m kaydırıldı (`coordX`).
+- 3B: `scripts/blender/assets/fashion.py` (hall 8726 / line 2680 tris), 14 ürün modeli `src/engine/models/products/fashion.ts`. İkonlar Playwright indirilemediği için Blender ile çizildi; bina ve sektör webp'leri Blender çıktısı (diğer binalar gibi resimli değil, Higgsfield ile yenilenebilir).
+- Test beklentileri güncellendi (rakip 16→18, kol 8→9, IAP yatırım toplamı 270,5M→287,1M; 10M paket oranı eşiği 3,5→3,4, paket fiyatı değişmedi). econ-ref yeniden üretildi.
+- Doğrulama: tsc temiz, `npm test` 730/730, `test:balance` hatasız. Doğrulanmadı: cihaz/simülatör/Maestro.
+- Sonraki: Eren'in onayıyla main'e alma ve TestFlight build.
+
 ## Lüks Yaşam (2026-12-16)
 Dal `claude/project-thread-iz7hpz`. Kullanıcı isteği: oyuncu araba, saat, ev alabilsin. Şirket > Lüks Yaşam (`app/luks.tsx`, rota `/luks`).
 - Saf modül `src/lifestyle.ts`: 15 tekil ürün (kategori başına 5 kademe, 25K–950M TL). Kayıt alanı `g.lux?` (isteğe bağlı, göç yok; bozuksa `upgradeGame` düşürür). Komutlar `luxBuy`/`luxSell` (`arg.id`).
