@@ -100,6 +100,8 @@ appId: com.fabrikator.oyun
 - tapOn:
     id: "tutorial-skip"
     optional: true
+    waitToSettleTimeoutMs: 500
+- takeScreenshot: s-uretim
 - tapOn:
     id: "tab-index"
     waitToSettleTimeoutMs: 500
@@ -111,14 +113,6 @@ appId: com.fabrikator.oyun
     id: "tutorial-skip"
     optional: true
 - takeScreenshot: s-fabrika
-- tapOn:
-    id: "tab-uretim"
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible:
-      id: "screen-production"
-    timeout: 20000
-- takeScreenshot: s-uretim
 - tapOn:
     id: "tab-magaza"
 - extendedWaitUntil:
