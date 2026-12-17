@@ -8,6 +8,12 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## App Store ekran görüntüleri (2026-12-17)
+Dal `claude/project-thread-cjzj7p`. Mağazadaki görseller eski web sürümündendi ve yazısızdı.
+- `ios-scene.yml` için `flow` (fabrikam | magaza-gorselleri) ve `print_size` (900–2868) girdileri; `scripts/ios-scene/magaza-gorselleri.yaml` rehberi atlayıp 8 ekranı çeker (OCR denetimi yalnız fabrikam akışında).
+- 7 hazır görsel (1320x2868, TR başlıklı) proje dosyalarında `fabrikator/store-assets/ekran-goruntuleri-tr/`. App Store Connect'e yükleme kullanıcı onayında. Yeni ikon denemeleri reddedildi; mevcut ikon kalıyor.
+- Bilinen: fabrikam akışı `lux-buy-car4` kaydırmasında düşüyor (koşu 50106180009). CI simülatöründe 3B sahne yazılımla çizilir; gerçek cihaz görüntüsü daha iyi.
+
 ## Lüks Yaşam (2026-12-16)
 Dal `claude/project-thread-iz7hpz`. Kullanıcı isteği: oyuncu araba, saat, ev alabilsin. Şirket > Lüks Yaşam (`app/luks.tsx`, rota `/luks`).
 - Saf modül `src/lifestyle.ts`: 15 tekil ürün (kategori başına 5 kademe, 25K–950M TL). Kayıt alanı `g.lux?` (isteğe bağlı, göç yok; bozuksa `upgradeGame` düşürür). Komutlar `luxBuy`/`luxSell` (`arg.id`).
