@@ -145,7 +145,8 @@ const profiles = {
     const panel = (await p.text("production-panel")).replace(/\s+/g, " ");
     p.check("ikinci parti başladı", /çalışıyor|ÇALIŞIYOR/i.test(panel) && !(await p.has("next-batch-start")), panel.slice(0, 120));
     // Tedarik ekranı rehber açıkken: en alta kaydırınca alım düğmesi kartın altında kalmamalı.
-    await p.page.goto(URL0 + "depo"); await p.wait("buy-chair", 15000);
+    // Oyun içinden gidilir (sayfayı yeniden yüklemek ana menüyü açar ve her şeyin üstüne çıkar).
+    await p.tap("quick-depo"); await p.wait("buy-chair", 15000);
     // Oyuncu düğmeyi ekranın ortasına kadar kaydırır: rehber kartı onu örtmemeli (alt boşluk kart boyu kadar).
     await p.page.locator('[data-testid="buy-chair"]').first().evaluate((e) => e.scrollIntoView({ block: "center" }));
     await p.page.waitForTimeout(600);
