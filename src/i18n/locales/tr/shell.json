@@ -61,11 +61,11 @@
     "steps": {
       "produce": {
         "title": "İlk üretimi başlat",
-        "text": "Üretim panelindeki ana butona dokun. Malzeme ve işçi kendiliğinden hazırlanır, ilk parti 15 saniyede biter."
+        "text": "Aşağıdaki düğmeye dokun. Malzeme ve işçi kendiliğinden hazırlanır, ilk parti 15 saniyede biter."
       },
       "sell": {
         "title": "İlk satışını yap",
-        "text": "Üretim bitince paneldeki Sat butonuna dokun; para hemen kasana girer."
+        "text": "Üretim bitince aşağıdaki Sat düğmesine dokun; vergi ve nakliye düşülüp para hemen kasana girer."
       },
       "quests": {
         "title": "Görevlerini takip et",
@@ -107,7 +107,9 @@
         "title": "Makineyi yükselt",
         "text": "Kâr biriktikçe Personel ekranından makineyi yükselt: daha çok çalışan, daha hızlı üretim."
       }
-    }
+    },
+    "running": "İlk parti üretiliyor · {{time}}",
+    "show": "Göster"
   },
   "away": {
     "title": "Sen yokken",

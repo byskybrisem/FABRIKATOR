@@ -195,6 +195,8 @@ export type Game = {
   bm?: BlackMarket;
   /** Süren atölye partisinin yıldızı. Eski kayıtta yoktur (1 yıldız). */
   jobStars?: number;
+  /** Süren atölye partisinin başladığı an (ms); ilerleme ve kalan süre aynı çevrimden hesaplanır. Eski kayıtta yoktur. */
+  jobAt?: number;
   /** Özel LiveOps siparişi ilerlemesi; eski kayıtlarda yoktur (boş sayılır). */
   lo?: LiveOrders;
   /** Lüks Yaşam koleksiyonu (araba, saat, ev). Eski kayıtta yoktur (boş sayılır). */
@@ -463,6 +465,32 @@ export const firstRun = (g: Game) =>
 /** "start" komutunun uyguladığı süre (ms, hız ödülü hariç): etkin süre çarpanı dahil çevrim. */
 export const startCycle = (level: number, lots: number, crew: number, product: ProductId = "chair", now: number = Date.now()) =>
   scaleTime(cycle(level, lots, crew, product), timeBps("furniture", now));
+/**
+ * "start" komutunun uyguladığı süre (ms, hız ödülü hariç). `quick`: taze kayıtta tek partilik ilk üretim
+ * (FIRST_CYCLE_MS ile sınırlı). Ekranlar aynı fonksiyonu kullanır; rehber, kart ve sayaç tek süreyi gösterir.
+ */
+export const startSpan = (level: number, lots: number, crew: number, product: ProductId, now: number, quick: boolean) => {
+  const span = startCycle(level, lots, crew, product, now);
+  return quick ? Math.min(FIRST_CYCLE_MS, span) : span;
+};
+/** Taze kayıtta bu başlatma kısa ilk partiyi alır mı (workshop "start" ile aynı koşul). */
+export const quickStartEligible = (g: Game, lots: number) => lots === 1 && firstRun(g);
+
+/** Satış hesabı (sell komutu ve ekranlar aynı formülü kullanır): brüt, %5 vergi, nakliye, maliyet. */
+function saleMath(qty: number, price: number, stars: number, shippingPerUnit: number, s: { qty: number; cost: number }) {
+  const gross = qty * qualityPrice(price, stars),
+    tax = Math.round((gross * 5) / 100),
+    freight = qty * shippingPerUnit;
+  const basis = s.qty ? Math.round((s.cost * qty) / s.qty) : 0;
+  return { gross, tax, freight, basis };
+}
+/** Toptancıya satışın önizlemesi: kasaya giren (vergi ve nakliye sonrası) ve parti kârı. */
+export function saleQuote(g: Game, now: number, product: ProductId, qty: number) {
+  const s = g.goods[product];
+  const m = saleMath(qty, market(g, now, product).price, avgStars(s), catalog[product].shippingPerUnit, s);
+  const net = m.gross - m.tax - m.freight;
+  return { ...m, net, profit: net - m.basis };
+}
 /** Bir teklifin vergi, nakliye ve üretim maliyeti sonrası tahmini net kazancı. */
 export function offerGain(
   g: Game,
@@ -703,6 +731,7 @@ export function upgradeGame(raw: unknown): Game {
   // LiveOps özel sipariş alanı sonradan eklendi: yoksa boş kalır; varsa yalnız geçerli kimlikler tutulur (≤ 50).
   // Bozuk Lüks Yaşam kaydı yükleme hatası vermez; koleksiyon boş sayılır.
   if (g.lux !== undefined && !validLux(g.lux)) delete g.lux;
+  if (g.jobAt !== undefined && !(Number.isSafeInteger(g.jobAt) && g.jobAt >= 0 && g.job > 0)) delete g.jobAt;
   if (g.lo !== undefined)
     g.lo = {
       done: Array.isArray(g.lo?.done)
@@ -839,6 +868,7 @@ export function validate(g: Game) {
       bad();
   }
   if (!validBrand(g.brand, g.bm) || (g.jobStars !== undefined && (!int(g.jobStars) || g.jobStars < 1 || g.jobStars > 5))) bad();
+  if (g.jobAt !== undefined && (!Number.isSafeInteger(g.jobAt) || g.jobAt < 0 || !g.job)) bad();
   validateNet(g, netReserved);
   validateCorp(g);
   validateAct(g.act);
@@ -1469,8 +1499,8 @@ export function advance(
       g.jobProduct = product;
       g.jobStars = batchStars(g.level, g.workers, premium);
       const bps = speedBps(g, g.last);
-      const span = scaleTime(cycle(g.level, qty, g.workers, product), timeBps("furniture", g.last));
-      g.ready = g.last + scaleSpan(quick ? Math.min(FIRST_CYCLE_MS, span) : span, bps);
+      g.ready = g.last + scaleSpan(startSpan(g.level, qty, g.workers, product, g.last, quick), bps);
+      g.jobAt = g.last;
       if (bps !== 10_000) g.pace.main = bps;
       else delete g.pace.main;
       break;
@@ -1485,6 +1515,7 @@ export function advance(
       s.qty += g.job;
       s.cost += g.wip;
       delete g.jobStars;
+      delete g.jobAt;
       g.wip = 0;
       g.job = 0;
       g.jobProduct = "";
@@ -1502,10 +1533,7 @@ export function advance(
       );
       const s = g.goods[product];
       const stars = avgStars(s);
-      const gross = qty * qualityPrice(q.price, stars),
-        tax = Math.round((gross * 5) / 100),
-        freight = qty * p.shippingPerUnit;
-      const basis = Math.round((s.cost * qty) / s.qty);
+      const { gross, tax, freight, basis } = saleMath(qty, q.price, stars, p.shippingPerUnit, s);
       s.qs = starPoints(s) - starsOut(s, qty);
       addBrand(g, brandGain(qty, p.batch, stars));
       g.cash += gross - tax - freight;

@@ -64,7 +64,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Oyun olayları: ilk üretim ve ilk satış/teslim (tutorial_complete bunlardan türetilir).
+  // Oyun olayları: ilk üretim ve ilk satış/teslim (first_loop_complete bunlardan türetilir; rehber bitişi ayrı).
   useEffect(() => {
     const off = [
       events.on("PRODUCTION_STARTED", () => {

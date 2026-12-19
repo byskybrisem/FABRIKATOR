@@ -61,11 +61,11 @@
     "steps": {
       "produce": {
         "title": "Start your first production",
-        "text": "Tap the main button on the production panel. Materials and the worker are set up for you; the first batch finishes in 15 seconds."
+        "text": "Tap the button below. Materials and the worker are set up for you; the first batch finishes in 15 seconds."
       },
       "sell": {
         "title": "Make your first sale",
-        "text": "When production ends, tap Sell on the panel; the money goes straight to your cash."
+        "text": "When production finishes, tap Sell below; tax and shipping are deducted and the money goes straight to your cash."
       },
       "quests": {
         "title": "Follow your quests",
@@ -107,7 +107,9 @@
         "title": "Upgrade the machine",
         "text": "As profit builds up, upgrade the machine from the Staff screen: more workers, faster production."
       }
-    }
+    },
+    "running": "First batch in production · {{time}}",
+    "show": "Show"
   },
   "away": {
     "title": "While you were away",

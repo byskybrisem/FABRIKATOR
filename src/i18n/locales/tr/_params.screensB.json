@@ -311,5 +311,21 @@
   ],
   "screensB.index.share.claimed": [
     "amount:string"
+  ],
+  "screensB.index.firstRun.sellButtonAny": [
+    "n:number",
+    "name:string"
+  ],
+  "screensB.index.firstRun.sellSub": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.nextBuySub": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.noDemandText": [
+    "time:string"
+  ],
+  "screensB.index.firstRun.questRunningHint": [
+    "time:string"
   ]
 }

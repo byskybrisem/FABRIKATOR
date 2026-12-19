@@ -164,13 +164,13 @@ export class Recorder {
   }
 
   /**
-   * Türetilmiş tek-seferlik olay: `tutorial_complete`. Oyunda ayrı bir öğretici yok;
-   * ilk üretim başlatıldı VE ilk satış/teslim yapıldı ise ilk-oyun yolu bitmiş sayılır.
+   * Türetilmiş tek-seferlik olay: `first_loop_complete` (ilk üretim VE ilk satış/teslim). Rehberin bitişi
+   * ayrı ölçülür: `tutorial_complete` yalnız 12 adımlık rehber bitince, `tutorial_skip` atlanınca yazılır.
    */
   private derive(db: AnalyticsDB, day: number) {
     const has = (e: string) => !!db.getFirstSync("SELECT 1 AS n FROM analytics_event WHERE event=? LIMIT 1", e);
-    if (!has("tutorial_complete") && has("first_production") && has("first_sale"))
-      db.runSync("INSERT INTO analytics_event(event,day,variant,count) VALUES('tutorial_complete',?,'',1)", day);
+    if (!has("first_loop_complete") && has("first_production") && has("first_sale"))
+      db.runSync("INSERT INTO analytics_event(event,day,variant,count) VALUES('first_loop_complete',?,'',1)", day);
   }
 
   /** En fazla 400 gün: eski günlük satırlar silinir; tek-seferlik satırlar (sınırlı) korunur. */

@@ -148,16 +148,22 @@ test("purchase_complete ürün kırılımı ve varyant sınırı", (t) => {
   assert.equal(offers.find((r) => r.variant === "other").count, 10);
 });
 
-test("tutorial_complete: ilk üretim + ilk satıştan türetilir, tek başına yazılmaz", (t) => {
+test("first_loop_complete: ilk üretim + ilk satıştan türetilir; tutorial_complete yalnız rehber bitince yazılır", (t) => {
   const { clock, rec } = setup(t);
   rec.track("first_production");
-  assert.equal(count(rec.rows(), "tutorial_complete"), 0);
+  assert.equal(count(rec.rows(), "first_loop_complete"), 0);
   clock.now += 2 * DAY;
   rec.track("first_sale");
   const rows = rec.rows();
-  assert.equal(count(rows, "tutorial_complete"), 1);
-  assert.equal(rows.find((r) => r.event === "tutorial_complete").day, day0 + 2);
+  assert.equal(count(rows, "first_loop_complete"), 1);
+  assert.equal(rows.find((r) => r.event === "first_loop_complete").day, day0 + 2);
+  assert.equal(count(rows, "tutorial_complete"), 0, "ilk satış rehberi bitirmiş sayılmaz");
   rec.track("first_sale");
+  assert.equal(count(rec.rows(), "first_loop_complete"), 1);
+  rec.track("tutorial_skip", { placement: "quests" });
+  rec.track("tutorial_skip", { placement: "orders" });
+  assert.equal(count(rec.rows(), "tutorial_skip"), 1);
+  rec.track("tutorial_complete");
   assert.equal(count(rec.rows(), "tutorial_complete"), 1);
 });
 
@@ -354,7 +360,7 @@ test("sink: varsayılan kapalı; kayıt tek başına yetmez, izin tek başına y
 
 test("olay kataloğu: sözleşmedeki adlar var", () => {
   for (const e of [
-    "first_open", "tutorial_complete", "first_production", "first_sale", "store_visit",
+    "first_open", "tutorial_complete", "tutorial_skip", "first_loop_complete", "first_production", "first_sale", "store_visit",
     "purchase_start", "purchase_complete", "purchase_fail", "restore_start", "restore_complete",
     "ad_offer_view", "ad_offer_start", "ad_offer_complete", "ad_offer_fail", "daily_login", "offer_view",
   ])

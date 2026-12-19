@@ -174,6 +174,25 @@ export type ScreensBStrings = {
       "nameText": string;
       "nameButton": string;
       "nameLabel": string;
+      "sellTitleAny": string;
+      "sellButtonAny": (n: number, name: string) => string;
+      "sellSub": (amount: string) => string;
+      "cashIn": string;
+      "batchProfit": string;
+      "nameLater": string;
+      "nextBuy": string;
+      "nextBuySub": (amount: string) => string;
+      "nextStart": string;
+      "nextBroke": string;
+      "noDemandTitle": string;
+      "noDemandText": (time: string) => string;
+      "ordersButton": string;
+      "questStart": string;
+      "questStartHint": string;
+      "questRunning": string;
+      "questRunningHint": (time: string) => string;
+      "questSell": string;
+      "questSellHint": string;
     };
     "share": {
       "overline": string;

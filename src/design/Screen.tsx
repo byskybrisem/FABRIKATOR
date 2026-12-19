@@ -1,5 +1,6 @@
 // Ekran iskeleti: güvenli alan, üst bilgi (HUD), hata şeridi, kaydırma alanı.
 import { useTutorialFocus } from "./TutorialCoach";
+import { clearRevealScroll, setRevealScroll, useCoachHeight } from "./focusReveal";
 import React, { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -210,7 +211,17 @@ export function Screen({
   const { g, error, clearError } = useAtolye();
   const { reduceMotion } = usePrefs();
   // Rehber kartı sekme çubuğunun üstünde durur; sayfa sonundaki butonları örtmesin.
+  // Alt boşluk kartın ölçülen yüksekliğinden gelir (sabit pay kısa ekranda veya uzun metinde yetmiyordu).
   const coach = useTutorialFocus() !== null;
+  const coachH = useCoachHeight();
+  const scrollRef = useRef<unknown>(null);
+  useFocusEffect(
+    useCallback(() => {
+      const own = scrollRef.current;
+      setRevealScroll(own);
+      return () => clearRevealScroll(own);
+    }, []),
+  );
   // Sekme/ekran odaklanınca içerik kısa süre yukarı süzülerek belirir (geçiş hissi).
   const [enter] = useState(() => new Animated.Value(1));
   useFocusEffect(
@@ -268,7 +279,8 @@ export function Screen({
       ) : null}
       {hero}
       <Animated.ScrollView
-        contentContainerStyle={[styles.content, coach && styles.contentCoach]}
+        ref={scrollRef as never}
+        contentContainerStyle={[styles.content, coach && { paddingBottom: space.xxxl + Math.max(190, coachH + space.md) }]}
         keyboardShouldPersistTaps="handled"
         style={{ opacity: enter.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}
       >
@@ -356,7 +368,6 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingBottom: space.xxxl,
   },
-  contentCoach: { paddingBottom: space.xxxl + 190 },
   notice: {
     flexDirection: "row",
     alignItems: "center",

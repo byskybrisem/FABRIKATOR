@@ -8,7 +8,7 @@ import { GameButton, Meter, Panel, Pill, Popup, ProductArt, Stat, StatGrid, Txt 
 import { clock, money, moneyShort } from "../src/design/format";
 import { color, space } from "../src/design/tokens";
 import { ROUTES } from "../src/game/advisor";
-import { DAY, available, catalog, market, products, unlocked, type ProductId } from "../src/workshop";
+import { DAY, available, catalog, market, products, saleQuote, unlocked, type ProductId } from "../src/workshop";
 import {
   BM_MAX_LOTS,
   BM_PRICE_MULT,
@@ -63,7 +63,8 @@ export default function Market() {
             n = Math.min(q.demand, stock),
             stars = avgStars(g.goods[p]),
             unit = qualityPrice(q.price, stars),
-            net = n * unit - Math.round(n * unit * 0.05) - n * r.shippingPerUnit,
+            // Sell komutuyla aynı hesap (vergi, nakliye, yıldız fiyatı tek yerde).
+            net = n ? saleQuote(g, now, p, n).net : 0,
             bn = Math.min(stock, r.batch * BM_MAX_LOTS);
           const change = q.price / r.basePrice - 1;
           return (

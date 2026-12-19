@@ -53,5 +53,8 @@
   ],
   "shell.away.orders": [
     "n:string"
+  ],
+  "shell.tutorial.running": [
+    "time:string"
   ]
 }

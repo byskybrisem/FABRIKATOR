@@ -26,7 +26,8 @@ import { screensB as sb } from "../src/i18n/screensB";
 import { monetization as m } from "../src/i18n/monetization";
 import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
 import { useTutorialFocus } from "../src/design/TutorialCoach";
-import { firstSale, justSoldFirst, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
+import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, nextBatch, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
+import { anchor } from "../src/design/focusReveal";
 import { SHARE_SNOOZE_MS, shareCardDue, sharePostText, threadsIntentUrl } from "../src/game/shareCard";
 import { SHARE_GRANT_ID, SHARE_REWARD } from "../src/monetization/rewards";
 import { ArtIcon, BUILDINGS } from "../src/design/art";
@@ -39,6 +40,7 @@ const lit = (focus: string | null, id: string) => (focus === null ? null : focus
 function Quick({ icon, label, value, path, badge, focus }: { icon: IconName; label: string; value: string; path: string; badge?: number; focus: string | null }) {
   return (
     <Pressable
+      ref={anchor("quick-" + path.slice(1))}
       testID={"quick-" + path.slice(1)}
       accessibilityRole="button"
       accessibilityLabel={label + ", " + value}
@@ -57,14 +59,26 @@ function Quick({ icon, label, value, path, badge, focus }: { icon: IconName; lab
 
 /** Başlangıç görev zinciri: ekranın üstünde sıradaki görev, ödül hazırsa "Al". */
 function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total: number; focus: string | null }) {
-  const { execute } = useAtolye();
+  const { g, now, execute } = useAtolye();
+  // İlk satıştan önce görev, oyun durumuna bağlı: üret → sayaç → sat (boş Satış ekranına götürmez).
+  const stage = firstLoopStage(g, now);
+  const f = sb.index.firstRun;
+  const loop =
+    stage === "start" ? { title: f.questStart, hint: f.questStartHint, route: "/" }
+    : stage === "running" ? { title: f.questRunning, hint: f.questRunningHint(clock(g.ready - now)), route: "/" }
+    : stage === "sell" ? { title: f.questSell, hint: f.questSellHint, route: "/" }
+    : stage === "noDemand" ? { title: f.noDemandTitle, hint: f.noDemandText(clock(demandRenewIn(g, now))), route: ROUTES.orders }
+    : null;
+  const title = loop ? loop.title : step.title;
+  const hint = loop ? loop.hint : step.hint;
+  const route = loop ? loop.route : step.route;
   return (
-    <Pressable testID="quest-bar" accessibilityRole="button" onPress={() => go(step.route)} style={[styles.quest, lit(focus, "quest-bar")]}>
+    <Pressable ref={anchor("quest-bar")} testID="quest-bar" accessibilityRole="button" onPress={() => (route === "/" ? undefined : go(route))} style={[styles.quest, lit(focus, "quest-bar")]}>
       <Icon name="task" size={18} color={color.gold} accent={color.text} />
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="overline" color={color.gold}>{m.firstSteps.chain.progress(n, total)}</Txt>
-        <Txt variant="bodyStrong" numberOfLines={1}>{step.title}</Txt>
-        <Txt variant="small" color={color.textDim} numberOfLines={1}>{step.hint}</Txt>
+        <Txt variant="bodyStrong" numberOfLines={1}>{title}</Txt>
+        <Txt variant="small" color={color.textDim} numberOfLines={1} style={{ fontVariant: ["tabular-nums"] }}>{hint}</Txt>
       </View>
       {step.claimable && step.claim ? (
         <GameButton testID={"quest-claim-" + step.claim} label={m.firstSteps.chain.claim} size="sm" onPress={() => execute("reward", { id: step.claim })} />
@@ -75,23 +89,42 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
   );
 }
 
-/** İlk dakika: taze kayıtta tek dokunuşla ilk üretim, bitince tek dokunuşla ilk satış. */
-function FirstRunPanel({ focus }: { focus: string | null }) {
+/** İlk dakika: taze kayıtta tek dokunuşla ilk üretim, bitince tek dokunuşla ilk satış (rehber açıksa düğme rehber kartında). */
+function FirstRunPanel({ focus, coach }: { focus: string | null; coach: boolean }) {
   const { g, now, executeSeq, execute } = useAtolye();
   const f = sb.index.firstRun;
-  const plan = quickStartPlan(g);
+  const plan = quickStartPlan(g, now);
   const sale = plan ? null : firstSale(g, now);
-  if (!plan && !sale) return null;
+  const stage = firstLoopStage(g, now);
+  if (!plan && !sale && stage !== "noDemand") return null;
+  if (stage === "noDemand") {
+    return (
+      <Panel kind="accent" overline={f.overline} title={f.noDemandTitle} testID="first-run">
+        <Txt variant="small" color={color.textDim}>{f.noDemandText(clock(demandRenewIn(g, now)))}</Txt>
+        <GameButton testID="first-orders" label={f.ordersButton} icon="orders" variant="secondary" onPress={() => go(ROUTES.orders)} />
+      </Panel>
+    );
+  }
+  const product = sale ? sale.product : QUICK_PRODUCT;
+  const chair = product === QUICK_PRODUCT;
   return (
-    <Panel kind="accent" overline={f.overline} title={plan ? f.startTitle : f.sellTitle} testID="first-run">
+    <Panel kind="accent" overline={f.overline} title={plan ? f.startTitle : chair ? f.sellTitle : f.sellTitleAny} testID="first-run">
       <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
-        <ProductArt id={QUICK_PRODUCT} size={76} pulse={!!sale} />
+        <ProductArt id={product} size={76} pulse={!!sale} />
         <Txt variant="small" color={color.textDim} style={{ flex: 1 }}>{plan ? f.startText : f.sellText}</Txt>
       </View>
-      {plan ? (
+      {/* Rehber açıkken aynı düğme rehber kartında durur; burada ikinci kopya karışıklık yaratmasın diye gizlenir. */}
+      {coach ? null : plan ? (
         <GameButton style={lit(focus, "home-production")} testID="home-production" label={f.startButton} icon="production" onPress={() => executeSeq(plan)} />
       ) : sale ? (
-        <GameButton style={lit(focus, "home-production")} testID="home-sell" label={f.sellButton(sale.qty)} icon="money" onPress={() => execute("sell", sale)} />
+        <GameButton
+          style={lit(focus, "home-production")}
+          testID="home-sell"
+          label={chair ? f.sellButton(sale.qty) : f.sellButtonAny(sale.qty, catalog[sale.product].short)}
+          sub={f.sellSub(moneyShort(firstSaleQuote(g, now, sale).net))}
+          icon="money"
+          onPress={() => execute("sell", sale)}
+        />
       ) : null}
     </Panel>
   );
@@ -125,18 +158,35 @@ function NameCard() {
         icon="factory"
         onPress={() => update({ companyName: cleanName(name) || t.menu.defaultName, named: true })}
       />
+      <GameButton testID="first-name-later" label={f.nameLater} variant="ghost" size="sm" onPress={() => update({ named: true })} />
     </Panel>
   );
 }
 
-/** İlk satıştan sonra: kutlama, geri dönme nedeni (kapalıyken üretim) ve isteğe bağlı reklam ödülü. */
+/**
+ * İlk satıştan sonra: kutlama, kasaya giren para ile parti kârı ayrı, tek sıradaki adım (malzeme al ya da
+ * sonraki partiyi başlat) ve geri dönme nedeni (kapalıyken depoya üretim). İsim kartına bağlı değildir.
+ */
 function FirstSaleCard() {
-  const { g } = useAtolye();
+  const { g, now, execute } = useAtolye();
   const { prefs } = usePrefs();
-  if (!justSoldFirst(g) || (prefs.founded && !prefs.named)) return null;
+  if (!justSoldFirst(g)) return null;
   const f = sb.index.firstRun;
+  const cashIn = g.income - g.tax - g.freight;
+  const next = nextBatch(g, now);
   return (
     <Panel kind="plate" overline={prefs.companyName || t.menu.defaultName} title={f.soldTitle} right={<Pill text={"+" + count(g.sold)} tone="good" />} testID="first-sale">
+      <StatGrid>
+        <Stat icon="money" label={f.cashIn} value={moneyShort(cashIn, { sign: true })} />
+        <Stat icon="finance" label={f.batchProfit} value={moneyShort(cashIn - g.cogs, { sign: true })} />
+      </StatGrid>
+      {next?.kind === "start" ? (
+        <GameButton testID="next-batch-start" label={f.nextStart} icon="production" onPress={() => execute(next.step.cmd, next.step.arg)} />
+      ) : next?.kind === "buy" ? (
+        <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" onPress={() => execute(next.step.cmd, next.step.arg)} />
+      ) : next?.kind === "broke" ? (
+        <GameButton testID="next-batch-bank" label={f.nextBroke} icon="chevronRight" variant="secondary" onPress={() => go(ROUTES.bank)} />
+      ) : null}
       <Txt variant="small" color={color.textDim}>{f.soldText}</Txt>
       <RewardAdRow kind="coin" compact />
     </Panel>
@@ -190,6 +240,9 @@ export default function FactoryHome() {
   const fix = recPlan?.blockers[0]?.fix;
   const focus = useTutorialFocus();
   const quest = stepWindow(firstSteps(g));
+  // İlk satışa kadar (ve hemen sonrasındaki tek adım kartında) yan teklifler ve reklam ana düğmelerle yarışmaz.
+  const firstLoop = firstLoopStage(g, now) !== null;
+  const soldFirst = justSoldFirst(g);
   return (
     <Screen hud hero={<FactoryStage />} testID="screen-factory">
       <ProductionNotifier />
@@ -205,11 +258,11 @@ export default function FactoryHome() {
         </Pressable>
       ))}
 
-      <FirstRunPanel focus={focus} />
-      <NameCard />
+      <FirstRunPanel focus={focus} coach={focus !== null} />
       <FirstSaleCard />
-      {quickStartPlan(g) || firstSale(g, now) || justSoldFirst(g) ? null : <ShareCard now={now} />}
-      {quickStartPlan(g) || firstSale(g, now) ? null : <Panel
+      <NameCard />
+      {firstLoop || soldFirst ? null : <ShareCard now={now} />}
+      {quickStartPlan(g, now) || firstSale(g, now) || firstLoopStage(g, now) === "noDemand" || soldFirst ? null : <Panel
         kind={g.job ? "accent" : "plate"}
         overline={sb.index.panel.overline}
         title={g.job ? catalog[job].name : sb.index.panel.idle}
@@ -249,7 +302,7 @@ export default function FactoryHome() {
           <Stat icon="crate" label={sb.index.panel.inStorage} value={count(stock)} hint={sb.index.panel.sellable(count(sellable))} />
           <Stat icon="worker" label={sb.index.panel.crew} value={g.workers + " / " + seats(g.level)} hint={sb.index.panel.idleCount(g.staff - g.workers)} />
         </StatGrid>
-        {g.job ? <RewardAdRow kind="speedup" compact /> : null}
+        {g.job && !firstLoop ? <RewardAdRow kind="speedup" compact /> : null}
         {!g.job && recPlan?.blockers.length ? (
           <View style={styles.blockers} accessibilityLabel={sb.index.panel.blockers}>
             {recPlan.blockers.map((b) => (
@@ -271,7 +324,7 @@ export default function FactoryHome() {
         ) : null}
       </Panel>}
 
-      {step.key !== "running" && !quickStartPlan(g) ? (
+      {step.key !== "running" && !firstLoop && !soldFirst ? (
         <GuideCard testID="next-step" step={sb.index.nextStep} title={step.title} text={step.text} action={step.action} onAction={() => go(step.route)} />
       ) : null}
 
@@ -282,7 +335,7 @@ export default function FactoryHome() {
         <Quick icon="worker" label={sb.index.quick.staff} value={sb.index.quick.staffValue(g.staff)} path={ROUTES.staff} focus={focus} />
       </View>
 
-      <DailyHint />
+      {firstLoop ? null : <DailyHint />}
 
       {goal ? (
         <Pressable accessibilityRole="button" onPress={() => go(ROUTES.tasks)} style={styles.goal}>

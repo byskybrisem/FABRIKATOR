@@ -1,13 +1,40 @@
 // İlk dakika: yeni oyuncu tek dokunuşla ilk üretimi başlatır, bitince tek dokunuşla satar (React'siz, test edilebilir).
 // Komutlar oyunun normal komutlarıdır (buy, assign, start, sell); yalnız sıraları ve miktarları burada seçilir.
-import { available, firstRun, lotsOf, market, type Arg, type Command, type Game, type ProductId } from "../workshop.ts";
+// Ekonomi değişmez: fiyat, süre ve giderler workshop'taki aynı fonksiyonlardan okunur.
+import {
+  available,
+  catalog,
+  DAY,
+  day,
+  firstRun,
+  lotsOf,
+  market,
+  materialBuyCost,
+  products,
+  saleQuote,
+  unlocked,
+  type Arg,
+  type Command,
+  type Game,
+  type ProductId,
+} from "../workshop.ts";
 
 export const QUICK_PRODUCT: ProductId = "chair";
 export type QuickStep = { cmd: Command; arg: Arg };
 
-/** Taze kayıtta ilk partiyi başlatan komut dizisi; uygun değilse null. */
-export function quickStartPlan(g: Game): QuickStep[] | null {
+/** Hızlı başlangıcın kasadan çekeceği toplam (malzeme + enerji + paketleme). */
+export function quickStartCost(g: Game, now: number = g.last) {
+  const p = catalog[QUICK_PRODUCT];
+  return (lotsOf(g, QUICK_PRODUCT) < 1 ? materialBuyCost(p, 1, now) : 0) + p.energy + p.packaging;
+}
+
+/**
+ * Taze kayıtta ilk partiyi başlatan komut dizisi; uygun değilse null. Giderler önceden kontrol edilir:
+ * kasa yetmiyorsa dizi verilmez (yarım işlem bırakmaz; arayüz normal üretim paneline ve engellerine döner).
+ */
+export function quickStartPlan(g: Game, now: number = g.last): QuickStep[] | null {
   if (!firstRun(g) || g.staff < 1) return null;
+  if (g.cash < quickStartCost(g, now)) return null;
   const steps: QuickStep[] = [];
   if (lotsOf(g, QUICK_PRODUCT) < 1) steps.push({ cmd: "buy", arg: { product: QUICK_PRODUCT, qty: 1 } });
   if (g.workers < 1) steps.push({ cmd: "assign", arg: {} });
@@ -15,13 +42,61 @@ export function quickStartPlan(g: Game): QuickStep[] | null {
   return steps;
 }
 
-/** Henüz hiç satış yapılmamışken depodaki ilk ürünlerin tek dokunuşla satışı; uygun değilse null. */
+const untouched = (g: Game) => g.sold === 0 && g.delivered === 0;
+
+/**
+ * Henüz hiç satış yapılmamışken depodaki ilk ürünlerin tek dokunuşla satışı; uygun değilse null.
+ * Sandalye dışı ürün de desteklenir: toptancının bugün alabildiği, depoda en çok olan ürün seçilir.
+ */
 export function firstSale(g: Game, now: number): { product: ProductId; qty: number } | null {
-  if (g.sold > 0 || g.delivered > 0 || g.job) return null;
-  const product = QUICK_PRODUCT;
-  const qty = Math.min(available(g, product), market(g, now, product).demand);
-  return qty > 0 ? { product, qty } : null;
+  if (!untouched(g) || g.job) return null;
+  let best: { product: ProductId; qty: number } | null = null;
+  for (const product of products) {
+    const qty = Math.min(available(g, product), market(g, now, product).demand);
+    if (qty > 0 && (!best || qty > best.qty || (qty === best.qty && product === QUICK_PRODUCT))) best = { product, qty };
+  }
+  return best;
+}
+
+/** Toptancı talebinin yenilenmesine kalan süre (ms; pazar günü değişimi). */
+export const demandRenewIn = (g: Game, now: number) =>
+  Math.max(0, g.born + day(g, now) * DAY - Math.max(g.last, now));
+
+/** İlk satıştan önceki döngünün aşaması: görev şeridi, rehber ve ana kart bunu izler. */
+export type FirstLoopStage = "start" | "running" | "sell" | "noDemand" | "manual";
+export function firstLoopStage(g: Game, now: number): FirstLoopStage | null {
+  if (!untouched(g)) return null;
+  if (g.job) return "running";
+  if (firstSale(g, now)) return "sell";
+  if (products.some((p) => available(g, p) > 0)) return "noDemand";
+  if (quickStartPlan(g, now)) return "start";
+  return "manual";
 }
 
 /** İlk satıştan sonra, oyuncu ikinci partiyi başlatana kadar gösterilen kutlama/hedef kartı. */
 export const justSoldFirst = (g: Game) => g.sold > 0 && g.level === 1 && !g.job && g.sold <= 10 && g.delivered === 0;
+
+/** İkinci partiye tek adım: malzeme varsa başlat, yoksa 1 partilik malzeme al, para yetmiyorsa null. */
+export type NextBatch =
+  | { kind: "start"; step: QuickStep; product: ProductId }
+  | { kind: "buy"; step: QuickStep; product: ProductId; cost: number }
+  | { kind: "broke"; product: ProductId };
+export function nextBatch(g: Game, now: number = g.last): NextBatch | null {
+  if (g.job || g.workers < 1) return null;
+  const last = (g.jobProduct || QUICK_PRODUCT) as ProductId;
+  const ready = [last, ...products].find((p) => unlocked(g, p) && lotsOf(g, p) >= 1);
+  if (ready) {
+    const r = catalog[ready];
+    if (g.cash < r.energy + r.packaging) return { kind: "broke", product: ready };
+    return { kind: "start", product: ready, step: { cmd: "start", arg: { product: ready, qty: 1 } } };
+  }
+  const product = unlocked(g, last) ? last : QUICK_PRODUCT;
+  const r = catalog[product];
+  const cost = materialBuyCost(r, 1, now);
+  if (g.cash < cost + r.energy + r.packaging) return { kind: "broke", product };
+  return { kind: "buy", product, cost, step: { cmd: "buy", arg: { product, qty: 1 } } };
+}
+
+/** Satış düğmesinde gösterilen önizleme (kasaya giren ve kâr). */
+export const firstSaleQuote = (g: Game, now: number, sale: { product: ProductId; qty: number }) =>
+  saleQuote(g, now, sale.product, sale.qty);

@@ -7,6 +7,7 @@ import {
   day,
   lockReason,
   lotsOf,
+  unlocked,
   market,
   materialBuyCost,
   materialListCost,
@@ -14,7 +15,7 @@ import {
   maxLots,
   premiumCost,
   products,
-  startCycle,
+  startSpan, quickStartEligible,
   WAGE,
   type Game,
   type ProductId,
@@ -102,7 +103,7 @@ export function quote(g: Game, id: ProductId, lots: number, now: number, premium
   const running = lots * (r.energy + r.packaging) + extra;
   const cost = material + running;
   const revenue = gross - tax - freight;
-  const time = startCycle(g.level, lots, Math.max(1, g.workers), id, now);
+  const time = startSpan(g.level, lots, Math.max(1, g.workers), id, now, quickStartEligible(g, lots));
   return {
     lots,
     units,
@@ -255,10 +256,13 @@ export function nextStep(g: Game, now: number): NextStep {
   if (run && !run.closed) return { key: "auditOngoing", ...ac.next.auditOngoing, route: ROUTES.factory };
   if (g.act && g.net.lines.length && g.act.audit.day !== day(g, now) && g.job) return { key: "auditReady", ...ac.next.auditReady, route: ROUTES.events };
   if (g.job) return step("running", ROUTES.factory);
-  if (products.some((p) => available(g, p) > 0)) return step("sell", ROUTES.market);
+  // Satış yalnız toptancının bugün alabileceği ürün varken önerilir; talep dolduysa kilitli "Sat"a götürülmez.
+  if (products.some((p) => available(g, p) > 0 && market(g, now, p).demand > 0)) return step("sell", ROUTES.market);
   if (!g.staff) return step("hire", ROUTES.staff);
   if (!g.workers) return step(g.staff > g.workers ? "assign" : "hire", ROUTES.staff);
-  const pick = recommend(g, now)?.id ?? "chair";
+  const rec = recommend(g, now)?.id ?? "chair";
+  // Malzemesi eldeki ürün önce: oyuncu aldığı malzemeyle üretebileceği ürüne gider ("Ürün seç"te kalmaz).
+  const pick = lotsOf(g, rec) > 0 ? rec : (products.find((p) => lotsOf(g, p) > 0 && unlocked(g, p)) ?? rec);
   if (!products.some((p) => lotsOf(g, p) > 0)) {
     const cheapest = Math.min(...products.map((p) => materialBuyCost(catalog[p])));
     if (g.cash < cheapest) return step("broke", ROUTES.bank);

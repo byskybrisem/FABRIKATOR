@@ -9,7 +9,11 @@ import { usePrefs } from "../prefs";
 import { TUTORIAL_DONE } from "../prefsModel";
 import { TUTORIAL, tutorialActive, tutorialNext, tutorialSettle } from "../game/tutorial";
 import { GameButton, Sheet, Txt } from "./components";
-import { count, duration, moneyShort } from "./format";
+import { clock, count, duration, moneyShort } from "./format";
+import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, QUICK_PRODUCT, quickStartPlan } from "../game/quickStart";
+import { reveal, setCoachHeight } from "./focusReveal";
+import { track } from "../monetization/analytics";
+import { screensB as sb } from "../i18n/screensB";
 import { catalog, type ProductId } from "../catalog";
 import { market } from "../workshop";
 import { Icon, type IconName } from "./icons";
@@ -22,35 +26,105 @@ export function useTutorialFocus() {
   return tutorialActive(prefs.tutorial) ? TUTORIAL[prefs.tutorial].focus : null;
 }
 
+/** Hızlı başlangıç bu adımları her zaman kendiliğinden tamamlar; sayaçta gösterilmez (prefs indeksi değişmez). */
+const AUTO_STEPS = new Set(["buy", "assign"]);
+const VISIBLE_TOTAL = TUTORIAL.filter((x) => !AUTO_STEPS.has(x.id)).length;
+const visibleIndex = (step: number) => TUTORIAL.slice(0, step + 1).filter((x) => !AUTO_STEPS.has(x.id)).length;
+/** Ekranda kaydırılarak görünür yapılabilen hedefler (sekmeler ve üst bilgi zaten hep görünür). */
+const SCROLL_TARGETS = new Set(["quest-bar", "quick-depo", "quick-fabrikam", "quick-piyasa", "quick-siparisler"]);
+
+/** Üretim ve satış adımında asıl işlem düğmesi kartın içindedir: kart onu örtemez, kaydırma gerekmez. */
+function CoachAction() {
+  const { g, now, execute, executeSeq } = useAtolye();
+  const f = sb.index.firstRun;
+  const stage = firstLoopStage(g, now);
+  if (stage === "start") {
+    const plan = quickStartPlan(g, now);
+    return plan ? <GameButton testID="tutorial-action" label={f.startButton} icon="production" onPress={() => executeSeq(plan)} /> : null;
+  }
+  if (stage === "running") {
+    return (
+      <View style={styles.running} testID="tutorial-running">
+        <Icon name="time" size={16} color={color.good} />
+        <Txt variant="bodyStrong" color={color.good} style={{ fontVariant: ["tabular-nums"] }}>{s.tutorial.running(clock(g.ready - now))}</Txt>
+      </View>
+    );
+  }
+  if (stage === "sell") {
+    const sale = firstSale(g, now);
+    if (!sale) return null;
+    const label = sale.product === QUICK_PRODUCT ? f.sellButton(sale.qty) : f.sellButtonAny(sale.qty, catalog[sale.product].short);
+    return <GameButton testID="tutorial-action" label={label} sub={f.sellSub(moneyShort(firstSaleQuote(g, now, sale).net))} icon="money" onPress={() => execute("sell", sale)} />;
+  }
+  if (stage === "noDemand") {
+    return (
+      <View style={{ gap: 4 }}>
+        <Txt variant="small" color={color.accentHi}>{f.noDemandText(clock(demandRenewIn(g, now)))}</Txt>
+        <GameButton testID="tutorial-orders" label={f.ordersButton} icon="orders" variant="secondary" size="sm" onPress={() => router.navigate("/siparisler" as never)} />
+      </View>
+    );
+  }
+  return null;
+}
+
 export function TutorialCoach() {
-  const { g } = useAtolye();
+  const { g, now } = useAtolye();
   const { prefs, update } = usePrefs();
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const step = prefs.tutorial;
   useEffect(() => {
     const next = tutorialSettle(step, g);
-    if (next !== step) update({ tutorial: next });
+    if (next !== step) {
+      if (next === TUTORIAL_DONE && tutorialActive(step)) track("tutorial_complete");
+      update({ tutorial: next });
+    }
   }, [g, step, update]);
-  if (!tutorialActive(step)) return null;
+  const active = tutorialActive(step);
+  useEffect(() => {
+    if (!active) setCoachHeight(0);
+    return () => setCoachHeight(0);
+  }, [active]);
+  if (!active) return null;
   const st = TUTORIAL[step];
   const text = (s.tutorial.steps as unknown as Record<string, { title: string; text: string }>)[st.id];
   const last = tutorialNext(step) === TUTORIAL_DONE;
+  // İlk döngü adımları (üretim/satış) oyun durumuna bağlı: işlem kartta, oyuncu başka ekrandaysa "Git" ana ekrana döner.
+  const loop = st.id === "produce" || st.id === "sell";
+  const stage = loop ? firstLoopStage(g, now) : null;
+  const inCard = loop && stage !== null && stage !== "manual";
+  const canReveal = path === st.route && SCROLL_TARGETS.has(st.focus);
+  const go = () => {
+    router.navigate(st.route as never);
+    if (SCROLL_TARGETS.has(st.focus)) setTimeout(() => reveal(st.focus), 450);
+  };
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + 78 }]}>
-      <View style={styles.card} testID="tutorial-coach" accessibilityLiveRegion="polite">
+      <View style={styles.card} testID="tutorial-coach" accessibilityLiveRegion="polite" onLayout={(e) => setCoachHeight(e.nativeEvent.layout.height)}>
         <View style={styles.head}>
           <Icon name="next" size={16} color={color.accent} />
           <Txt variant="overline" color={color.accent} style={{ flex: 1 }}>
-            {s.tutorial.overline(step + 1, TUTORIAL.length)}
+            {s.tutorial.overline(visibleIndex(step), VISIBLE_TOTAL)}
           </Txt>
-          <GameButton testID="tutorial-skip" label={s.tutorial.skip} variant="ghost" size="sm" onPress={() => update({ tutorial: TUTORIAL_DONE })} />
+          <GameButton
+            testID="tutorial-skip"
+            label={s.tutorial.skip}
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              track("tutorial_skip", { placement: st.id });
+              update({ tutorial: TUTORIAL_DONE });
+            }}
+          />
         </View>
         <Txt variant="bodyStrong">{text.title}</Txt>
         <Txt variant="small" color={color.textDim}>{text.text}</Txt>
+        {inCard ? <CoachAction /> : null}
         <View style={styles.row}>
           {path !== st.route ? (
-            <GameButton testID="tutorial-go" label={s.tutorial.go} icon="chevronRight" variant={st.manual ? "secondary" : "primary"} size="sm" onPress={() => router.navigate(st.route as never)} style={{ flex: 1 }} />
+            <GameButton testID="tutorial-go" label={s.tutorial.go} icon="chevronRight" variant={st.manual || inCard ? "secondary" : "primary"} size="sm" onPress={go} style={{ flex: 1 }} />
+          ) : canReveal ? (
+            <GameButton testID="tutorial-show" label={s.tutorial.show} icon="chevronRight" variant="secondary" size="sm" onPress={() => reveal(st.focus)} style={{ flex: 1 }} />
           ) : null}
           {st.manual ? (
             <GameButton
@@ -58,7 +132,11 @@ export function TutorialCoach() {
               label={last ? s.tutorial.done : s.tutorial.next}
               icon={last ? "check" : "next"}
               size="sm"
-              onPress={() => update({ tutorial: tutorialNext(step) })}
+              onPress={() => {
+                const next = tutorialNext(step);
+                if (next === TUTORIAL_DONE) track("tutorial_complete");
+                update({ tutorial: next });
+              }}
               style={{ flex: 1 }}
             />
           ) : null}
@@ -82,6 +160,7 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: "row", alignItems: "center", gap: 6 },
   row: { flexDirection: "row", gap: space.sm, marginTop: space.xs },
+  running: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: space.xs },
   banner: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: tone.accent.line, backgroundColor: tone.accent.bg },
   bannerGold: { borderColor: tone.gold.line, backgroundColor: tone.gold.bg, shadowColor: color.gold, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },

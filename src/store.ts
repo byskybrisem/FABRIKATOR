@@ -174,24 +174,46 @@ export function apply(
 ) {
   // Mağaza kaynaklı ödül/avantaj değişimi (`iap:`, `restore:`, `revoke:`) yalnız grantReward üzerinden,
   // doğrulanmış işlem kimliğiyle yapılır: arayüz bunları doğrudan yazamaz.
+  guardGrant(cmd, arg);
+  return transaction(db, () => applyIn(db, cmd, rev, now, arg));
+}
+function guardGrant(cmd: Command, arg: number | Arg) {
   if (cmd === "grant" && typeof arg === "object" && /^(iap|restore|revoke):/.test(String(arg.id ?? "")))
     throw new Error(w.store.purchaseRewardOnly);
+}
+/** Tek komut; çağıran işlem (transaction) içinde çalışır. */
+function applyIn(db: DB, cmd: Command, rev: number, now: number, arg: number | Arg) {
+  let prev = read(db);
+  if (prev.rev !== rev)
+    throw new Error(w.store.alreadyProcessed);
+  // Biten üretim ve yeni günün maaşı, oyuncunun işleminden önce ayrı satırlar olarak yazılır.
+  for (
+    let auto = due(prev, now);
+    auto && auto !== cmd;
+    auto = due(prev, now)
+  ) {
+    const step = advance(prev, auto, now);
+    save(db, step, auto, step.cash - prev.cash);
+    prev = step;
+  }
+  const g = advance(prev, cmd, now, arg);
+  save(db, g, cmd, g.cash - prev.cash);
+  return g;
+}
+/**
+ * Komut dizisi tek işlemde: her komut defterde kendi satırını yazar, ama biri hata verirse hepsi geri alınır
+ * (ör. hızlı başlangıçta malzeme alınıp üretim başlayamazsa para ve malzeme değişmez).
+ */
+export function applySeq(db: DB, steps: { cmd: Command; arg?: number | Arg }[], rev: number, now = Date.now()) {
+  for (const st of steps) guardGrant(st.cmd, st.arg ?? {});
   return transaction(db, () => {
-    let prev = read(db);
-    if (prev.rev !== rev)
-      throw new Error(w.store.alreadyProcessed);
-    // Biten üretim ve yeni günün maaşı, oyuncunun işleminden önce ayrı satırlar olarak yazılır.
-    for (
-      let auto = due(prev, now);
-      auto && auto !== cmd;
-      auto = due(prev, now)
-    ) {
-      const step = advance(prev, auto, now);
-      save(db, step, auto, step.cash - prev.cash);
-      prev = step;
+    let g: Game | null = null;
+    let r = rev;
+    for (const st of steps) {
+      g = applyIn(db, st.cmd, r, now, st.arg ?? {});
+      r = g.rev;
     }
-    const g = advance(prev, cmd, now, arg);
-    save(db, g, cmd, g.cash - prev.cash);
+    if (!g) throw new Error(w.store.alreadyProcessed);
     return g;
   });
 }

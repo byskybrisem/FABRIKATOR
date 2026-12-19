@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { ActivityIndicator, AppState, Pressable, Text, View } from "react-native";
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
-import { apply, awayCatchUp, grantReward, hasLedger, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry, type GrantSource } from "./store";
+import { apply, applySeq, awayCatchUp, grantReward, hasLedger, openWorkshop, recoverWorkshop, resetWorkshop, resume, type Entry, type GrantSource } from "./store";
 import { markAway, rememberProduct, takeAway } from "./game/awayMark";
 import type { AwayResult } from "./game/away";
 import { day, due, type Arg, type Command, type Game } from "./workshop";
@@ -299,8 +299,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cur = g;
     try {
       const time = Date.now();
+      // Tek veritabanı işlemi: bir adım başarısızsa önceki adımlar da yazılmaz (yarım işlem kalmaz).
+      cur = applySeq(db, steps, cur.rev, time);
       for (const st of steps) {
-        cur = apply(db, st.cmd, cur.rev, time, st.arg ?? {});
         if (st.cmd === "start") rememberProduct((typeof st.arg === "object" && st.arg.product) || "chair");
         commands.emit({ kind: "command", cmd: st.cmd, ok: true });
       }

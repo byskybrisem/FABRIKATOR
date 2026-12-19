@@ -8,6 +8,8 @@
 export const EVENTS = [
   "first_open",
   "tutorial_complete",
+  "tutorial_skip",
+  "first_loop_complete",
   "first_production",
   "first_sale",
   "store_visit",
@@ -37,6 +39,8 @@ export type EventKind = "once" | "daily" | "counter";
 export const EVENT_KIND: Record<AnalyticsEvent, EventKind> = {
   first_open: "once",
   tutorial_complete: "once",
+  tutorial_skip: "once",
+  first_loop_complete: "once",
   first_production: "once",
   first_sale: "once",
   daily_login: "daily",

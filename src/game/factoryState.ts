@@ -210,7 +210,8 @@ export function snapshot(g: Game): FactorySnapshot {
     reason,
     product,
     units: g.job,
-    startedAt: g.job ? g.ready - total : 0,
+    // Başlangıç anı kayıtta varsa (jobAt) o kullanılır: kısa ilk parti ve hızlandırmada yüzde ile kalan süre tutarlı.
+    startedAt: g.job ? (g.jobAt !== undefined && g.jobAt < g.ready ? g.jobAt : g.ready - total) : 0,
     readyAt: g.job ? g.ready : 0,
     boards: g.materials.board.qty,
     kits: g.materials.kit.qty,

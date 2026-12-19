@@ -1,0 +1,82 @@
+# İlk dakika kabul akışı (2026-12-19): sıfır kayıt, "Hemen oyna", rehber AÇIK (atlanmaz), kaydırma yok.
+# İlk üretim → sayaç → ilk satış (kasaya giren tutar düğmede) → malzeme al → ikinci parti.
+# assertVisible ekranda görünürlüğü ister: düğme kaydırma gerektirseydi ya da kart onu örtseydi akış kırılırdı.
+appId: com.fabrikator.oyun
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "analytics-consent"
+    timeout: 120000
+- tapOn:
+    id: "analytics-decline"
+- extendedWaitUntil:
+    visible:
+      id: "main-menu"
+    timeout: 30000
+- tapOn:
+    id: "menu-quick-play"
+- extendedWaitUntil:
+    visible:
+      id: "tutorial-coach"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: ilk-1-baslat
+# Görev şeridi stok yokken boş Satış ekranına götürmez: dokununca ana ekranda kalınır.
+- tapOn:
+    id: "quest-bar"
+- assertVisible:
+    id: "screen-factory"
+- assertNotVisible:
+    id: "screen-market"
+# Asıl düğme rehber kartının içinde: kaydırmadan görünür ve dokunulabilir.
+- assertVisible:
+    id: "tutorial-action"
+- tapOn:
+    id: "tutorial-action"
+- extendedWaitUntil:
+    visible:
+      id: "tutorial-running"
+    timeout: 10000
+- takeScreenshot: ilk-2-uretim
+# İlk satıştan önce hızlandırma reklamı yok.
+- assertNotVisible:
+    id: "ad-speedup"
+# Kısa ilk parti: 15 sn içinde biter, satış düğmesi yine kartta.
+- extendedWaitUntil:
+    visible:
+      id: "tutorial-action"
+    timeout: 30000
+- takeScreenshot: ilk-3-sat
+- tapOn:
+    id: "tutorial-action"
+- extendedWaitUntil:
+    visible:
+      id: "first-sale"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ilk-4-satildi
+# İsim isteğe bağlı: kutlama kartı isim vermeden de görünür; "Sonra" ile geçilir.
+- scrollUntilVisible:
+    element:
+      id: "next-batch-buy"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- tapOn:
+    id: "next-batch-buy"
+- extendedWaitUntil:
+    visible:
+      id: "next-batch-start"
+    timeout: 10000
+- takeScreenshot: ilk-5-malzeme
+- tapOn:
+    id: "next-batch-start"
+- extendedWaitUntil:
+    visible:
+      id: "production-panel"
+    timeout: 10000
+- takeScreenshot: ilk-6-ikinci-parti

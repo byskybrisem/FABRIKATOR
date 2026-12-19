@@ -33,14 +33,18 @@ xcrun simctl status_bar "$device" override --time '9:41' --batteryState charged 
 logs="$RUNNER_TEMP/maestro"
 mkdir -p "$logs"
 set +e
+# Önce ilk dakika kabul akışı (rehber açık, kaydırmasız), sonra tam oyuncu akışı; ikisi de temiz kayıtla başlar.
+maestro --device "$device" test --test-output-dir "$logs/ilk" scripts/ios-scene/ilk-dakika.yaml
+first=$?
 maestro --device "$device" test --test-output-dir "$logs" scripts/ios-scene/fabrikam.yaml
 status=$?
+[ "$first" -eq 0 ] || status=$first
 set -e
 find "$logs" -name '*.png' -exec cp {} "$OUT/" \;
 # Ekran görüntüsünü kanıt saymadan önce gerçekten çizilen metni denetle (PR #11 OCR denetimi).
 if [ "$status" -eq 0 ]; then
   swiftc scripts/ios/check-screen.swift -o "$RUNNER_TEMP/fab-ocr"
-  for pair in "fabrika-running:Üretimde" "ayarlar-ses:Oyun müziği" "sanayi:Dokuma" "borsa:Yatırımlarım" "luks-4-koleksiyon:Koleksiyonum"; do
+  for pair in "ilk-1-baslat:İlk üretimi başlat" "ilk-1-baslat:Rehber 1/10" "ilk-3-sat:Kasaya" "ilk-4-satildi:Parti kârı" "fabrika-running:Üretimde" "ayarlar-ses:Oyun müziği" "sanayi:Dokuma" "borsa:Yatırımlarım" "luks-4-koleksiyon:Koleksiyonum"; do
     "$RUNNER_TEMP/fab-ocr" "$OUT/${pair%%:*}.png" "${pair#*:}" || status=1
   done
 fi

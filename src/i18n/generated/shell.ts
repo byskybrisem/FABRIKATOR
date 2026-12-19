@@ -111,6 +111,8 @@ export type ShellStrings = {
         "text": string;
       };
     };
+    "running": (time: string) => string;
+    "show": string;
   };
   "away": {
     "title": string;

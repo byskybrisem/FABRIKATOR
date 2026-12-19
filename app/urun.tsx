@@ -142,7 +142,7 @@ export default function ProductDetail() {
             successLabel={sb.urun.started}
             locked={ready ? undefined : firstFail?.detail}
             lockIcon={running ? "time" : "lock"}
-            onPress={() => execute("start", { product: id, qty: lots, premium })}
+            onPress={() => execute("start", { product: id, qty: lots, premium, first: true })}
           />
           {lotsOf(g, id) < lots ? (
             <GameButton label={sb.urun.check.buyMaterial} icon="raw" variant="secondary" size="md" onPress={() => router.navigate((ROUTES.supply + "?product=" + id) as never)} />
