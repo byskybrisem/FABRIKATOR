@@ -21,7 +21,8 @@ Dal `claude/project-thread-hcbsez`. Kaynak: 1.3.1 tarayıcı oyuncu testi (8 pro
 - Doğrulama: tsc temiz, `npm test` 738/738, `test:balance` temiz, eslint 0 hata. Web derlemesi (geçici `platforms: web` + react-native-web, metro'da reklam modülü saplaması, depoya girmedi) gerçek Chromium'da 8 profil (A–H) 42/42. iOS simülatörü Maestro `ilk-dakika.yaml`. Sürüm 1.3.2.
 - Teslim 2026-12-19: main 18bef97, `ios-appstore-local.yml` ile 1.3.2 (40) App Store Connect'e yüklendi; App Review'a gönderilmedi. Canlı panel sunucusu değişmedi.
 - Açık: CI `expo install --check` 4 yama sürümü istiyor (expo ~58.1.4, expo-notifications ~58.1.12, expo-router ~58.1.1, expo-updates ~58.0.24; bu işle ilgisiz, ayrıca güncellenmeli). Kısa ekranda 3B sahne + rehber kartı kaydırma alanını daraltıyor (rehber açıkken sahneyi küçültme planı). Maestro betikleri hızlı ilk partiye göre güncellendi; son simülatör koşusu sonucu bekleniyor.
-- Web testini yeniden kurmak için: commit 4d4e7b7..a32818a'daki `qa/webtest/` ve `.github/workflows/web-playtest-temp.yml` (main'e alınmadı).
+- 2026-12-19 akşam: 1.3.2 (40) hatası düzeltildi: ilk satıştan sonra `nextBatch` önce satışı önerir; toptancı dolu ve depoda bir partilik satılmamış ürün varsa yeni parti yerine bekle/siparişler (`kind: wait`); `nextStep` aynı koruma (`marketFull`). Web 8 profil 42/42, 10 dk sonunda kasa 151-157 bin (önce 112-117 bin). Hedef build 1.3.2 (41).
+- Web testini yeniden kurmak için: commit 8335fc3'teki `qa/webtest/` (play.mjs, explore.mjs) ve `.github/workflows/web-playtest-temp.yml` (main'e alınmadı).
 
 ## Moda kolu (2026-12-17)
 Dal `claude/project-thread-lkk1ew`. Oyuncu yorumu (daha çok ürün, giyim) üzerine Eren ayrı Moda kolunu seçti.
