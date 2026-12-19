@@ -38,6 +38,22 @@ appId: com.fabrikator.oyun
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: fabrika-idle
+# Taze kayıtta ilk parti 15 sn'lik hızlı partidir (rehber kartından). Önce ilk döngü bitirilir ki aşağıdaki
+# ürün ekranı başlatması normal 60 sn'lik parti olsun ve "Üretimde" durumu yavaş koşucuda da yakalanabilsin.
+- tapOn:
+    id: "tutorial-action"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible:
+      text: ".*Kasaya.*"
+    timeout: 45000
+- tapOn:
+    id: "tutorial-action"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible:
+      id: "first-sale"
+    timeout: 20000
 # Uygulama içi dokunuşlarla gezilir (dışarıdan açılan bağlantı yeni simülatörde iOS onay
 # penceresi açar). Her dokunuştan sonra hedef ekranın testID'si beklenir.
 - tapOn:

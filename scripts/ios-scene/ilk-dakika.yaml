@@ -34,21 +34,18 @@ appId: com.fabrikator.oyun
 # Asıl düğme rehber kartının içinde: kaydırmadan görünür ve dokunulabilir.
 - assertVisible:
     id: "tutorial-action"
+# Yavaş koşucuda tek dokunuş 15-20 sn sürebilir; 15 sn'lik ilk parti o arada biter. Bu yüzden sayaç değil,
+# sonuç beklenir: satış düğmesi (alt satırda "Kasaya ... girer") yine rehber kartında.
 - tapOn:
     id: "tutorial-action"
-- extendedWaitUntil:
-    visible:
-      id: "tutorial-running"
-    timeout: 10000
-- takeScreenshot: ilk-2-uretim
+    waitToSettleTimeoutMs: 500
 # İlk satıştan önce hızlandırma reklamı yok.
 - assertNotVisible:
     id: "ad-speedup"
-# Kısa ilk parti: 15 sn içinde biter, satış düğmesi yine kartta.
 - extendedWaitUntil:
     visible:
-      id: "tutorial-action"
-    timeout: 30000
+      text: ".*Kasaya.*"
+    timeout: 45000
 - takeScreenshot: ilk-3-sat
 - tapOn:
     id: "tutorial-action"
