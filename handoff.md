@@ -17,7 +17,9 @@ Dal `claude/project-thread-hcbsez`. Kaynak: 1.3.1 tarayıcı oyuncu testi (8 pro
 - `store.applySeq`: hızlı başlangıç tek SQL işlemi.
 - Analitik: `first_loop_complete` (eski türetme), `tutorial_complete` yalnız rehber bitince, `tutorial_skip` (yalnız cihazda). Canlı panel sunucusu değişmedi/dağıtılmadı; panelde tutorial_complete anlamı artık gerçek bitiş.
 - Maestro: `scripts/ios-scene/ilk-dakika.yaml` (rehber açık, kaydırmasız) + OCR.
-- Doğrulama: tsc temiz, `npm test` 737/737, `test:balance` temiz, eslint 0 hata. Sürüm 1.3.2.
+- Rehber açıkken ilk satıştan sonra ikinci partiye tek adım da rehber kartında (`NextBatchAction`); işlem karttayken "Git" gizli. Rehber bitişi/atlaması canlı panele `milestone` olayı (sunucu değişmedi, dağıtım yok).
+- Doğrulama: tsc temiz, `npm test` 738/738, `test:balance` temiz, eslint 0 hata. Web derlemesi (geçici `platforms: web` + react-native-web, metro'da reklam modülü saplaması, depoya girmedi) gerçek Chromium'da 8 profil (A–H) 42/42. iOS simülatörü Maestro `ilk-dakika.yaml`. Sürüm 1.3.2.
+- Web testini yeniden kurmak için: commit 4d4e7b7..a32818a'daki `qa/webtest/` ve `.github/workflows/web-playtest-temp.yml` (main'e alınmadı).
 
 ## Moda kolu (2026-12-17)
 Dal `claude/project-thread-lkk1ew`. Oyuncu yorumu (daha çok ürün, giyim) üzerine Eren ayrı Moda kolunu seçti.
