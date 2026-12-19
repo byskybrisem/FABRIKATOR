@@ -39,7 +39,7 @@ async function onTop(l) {
 async function core(tag) {
   for (const id of ["tutorial-action", "next-batch-deliver", "next-batch-sell", "next-batch-accept", "next-batch-start", "next-batch-buy", "home-sell", "home-stock-step", "home-production", "away-ok"]) if (await vis(id) && (await tap(id, tag))) return true;
   // Ekranın kendi ana düğmesi (tedarik/ürün): oyuncu onu görür ve basar, sonra fabrikaya döner.
-  for (const id of ["buy-chair", "start-production"]) {
+  for (const id of ["sell-chair", "buy-chair", "start-production"]) {
     const l = page.locator(sel(id)).first();
     if ((await onTop(l)) && (await l.getAttribute("aria-disabled").catch(() => null)) !== "true") { await tap(id, "ekrandaki düğme"); await tap("tab-index", "fabrikaya dön"); return true; }
   }
