@@ -25,8 +25,8 @@ import { RewardAdRow } from "../src/monetization/RewardAdRow";
 import { screensB as sb } from "../src/i18n/screensB";
 import { monetization as m } from "../src/i18n/monetization";
 import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
-import { useTutorialFocus } from "../src/design/TutorialCoach";
-import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, nextBatch, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
+import { NextBatchButton, useTutorialFocus } from "../src/design/TutorialCoach";
+import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
 import { anchor } from "../src/design/focusReveal";
 import { SHARE_SNOOZE_MS, shareCardDue, sharePostText, threadsIntentUrl } from "../src/game/shareCard";
 import { SHARE_GRANT_ID, SHARE_REWARD } from "../src/monetization/rewards";
@@ -131,11 +131,21 @@ function FirstRunPanel({ focus, coach }: { focus: string | null; coach: boolean 
 }
 
 /** Hemen oyna ile gelen oyuncu ilk satıştan sonra fabrikasına isim verir: ad hazır gelir, tek dokunuşla onaylanır. */
+/** İlk satış kutlaması ve isim kartı bu kadar süre görünür, sonra kendiliğinden kapanır (isim Ayarlar'dan verilir). */
+const CELEBRATE_MS = 60_000;
+const soldSeen = new Map<number, number>();
+/** İlk satışın üzerinden kutlama süresi geçmedi mi (oturum içi; yeniden açılışta süre yeniden başlar). */
+function celebrating(born: number, sold: boolean, now: number) {
+  if (!sold) return false;
+  if (!soldSeen.has(born)) soldSeen.set(born, now);
+  return now - (soldSeen.get(born) ?? now) < CELEBRATE_MS;
+}
+
 function NameCard() {
-  const { g } = useAtolye();
+  const { g, now } = useAtolye();
   const { prefs, update } = usePrefs();
   const [name, setName] = useState(prefs.companyName || t.menu.defaultName);
-  if (!prefs.founded || prefs.named || (g.sold === 0 && g.delivered === 0)) return null;
+  if (!prefs.founded || prefs.named || !justSoldFirst(g) || !celebrating(g.born, true, now)) return null;
   const f = sb.index.firstRun;
   return (
     <Panel kind="accent" overline={f.soldTitle} title={f.nameTitle} testID="first-name">
@@ -168,41 +178,26 @@ function NameCard() {
  * sonraki partiyi başlat) ve geri dönme nedeni (kapalıyken depoya üretim). İsim kartına bağlı değildir.
  */
 function FirstSaleCard({ coach }: { coach: boolean }) {
-  const { g, now, execute } = useAtolye();
+  const { g, now } = useAtolye();
   const { prefs } = usePrefs();
   if (!justSoldFirst(g)) return null;
   const f = sb.index.firstRun;
   const cashIn = g.income - g.tax - g.freight;
-  const next = nextBatch(g, now);
+  // Kutlama bir dakika sürer; sonra kart yalnız sıradaki adımı gösterir (eski "ilk satış" yazısı ekranda kalmaz).
+  const party = celebrating(g.born, true, now);
+  // Rehber açıkken aynı tek adım rehber kartında durur; kutlama bittiyse burada ayrıca kart gösterilmez.
+  if (coach && !party) return null;
   return (
-    <Panel kind="plate" overline={prefs.companyName || t.menu.defaultName} title={f.soldTitle} right={<Pill text={"+" + count(g.sold)} tone="good" />} testID="first-sale">
-      <StatGrid>
-        <Stat icon="money" label={f.cashIn} value={moneyShort(cashIn, { sign: true })} />
-        <Stat icon="finance" label={f.batchProfit} value={moneyShort(cashIn - g.cogs, { sign: true })} />
-      </StatGrid>
-      {/* Rehber açıkken aynı tek adım rehber kartında durur (kart burayı örtebilir); burada tekrar gösterilmez. */}
-      {coach ? null : next?.kind === "sell" ? (
-        <GameButton
-          testID="next-batch-sell"
-          label={next.product === QUICK_PRODUCT ? f.sellButton(next.qty) : f.sellButtonAny(next.qty, catalog[next.product].short)}
-          sub={f.sellSub(moneyShort(next.net))}
-          icon="money"
-          onPress={() => execute(next.step.cmd, next.step.arg)}
-        />
-      ) : next?.kind === "wait" ? (
-        <View style={{ gap: 4 }} testID="next-batch-wait">
-          <Txt variant="small" color={color.accentHi}>{f.noDemandText(clock(next.renewIn))}</Txt>
-          <GameButton label={f.ordersButton} icon="orders" variant="secondary" onPress={() => go(ROUTES.orders)} />
-        </View>
-      ) : next?.kind === "start" ? (
-        <GameButton testID="next-batch-start" label={f.nextStart} icon="production" onPress={() => execute(next.step.cmd, next.step.arg)} />
-      ) : next?.kind === "buy" ? (
-        <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" onPress={() => execute(next.step.cmd, next.step.arg)} />
-      ) : next?.kind === "broke" ? (
-        <GameButton testID="next-batch-bank" label={f.nextBroke} icon="chevronRight" variant="secondary" onPress={() => go(ROUTES.bank)} />
+    <Panel kind="plate" overline={prefs.companyName || t.menu.defaultName} title={party ? f.soldTitle : f.nextTitle} right={party ? <Pill text={"+" + count(g.sold)} tone="good" /> : undefined} testID="first-sale">
+      {party ? (
+        <StatGrid>
+          <Stat icon="money" label={f.cashIn} value={moneyShort(cashIn, { sign: true })} />
+          <Stat icon="finance" label={f.batchProfit} value={moneyShort(cashIn - g.cogs, { sign: true })} />
+        </StatGrid>
       ) : null}
-      <Txt variant="small" color={color.textDim}>{f.soldText}</Txt>
-      <RewardAdRow kind="coin" compact />
+      {coach ? null : <NextBatchButton size="md" />}
+      {party ? <Txt variant="small" color={color.textDim}>{f.soldText}</Txt> : null}
+      {party ? <RewardAdRow kind="coin" compact /> : null}
     </Panel>
   );
 }
@@ -252,6 +247,9 @@ export default function FactoryHome() {
   const recPlan = rec ? plan(g, rec.id, now) : null;
   /** Ana buton önce üretimi engelleyen ilk sorunu çözdürür (çalışan, malzeme, nakit). */
   const fix = recPlan?.blockers[0]?.fix;
+  // Depoda satılacak/teslim edilecek ürün varken panel malzeme almaya değil, sıradaki adıma (sat, teslim et,
+  // siparişe bak) götürür: oyuncuya tek ve aynı şey söylenir.
+  const stockFirst = !g.job && (step.key === "sell" || step.key === "deliver" || step.key === "marketFull");
   const focus = useTutorialFocus();
   const quest = stepWindow(firstSteps(g));
   // İlk satışa kadar (ve hemen sonrasındaki tek adım kartında) yan teklifler ve reklam ana düğmelerle yarışmaz.
@@ -317,7 +315,7 @@ export default function FactoryHome() {
           <Stat icon="worker" label={sb.index.panel.crew} value={g.workers + " / " + seats(g.level)} hint={sb.index.panel.idleCount(g.staff - g.workers)} />
         </StatGrid>
         {g.job && !firstLoop ? <RewardAdRow kind="speedup" compact /> : null}
-        {!g.job && recPlan?.blockers.length ? (
+        {!g.job && !stockFirst && recPlan?.blockers.length ? (
           <View style={styles.blockers} accessibilityLabel={sb.index.panel.blockers}>
             {recPlan.blockers.map((b) => (
               <View key={b.status} style={{ flexDirection: "row", gap: 6, alignItems: "flex-start" }}>
@@ -327,7 +325,9 @@ export default function FactoryHome() {
             ))}
           </View>
         ) : null}
-        {!g.job ? (
+        {!g.job && stockFirst ? (
+          <GameButton style={lit(focus, "home-production")} testID="home-stock-step" label={step.action} icon={step.key === "sell" ? "money" : step.key === "deliver" ? "truck" : "orders"} onPress={() => go(step.route)} />
+        ) : !g.job ? (
           <GameButton
             style={lit(focus, "home-production")}
             testID="home-production"
@@ -338,7 +338,7 @@ export default function FactoryHome() {
         ) : null}
       </Panel>}
 
-      {step.key !== "running" && !firstLoop && !soldFirst ? (
+      {step.key !== "running" && !firstLoop && !soldFirst && !stockFirst ? (
         <GuideCard testID="next-step" step={sb.index.nextStep} title={step.title} text={step.text} action={step.action} onAction={() => go(step.route)} />
       ) : null}
 

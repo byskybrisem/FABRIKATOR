@@ -165,3 +165,67 @@ test("1.3.2 (40) hatası: ilk satıştan sonra depoda ürün birikirken kart sat
   h = advance(h, "finish", h.ready);
   assert.equal(nextBatch(h, h.last).kind, "sell");
 });
+
+// 1.3.2 (41) yorum turu: toptancı dolunca ~4 dk boş bekleme. Beklerken tek dokunuşla sipariş alınır, sonra
+// üretilip teslim edilir. Ekonomi değişmez: teklif sipariş ekranındakiyle aynıdır, komutlar oyunun komutlarıdır.
+function play(acceptOffers, minutes = 10) {
+  let g = run(initial(0), quickStartPlan(initial(0)), 0);
+  let t = g.ready;
+  g = advance(g, "finish", t);
+  g = advance(g, "sell", t, firstSale(g, t));
+  const end = minutes * 60_000;
+  let idle = 0, delivered = 0, accepted = 0;
+  while (t < end) {
+    if (g.job) { t = Math.max(t, g.ready); if (t >= end) break; g = advance(g, "finish", t); continue; }
+    const nb = nextBatch(g, t);
+    if (!nb || nb.kind === "broke") break;
+    if (nb.kind === "wait") {
+      if (acceptOffers && nb.offer) { g = advance(g, "accept", t, { id: nb.offer.id }); accepted++; continue; }
+      const step = Math.min(nb.renewIn + 1, end - t); idle += step; t += step; continue;
+    }
+    if (nb.kind === "deliver") delivered++;
+    g = advance(g, nb.step.cmd, t, nb.step.arg);
+    t += 2000; // oyuncunun dokunma süresi
+  }
+  return { g, idle, delivered, accepted };
+}
+
+test("1.3.2 (41): talep dolunca tek dokunuşla sipariş; üretilir, teslim edilir; boş bekleme azalır", () => {
+  const passive = play(false);
+  const active = play(true);
+  assert.ok(active.accepted >= 1, "bekleme kartı sipariş önerdi");
+  assert.ok(active.delivered >= 1, "sipariş teslim edildi: " + active.delivered);
+  assert.ok(active.idle < passive.idle, `boş bekleme azaldı: ${passive.idle} → ${active.idle}`);
+  assert.ok(active.g.cash > passive.g.cash, `kasa daha çok arttı: ${passive.g.cash} → ${active.g.cash}`);
+  validate(active.g);
+});
+
+test("1.3.2 (41): açık siparişe gereken stok toptancıya önerilmez; eksikse bekleme yerine üretim", () => {
+  let g = run(initial(0), quickStartPlan(initial(0)), 0);
+  g = advance(g, "finish", g.ready);
+  g = advance(g, "sell", g.last, firstSale(g, g.last));
+  const o = g.offers.find((x) => !x.special && x.product === "chair");
+  assert.ok(o, "sandalye teklifi var");
+  g = advance(g, "accept", g.last, { id: o.id });
+  const nb = nextBatch(g, g.last);
+  assert.ok(nb.kind === "buy" || nb.kind === "start", "sipariş için üret: " + nb.kind);
+  assert.equal(nb.product, "chair");
+  // Stok siparişe yetmiyorken toptancı talebi olsa da o stok satışa önerilmez.
+  g.goods.chair.qty += o.qty - 1;
+  assert.notEqual(nextBatch(g, g.last).kind, "sell");
+  assert.notEqual(nextStep(g, g.last).key, "sell");
+  g.goods.chair.qty += 1;
+  assert.equal(nextBatch(g, g.last).kind, "deliver");
+  assert.equal(nextStep(g, g.last).key, "deliver");
+});
+
+test("1.3.2 (41): görev ödülü alan oyuncu rehberin görev bilgi adımını kendiliğinden geçer", async () => {
+  const { TUTORIAL, tutorialSettle } = await import("../src/game/tutorial.ts");
+  const q = TUTORIAL.findIndex((s) => s.id === "quests");
+  let g = run(initial(0), quickStartPlan(initial(0)), 0);
+  g = advance(g, "finish", g.ready);
+  g = advance(g, "sell", g.last, firstSale(g, g.last));
+  assert.equal(tutorialSettle(0, g), q, "satıştan sonra görev adımı");
+  g.claimed = [...g.claimed, "firstSale"];
+  assert.ok(tutorialSettle(0, g) > q, "ödül alınca görev adımı geçer");
+});

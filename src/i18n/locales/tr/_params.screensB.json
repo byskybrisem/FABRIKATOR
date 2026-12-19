@@ -327,5 +327,22 @@
   ],
   "screensB.index.firstRun.questRunningHint": [
     "time:string"
+  ],
+  "screensB.index.firstRun.acceptOrder": [
+    "n:number",
+    "name:string"
+  ],
+  "screensB.index.firstRun.deliverOrder": [
+    "n:number",
+    "name:string"
+  ],
+  "screensB.index.firstRun.acceptSub": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.deliverSub": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.waitOrdersText": [
+    "time:string"
   ]
 }

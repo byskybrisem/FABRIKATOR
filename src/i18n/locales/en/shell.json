@@ -109,7 +109,9 @@
       }
     },
     "running": "First batch in production · {{time}}",
-    "show": "Show"
+    "show": "Show",
+    "expand": "Open the guide",
+    "collapse": "Collapse the guide"
   },
   "away": {
     "title": "While you were away",
