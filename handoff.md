@@ -19,6 +19,8 @@ Dal `claude/project-thread-hcbsez`. Kaynak: 1.3.1 tarayıcı oyuncu testi (8 pro
 - Maestro: `scripts/ios-scene/ilk-dakika.yaml` (rehber açık, kaydırmasız) + OCR.
 - Rehber açıkken ilk satıştan sonra ikinci partiye tek adım da rehber kartında (`NextBatchAction`); işlem karttayken "Git" gizli. Rehber bitişi/atlaması canlı panele `milestone` olayı (sunucu değişmedi, dağıtım yok).
 - Doğrulama: tsc temiz, `npm test` 738/738, `test:balance` temiz, eslint 0 hata. Web derlemesi (geçici `platforms: web` + react-native-web, metro'da reklam modülü saplaması, depoya girmedi) gerçek Chromium'da 8 profil (A–H) 42/42. iOS simülatörü Maestro `ilk-dakika.yaml`. Sürüm 1.3.2.
+- Teslim 2026-12-19: main 18bef97, `ios-appstore-local.yml` ile 1.3.2 (40) App Store Connect'e yüklendi; App Review'a gönderilmedi. Canlı panel sunucusu değişmedi.
+- Açık: CI `expo install --check` 4 yama sürümü istiyor (expo ~58.1.4, expo-notifications ~58.1.12, expo-router ~58.1.1, expo-updates ~58.0.24; bu işle ilgisiz, ayrıca güncellenmeli). Kısa ekranda 3B sahne + rehber kartı kaydırma alanını daraltıyor (rehber açıkken sahneyi küçültme planı). Maestro betikleri hızlı ilk partiye göre güncellendi; son simülatör koşusu sonucu bekleniyor.
 - Web testini yeniden kurmak için: commit 4d4e7b7..a32818a'daki `qa/webtest/` ve `.github/workflows/web-playtest-temp.yml` (main'e alınmadı).
 
 ## Moda kolu (2026-12-17)
