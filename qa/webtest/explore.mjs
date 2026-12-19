@@ -31,7 +31,7 @@ page.on("pageerror", (e) => log("SAYFA HATASI " + String(e).slice(0, 160)));
 
 // Ortak çekirdek döngü: görünen en belirgin ilerleme düğmesine basar; yoksa "Sıradaki adım" kartını izler.
 async function core(tag) {
-  for (const id of ["tutorial-action", "next-batch-sell", "next-batch-start", "next-batch-buy", "home-sell", "home-production", "away-ok"]) if (await vis(id) && (await tap(id, tag))) return true;
+  for (const id of ["tutorial-action", "next-batch-deliver", "next-batch-sell", "next-batch-accept", "next-batch-start", "next-batch-buy", "home-sell", "home-stock-step", "home-production", "away-ok"]) if (await vis(id) && (await tap(id, tag))) return true;
   const claim = page.locator('[data-testid^="quest-claim-"]').first();
   if (await claim.isVisible().catch(() => false)) { await claim.tap().catch(() => {}); log("görev ödülü aldı"); await page.waitForTimeout(600); return true; }
   const guide = page.locator(sel("next-step") + ' [role="button"]').first();
@@ -73,10 +73,10 @@ await page.waitForSelector(sel("screen-factory"), { timeout: 60000 }).catch(() =
 await page.waitForTimeout(2000);
 await shot("acilis");
 await screenText("açılış");
-let i = 0, nextShot = 60;
+let i = 0, nextShot = 60, idle = 0;
 const until = t0 + MINUTES * 60_000;
 while (Date.now() < until) {
-  if (!(await core("döngü"))) await page.waitForTimeout(3000);
+  if (!(await core("döngü"))) { idle += 3; await page.waitForTimeout(3000); }
   try { await side[P](i); } catch (e) { log("yan eylem hatası " + String(e).slice(0, 80)); }
   if (sec() >= nextShot) { await shot(Math.round(sec() / 60) + "dk"); await screenText(Math.round(sec() / 60) + ". dakika"); nextShot += 75; }
   i++;
@@ -86,4 +86,5 @@ await shot("son");
 await screenText("son");
 const hud = await page.evaluate(() => document.body.innerText.match(/₺[\d.,]+/)?.[0] ?? "").catch(() => "");
 log("SON KASA " + hud);
+log("BOŞ SANİYE " + idle);
 await browser.close();

@@ -100,6 +100,13 @@ const profiles = {
     const n = (s) => Number((s.match(/(\d+)\s*\/\s*10/) || [])[1]);
     p.check("İLERİ sayacı bir artırır (atlamaz)", n(b) === n(a) + 1, `${a} → ${b}`);
     await p.shot("rehber");
+    const h1 = await p.page.locator('[data-testid="tutorial-coach"]').first().boundingBox();
+    await p.page.waitForTimeout(11000);
+    const h2 = await p.page.locator('[data-testid="tutorial-coach"]').first().boundingBox();
+    p.check("bilgi adımı 10 sn sonra tek satıra küçülür", h1 && h2 && h2.height < h1.height * 0.8 && !(await p.has("tutorial-next")), `${Math.round(h1?.height ?? 0)} → ${Math.round(h2?.height ?? 0)} px`);
+    await p.shot("kucuk");
+    await p.tap("tutorial-toggle"); await p.page.waitForTimeout(600);
+    p.check("küçük rehbere dokununca yeniden açılır", await p.has("tutorial-next"));
   },
   // C: derinlik: ürün kartını okur, oradan üretir; süre tutarlılığı.
   C: async (p) => {
