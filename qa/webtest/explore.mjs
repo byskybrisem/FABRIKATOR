@@ -30,10 +30,21 @@ async function screenText(label) {
 page.on("pageerror", (e) => log("SAYFA HATASI " + String(e).slice(0, 160)));
 
 // Ortak çekirdek döngü: görünen en belirgin ilerleme düğmesine basar; yoksa "Sıradaki adım" kartını izler.
+/** Öğe görünür ve üstünde başka katman yok mu (arkada kalan ekranlar sayılmaz). */
+async function onTop(l) {
+  if (!(await l.isVisible().catch(() => false))) return false;
+  await l.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+  return l.evaluate((e) => { const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return !!h && (e === h || e.contains(h)); }).catch(() => false);
+}
 async function core(tag) {
   for (const id of ["tutorial-action", "next-batch-deliver", "next-batch-sell", "next-batch-accept", "next-batch-start", "next-batch-buy", "home-sell", "home-stock-step", "home-production", "away-ok"]) if (await vis(id) && (await tap(id, tag))) return true;
+  // Ekranın kendi ana düğmesi (tedarik/ürün): oyuncu onu görür ve basar, sonra fabrikaya döner.
+  for (const id of ["buy-chair", "start-production"]) {
+    const l = page.locator(sel(id)).first();
+    if ((await onTop(l)) && (await l.getAttribute("aria-disabled").catch(() => null)) !== "true") { await tap(id, "ekrandaki düğme"); await tap("tab-index", "fabrikaya dön"); return true; }
+  }
   const claim = page.locator('[data-testid^="quest-claim-"]').first();
-  if (await claim.isVisible().catch(() => false)) { await claim.tap().catch(() => {}); log("görev ödülü aldı"); await page.waitForTimeout(600); return true; }
+  if (await onTop(claim)) { await claim.tap().catch(() => {}); log("görev ödülü aldı"); await page.waitForTimeout(600); return true; }
   const guide = page.locator(sel("next-step") + ' [role="button"]').first();
   if (await guide.isVisible().catch(() => false)) {
     log("sıradaki adım kartı: " + (await txt("next-step")).slice(0, 120));

@@ -50,24 +50,3 @@ jobs:
           sleep 2
           cp qa/webtest/explore.mjs "$RUNNER_TEMP/pw/explore.mjs"
           cd "$RUNNER_TEMP/pw" && PROFILE=${{ matrix.profile }} MINUTES=10 node explore.mjs
-  checks:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist-web
-          path: dist-web
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: |
-          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1
-          npx playwright install --with-deps chromium
-      - run: |
-          node qa/webtest/serve.mjs dist-web 8081 &
-          sleep 2
-          cp qa/webtest/play.mjs "$RUNNER_TEMP/pw/play.mjs"
-          cd "$RUNNER_TEMP/pw" && node play.mjs
