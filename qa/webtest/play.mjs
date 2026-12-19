@@ -31,7 +31,9 @@ async function newPlayer(name) {
       if (!el) return { found: false };
       const r = el.getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
-      return { found: true, inView: r.top >= 0 && r.bottom <= innerHeight, onTop: !!hit && el.contains(hit), top: Math.round(r.top), bottom: Math.round(r.bottom) };
+      const owner = hit && hit.closest("[data-testid]");
+      return { found: true, inView: r.top >= 0 && r.bottom <= innerHeight, onTop: !!hit && el.contains(hit), top: Math.round(r.top), bottom: Math.round(r.bottom),
+        hitBy: hit && !el.contains(hit) ? (owner ? owner.getAttribute("data-testid") : hit.tagName) + " · " + (hit.textContent || "").trim().slice(0, 60) : undefined };
     }, id),
     tap: async (id) => { const l = page.locator(sel(id)).first(); await l.scrollIntoViewIfNeeded().catch(() => {}); await l.tap({ timeout: 8000 }); await page.waitForTimeout(400); },
     text: (id) => page.locator(sel(id)).first().innerText().catch(() => ""),
