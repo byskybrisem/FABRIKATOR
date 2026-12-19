@@ -42,6 +42,13 @@ export function wireLiveTrack(live: LiveAnalytics = liveAnalytics) {
       case "session_start":
         live.event("session_start");
         break;
+      // Rehber bitişi ve atlaması canlı panele ayrı kilometre taşı olarak gider (sunucu "milestone" türünü zaten kabul eder).
+      case "tutorial_complete":
+        live.event("milestone", "tutorial_complete");
+        break;
+      case "tutorial_skip":
+        live.event("milestone", "tutorial_skip " + placement);
+        break;
       case "purchase_complete":
         live.event("purchase_complete", product);
         break;

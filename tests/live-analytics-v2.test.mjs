@@ -282,3 +282,18 @@ test("context sanitation and cash bucket", () => {
   assert.equal(makeCtx({ ...ctxIn, level: 500, config: -3 }).level, 100);
   assert.equal(makeCtx({ ...ctxIn, runtime: null }).runtime, "");
 });
+
+test("rehber bitişi ve atlaması canlı panele milestone olarak gider; sunucu değişmeden kabul eder", async (t) => {
+  const { parseHeartbeat } = await import("../server/live/src/ingest.mjs");
+  const f = fixture(t);
+  f.client.setConsent(true);
+  const off = wireLiveTrack(f.client);
+  t.after(off);
+  track("tutorial_skip", { placement: "quests" });
+  track("tutorial_complete");
+  assert.equal(await f.client.sync(), true);
+  const body = f.hb()[0].body;
+  const ms = body.events.filter((e) => e.type === "milestone").map((e) => e.detail);
+  assert.ok(ms.includes("tutorial_skip quests") && ms.includes("tutorial_complete"), JSON.stringify(ms));
+  assert.doesNotThrow(() => parseHeartbeat(body, Date.now()));
+});
