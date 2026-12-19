@@ -109,7 +109,9 @@
       }
     },
     "running": "İlk parti üretiliyor · {{time}}",
-    "show": "Göster"
+    "show": "Göster",
+    "expand": "Rehberi aç",
+    "collapse": "Rehberi küçült"
   },
   "away": {
     "title": "Sen yokken",

@@ -193,6 +193,12 @@ export type ScreensBStrings = {
       "questRunningHint": (time: string) => string;
       "questSell": string;
       "questSellHint": string;
+      "acceptOrder": (n: number, name: string) => string;
+      "acceptSub": (amount: string) => string;
+      "deliverOrder": (n: number, name: string) => string;
+      "deliverSub": (amount: string) => string;
+      "waitOrdersText": (time: string) => string;
+      "nextTitle": string;
     };
     "share": {
       "overline": string;

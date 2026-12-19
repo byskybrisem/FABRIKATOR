@@ -257,9 +257,11 @@ export function nextStep(g: Game, now: number): NextStep {
   if (g.act && g.net.lines.length && g.act.audit.day !== day(g, now) && g.job) return { key: "auditReady", ...ac.next.auditReady, route: ROUTES.events };
   if (g.job) return step("running", ROUTES.factory);
   // Satış yalnız toptancının bugün alabileceği ürün varken önerilir; talep dolduysa kilitli "Sat"a götürülmez.
-  if (products.some((p) => available(g, p) > 0 && market(g, now, p).demand > 0)) return step("sell", ROUTES.market);
+  // Açık siparişe gereken stok toptancıya önerilmez (sipariş ekranı teslimi gösterir).
+  const surplus = (p: ProductId) => available(g, p) - g.orders.reduce((n, o) => (o.product === p ? n + o.qty - o.reserved : n), 0);
+  if (products.some((p) => surplus(p) > 0 && market(g, now, p).demand > 0)) return step("sell", ROUTES.market);
   // Toptancı doldu ve depoda en az bir partilik satılmamış ürün var: yeni parti önermek kasayı eritir.
-  if (products.some((p) => available(g, p) >= catalog[p].batch && market(g, now, p).demand === 0)) return step("marketFull", ROUTES.orders);
+  if (products.some((p) => surplus(p) >= catalog[p].batch && market(g, now, p).demand === 0)) return step("marketFull", ROUTES.orders);
   if (!g.staff) return step("hire", ROUTES.staff);
   if (!g.workers) return step(g.staff > g.workers ? "assign" : "hire", ROUTES.staff);
   const rec = recommend(g, now)?.id ?? "chair";

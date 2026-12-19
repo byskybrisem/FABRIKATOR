@@ -189,7 +189,13 @@
       "questRunning": "İlk parti üretiliyor",
       "questRunningHint": "Kalan {{time}}",
       "questSell": "İlk satışını yap",
-      "questSellHint": "Toptancıya sat, para kasaya girsin"
+      "questSellHint": "Toptancıya sat, para kasaya girsin",
+      "acceptOrder": "Siparişi al: {{n}} {{name}}",
+      "acceptSub": "Tahmini net {{amount}} · teslim için üret",
+      "deliverOrder": "Siparişi teslim et: {{n}} {{name}}",
+      "deliverSub": "Kasaya {{amount}} girer",
+      "waitOrdersText": "Toptancı bugün doldu, talep {{time}} sonra yenilenir. Beklerken bir sipariş al.",
+      "nextTitle": "Sıradaki adım"
     },
     "share": {
       "overline": "Hediye",

@@ -189,7 +189,13 @@
       "questRunning": "First batch in production",
       "questRunningHint": "{{time}} left",
       "questSell": "Make your first sale",
-      "questSellHint": "Sell to the wholesaler, the money goes to your cash"
+      "questSellHint": "Sell to the wholesaler, the money goes to your cash",
+      "acceptOrder": "Take the order: {{n}} {{name}}",
+      "acceptSub": "Estimated net {{amount}} · produce to deliver",
+      "deliverOrder": "Deliver the order: {{n}} {{name}}",
+      "deliverSub": "{{amount}} to your cash",
+      "waitOrdersText": "The wholesaler is full today; demand renews in {{time}}. Take an order meanwhile.",
+      "nextTitle": "Next step"
     },
     "share": {
       "overline": "Gift",

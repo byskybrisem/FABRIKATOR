@@ -1,7 +1,7 @@
 // İlk 5 dakika rehberi: oyun ekranlarının altında, sekme çubuğunun üstünde duran küçük adım kartı.
 // Adım, kayıttaki ilerlemeyle kendiliğinden geçer; "Atla" rehberi kapatır (Ayarlar'dan yeniden açılır).
-import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAtolye } from "../session";
@@ -31,6 +31,8 @@ const AUTO_STEPS = new Set(["buy", "assign"]);
 const VISIBLE_TOTAL = TUTORIAL.filter((x) => !AUTO_STEPS.has(x.id)).length;
 const visibleIndex = (step: number) => TUTORIAL.slice(0, step + 1).filter((x) => !AUTO_STEPS.has(x.id)).length;
 /** Ekranda kaydırılarak görünür yapılabilen hedefler (sekmeler ve üst bilgi zaten hep görünür). */
+/** Bilgi adımı açık kaldıktan sonra kendiliğinden küçülür (ms). */
+const COLLAPSE_MS = 10_000;
 const SCROLL_TARGETS = new Set(["quest-bar", "quick-depo", "quick-fabrikam", "quick-piyasa", "quick-siparisler"]);
 
 /** Üretim ve satış adımında asıl işlem düğmesi kartın içindedir: kart onu örtemez, kaydırma gerekmez. */
@@ -67,26 +69,38 @@ function CoachAction() {
   return null;
 }
 
-/** İlk satıştan sonra ikinci partiye tek adım: rehber hangi bilgi adımında olursa olsun kartta durur (kart onu örtmesin). */
-function NextBatchAction() {
+/**
+ * İlk satıştan sonraki tek sıradaki adım (teslim, satış, bekleme/sipariş, başlat, malzeme, banka). Rehber kartı ve
+ * ana ekrandaki ilk satış kartı aynı bileşeni kullanır; oyuncuya hep tek ve aynı şey söylenir.
+ */
+export function NextBatchButton({ size = "sm" }: { size?: "sm" | "md" }) {
   const { g, now, execute } = useAtolye();
   const f = sb.index.firstRun;
   const next = nextBatch(g, now);
   if (!next) return null;
+  const run = () => (next.kind === "wait" || next.kind === "broke" ? undefined : execute(next.step.cmd, next.step.arg));
+  if (next.kind === "deliver")
+    return <GameButton testID="next-batch-deliver" label={f.deliverOrder(next.qty, catalog[next.product].short)} sub={f.deliverSub(moneyShort(next.net))} icon="truck" size={size} onPress={run} />;
   if (next.kind === "sell") {
     const label = next.product === QUICK_PRODUCT ? f.sellButton(next.qty) : f.sellButtonAny(next.qty, catalog[next.product].short);
-    return <GameButton testID="next-batch-sell" label={label} sub={f.sellSub(moneyShort(next.net))} icon="money" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
+    return <GameButton testID="next-batch-sell" label={label} sub={f.sellSub(moneyShort(next.net))} icon="money" size={size} onPress={run} />;
   }
-  if (next.kind === "wait")
+  if (next.kind === "wait") {
+    const o = next.offer;
     return (
       <View style={{ gap: 4 }} testID="next-batch-wait">
-        <Txt variant="small" color={color.accentHi}>{f.noDemandText(clock(next.renewIn))}</Txt>
-        <GameButton label={f.ordersButton} icon="orders" variant="secondary" size="sm" onPress={() => router.navigate("/siparisler" as never)} />
+        <Txt variant="small" color={color.accentHi}>{o ? f.waitOrdersText(clock(next.renewIn)) : f.noDemandText(clock(next.renewIn))}</Txt>
+        {o ? (
+          <GameButton testID="next-batch-accept" label={f.acceptOrder(o.qty, catalog[o.product].short)} sub={f.acceptSub(moneyShort(o.gain, { sign: true }))} icon="check" size={size} onPress={() => execute("accept", { id: o.id })} />
+        ) : (
+          <GameButton testID="next-batch-orders" label={f.ordersButton} icon="orders" variant="secondary" size={size} onPress={() => router.navigate("/siparisler" as never)} />
+        )}
       </View>
     );
-  if (next.kind === "start") return <GameButton testID="next-batch-start" label={f.nextStart} icon="production" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
-  if (next.kind === "buy") return <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
-  return <GameButton testID="next-batch-bank" label={f.nextBroke} icon="chevronRight" variant="secondary" size="sm" onPress={() => router.navigate("/banka" as never)} />;
+  }
+  if (next.kind === "start") return <GameButton testID="next-batch-start" label={f.nextStart} icon="production" size={size} onPress={run} />;
+  if (next.kind === "buy") return <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" size={size} onPress={run} />;
+  return <GameButton testID="next-batch-bank" label={f.nextBroke} icon="chevronRight" variant="secondary" size={size} onPress={() => router.navigate("/banka" as never)} />;
 }
 
 export function TutorialCoach() {
@@ -107,6 +121,14 @@ export function TutorialCoach() {
     if (!active) setCoachHeight(0);
     return () => setCoachHeight(0);
   }, [active]);
+  // Bilgi adımları (oyuncunun "İleri" dediği) birkaç saniye açık kalır, sonra tek satıra küçülür: okumayan oyuncuda
+  // kart ekranın altını kapatmaz. Dokununca yeniden açılır; yeni adımda yeniden açık başlar.
+  const [closed, setClosed] = useState(-1);
+  useEffect(() => {
+    const t = setTimeout(() => setClosed(step), COLLAPSE_MS);
+    return () => clearTimeout(t);
+  }, [step]);
+  const open = closed !== step;
   if (!active) return null;
   const st = TUTORIAL[step];
   const text = (s.tutorial.steps as unknown as Record<string, { title: string; text: string }>)[st.id];
@@ -117,6 +139,7 @@ export function TutorialCoach() {
   const inCard = loop && stage !== null && stage !== "manual";
   const canReveal = path === st.route && SCROLL_TARGETS.has(st.focus);
   const afterFirstSale = !loop && justSoldFirst(g);
+  const compact = st.manual && !inCard && !open;
   const go = () => {
     router.navigate(st.route as never);
     if (SCROLL_TARGETS.has(st.focus)) setTimeout(() => reveal(st.focus), 450);
@@ -126,9 +149,19 @@ export function TutorialCoach() {
       <View style={styles.card} testID="tutorial-coach" accessibilityLiveRegion="polite" onLayout={(e) => setCoachHeight(e.nativeEvent.layout.height)}>
         <View style={styles.head}>
           <Icon name="next" size={16} color={color.accent} />
-          <Txt variant="overline" color={color.accent} style={{ flex: 1 }}>
-            {s.tutorial.overline(visibleIndex(step), VISIBLE_TOTAL)}
-          </Txt>
+          <Pressable
+            testID="tutorial-toggle"
+            accessibilityRole="button"
+            accessibilityLabel={compact ? s.tutorial.expand : s.tutorial.collapse}
+            onPress={() => setClosed(compact ? -1 : step)}
+            style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}
+          >
+            <Txt variant="overline" color={color.accent}>
+              {s.tutorial.overline(visibleIndex(step), VISIBLE_TOTAL)}
+            </Txt>
+            {compact ? <Txt variant="small" color={color.text} numberOfLines={1} style={{ flex: 1 }}>{text.title}</Txt> : null}
+            {st.manual && !inCard ? <View style={{ transform: [{ rotate: compact ? "-90deg" : "90deg" }] }}><Icon name="chevronRight" size={14} color={color.muted} /></View> : null}
+          </Pressable>
           <GameButton
             testID="tutorial-skip"
             label={s.tutorial.skip}
@@ -140,10 +173,10 @@ export function TutorialCoach() {
             }}
           />
         </View>
-        <Txt variant="bodyStrong">{text.title}</Txt>
-        <Txt variant="small" color={color.textDim}>{text.text}</Txt>
-        {inCard ? <CoachAction /> : afterFirstSale ? <NextBatchAction /> : null}
-        <View style={styles.row}>
+        {compact ? null : <Txt variant="bodyStrong">{text.title}</Txt>}
+        {compact ? null : <Txt variant="small" color={color.textDim}>{text.text}</Txt>}
+        {inCard ? <CoachAction /> : afterFirstSale ? <NextBatchButton /> : null}
+        {compact ? null : <View style={styles.row}>
           {/* İşlem kartın içindeyse ayrıca "Git" gösterilmez: kart küçük kalır, alttaki içeriği örtmez. */}
           {inCard ? null : path !== st.route ? (
             <GameButton testID="tutorial-go" label={s.tutorial.go} icon="chevronRight" variant={st.manual || inCard ? "secondary" : "primary"} size="sm" onPress={go} style={{ flex: 1 }} />
@@ -164,7 +197,7 @@ export function TutorialCoach() {
               style={{ flex: 1 }}
             />
           ) : null}
-        </View>
+        </View>}
       </View>
     </View>
   );

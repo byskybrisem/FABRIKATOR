@@ -28,7 +28,8 @@ const made = (g: Game) => g.sold > 0 || g.job > 0 || products.some((p) => g.good
 export const TUTORIAL: TutorialStep[] = [
   { id: "produce", focus: "home-production", route: "/", manual: false, done: made },
   { id: "sell", focus: "home-production", route: "/", manual: false, done: (g) => g.sold > 0 || g.delivered > 0 },
-  { id: "quests", focus: "quest-bar", route: "/", manual: true, done: () => false },
+  // Görev şeridini kullanan (bir görev ödülü alan) oyuncu bu bilgi adımını kendiliğinden geçer.
+  { id: "quests", focus: "quest-bar", route: "/", manual: true, done: (g) => g.claimed.length > 0 },
   { id: "buy", focus: "quick-depo", route: "/depo", manual: false, done: (g) => g.materials.board.qty > 0 || made(g) },
   { id: "assign", focus: "quick-fabrikam", route: "/fabrikam", manual: false, done: (g) => g.workers > 0 || g.sold > 0 },
   { id: "orders", focus: "quick-siparisler", route: "/siparisler", manual: true, done: (g) => g.orders.length > 0 },

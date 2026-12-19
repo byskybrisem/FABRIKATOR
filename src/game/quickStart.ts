@@ -10,6 +10,8 @@ import {
   lotsOf,
   market,
   materialBuyCost,
+  MAX_ORDERS,
+  offerGain,
   products,
   saleQuote,
   unlocked,
@@ -81,26 +83,62 @@ export const justSoldFirst = (g: Game) => g.sold > 0 && g.level === 1 && !g.job 
  * (yoksa oyuncu üretip satmadan malzeme alır ve kasası erir). Sonra malzeme varsa başlat, yoksa 1 partilik
  * malzeme al; para yetmiyorsa banka.
  */
+export type OfferPick = { id: string; product: ProductId; qty: number; gain: number };
 export type NextBatch =
+  | { kind: "deliver"; step: QuickStep; product: ProductId; qty: number; net: number }
   | { kind: "sell"; step: QuickStep; product: ProductId; qty: number; net: number }
-  | { kind: "wait"; product: ProductId; renewIn: number }
+  | { kind: "wait"; product: ProductId; renewIn: number; offer: OfferPick | null }
   | { kind: "start"; step: QuickStep; product: ProductId }
   | { kind: "buy"; step: QuickStep; product: ProductId; cost: number }
   | { kind: "broke"; product: ProductId };
+const isWorkshop = (p: string): p is ProductId => Object.hasOwn(catalog, p);
+/** Açık siparişlerin bu ürün için henüz ayrılmamış ihtiyacı (adet). */
+export const orderNeed = (g: Game, p: ProductId) =>
+  g.orders.reduce((n, o) => (o.product === p ? n + o.qty - o.reserved : n), 0);
+/** Siparişlere gerekenden arta kalan, toptancıya satılabilir stok. */
+const surplus = (g: Game, p: ProductId) => Math.max(0, available(g, p) - orderNeed(g, p));
+
+/** Teslim edilebilir ilk atölye siparişi (stok yeter, nakliye kasadan karşılanır). */
+function deliverable(g: Game) {
+  for (const o of g.orders) {
+    if (!isWorkshop(o.product) || o.reserved + available(g, o.product) < o.qty) continue;
+    const net = o.price - Math.round((o.price * 5) / 100) - o.shipping;
+    if (g.cash + net >= 0) return { o, product: o.product, net };
+  }
+  return null;
+}
+
+/** Bekleme sırasında tek dokunuşla alınabilecek en kârlı sıradan atölye teklifi (yoksa null). */
+export function bestOffer(g: Game): OfferPick | null {
+  if (g.orders.length >= MAX_ORDERS) return null;
+  let best: OfferPick | null = null;
+  for (const o of g.offers) {
+    if (o.special || !isWorkshop(o.product) || !unlocked(g, o.product)) continue;
+    const gain = offerGain(g, o);
+    if (gain > 0 && (!best || gain > best.gain)) best = { id: o.id, product: o.product, qty: o.qty, gain };
+  }
+  return best;
+}
+
 export function nextBatch(g: Game, now: number = g.last): NextBatch | null {
   if (g.job) return null;
-  // Satış ilk sırada: satılmayı bekleyen stok varken yeni parti önerilmez.
+  // Önce hazır sipariş teslimi, sonra satış: satılmayı bekleyen stok varken yeni parti önerilmez.
+  const d = deliverable(g);
+  if (d) return { kind: "deliver", product: d.product, qty: d.o.qty, net: d.net, step: { cmd: "deliver", arg: { id: d.o.id } } };
   let sell: { product: ProductId; qty: number } | null = null;
   for (const p of products) {
-    const qty = Math.min(available(g, p), market(g, now, p).demand);
+    const qty = Math.min(surplus(g, p), market(g, now, p).demand);
     if (qty > 0 && (!sell || qty > sell.qty)) sell = { product: p, qty };
   }
   if (sell) return { kind: "sell", product: sell.product, qty: sell.qty, net: saleQuote(g, now, sell.product, sell.qty).net, step: { cmd: "sell", arg: sell } };
-  // Toptancı bugünlük doldu ve depoda en az bir partilik satılmamış ürün var: yeni parti kasayı eritir; yenilenmeyi bekle.
-  const unsold = products.find((p) => available(g, p) >= catalog[p].batch);
-  if (unsold) return { kind: "wait", product: unsold, renewIn: demandRenewIn(g, now) };
+  // Açık sipariş stoktan fazlasını istiyorsa o ürünü üretmek boşa değildir: bekleme yerine üret.
+  const short = products.find((p) => unlocked(g, p) && orderNeed(g, p) > available(g, p));
+  // Toptancı bugünlük doldu ve depoda en az bir partilik satılmamış ürün var: yeni parti kasayı eritir; yenilenmeyi
+  // bekle ya da bu arada tek dokunuşla bir sipariş al (ekonomi değişmez; teklif zaten sipariş ekranındakidir).
+  const unsold = short ? undefined : products.find((p) => surplus(g, p) >= catalog[p].batch);
+  if (unsold) return { kind: "wait", product: unsold, renewIn: demandRenewIn(g, now), offer: bestOffer(g) };
   if (g.workers < 1) return null;
-  const last = (g.jobProduct || QUICK_PRODUCT) as ProductId;
+  const last = (short || g.jobProduct || QUICK_PRODUCT) as ProductId;
   const ready = [last, ...products].find((p) => unlocked(g, p) && lotsOf(g, p) >= 1);
   if (ready) {
     const r = catalog[ready];
