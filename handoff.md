@@ -8,6 +8,17 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## İlk dakika düzeltmeleri (2026-12-19)
+Dal `claude/project-thread-hcbsez`. Kaynak: 1.3.1 tarayıcı oyuncu testi (8 profil) + 9 maddelik liste. Ekonomi değişmedi.
+- Rehber kartı (`TutorialCoach`): üretim/satış adımında işlem düğmesi kartın içinde (`tutorial-action`, `tutorial-running`); kart yüksekliği ölçülür (`src/design/focusReveal.ts`), `Screen` alt boşluğu ona göre; "Göster"/"Git" hedefi kaydırır. Sayaç kendiliğinden geçen buy/assign adımlarını saymaz (1/10…; prefs indeksi aynı).
+- `quickStart.ts`: `firstLoopStage` (start/running/sell/noDemand/manual), `firstSale` her ürün, `quickStartPlan` gider kontrolü, `nextBatch` (malzeme al → başlat), `demandRenewIn`.
+- Kayıt: isteğe bağlı `g.jobAt` (göç yok; bozuksa `upgradeGame` düşürür); `snapshot.startedAt` onu kullanır. `startSpan`/`quickStartEligible`; ürün ekranı `first: true` gönderir.
+- `saleQuote` (sell komutu, Satış ekranı ve ilk satış düğmesi aynı hesap). İsim kartı isteğe bağlı ("Sonra"), kutlama kartı ona bağlı değil.
+- `store.applySeq`: hızlı başlangıç tek SQL işlemi.
+- Analitik: `first_loop_complete` (eski türetme), `tutorial_complete` yalnız rehber bitince, `tutorial_skip` (yalnız cihazda). Canlı panel sunucusu değişmedi/dağıtılmadı; panelde tutorial_complete anlamı artık gerçek bitiş.
+- Maestro: `scripts/ios-scene/ilk-dakika.yaml` (rehber açık, kaydırmasız) + OCR.
+- Doğrulama: tsc temiz, `npm test` 737/737, `test:balance` temiz, eslint 0 hata. Sürüm 1.3.2.
+
 ## Moda kolu (2026-12-17)
 Dal `claude/project-thread-lkk1ew`. Oyuncu yorumu (daha çok ürün, giyim) üzerine Eren ayrı Moda kolunu seçti.
 - `fashion` 9. kol (branchIds'te food ile metal arasında, branchRate 3700, BRANCH_EXP 6.500). Ham madde `yun`; makineler yun-hatti, orme, moda-atolyesi; 13 tarif (yün ipliği/kumaş, örme kumaş, çorap … takım elbise). Eski sanayi: `industry.ts` sona `fashion`, LEGACY `koleksiyon-kolisi`. İmparatorluk: FAC, 2 rakip (nakishan, ilmekpark), entegrasyon textile→fashion. TR/EN adlar i18n'de.
