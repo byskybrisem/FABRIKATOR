@@ -60,12 +60,9 @@ appId: com.fabrikator.oyun
     timeout: 3000
 - takeScreenshot: ilk-4-satildi
 # İsim isteğe bağlı: kutlama kartı isim vermeden de görünür; "Sonra" ile geçilir.
-- scrollUntilVisible:
-    element:
-      id: "next-batch-buy"
-    direction: DOWN
-    timeout: 10000
-    centerElement: true
+# Rehber hâlâ açık (bilgi adımı): ikinci partiye tek adım rehber kartında, kaydırmadan görünür.
+- assertVisible:
+    id: "next-batch-buy"
 - tapOn:
     id: "next-batch-buy"
 - extendedWaitUntil:

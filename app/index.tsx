@@ -167,7 +167,7 @@ function NameCard() {
  * İlk satıştan sonra: kutlama, kasaya giren para ile parti kârı ayrı, tek sıradaki adım (malzeme al ya da
  * sonraki partiyi başlat) ve geri dönme nedeni (kapalıyken depoya üretim). İsim kartına bağlı değildir.
  */
-function FirstSaleCard() {
+function FirstSaleCard({ coach }: { coach: boolean }) {
   const { g, now, execute } = useAtolye();
   const { prefs } = usePrefs();
   if (!justSoldFirst(g)) return null;
@@ -180,7 +180,8 @@ function FirstSaleCard() {
         <Stat icon="money" label={f.cashIn} value={moneyShort(cashIn, { sign: true })} />
         <Stat icon="finance" label={f.batchProfit} value={moneyShort(cashIn - g.cogs, { sign: true })} />
       </StatGrid>
-      {next?.kind === "start" ? (
+      {/* Rehber açıkken aynı tek adım rehber kartında durur (kart burayı örtebilir); burada tekrar gösterilmez. */}
+      {coach ? null : next?.kind === "start" ? (
         <GameButton testID="next-batch-start" label={f.nextStart} icon="production" onPress={() => execute(next.step.cmd, next.step.arg)} />
       ) : next?.kind === "buy" ? (
         <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" onPress={() => execute(next.step.cmd, next.step.arg)} />
@@ -259,7 +260,7 @@ export default function FactoryHome() {
       ))}
 
       <FirstRunPanel focus={focus} coach={focus !== null} />
-      <FirstSaleCard />
+      <FirstSaleCard coach={focus !== null} />
       <NameCard />
       {firstLoop || soldFirst ? null : <ShareCard now={now} />}
       {quickStartPlan(g, now) || firstSale(g, now) || firstLoopStage(g, now) === "noDemand" || soldFirst ? null : <Panel

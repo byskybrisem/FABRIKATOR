@@ -92,6 +92,7 @@ appId: com.fabrikator.oyun
     direction: DOWN
     timeout: 20000
     centerElement: true
+- takeScreenshot: tani-2-urun-once
 - tapOn:
     id: "product-chair"
 - extendedWaitUntil:

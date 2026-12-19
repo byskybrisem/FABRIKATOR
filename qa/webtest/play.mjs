@@ -113,7 +113,7 @@ const profiles = {
     await enter(p);
     await p.tap("tab-sirket"); const ok = await p.wait("screen-company", 10000); p.check("Şirket sekmesi açılır", ok);
     await p.page.mouse.wheel(0, 600); await p.page.waitForTimeout(600); await p.shot("sirket");
-    await p.tap("tab-gorevler"); await p.page.waitForTimeout(1000); p.check("Görevler sekmesi açılır", !(await p.has("screen-company")));
+    await p.tap("tab-gorevler"); p.check("Görevler sekmesi açılır", await p.wait("screen-tasks", 10000));
   },
   // E: tamamlama: görev şeridine dokunur.
   E: async (p) => {
@@ -128,8 +128,7 @@ const profiles = {
   // F: satın almaya açık: Mağaza'yı açar, sonra oynar; ilk partide reklam yok.
   F: async (p) => {
     await enter(p);
-    await p.tap("tab-magaza"); await p.page.waitForTimeout(1500); await p.shot("magaza");
-    p.check("Mağaza sekmesi açılır", !(await p.has("screen-factory")));
+    await p.tap("tab-magaza"); p.check("Mağaza sekmesi açılır", await p.wait("screen-store", 10000)); await p.shot("magaza");
     await p.tap("tab-index").catch(() => p.page.goto(URL0)); await p.wait("screen-factory", 15000);
     await produce(p); await timerConsistency(p); await p.shot("uretimde");
   },
@@ -141,10 +140,12 @@ const profiles = {
     p.check("malzeme alınınca 'Sonraki partiyi başlat' çıkar (Ürün seç döngüsü yok)", st);
     await p.shot("malzeme");
     await p.tap("next-batch-start"); await p.page.waitForTimeout(800);
-    p.check("ikinci parti başladı", /Üretimde|ÜRETİMDE|üretim/i.test(await p.text("production-panel")));
+    const panel = (await p.text("production-panel")).replace(/\s+/g, " ");
+    p.check("ikinci parti başladı", /çalışıyor|ÇALIŞIYOR/i.test(panel) && !(await p.has("next-batch-start")), panel.slice(0, 120));
     // Tedarik ekranı rehber açıkken: en alta kaydırınca alım düğmesi kartın altında kalmamalı.
     await p.page.goto(URL0 + "depo"); await p.wait("buy-chair", 15000);
-    await p.page.evaluate(() => document.querySelectorAll("div").forEach((d) => { if (d.scrollHeight > d.clientHeight + 10) d.scrollTop = d.scrollHeight; }));
+    // Oyuncu düğmeyi ekranın ortasına kadar kaydırır: rehber kartı onu örtmemeli (alt boşluk kart boyu kadar).
+    await p.page.locator('[data-testid="buy-chair"]').first().evaluate((e) => e.scrollIntoView({ block: "center" }));
     await p.page.waitForTimeout(600);
     const ex = await p.exposed("buy-chair");
     p.check("tedarik 'malzeme al' düğmesi rehber kartının altında kalmaz", ex.found && ex.onTop, JSON.stringify(ex));

@@ -10,7 +10,7 @@ import { TUTORIAL_DONE } from "../prefsModel";
 import { TUTORIAL, tutorialActive, tutorialNext, tutorialSettle } from "../game/tutorial";
 import { GameButton, Sheet, Txt } from "./components";
 import { clock, count, duration, moneyShort } from "./format";
-import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, QUICK_PRODUCT, quickStartPlan } from "../game/quickStart";
+import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, nextBatch, QUICK_PRODUCT, quickStartPlan } from "../game/quickStart";
 import { reveal, setCoachHeight } from "./focusReveal";
 import { track } from "../monetization/analytics";
 import { screensB as sb } from "../i18n/screensB";
@@ -67,6 +67,17 @@ function CoachAction() {
   return null;
 }
 
+/** İlk satıştan sonra ikinci partiye tek adım: rehber hangi bilgi adımında olursa olsun kartta durur (kart onu örtmesin). */
+function NextBatchAction() {
+  const { g, now, execute } = useAtolye();
+  const f = sb.index.firstRun;
+  const next = nextBatch(g, now);
+  if (!next) return null;
+  if (next.kind === "start") return <GameButton testID="next-batch-start" label={f.nextStart} icon="production" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
+  if (next.kind === "buy") return <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
+  return <GameButton testID="next-batch-bank" label={f.nextBroke} icon="chevronRight" variant="secondary" size="sm" onPress={() => router.navigate("/banka" as never)} />;
+}
+
 export function TutorialCoach() {
   const { g, now } = useAtolye();
   const { prefs, update } = usePrefs();
@@ -94,6 +105,7 @@ export function TutorialCoach() {
   const stage = loop ? firstLoopStage(g, now) : null;
   const inCard = loop && stage !== null && stage !== "manual";
   const canReveal = path === st.route && SCROLL_TARGETS.has(st.focus);
+  const afterFirstSale = !loop && justSoldFirst(g);
   const go = () => {
     router.navigate(st.route as never);
     if (SCROLL_TARGETS.has(st.focus)) setTimeout(() => reveal(st.focus), 450);
@@ -119,9 +131,10 @@ export function TutorialCoach() {
         </View>
         <Txt variant="bodyStrong">{text.title}</Txt>
         <Txt variant="small" color={color.textDim}>{text.text}</Txt>
-        {inCard ? <CoachAction /> : null}
+        {inCard ? <CoachAction /> : afterFirstSale ? <NextBatchAction /> : null}
         <View style={styles.row}>
-          {path !== st.route ? (
+          {/* İşlem kartın içindeyse ayrıca "Git" gösterilmez: kart küçük kalır, alttaki içeriği örtmez. */}
+          {inCard ? null : path !== st.route ? (
             <GameButton testID="tutorial-go" label={s.tutorial.go} icon="chevronRight" variant={st.manual || inCard ? "secondary" : "primary"} size="sm" onPress={go} style={{ flex: 1 }} />
           ) : canReveal ? (
             <GameButton testID="tutorial-show" label={s.tutorial.show} icon="chevronRight" variant="secondary" size="sm" onPress={() => reveal(st.focus)} style={{ flex: 1 }} />
