@@ -181,7 +181,20 @@ function FirstSaleCard({ coach }: { coach: boolean }) {
         <Stat icon="finance" label={f.batchProfit} value={moneyShort(cashIn - g.cogs, { sign: true })} />
       </StatGrid>
       {/* Rehber açıkken aynı tek adım rehber kartında durur (kart burayı örtebilir); burada tekrar gösterilmez. */}
-      {coach ? null : next?.kind === "start" ? (
+      {coach ? null : next?.kind === "sell" ? (
+        <GameButton
+          testID="next-batch-sell"
+          label={next.product === QUICK_PRODUCT ? f.sellButton(next.qty) : f.sellButtonAny(next.qty, catalog[next.product].short)}
+          sub={f.sellSub(moneyShort(next.net))}
+          icon="money"
+          onPress={() => execute(next.step.cmd, next.step.arg)}
+        />
+      ) : next?.kind === "wait" ? (
+        <View style={{ gap: 4 }} testID="next-batch-wait">
+          <Txt variant="small" color={color.accentHi}>{f.noDemandText(clock(next.renewIn))}</Txt>
+          <GameButton label={f.ordersButton} icon="orders" variant="secondary" onPress={() => go(ROUTES.orders)} />
+        </View>
+      ) : next?.kind === "start" ? (
         <GameButton testID="next-batch-start" label={f.nextStart} icon="production" onPress={() => execute(next.step.cmd, next.step.arg)} />
       ) : next?.kind === "buy" ? (
         <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" onPress={() => execute(next.step.cmd, next.step.arg)} />

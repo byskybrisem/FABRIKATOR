@@ -258,6 +258,8 @@ export function nextStep(g: Game, now: number): NextStep {
   if (g.job) return step("running", ROUTES.factory);
   // Satış yalnız toptancının bugün alabileceği ürün varken önerilir; talep dolduysa kilitli "Sat"a götürülmez.
   if (products.some((p) => available(g, p) > 0 && market(g, now, p).demand > 0)) return step("sell", ROUTES.market);
+  // Toptancı doldu ve depoda en az bir partilik satılmamış ürün var: yeni parti önermek kasayı eritir.
+  if (products.some((p) => available(g, p) >= catalog[p].batch && market(g, now, p).demand === 0)) return step("marketFull", ROUTES.orders);
   if (!g.staff) return step("hire", ROUTES.staff);
   if (!g.workers) return step(g.staff > g.workers ? "assign" : "hire", ROUTES.staff);
   const rec = recommend(g, now)?.id ?? "chair";

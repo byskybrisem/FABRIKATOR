@@ -141,3 +141,27 @@ test("madde 7: kasa yetmezse hızlı başlangıç yok; dizi tek işlemde, hata o
   assert.ok(g.job > 0 && g.jobAt === 0);
   assert.equal(resume(d, 1).job, g.job);
 });
+
+test("1.3.2 (40) hatası: ilk satıştan sonra depoda ürün birikirken kart satmayı önerir, kasa erimez", () => {
+  let g = run(initial(0), quickStartPlan(initial(0)), 0);
+  g = advance(g, "finish", g.ready);
+  g = advance(g, "sell", g.last, firstSale(g, g.last));
+  const start = g.cash;
+  // Pasif oyuncu: 30 kez yalnız kartın önerdiği tek adımı yapar (eski hata: hep malzeme al → başlat).
+  let sells = 0, waits = 0, t = g.last;
+  for (let i = 0; i < 40; i++) {
+    if (g.job) { t = Math.max(t, g.ready); g = advance(g, "finish", t); }
+    const nb = nextBatch(g, t);
+    if (!nb || nb.kind === "broke") break;
+    if (nb.kind === "wait") { waits++; t += nb.renewIn + 1; continue; } // oyuncu talebin yenilenmesini bekler
+    if (nb.kind === "sell") { sells++; assert.ok(nb.net > 0); }
+    g = advance(g, nb.step.cmd, t, nb.step.arg);
+  }
+  assert.ok(waits > 0, "talep dolunca yeni parti yerine bekleme önerildi");
+  assert.ok(sells >= 5, "satış önerildi: " + sells);
+  assert.ok(g.cash > start, `kasa arttı: ${start} → ${g.cash}`);
+  // Satılabilir stok varken parti önerilmez.
+  let h = run(initial(0), quickStartPlan(initial(0)), 0);
+  h = advance(h, "finish", h.ready);
+  assert.equal(nextBatch(h, h.last).kind, "sell");
+});

@@ -121,6 +121,11 @@
       "title": "Cash crunch",
       "text": "Cash is low. Withdraw from the bank, consider a loan, or turn your materials into cash.",
       "action": "Go to bank"
+    },
+    "marketFull": {
+      "title": "The wholesaler is full for today",
+      "text": "You have unsold goods in storage. Another batch would drain your cash; check your orders or wait for demand to renew.",
+      "action": "Go to orders"
     }
   },
   "goals": {

@@ -73,6 +73,17 @@ function NextBatchAction() {
   const f = sb.index.firstRun;
   const next = nextBatch(g, now);
   if (!next) return null;
+  if (next.kind === "sell") {
+    const label = next.product === QUICK_PRODUCT ? f.sellButton(next.qty) : f.sellButtonAny(next.qty, catalog[next.product].short);
+    return <GameButton testID="next-batch-sell" label={label} sub={f.sellSub(moneyShort(next.net))} icon="money" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
+  }
+  if (next.kind === "wait")
+    return (
+      <View style={{ gap: 4 }} testID="next-batch-wait">
+        <Txt variant="small" color={color.accentHi}>{f.noDemandText(clock(next.renewIn))}</Txt>
+        <GameButton label={f.ordersButton} icon="orders" variant="secondary" size="sm" onPress={() => router.navigate("/siparisler" as never)} />
+      </View>
+    );
   if (next.kind === "start") return <GameButton testID="next-batch-start" label={f.nextStart} icon="production" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
   if (next.kind === "buy") return <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" size="sm" onPress={() => execute(next.step.cmd, next.step.arg)} />;
   return <GameButton testID="next-batch-bank" label={f.nextBroke} icon="chevronRight" variant="secondary" size="sm" onPress={() => router.navigate("/banka" as never)} />;

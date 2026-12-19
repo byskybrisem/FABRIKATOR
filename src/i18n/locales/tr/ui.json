@@ -121,6 +121,11 @@
       "title": "Nakit sıkışıklığı",
       "text": "Kasa yetersiz. Bankadan çek, kredi değerlendir veya malzemeni nakde çevir.",
       "action": "Bankaya git"
+    },
+    "marketFull": {
+      "title": "Toptancı bugünlük doldu",
+      "text": "Depoda satılmayı bekleyen ürün var. Yeni parti kasanı eritir; siparişlere bak ya da talebin yenilenmesini bekle.",
+      "action": "Siparişlere git"
     }
   },
   "goals": {

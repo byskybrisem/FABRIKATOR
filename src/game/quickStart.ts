@@ -76,13 +76,30 @@ export function firstLoopStage(g: Game, now: number): FirstLoopStage | null {
 /** İlk satıştan sonra, oyuncu ikinci partiyi başlatana kadar gösterilen kutlama/hedef kartı. */
 export const justSoldFirst = (g: Game) => g.sold > 0 && g.level === 1 && !g.job && g.sold <= 10 && g.delivered === 0;
 
-/** İkinci partiye tek adım: malzeme varsa başlat, yoksa 1 partilik malzeme al, para yetmiyorsa null. */
+/**
+ * İlk satıştan sonra tek sıradaki adım. Önce satış: depoda toptancının bugün alabileceği ürün varsa "Sat"
+ * (yoksa oyuncu üretip satmadan malzeme alır ve kasası erir). Sonra malzeme varsa başlat, yoksa 1 partilik
+ * malzeme al; para yetmiyorsa banka.
+ */
 export type NextBatch =
+  | { kind: "sell"; step: QuickStep; product: ProductId; qty: number; net: number }
+  | { kind: "wait"; product: ProductId; renewIn: number }
   | { kind: "start"; step: QuickStep; product: ProductId }
   | { kind: "buy"; step: QuickStep; product: ProductId; cost: number }
   | { kind: "broke"; product: ProductId };
 export function nextBatch(g: Game, now: number = g.last): NextBatch | null {
-  if (g.job || g.workers < 1) return null;
+  if (g.job) return null;
+  // Satış ilk sırada: satılmayı bekleyen stok varken yeni parti önerilmez.
+  let sell: { product: ProductId; qty: number } | null = null;
+  for (const p of products) {
+    const qty = Math.min(available(g, p), market(g, now, p).demand);
+    if (qty > 0 && (!sell || qty > sell.qty)) sell = { product: p, qty };
+  }
+  if (sell) return { kind: "sell", product: sell.product, qty: sell.qty, net: saleQuote(g, now, sell.product, sell.qty).net, step: { cmd: "sell", arg: sell } };
+  // Toptancı bugünlük doldu ve depoda en az bir partilik satılmamış ürün var: yeni parti kasayı eritir; yenilenmeyi bekle.
+  const unsold = products.find((p) => available(g, p) >= catalog[p].batch);
+  if (unsold) return { kind: "wait", product: unsold, renewIn: demandRenewIn(g, now) };
+  if (g.workers < 1) return null;
   const last = (g.jobProduct || QUICK_PRODUCT) as ProductId;
   const ready = [last, ...products].find((p) => unlocked(g, p) && lotsOf(g, p) >= 1);
   if (ready) {

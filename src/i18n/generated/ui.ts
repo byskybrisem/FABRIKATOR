@@ -125,6 +125,11 @@ export type UiStrings = {
       "text": string;
       "action": string;
     };
+    "marketFull": {
+      "title": string;
+      "text": string;
+      "action": string;
+    };
   };
   "goals": {
     "title": string;
