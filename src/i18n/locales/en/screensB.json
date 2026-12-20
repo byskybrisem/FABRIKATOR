@@ -195,7 +195,13 @@
       "deliverOrder": "Deliver the order: {{n}} {{name}}",
       "deliverSub": "{{amount}} to your cash",
       "waitOrdersText": "The wholesaler is full today; demand renews in {{time}}. Take an order meanwhile.",
-      "nextTitle": "Next step"
+      "nextTitle": "Next step",
+      "otherProduct": "Pick another product",
+      "upgradeNow": "Upgrade · {{price}}",
+      "upgradeNowHint": "Machine {{price}}: the line works faster and seats a second worker.",
+      "upgradeAfterJob": "When the batch finishes you can upgrade the machine for {{price}}.",
+      "upgradeNeed": "The machine unlocks at {{have}} / {{need}} profit.",
+      "upgradeNeedLease": "The machine unlocks at {{have}} / {{need}} profit; or finance it now."
     },
     "share": {
       "overline": "Gift",

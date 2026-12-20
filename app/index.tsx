@@ -7,7 +7,7 @@ import { FactoryStage } from "../src/scene/FactoryStage";
 import { Screen } from "../src/design/Screen";
 import { GameButton, GuideCard, Meter, Panel, Pill, ProductArt, Stat, StatGrid, Txt } from "../src/design/components";
 import { Icon, type IconName } from "../src/design/icons";
-import { clock, count, moneyShort } from "../src/design/format";
+import { clock, count, money, moneyShort } from "../src/design/format";
 import { color, font, radius, space } from "../src/design/tokens";
 import { usePrefs } from "../src/prefs";
 import { cleanName, NAME_MAX } from "../src/prefsModel";
@@ -18,7 +18,7 @@ import { progress, snapshot } from "../src/game/factoryState";
 import { useFeedback } from "../src/feedback/FeedbackProvider";
 import { NOTICE_ICON } from "../src/feedback/noticeIcons";
 import { noticeBody } from "../src/game/notifications";
-import { available, catalog, products, seats } from "../src/workshop";
+import { available, catalog, loanQuote, products, seats, upgradePrice, workshopUpgradeFunds } from "../src/workshop";
 import { DailyHint } from "../src/monetization/DailyPanel";
 import { ProductionNotifier } from "../src/monetization/ProductionNotifier";
 import { RewardAdRow } from "../src/monetization/RewardAdRow";
@@ -26,7 +26,7 @@ import { screensB as sb } from "../src/i18n/screensB";
 import { monetization as m } from "../src/i18n/monetization";
 import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
 import { NextBatchButton, useTutorialFocus } from "../src/design/TutorialCoach";
-import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
+import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, nextBatch, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
 import { anchor } from "../src/design/focusReveal";
 import { SHARE_SNOOZE_MS, shareCardDue, sharePostText, threadsIntentUrl } from "../src/game/shareCard";
 import { SHARE_GRANT_ID, SHARE_REWARD } from "../src/monetization/rewards";
@@ -69,8 +69,10 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
     : stage === "sell" ? { title: f.questSell, hint: f.questSellHint, route: "/" }
     : stage === "noDemand" ? { title: f.noDemandTitle, hint: f.noDemandText(clock(demandRenewIn(g, now))), route: ROUTES.orders }
     : null;
+  // Makine yükseltme görevi: ne kadar kaldığı ve (yetiyorsa) tek dokunuşla yükseltme; ekonomi aynı komut.
+  const up = !loop && step.claim === "starterUpgrade" && !step.done && g.level < 2 ? upgradeState(g) : null;
   const title = loop ? loop.title : step.title;
-  const hint = loop ? loop.hint : step.hint;
+  const hint = loop ? loop.hint : up ? up.hint : step.hint;
   const route = loop ? loop.route : step.route;
   return (
     <Pressable ref={anchor("quest-bar")} testID="quest-bar" accessibilityRole="button" onPress={() => (route === "/" ? undefined : go(route))} style={[styles.quest, lit(focus, "quest-bar")]}>
@@ -82,11 +84,26 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
       </View>
       {step.claimable && step.claim ? (
         <GameButton testID={"quest-claim-" + step.claim} label={m.firstSteps.chain.claim} size="sm" onPress={() => execute("reward", { id: step.claim })} />
+      ) : up?.ready ? (
+        <GameButton testID="quest-upgrade" label={f.upgradeNow(up.price)} size="sm" onPress={() => execute("upgrade")} />
       ) : (
         <Txt variant="label" color={color.muted} style={{ fontVariant: ["tabular-nums"] }}>{step.current}/{step.target}</Txt>
       )}
     </Pressable>
   );
+}
+
+/** Makine yükseltmeye ne kaldı: kâr şartı ve fiyat workshop'taki aynı fonksiyonlardan (ekonomi değişmez). */
+function upgradeState(g: ReturnType<typeof useAtolye>["g"]) {
+  const f = sb.index.firstRun;
+  const price = upgradePrice(g);
+  const funds = workshopUpgradeFunds(g);
+  const affordable = g.cash >= price && funds >= price;
+  const p = money(price);
+  if (affordable) return { ready: !g.job, price: moneyShort(price), hint: g.job ? f.upgradeAfterJob(p) : f.upgradeNowHint(p) };
+  const lease = !loanQuote(g, "leasing", price).reason;
+  const have = money(Math.max(0, funds));
+  return { ready: false, price: moneyShort(price), hint: lease ? f.upgradeNeedLease(have, p) : f.upgradeNeed(have, p) };
 }
 
 /** İlk dakika: taze kayıtta tek dokunuşla ilk üretim, bitince tek dokunuşla ilk satış (rehber açıksa düğme rehber kartında). */
@@ -250,11 +267,16 @@ export default function FactoryHome() {
   // Depoda satılacak/teslim edilecek ürün varken panel malzeme almaya değil, sıradaki adıma (sat, teslim et,
   // siparişe bak) götürür: oyuncuya tek ve aynı şey söylenir.
   const stockFirst = !g.job && (step.key === "sell" || step.key === "deliver" || step.key === "marketFull");
+  // İlk turdan sonra da tek dokunuş: panel "malzeme al / başlat / sat / teslim et / sipariş al" adımını kendisi yapar;
+  // oyuncu her parti için Tedarik, Ürün ve Satış ekranları arasında gidip gelmez. Komutlar oyunun normal komutlarıdır.
+
   const focus = useTutorialFocus();
   const quest = stepWindow(firstSteps(g));
   // İlk satışa kadar (ve hemen sonrasındaki tek adım kartında) yan teklifler ve reklam ana düğmelerle yarışmaz.
   const firstLoop = firstLoopStage(g, now) !== null;
   const soldFirst = justSoldFirst(g);
+  const oneTap = !g.job && !firstLoop && !soldFirst && nextBatch(g, now) !== null;
+  const ATELIER_STEPS = ["sell", "deliver", "marketFull", "buy", "start", "broke"];
   return (
     <Screen hud hero={<FactoryStage />} testID="screen-factory">
       <ProductionNotifier />
@@ -315,7 +337,7 @@ export default function FactoryHome() {
           <Stat icon="worker" label={sb.index.panel.crew} value={g.workers + " / " + seats(g.level)} hint={sb.index.panel.idleCount(g.staff - g.workers)} />
         </StatGrid>
         {g.job && !firstLoop ? <RewardAdRow kind="speedup" compact /> : null}
-        {!g.job && !stockFirst && recPlan?.blockers.length ? (
+        {!g.job && !stockFirst && !oneTap && recPlan?.blockers.length ? (
           <View style={styles.blockers} accessibilityLabel={sb.index.panel.blockers}>
             {recPlan.blockers.map((b) => (
               <View key={b.status} style={{ flexDirection: "row", gap: 6, alignItems: "flex-start" }}>
@@ -325,7 +347,12 @@ export default function FactoryHome() {
             ))}
           </View>
         ) : null}
-        {!g.job && stockFirst ? (
+        {oneTap ? (
+          <View style={{ gap: space.xs }}>
+            <NextBatchButton size="md" />
+            <GameButton testID="home-other-product" label={sb.index.firstRun.otherProduct} icon="chevronRight" variant="ghost" size="sm" onPress={() => go(ROUTES.production)} />
+          </View>
+        ) : !g.job && stockFirst ? (
           <GameButton style={lit(focus, "home-production")} testID="home-stock-step" label={step.action} icon={step.key === "sell" ? "money" : step.key === "deliver" ? "truck" : "orders"} onPress={() => go(step.route)} />
         ) : !g.job ? (
           <GameButton
@@ -338,7 +365,7 @@ export default function FactoryHome() {
         ) : null}
       </Panel>}
 
-      {step.key !== "running" && !firstLoop && !soldFirst && !stockFirst ? (
+      {step.key !== "running" && !firstLoop && !soldFirst && !stockFirst && !(oneTap && ATELIER_STEPS.includes(step.key)) ? (
         <GuideCard testID="next-step" step={sb.index.nextStep} title={step.title} text={step.text} action={step.action} onAction={() => go(step.route)} />
       ) : null}
 
