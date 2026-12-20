@@ -44,8 +44,10 @@ async function core(tag) {
     if ((await onTop(l)) && (await l.getAttribute("aria-disabled").catch(() => null)) !== "true") { await tap(id, "ekrandaki düğme"); await tap("tab-index", "fabrikaya dön"); return true; }
   }
   // Görevler ekranında alınabilir günlük ödül varsa alır.
-  const dc = page.locator('[data-testid*="claim"]:not([data-testid^="quest-claim-"])').first();
-  if (await onTop(dc)) { await dc.tap().catch(() => {}); log("günlük ödül aldı"); await page.waitForTimeout(700); return true; }
+  for (const dc of await page.locator('[data-testid="daily-login"], [data-testid="daily-free"], [data-testid^="daily-claim-"]').all()) {
+    if ((await dc.getAttribute("aria-disabled").catch(() => null)) === "true") continue;
+    if (await onTop(dc)) { await dc.tap().catch(() => {}); log("günlük ödül aldı"); await page.waitForTimeout(700); return true; }
+  }
   const claim = page.locator('[data-testid^="quest-claim-"]').first();
   if (await onTop(claim)) { await claim.tap().catch(() => {}); log("görev ödülü aldı"); await page.waitForTimeout(600); return true; }
   const guide = page.locator(sel("next-step") + ' [role="button"]').first();
