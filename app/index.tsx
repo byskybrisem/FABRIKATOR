@@ -29,6 +29,7 @@ import { screensB as sb } from "../src/i18n/screensB";
 import { monetization as m } from "../src/i18n/monetization";
 import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
 import { NextBatchButton, useTutorialFocus } from "../src/design/TutorialCoach";
+import { BatchEvent, QcBelt } from "../src/design/BatchPlay";
 import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, nextBatch, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
 import { anchor } from "../src/design/focusReveal";
 import { SHARE_SNOOZE_MS, shareCardDue, sharePostText, threadsIntentUrl } from "../src/game/shareCard";
@@ -420,6 +421,8 @@ export default function FactoryHome() {
           <Stat icon="crate" label={sb.index.panel.inStorage} value={count(stock)} hint={sb.index.panel.sellable(count(sellable))} />
           <Stat icon="worker" label={sb.index.panel.crew} value={g.workers + " / " + seats(g.level)} hint={sb.index.panel.idleCount(g.staff - g.workers)} />
         </StatGrid>
+        {g.job && !firstLoop && !soldFirst ? <BatchEvent /> : null}
+        {g.job && !firstLoop && !soldFirst ? <QcBelt /> : null}
         {g.job && !firstLoop && !soldFirst ? <SideStep /> : null}
         {g.job && !firstLoop ? <RewardAdRow kind="speedup" compact /> : null}
         {!g.job && !stockFirst && !oneTap && recPlan?.blockers.length ? (

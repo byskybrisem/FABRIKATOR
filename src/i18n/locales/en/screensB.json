@@ -227,6 +227,29 @@
       "later": "Later",
       "post": "I built my own factory, {{company}}, and I'm selling what it makes. Build yours in FABRİKATÖR:",
       "claimed": "{{amount}} added to your cash. Thanks!"
+    },
+    "batch": {
+      "qcTitle": "Quality control",
+      "qcHint": "Catch the defects: {{n}}/{{goal}} · at the goal the batch gains 1 star",
+      "qcDone": "Quality control done: batch +1 star",
+      "qcBad": "Defective item, catch it",
+      "qcGood": "Good item",
+      "rushTitle": "Rush order!",
+      "rushText": "A customer offers an extra payment, confirm within {{time}}.",
+      "rushGood": "Confirm · +{{amount}}",
+      "rushOther": "Skip",
+      "jamTitle": "The machine jammed",
+      "jamText": "Fix it now and the batch ends {{sec}} s early. {{time}}",
+      "jamGood": "Fix it",
+      "jamOther": "Keep going",
+      "rivalTitle": "A rival is selling cheap",
+      "rivalText": "Cutting prices eats your profit; stand out with quality. {{time}}",
+      "rivalGood": "Promote quality · +{{amount}}",
+      "rivalOther": "Cut prices",
+      "goodRush": "Extra payment in cash: +{{amount}}",
+      "goodJam": "Fixed, the batch is {{sec}} s shorter.",
+      "goodRival": "Customers chose quality: +{{amount}}",
+      "other": "No gain this time."
     }
   },
   "gorevler": {

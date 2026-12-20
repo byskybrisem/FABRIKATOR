@@ -389,5 +389,34 @@
   ],
   "screensB.index.firstRun.newProductSub": [
     "profit:string"
+  ],
+  "screensB.index.batch.qcHint": [
+    "n:number",
+    "goal:number"
+  ],
+  "screensB.index.batch.rushText": [
+    "time:string"
+  ],
+  "screensB.index.batch.rushGood": [
+    "amount:string"
+  ],
+  "screensB.index.batch.jamText": [
+    "sec:number",
+    "time:string"
+  ],
+  "screensB.index.batch.rivalText": [
+    "time:string"
+  ],
+  "screensB.index.batch.rivalGood": [
+    "amount:string"
+  ],
+  "screensB.index.batch.goodRush": [
+    "amount:string"
+  ],
+  "screensB.index.batch.goodJam": [
+    "sec:number"
+  ],
+  "screensB.index.batch.goodRival": [
+    "amount:string"
   ]
 }

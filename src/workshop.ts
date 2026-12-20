@@ -75,6 +75,12 @@ export const MAX_STAFF = 6;
 export const PAYROLL_CATCHUP = 3;
 /** Aynı anda yürütülebilecek en fazla müşteri siparişi. */
 export const MAX_ORDERS = 4;
+/** Parti başına kalite kontrol hedefi: bu kadar kusurlu yakalanınca partinin yıldızı bir artar (en çok 5). */
+export const QC_GOAL = 5;
+/** Sürpriz olayda doğru seçimin küçük nakit ödülü (kuruş; ₺200) ve tamirin kısalttığı süre (ms). */
+export const EVENT_CASH = 20000;
+export const JAM_MS = 5000;
+export const BATCH_EVENTS = ["rush", "jam", "rival"] as const;
 /** Teslim edilmeyen siparişte sözleşme bedelinin bu yüzdesi ceza olarak ödenir. */
 export const PENALTY_PERCENT = 10;
 /** Karşı teklif fiyatı yüzde kaç artırır. */
@@ -124,6 +130,8 @@ export type Command =
   | "bank"
   /** Lüks Yaşam: araba, saat veya ev satın alma / geri satma (src/lifestyle.ts). */
   | "luxBuy" | "luxSell"
+  /** Parti sürerken: kalite kontrolde yakalanan kusurlu ürün (adet) ve sürpriz olay seçimi (src/game/batchPlay.ts). */
+  | "qc" | "jobEvent"
   | NetCommand
   | CorpCommand
   | ActCommand;
@@ -197,6 +205,10 @@ export type Game = {
   jobStars?: number;
   /** Süren atölye partisinin başladığı an (ms); ilerleme ve kalan süre aynı çevrimden hesaplanır. Eski kayıtta yoktur. */
   jobAt?: number;
+  /** Süren partide kalite kontrolde yakalanan kusurlu ürün (0..QC_GOAL). Eski kayıtta yoktur. */
+  jobQc?: number;
+  /** Süren partinin sürpriz olayı sonuçlandı (1). Eski kayıtta yoktur. */
+  jobEv?: number;
   /** Özel LiveOps siparişi ilerlemesi; eski kayıtlarda yoktur (boş sayılır). */
   lo?: LiveOrders;
   /** Lüks Yaşam koleksiyonu (araba, saat, ev). Eski kayıtta yoktur (boş sayılır). */
@@ -732,6 +744,8 @@ export function upgradeGame(raw: unknown): Game {
   // Bozuk Lüks Yaşam kaydı yükleme hatası vermez; koleksiyon boş sayılır.
   if (g.lux !== undefined && !validLux(g.lux)) delete g.lux;
   if (g.jobAt !== undefined && !(Number.isSafeInteger(g.jobAt) && g.jobAt >= 0 && g.job > 0)) delete g.jobAt;
+  if (g.jobQc !== undefined && !(Number.isInteger(g.jobQc) && g.jobQc >= 0 && g.jobQc <= QC_GOAL && g.job > 0)) delete g.jobQc;
+  if (g.jobEv !== undefined && !(g.jobEv === 1 && g.job > 0)) delete g.jobEv;
   if (g.lo !== undefined)
     g.lo = {
       done: Array.isArray(g.lo?.done)
@@ -869,6 +883,8 @@ export function validate(g: Game) {
   }
   if (!validBrand(g.brand, g.bm) || (g.jobStars !== undefined && (!int(g.jobStars) || g.jobStars < 1 || g.jobStars > 5))) bad();
   if (g.jobAt !== undefined && (!Number.isSafeInteger(g.jobAt) || g.jobAt < 0 || !g.job)) bad();
+  if (g.jobQc !== undefined && (!Number.isInteger(g.jobQc) || g.jobQc < 0 || g.jobQc > QC_GOAL || !g.job)) bad();
+  if (g.jobEv !== undefined && (g.jobEv !== 1 || !g.job)) bad();
   validateNet(g, netReserved);
   validateCorp(g);
   validateAct(g.act);
@@ -1245,6 +1261,30 @@ export function advance(
       applyGrant(g, id, tz);
       break;
     }
+    case "qc": {
+      // Kalite kontrol: süren partide kusurlu yakalama. Hedefe ulaşan parti bir yıldız kazanır (bir kez, en çok 5).
+      need(g.job > 0 && g.last < g.ready, nc.workshop.batchNotRunning);
+      need(Number.isInteger(qty) && qty >= 1 && qty <= QC_GOAL, nc.workshop.batchNotRunning);
+      const before = g.jobQc ?? 0;
+      const after = Math.min(QC_GOAL, before + qty);
+      if (before < QC_GOAL && after >= QC_GOAL) g.jobStars = clampStars((g.jobStars ?? 1) + 1);
+      g.jobQc = after;
+      break;
+    }
+    case "jobEvent": {
+      // Sürpriz olay: parti başına bir kez. Doğru seçim (qty 0) küçük ödül; diğer seçim cezasız.
+      need(g.job > 0 && g.last < g.ready, nc.workshop.batchNotRunning);
+      need(g.jobEv === undefined, nc.workshop.batchEventDone);
+      need(!!id && (BATCH_EVENTS as readonly string[]).includes(id), nc.workshop.batchEventBad);
+      g.jobEv = 1;
+      if (qty !== 0) break;
+      if (id === "jam") g.ready = Math.max(g.last, g.ready - JAM_MS);
+      else {
+        g.cash += EVENT_CASH;
+        g.grants += EVENT_CASH;
+      }
+      break;
+    }
     case "reward": {
       need(id && Object.hasOwn(milestones,id), nc.workshop.taskNotFound);
       const mission = id as Milestone;
@@ -1516,6 +1556,8 @@ export function advance(
       s.cost += g.wip;
       delete g.jobStars;
       delete g.jobAt;
+      delete g.jobQc;
+      delete g.jobEv;
       g.wip = 0;
       g.job = 0;
       g.jobProduct = "";

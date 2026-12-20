@@ -231,6 +231,29 @@ export type ScreensBStrings = {
       "post": (company: string) => string;
       "claimed": (amount: string) => string;
     };
+    "batch": {
+      "qcTitle": string;
+      "qcHint": (n: number, goal: number) => string;
+      "qcDone": string;
+      "qcBad": string;
+      "qcGood": string;
+      "rushTitle": string;
+      "rushText": (time: string) => string;
+      "rushGood": (amount: string) => string;
+      "rushOther": string;
+      "jamTitle": string;
+      "jamText": (sec: number, time: string) => string;
+      "jamGood": string;
+      "jamOther": string;
+      "rivalTitle": string;
+      "rivalText": (time: string) => string;
+      "rivalGood": (amount: string) => string;
+      "rivalOther": string;
+      "goodRush": (amount: string) => string;
+      "goodJam": (sec: number) => string;
+      "goodRival": (amount: string) => string;
+      "other": string;
+    };
   };
   "gorevler": {
     "overline": string;
