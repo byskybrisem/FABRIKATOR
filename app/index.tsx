@@ -100,10 +100,12 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
  */
 function SideStep() {
   const { g, now, execute } = useAtolye();
+  const { prefs, update } = usePrefs();
   const f = sb.index.firstRun;
   const v = dailyView(g, now, deviceTz(now));
-  if (v.claimable)
-    return <GameButton testID="side-daily" label={f.sideDaily} sub={f.sideDailySub(v.claimable, moneyShort(v.claimableAmount))} icon="gift" variant="secondary" size="sm" onPress={() => go(ROUTES.tasks)} />;
+  // Günlük ödül önerisi günde bir kez (dokununca ya da kartı kapatınca o gün bir daha çıkmaz; ödül Görevler'de kalır).
+  if (v.claimable && prefs.dailyHintDay !== v.today)
+    return <GameButton testID="side-daily" label={f.sideDaily} sub={f.sideDailySub(v.claimable, moneyShort(v.claimableAmount))} icon="gift" variant="secondary" size="sm" onPress={() => { update({ dailyHintDay: v.today }); go(ROUTES.tasks); }} />;
   if (g.staff < seats(g.level) && g.staff < MAX_STAFF && g.cash >= WAGE * 3)
     return <GameButton testID="side-hire" label={f.sideHire(moneyShort(WAGE))} sub={f.sideHireSub} icon="worker" variant="secondary" size="sm" onPress={() => execute("hire")} />;
   return null;

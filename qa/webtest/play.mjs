@@ -123,6 +123,14 @@ const profiles = {
     await p.tap("tab-sirket"); const ok = await p.wait("screen-company", 10000); p.check("Şirket sekmesi açılır", ok);
     await p.page.mouse.wheel(0, 600); await p.page.waitForTimeout(600); await p.shot("sirket");
     await p.tap("tab-gorevler"); p.check("Görevler sekmesi açılır", await p.wait("screen-tasks", 10000));
+    // Tanı: günlük giriş ödülü web'de kasaya giriyor mu?
+    const cashOf = async () => Number(((await p.page.evaluate(() => document.body.innerText)).match(/₺([\d.]+)/) || [])[1]?.replace(/\./g, "") || NaN);
+    const c0 = await cashOf();
+    const has = await p.has("daily-login");
+    if (has) { await p.page.locator('[data-testid="daily-login"]').first().scrollIntoViewIfNeeded().catch(() => {}); await p.tap("daily-login"); await p.page.waitForTimeout(1500); }
+    const c1 = await cashOf();
+    const toast = (await p.page.evaluate(() => document.body.innerText)).replace(/\s+/g, " ").match(/.{0,60}(alındı|hata|Yükleniyor|sürüyor|verilemedi).{0,60}/)?.[0] ?? "";
+    p.check("günlük giriş ödülü kasaya girer (tanı)", has && c1 > c0, `${c0} → ${c1} ${toast}`);
   },
   // E: tamamlama: görev şeridine dokunur.
   E: async (p) => {
