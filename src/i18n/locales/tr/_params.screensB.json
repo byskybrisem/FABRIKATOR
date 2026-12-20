@@ -361,5 +361,72 @@
   "screensB.index.firstRun.upgradeNeedLease": [
     "have:string",
     "need:string"
+  ],
+  "screensB.index.firstRun.upgradeNext": [
+    "price:string"
+  ],
+  "screensB.index.firstRun.sideHire": [
+    "price:string"
+  ],
+  "screensB.index.firstRun.sideDailySub": [
+    "n:number",
+    "amount:string"
+  ],
+  "screensB.index.firstRun.sideDailyClaim": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.depositNow": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.depositHint": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.depositWait": [
+    "time:string"
+  ],
+  "screensB.index.firstRun.newProduct": [
+    "name:string"
+  ],
+  "screensB.index.firstRun.newProductSub": [
+    "profit:string"
+  ],
+  "screensB.index.batch.qcHint": [
+    "n:number",
+    "goal:number"
+  ],
+  "screensB.index.batch.rushText": [
+    "time:string"
+  ],
+  "screensB.index.batch.rushGood": [
+    "amount:string"
+  ],
+  "screensB.index.batch.jamText": [
+    "sec:number",
+    "time:string"
+  ],
+  "screensB.index.batch.rivalText": [
+    "time:string"
+  ],
+  "screensB.index.batch.rivalGood": [
+    "amount:string"
+  ],
+  "screensB.index.batch.goodRush": [
+    "amount:string"
+  ],
+  "screensB.index.batch.goodJam": [
+    "sec:number"
+  ],
+  "screensB.index.batch.goodRival": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.loanWait": [
+    "time:string"
+  ],
+  "screensB.index.firstRun.waitGoal": [
+    "level:number",
+    "amount:string"
+  ],
+  "screensB.index.batch.qcDone": [
+    "pct:number"
   ]
 }

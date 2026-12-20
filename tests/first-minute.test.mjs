@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { advance, catalog, cycle, FIRST_CYCLE_MS, initial, market, saleQuote, validate, upgradeGame } from "../src/workshop.ts";
+import { advance, catalog, cycle, FIRST_CYCLE_MS, initial, market, profit, saleQuote, validate, upgradeGame } from "../src/workshop.ts";
 import { snapshot, progress } from "../src/game/factoryState.ts";
 import { nextStep, quote } from "../src/game/advisor.ts";
 import { demandRenewIn, firstLoopStage, firstSale, nextBatch, quickStartCost, quickStartPlan } from "../src/game/quickStart.ts";
@@ -196,7 +196,9 @@ test("1.3.2 (41): talep dolunca tek dokunuşla sipariş; üretilir, teslim edili
   assert.ok(active.accepted >= 1, "bekleme kartı sipariş önerdi");
   assert.ok(active.delivered >= 1, "sipariş teslim edildi: " + active.delivered);
   assert.ok(active.idle < passive.idle, `boş bekleme azaldı: ${passive.idle} → ${active.idle}`);
-  assert.ok(active.g.cash > passive.g.cash, `kasa daha çok arttı: ${passive.g.cash} → ${active.g.cash}`);
+  // 1.3.2 (44): bekleme yerine başka ürün de üretildiği için siparişe ayrılan stok kasada değil depoda durabilir;
+  // karşılaştırma şirket kârıyla (ekonominin kendi ölçüsü).
+  assert.ok(profit(active.g) > profit(passive.g), `kâr daha çok arttı: ${profit(passive.g)} → ${profit(active.g)}`);
   validate(active.g);
 });
 
@@ -230,18 +232,64 @@ test("1.3.2 (41): görev ödülü alan oyuncu rehberin görev bilgi adımını k
   assert.ok(tutorialSettle(0, g) > q, "ödül alınca görev adımı geçer");
 });
 
-test("1.3.2 (42) yorumu: makine yükseltme ilk dakikalarda karşılanabilir; tek dokunuşlu adım ilk turdan sonra da sürer", async () => {
-  const { upgradePrice, workshopUpgradeFunds } = await import("../src/workshop.ts");
+test("1.3.2 (42-43) yorumu: makine yükseltme hat boşken önce önerilir; işe alınan çalışan sonraki partide hatta oturur", async () => {
+  const { upgradePrice, workshopUpgradeFunds, seats } = await import("../src/workshop.ts");
+  // Pasif oyuncu yalnız tek düğmeye basar: birkaç satıştan sonra kart makine yükseltmeyi önerir ve yapar.
   const r = play(true, 6);
-  const g = r.g;
-  // Ekonomi aynı: fiyat ve kâr şartı workshop'tan; birkaç satıştan sonra şart sağlanır.
-  assert.ok(workshopUpgradeFunds(g) >= upgradePrice(g), `kâr ${workshopUpgradeFunds(g)} ≥ fiyat ${upgradePrice(g)}`);
-  assert.ok(g.cash >= upgradePrice(g));
-  let h = g.job ? advance(g, "finish", g.ready) : g;
-  h = advance(h, "upgrade", h.last);
-  assert.equal(h.level, 2);
-  // İlk satış kartı kapandıktan sonra da sıradaki adım tek komut.
-  assert.ok(g.sold > 10 || g.delivered > 0);
+  assert.equal(r.g.level, 2, "makine yükseltildi");
+  validate(r.g);
+  // Yükseltme önerisi yalnız karşılanabilirken ve hat boşken (aynı fiyat ve kâr şartı).
+  let g = run(initial(0), quickStartPlan(initial(0)), 0);
+  g = advance(g, "finish", g.ready);
+  g = advance(g, "sell", g.last, firstSale(g, g.last));
+  // İlk satış kartında akış aynı: önce malzeme/ikinci parti, yükseltme ilk turdan sonra.
+  assert.notEqual(nextBatch(g, g.last).kind, "upgrade");
+  const later = { ...g, sold: 20 };
+  assert.equal(nextBatch(later, g.last).kind === "upgrade", workshopUpgradeFunds(later) >= upgradePrice(later));
+  // İşe alınan ikinci çalışan: "Sonraki partiyi başlat" önce onu hatta atar.
+  let h = advance(g, "hire", g.last);
+  h = advance(h, "buy", h.last, { product: "chair", qty: 1 });
   const nb = nextBatch(h, h.last);
-  assert.ok(nb && ["deliver", "sell", "wait", "start", "buy"].includes(nb.kind), "tek dokunuşlu adım: " + nb?.kind);
+  if (nb.kind === "start") {
+    assert.deepEqual(nb.steps.map((x) => x.cmd), ["assign", "start"]);
+    const started = nb.steps.reduce((x, st) => advance(x, st.cmd, x.last, st.arg), h);
+    assert.equal(started.workers, Math.min(2, seats(started.level)));
+    assert.ok(started.job > 0);
+  } else assert.equal(nb.kind, "upgrade");
+});
+
+test("1.3.2 (44) yorumu: önerilen yeni ürünler tercihlerde tutulur (yalnız arayüz), bozuk değer düşer", async () => {
+  const m = await import("../src/prefsModel.ts");
+  const parse = m.parsePrefs ?? m.readPrefs ?? m.cleanPrefs;
+  assert.ok(parse, "tercih ayrıştırıcı");
+  const p = parse(JSON.stringify({ ...m.DEFAULT_PREFS, introduced: ["shelf", "table", "Bad Id", 3, "shelf"] }));
+  assert.deepEqual(p.introduced, ["shelf", "table"]);
+  assert.deepEqual(m.DEFAULT_PREFS.introduced, []);
+});
+
+test("1.3.2 (44) yorumu: talep dolunca açılmış başka ürünün talebi varsa bekleme yerine o ürün üretilir", async () => {
+  const { unlocked, available } = await import("../src/workshop.ts");
+  let g = run(initial(0), quickStartPlan(initial(0)), 0);
+  let t = g.ready;
+  g = advance(g, "finish", t);
+  g = advance(g, "sell", t, firstSale(g, t));
+  let waits = 0, altBuilt = 0;
+  while (t < 600_000) {
+    if (g.job) { t = Math.max(t, g.ready); if (t >= 600_000) break; g = advance(g, "finish", t); continue; }
+    const nb = nextBatch(g, t);
+    if (!nb || nb.kind === "broke") break;
+    if (nb.kind === "wait") {
+      waits++;
+      // Bekleme yalnız açılmış hiçbir başka ürünün boş talebi yokken önerilir.
+      for (const p of Object.keys(catalog))
+        if (p !== nb.product && unlocked(g, p)) assert.ok(market(g, t, p).demand <= available(g, p), `${p} talebi boşta`);
+      t += nb.renewIn + 1;
+      continue;
+    }
+    if ((nb.kind === "buy" || nb.kind === "start") && nb.product !== "chair") altBuilt++;
+    for (const st of nb.steps ?? [nb.step]) g = advance(g, st.cmd, t, st.arg);
+    t += 2000;
+  }
+  assert.ok(altBuilt > 0, "bekleme yerine başka ürün üretildi");
+  validate(g);
 });

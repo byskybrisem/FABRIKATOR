@@ -701,5 +701,8 @@ export type NamesCorpStrings = {
     "orderMax": (n: number) => string;
     "deliverMore": (n: number) => string;
     "unitPiece": string;
+    "batchNotRunning": string;
+    "batchEventDone": string;
+    "batchEventBad": string;
   };
 };

@@ -18,7 +18,10 @@ import { progress, snapshot } from "../src/game/factoryState";
 import { useFeedback } from "../src/feedback/FeedbackProvider";
 import { NOTICE_ICON } from "../src/feedback/noticeIcons";
 import { noticeBody } from "../src/game/notifications";
-import { available, catalog, loanQuote, products, seats, upgradePrice, workshopUpgradeFunds } from "../src/workshop";
+import { available, catalog, loanQuote, lotsOf, materialBuyCost, MAX_STAFF, products, seats, unlocked, upgradePrice, WAGE, workshopUpgradeFunds, type ProductId } from "../src/workshop";
+import { claimTxId, dailyView, deviceTz } from "../src/monetization/retention/model";
+import { localDay } from "../src/monetization/rewards";
+import { track } from "../src/monetization/analytics";
 import { DailyHint } from "../src/monetization/DailyPanel";
 import { ProductionNotifier } from "../src/monetization/ProductionNotifier";
 import { RewardAdRow } from "../src/monetization/RewardAdRow";
@@ -26,6 +29,7 @@ import { screensB as sb } from "../src/i18n/screensB";
 import { monetization as m } from "../src/i18n/monetization";
 import { firstSteps, stepWindow, type FirstStep } from "../src/monetization/retention/firstSteps";
 import { NextBatchButton, useTutorialFocus } from "../src/design/TutorialCoach";
+import { BatchEvent, QcBelt } from "../src/design/BatchPlay";
 import { demandRenewIn, firstLoopStage, firstSale, firstSaleQuote, justSoldFirst, nextBatch, QUICK_PRODUCT, quickStartPlan } from "../src/game/quickStart";
 import { anchor } from "../src/design/focusReveal";
 import { SHARE_SNOOZE_MS, shareCardDue, sharePostText, threadsIntentUrl } from "../src/game/shareCard";
@@ -71,8 +75,12 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
     : null;
   // Makine yükseltme görevi: ne kadar kaldığı ve (yetiyorsa) tek dokunuşla yükseltme; ekonomi aynı komut.
   const up = !loop && step.claim === "starterUpgrade" && !step.done && g.level < 2 ? upgradeState(g) : null;
+  // İlk faiz görevi: bankada para yoksa tek dokunuşla Banka ekranındaki ilk tutarı yatırır; varsa faizin geleceği süre.
+  const dep = !loop && step.claim === "starterDeposit" && !step.done && !step.claimable ? depositState(g, now) : null;
+  // Kredi geçmişi görevi: ne istendiği ve Banka'ya tek dokunuş; kredi oyuncunun kararı, burada çekilmez.
+  const loan = !loop && step.claim === "starterLoan" && !step.done && !step.claimable ? loanState(g, now) : null;
   const title = loop ? loop.title : step.title;
-  const hint = loop ? loop.hint : up ? up.hint : step.hint;
+  const hint = loop ? loop.hint : up ? up.hint : dep ? dep.hint : loan ? loan : step.hint;
   const route = loop ? loop.route : step.route;
   return (
     <Pressable ref={anchor("quest-bar")} testID="quest-bar" accessibilityRole="button" onPress={() => (route === "/" ? undefined : go(route))} style={[styles.quest, lit(focus, "quest-bar")]}>
@@ -84,6 +92,10 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
       </View>
       {step.claimable && step.claim ? (
         <GameButton testID={"quest-claim-" + step.claim} label={m.firstSteps.chain.claim} size="sm" onPress={() => execute("reward", { id: step.claim })} />
+      ) : dep?.ready ? (
+        <GameButton testID="quest-deposit" label={f.depositNow(moneyShort(DEPOSIT_STEP))} size="sm" onPress={() => execute("deposit", DEPOSIT_STEP)} />
+      ) : loan && g.loans.length === 0 ? (
+        <GameButton testID="quest-bank" label={f.loanGo} size="sm" onPress={() => go(ROUTES.bank)} />
       ) : up?.ready ? (
         <GameButton testID="quest-upgrade" label={f.upgradeNow(up.price)} size="sm" onPress={() => execute("upgrade")} />
       ) : (
@@ -91,6 +103,89 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
       )}
     </Pressable>
   );
+}
+
+/**
+ * Parti sürerken tek yan adım: toplanmamış günlük ödül ya da boş koltuğa ikinci çalışan. Oyuncu 1 dakikalık
+ * parti boyunca boş beklemez; komutlar ve fiyatlar oyunun kendisi (ekonomi değişmez).
+ */
+function SideStep() {
+  const { g, now, execute, grant } = useAtolye();
+  const { prefs, update } = usePrefs();
+  const f = sb.index.firstRun;
+  const v = dailyView(g, now, deviceTz(now));
+  // Giriş ödülü ve ücretsiz paket burada tek dokunuşla alınır (Görevler'e gitmeden). Aynı ödül defteri ve
+  // işlem kimliği kullanılır; günde bir kez önerilir, bir sorun olursa oyuncu o gün bir daha yönlendirilmez.
+  const open = [...(v.login.claimedToday ? [] : ["login"]), ...(v.freeTaken ? [] : ["free"])];
+  if (open.length && prefs.dailyHintDay !== v.today) {
+    const amount = (v.login.claimedToday ? 0 : v.login.amount) + (v.freeTaken ? 0 : v.freeAmount);
+    const claim = () => {
+      update({ dailyHintDay: v.today });
+      const at = Date.now();
+      let last: { ok: boolean; error?: string } = { ok: true };
+      for (const id of open) {
+        const r = grant("daily", claimTxId(id, localDay(at, deviceTz(at)), Math.random().toString(36).slice(2, 10)), id);
+        if (!r.ok) return { ok: false as const, error: r.error };
+        if (id === "login" && !r.duplicate) track("daily_login");
+        last = r;
+      }
+      return last.ok ? { ok: true as const } : { ok: false as const, error: last.error };
+    };
+    return <GameButton testID="side-daily" label={f.sideDailyClaim(moneyShort(amount))} sub={f.sideDailyClaimSub} icon="gift" variant="secondary" size="sm" onPress={claim} />;
+  }
+  if (g.staff < seats(g.level) && g.staff < MAX_STAFF && g.cash >= WAGE * 3)
+    return <GameButton testID="side-hire" label={f.sideHire(moneyShort(WAGE))} sub={f.sideHireSub} icon="worker" variant="secondary" size="sm" onPress={() => execute("hire")} />;
+  return null;
+}
+
+/**
+ * Yeni açılan ürün bir kez önerilir: tek düğme hep son ürünü tekrarlamasın. "Dene" bir partilik malzemeyi alıp
+ * (boştaki çalışanları atayıp) o ürünü başlatır; tek işlem, yarım kalmaz. Gösterildiği tercihlerde tutulur.
+ */
+function NewProduct() {
+  const { g, now, executeSeq } = useAtolye();
+  const { prefs, update } = usePrefs();
+  const f = sb.index.firstRun;
+  const p = products.find((x) => x !== (g.jobProduct || QUICK_PRODUCT) && unlocked(g, x) && !prefs.introduced.includes(x) && g.goods[x].qty === 0 && x !== QUICK_PRODUCT);
+  if (!p) return null;
+  const r = catalog[p as ProductId];
+  const pl = plan(g, p, now);
+  const seen = () => update({ introduced: [...prefs.introduced, p] });
+  const cost = (lotsOf(g, p) < 1 ? materialBuyCost(r, 1, now) : 0) + r.energy + r.packaging;
+  const canStart = !g.job && g.workers + Math.max(0, Math.min(g.staff, seats(g.level)) - g.workers) > 0 && g.cash >= cost;
+  const tryIt = () => {
+    seen();
+    if (!canStart) return void go(ROUTES.product(p));
+    const seat = Math.max(0, Math.min(g.staff, seats(g.level)) - g.workers);
+    return executeSeq([
+      ...(lotsOf(g, p) < 1 ? [{ cmd: "buy" as const, arg: { product: p, qty: 1 } }] : []),
+      ...Array.from({ length: seat }, () => ({ cmd: "assign" as const, arg: {} })),
+      { cmd: "start" as const, arg: { product: p, qty: 1 } },
+    ]);
+  };
+  return (
+    <Panel kind="accent" overline={f.newProduct(r.name)} title={r.name} testID="new-product">
+      {pl ? <Txt variant="small" color={color.good}>{f.newProductSub(moneyShort(pl.one.profit, { sign: true }))}</Txt> : null}
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        <GameButton testID="new-product-try" label={canStart ? f.newProductTry : f.newProductOpen} icon="production" size="sm" style={{ flex: 1 }} onPress={tryIt} />
+        <GameButton testID="new-product-later" label={f.newProductLater} variant="ghost" size="sm" onPress={seen} />
+      </View>
+    </Panel>
+  );
+}
+
+/** Banka ekranındaki ilk mevduat tutarı (₺10.000); faiz banka gününde gelir. */
+const DEPOSIT_STEP = 1000000;
+function depositState(g: ReturnType<typeof useAtolye>["g"], now: number) {
+  const f = sb.index.firstRun;
+  if (g.bank > 0) return { ready: false, hint: f.depositWait(clock(demandRenewIn(g, now))) };
+  return { ready: g.cash >= DEPOSIT_STEP * 2, hint: f.depositHint(money(DEPOSIT_STEP)) };
+}
+
+/** Kredi geçmişi görevinin durumu: kredi yoksa ne yapılacağı, varsa ilk taksidin otomatik ödeneceği süre. */
+function loanState(g: ReturnType<typeof useAtolye>["g"], now: number) {
+  const f = sb.index.firstRun;
+  return g.loans.length > 0 ? f.loanWait(clock(demandRenewIn(g, now))) : f.loanHint;
 }
 
 /** Makine yükseltmeye ne kaldı: kâr şartı ve fiyat workshop'taki aynı fonksiyonlardan (ekonomi değişmez). */
@@ -336,6 +431,9 @@ export default function FactoryHome() {
           <Stat icon="crate" label={sb.index.panel.inStorage} value={count(stock)} hint={sb.index.panel.sellable(count(sellable))} />
           <Stat icon="worker" label={sb.index.panel.crew} value={g.workers + " / " + seats(g.level)} hint={sb.index.panel.idleCount(g.staff - g.workers)} />
         </StatGrid>
+        {g.job && !firstLoop && !soldFirst ? <BatchEvent /> : null}
+        {g.job && !firstLoop && !soldFirst ? <QcBelt /> : null}
+        {g.job && !firstLoop && !soldFirst ? <SideStep /> : null}
         {g.job && !firstLoop ? <RewardAdRow kind="speedup" compact /> : null}
         {!g.job && !stockFirst && !oneTap && recPlan?.blockers.length ? (
           <View style={styles.blockers} accessibilityLabel={sb.index.panel.blockers}>
@@ -349,6 +447,7 @@ export default function FactoryHome() {
         ) : null}
         {oneTap ? (
           <View style={{ gap: space.xs }}>
+            <NewProduct />
             <NextBatchButton size="md" />
             <GameButton testID="home-other-product" label={sb.index.firstRun.otherProduct} icon="chevronRight" variant="ghost" size="sm" onPress={() => go(ROUTES.production)} />
           </View>

@@ -726,6 +726,9 @@
     "loanLowScore": "Credit score is below {{n}}; the bank is not issuing new loans.",
     "orderMax": "At most {{n}} orders can run at once.",
     "deliverMore": "{{n}} more units needed for delivery.",
-    "unitPiece": "pcs"
+    "unitPiece": "pcs",
+    "batchNotRunning": "No batch is running right now.",
+    "batchEventDone": "This batch’s event is already settled.",
+    "batchEventBad": "Unknown event."
   }
 }

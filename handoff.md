@@ -8,6 +8,9 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Süreç kuralı (Eren, 2026-12-20)
+- Her build yüklemesinden önce 8 oyuncu tipi (A–H) gerçek tarayıcıda 10'ar dk oynatılır ve "nerede sıkıldı / neyi anlamadı / neyi sevdi" yorumları rapora yazılır; sonra yüklenir.
+
 ## İlk dakika düzeltmeleri (2026-12-19)
 Dal `claude/project-thread-hcbsez`. Kaynak: 1.3.1 tarayıcı oyuncu testi (8 profil) + 9 maddelik liste. Ekonomi değişmedi.
 - Rehber kartı (`TutorialCoach`): üretim/satış adımında işlem düğmesi kartın içinde (`tutorial-action`, `tutorial-running`); kart yüksekliği ölçülür (`src/design/focusReveal.ts`), `Screen` alt boşluğu ona göre; "Göster"/"Git" hedefi kaydırır. Sayaç kendiliğinden geçen buy/assign adımlarını saymaz (1/10…; prefs indeksi aynı).
@@ -24,7 +27,9 @@ Dal `claude/project-thread-hcbsez`. Kaynak: 1.3.1 tarayıcı oyuncu testi (8 pro
 - 2026-12-19 akşam: 1.3.2 (40) hatası düzeltildi: ilk satıştan sonra `nextBatch` önce satışı önerir; toptancı dolu ve depoda bir partilik satılmamış ürün varsa yeni parti yerine bekle/siparişler (`kind: wait`); `nextStep` aynı koruma (`marketFull`). Web 8 profil 42/42, 10 dk sonunda kasa 151-157 bin (önce 112-117 bin). Hedef build 1.3.2 (41).
 - 2026-12-19 gece (41 yorum turu → 42): rehber `quests` adımı görev ödülü alınınca geçer; bilgi adımları 10 sn sonra tek satıra iner (`tutorial-toggle` açar). `nextBatch`: önce teslim (`deliver`), sipariş stoğu toptancıya önerilmez (`orderNeed`/surplus), beklemede en kârlı teklif tek dokunuşla (`wait.offer`, `next-batch-accept`), eksik sipariş için üretim. `NextBatchButton` rehber ve ilk satış kartında ortak. Üretim paneli sat/teslim/marketFull adımında oraya götürür (`home-stock-step`); ilk satış ve isim kartı 1 dk sonra kapanır. `npm test` 742/742; web 44/44; 8 profil 10 dk: kasa 153,8-166,4 bin, en uzun boşluk ≤64 sn (41: ~260 sn). Hedef build 1.3.2 (42).
 - 2026-12-20 (42 yorum turu → 43): üretim paneli üretim yokken `NextBatchButton` (al/başlat/sat/teslim/bekle-sipariş) + "Başka ürün seç"; görev şeridi makine yükseltmede kâr/fiyat ve yetiyorsa `quest-upgrade` (aynı `upgrade` komutu; fiyat ₺3.000, kâr şartı aynı). `npm test` 743/743; web 44/44; 8 profil 10 dk kasa 162,9-183,2 bin, ekran arası gidip gelme yok. Hedef 1.3.2 (43).
-- Web testini yeniden kurmak için: commit f99fded'deki (son), 7f26d0e'deki (son) ya da 8335fc3'teki `qa/webtest/` (play.mjs, explore.mjs) ve `.github/workflows/web-playtest-temp.yml` (main'e alınmadı).
+- 2026-12-20 (43 yorum turu → 44, yüklenmedi): üretim sürerken panelde yan adım (`SideStep`: günlük ödül günde bir kez → Görevler, sonra boş koltuğa `hire`); `nextBatch` ilk turdan sonra karşılanabilirse önce `upgrade`, başlatırken boştaki çalışanlar `assign` (executeSeq); rehber ilk satıştan sonra küçülen bilgi adımını 20 sn'de geçirir (biterse `tutorial_skip` placement auto). `npm test` 743/743, web 45/45 (günlük giriş tanısı dahil). Açık: web turunda 2 oyuncu Görevler'de günlük ücretsiz pakete art arda bastı, kasaya girmedi (motor testinde giriyor); telefonda doğrulanmalı. 44 Eren onayı bekliyor.
+- 2026-12-20 (44 yorum turu → 44b, yüklenmedi): `SideStep` giriş ödülü + ücretsiz paketi ana ekranda tek dokunuşla alır (aynı ödül defteri); görev şeridinde İlk faiz için `quest-deposit` (₺10.000) ve faiz süresi; `NewProduct` açılan ürünü bir kez önerir (Dene = buy+assign+start), `prefs.introduced`. Web'de ücretsiz paket kasaya giriyor (tanı 151.000→154.000; önceki takılma test betiğindendi). `npm test` 744/744, web 46/46; 8 profil: hepsi yükseltti, çalışan aldı, mevduat yaptı, yeni ürün denedi; 7'si görev 6/9 Kredi geçmişi'nde. 44 Eren onayı bekliyor.
+- Web testini yeniden kurmak için: commit 17d1306'daki (son), c475f71'deki, f99fded'deki, 7f26d0e'deki (son) ya da 8335fc3'teki `qa/webtest/` (play.mjs, explore.mjs) ve `.github/workflows/web-playtest-temp.yml` (main'e alınmadı).
 
 ## Moda kolu (2026-12-17)
 Dal `claude/project-thread-lkk1ew`. Oyuncu yorumu (daha çok ürün, giyim) üzerine Eren ayrı Moda kolunu seçti.
@@ -189,3 +194,11 @@ Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonne
 
 ## Devam noktası
 LIVE CONTROL CENTER PR #61 incelemede; iOS 3D Scene/Maestro sonucu ve tüm CI yeşili teyit edilecek, ardından (yukarıdaki "Sonraki"). Önceki açık: 3B modeller ve işçi anatomisi build'lerinin fiziksel cihazda denenmesi.
+
+### Parti sırası oyun (Eren'in seçimi 2-3, 2026-12-20) — 44 onay bekliyor
+- Sürpriz olaylar (acil sipariş / makine tekledi / rakip ucuz) partilerin yaklaşık yarısında; doğru seçim ₺200 (grants) ya da 5 sn kısalma. Kalite bandı: 5 kusurlu yakala → +1 yıldız (+%6 fiyat), parti başı bir kez.
+- Dosyalar: src/game/batchPlay.ts, src/design/BatchPlay.tsx, workshop.ts komutları qc/jobEvent, tests/batch-play.test.mjs.
+- Doğrulama: npm test 747/747, web 46/46 denetim (run 50609857525). Kasalar 163,4-199,9 bin. Olay 0-5 kez/oyuncu.
+- Açık: kimse bir partide 5/5'e ulaşmadı (yıldız hiç verilmedi); A ve H'nin uzun partide ~2 dk boşluğu sürüyor. Yükleme Eren'in onayını bekliyor.
+- 44d (QC_GOAL 3, run 50616872320): 46/46 denetim, 747/747 test, kasalar 171,6-195,4 bin. Yıldız 3 partide geldi (C x2, G). Asıl boşluk 3.-5. dakikada: toptancı talebi dolu + sipariş yok, 5 oyuncu 59-144 sn bekledi (uzun parti değil). 7/8 görevlerde 6/9 "Kredi geçmişi"nde. Yükleme Eren'in onayını bekliyor.
+- 44e (Eren: "oynatma yeniden build al", yorum turu istemedi): talep dolunca açılmış başka ürünün boş talebi varsa bekleme yerine o ürün; bekleme kartında sıradaki hedef (makine seviyesi, kalan kâr); kredi görevi şeridinde Banka düğmesi + açıklama (kredi oyuncunun kararı); kalite kontrol tamam yazısı +%6 satış fiyatı. Testler 748/748, denge OK. Main'e alındı, TestFlight'a gönderildi (inceleme yok).

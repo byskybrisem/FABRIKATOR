@@ -726,6 +726,9 @@
     "loanLowScore": "Kredi notu {{n}} altında; banka yeni kredi vermiyor.",
     "orderMax": "Aynı anda en fazla {{n}} sipariş yürütülebilir.",
     "deliverMore": "Teslim için {{n}} adet daha gerekli.",
-    "unitPiece": "adet"
+    "unitPiece": "adet",
+    "batchNotRunning": "Şu an süren bir parti yok.",
+    "batchEventDone": "Bu partideki olay zaten sonuçlandı.",
+    "batchEventBad": "Bilinmeyen olay."
   }
 }

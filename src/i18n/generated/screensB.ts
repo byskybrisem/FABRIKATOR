@@ -205,6 +205,26 @@ export type ScreensBStrings = {
       "upgradeAfterJob": (price: string) => string;
       "upgradeNeed": (have: string, need: string) => string;
       "upgradeNeedLease": (have: string, need: string) => string;
+      "upgradeNext": (price: string) => string;
+      "upgradeNextSub": string;
+      "sideHire": (price: string) => string;
+      "sideHireSub": string;
+      "sideDaily": string;
+      "sideDailySub": (n: number, amount: string) => string;
+      "sideDailyClaim": (amount: string) => string;
+      "sideDailyClaimSub": string;
+      "depositNow": (amount: string) => string;
+      "depositHint": (amount: string) => string;
+      "depositWait": (time: string) => string;
+      "newProduct": (name: string) => string;
+      "newProductSub": (profit: string) => string;
+      "newProductTry": string;
+      "newProductOpen": string;
+      "newProductLater": string;
+      "loanGo": string;
+      "loanHint": string;
+      "loanWait": (time: string) => string;
+      "waitGoal": (level: number, amount: string) => string;
     };
     "share": {
       "overline": string;
@@ -214,6 +234,29 @@ export type ScreensBStrings = {
       "later": string;
       "post": (company: string) => string;
       "claimed": (amount: string) => string;
+    };
+    "batch": {
+      "qcTitle": string;
+      "qcHint": (n: number, goal: number) => string;
+      "qcDone": (pct: number) => string;
+      "qcBad": string;
+      "qcGood": string;
+      "rushTitle": string;
+      "rushText": (time: string) => string;
+      "rushGood": (amount: string) => string;
+      "rushOther": string;
+      "jamTitle": string;
+      "jamText": (sec: number, time: string) => string;
+      "jamGood": string;
+      "jamOther": string;
+      "rivalTitle": string;
+      "rivalText": (time: string) => string;
+      "rivalGood": (amount: string) => string;
+      "rivalOther": string;
+      "goodRush": (amount: string) => string;
+      "goodJam": (sec: number) => string;
+      "goodRival": (amount: string) => string;
+      "other": string;
     };
   };
   "gorevler": {
