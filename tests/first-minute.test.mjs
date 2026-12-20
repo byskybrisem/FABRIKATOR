@@ -255,3 +255,12 @@ test("1.3.2 (42-43) yorumu: makine yükseltme hat boşken önce önerilir; işe 
     assert.ok(started.job > 0);
   } else assert.equal(nb.kind, "upgrade");
 });
+
+test("1.3.2 (44) yorumu: önerilen yeni ürünler tercihlerde tutulur (yalnız arayüz), bozuk değer düşer", async () => {
+  const m = await import("../src/prefsModel.ts");
+  const parse = m.parsePrefs ?? m.readPrefs ?? m.cleanPrefs;
+  assert.ok(parse, "tercih ayrıştırıcı");
+  const p = parse(JSON.stringify({ ...m.DEFAULT_PREFS, introduced: ["shelf", "table", "Bad Id", 3, "shelf"] }));
+  assert.deepEqual(p.introduced, ["shelf", "table"]);
+  assert.deepEqual(m.DEFAULT_PREFS.introduced, []);
+});

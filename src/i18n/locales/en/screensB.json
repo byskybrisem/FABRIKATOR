@@ -207,7 +207,17 @@
       "sideHire": "Meanwhile hire a second worker · {{price}}",
       "sideHireSub": "Joins the line when the batch ends; the next batch is shorter",
       "sideDaily": "Meanwhile collect your daily rewards",
-      "sideDailySub": "{{n}} rewards · {{amount}}"
+      "sideDailySub": "{{n}} rewards · {{amount}}",
+      "sideDailyClaim": "Collect daily rewards · {{amount}}",
+      "sideDailyClaimSub": "The login reward and free pack go to your cash",
+      "depositNow": "Deposit · {{amount}}",
+      "depositHint": "Deposit {{amount}} in the bank; interest arrives at day end.",
+      "depositWait": "Interest arrives in {{time}}.",
+      "newProduct": "New product unlocked: {{name}}",
+      "newProductSub": "Estimated profit per batch {{profit}}",
+      "newProductTry": "Try it: make 1 batch",
+      "newProductOpen": "See the product",
+      "newProductLater": "Later"
     },
     "share": {
       "overline": "Gift",

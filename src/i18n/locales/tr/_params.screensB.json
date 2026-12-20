@@ -371,5 +371,23 @@
   "screensB.index.firstRun.sideDailySub": [
     "n:number",
     "amount:string"
+  ],
+  "screensB.index.firstRun.sideDailyClaim": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.depositNow": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.depositHint": [
+    "amount:string"
+  ],
+  "screensB.index.firstRun.depositWait": [
+    "time:string"
+  ],
+  "screensB.index.firstRun.newProduct": [
+    "name:string"
+  ],
+  "screensB.index.firstRun.newProductSub": [
+    "profit:string"
   ]
 }

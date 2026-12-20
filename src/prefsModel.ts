@@ -53,6 +53,8 @@ export type Prefs = {
   tutorialV: number;
   /** Threads paylaşım kartı "Sonra" ile ertelendiyse bu zamana (ms) kadar gösterilmez (0 = hiç). */
   shareSnoozeUntil: number;
+  /** Açıldığında ana ekranda bir kez önerilmiş ürünler (yalnız arayüz; ekonomi kaydına yazılmaz). */
+  introduced: string[];
 };
 
 export const TUTORIAL_STEPS = 12;
@@ -88,6 +90,7 @@ export const DEFAULT_PREFS: Prefs = {
   tutorial: 0,
   tutorialV: TUTORIAL_V,
   shareSnoozeUntil: 0,
+  introduced: [],
 };
 
 export const NAME_MAX = 24;
@@ -163,6 +166,7 @@ export function parsePrefs(raw: string | null): Prefs {
       : 0,
     tutorialV: TUTORIAL_V,
     shareSnoozeUntil: day(v.shareSnoozeUntil),
+    introduced: ids(v.introduced),
   };
 }
 

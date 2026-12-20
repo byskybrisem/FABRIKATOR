@@ -207,7 +207,17 @@
       "sideHire": "Bu arada ikinci çalışanı al · {{price}}",
       "sideHireSub": "Parti bitince hatta oturur, sonraki parti daha kısa sürer",
       "sideDaily": "Bu arada günlük ödüllerini al",
-      "sideDailySub": "{{n}} ödül · {{amount}}"
+      "sideDailySub": "{{n}} ödül · {{amount}}",
+      "sideDailyClaim": "Günlük ödülleri al · {{amount}}",
+      "sideDailyClaimSub": "Giriş ödülü ve ücretsiz paket kasaya girer",
+      "depositNow": "Yatır · {{amount}}",
+      "depositHint": "Bankaya {{amount}} yatır; gün sonunda faiz gelir.",
+      "depositWait": "Faiz {{time}} sonra gelir.",
+      "newProduct": "Yeni ürün açıldı: {{name}}",
+      "newProductSub": "Parti başına tahmini kâr {{profit}}",
+      "newProductTry": "Dene: 1 parti üret",
+      "newProductOpen": "Ürüne bak",
+      "newProductLater": "Sonra"
     },
     "share": {
       "overline": "Hediye",

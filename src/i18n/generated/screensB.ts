@@ -211,6 +211,16 @@ export type ScreensBStrings = {
       "sideHireSub": string;
       "sideDaily": string;
       "sideDailySub": (n: number, amount: string) => string;
+      "sideDailyClaim": (amount: string) => string;
+      "sideDailyClaimSub": string;
+      "depositNow": (amount: string) => string;
+      "depositHint": (amount: string) => string;
+      "depositWait": (time: string) => string;
+      "newProduct": (name: string) => string;
+      "newProductSub": (profit: string) => string;
+      "newProductTry": string;
+      "newProductOpen": string;
+      "newProductLater": string;
     };
     "share": {
       "overline": string;
