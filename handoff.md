@@ -8,6 +8,9 @@ Teknik dersler ve tekrarlanan hatalar `.claude/napkin.md`'de; bu dosya aktif dur
 - main: v1.2.1 (ürün 3B modelleri PR #52; önceki: gelir sistemi, StoreKit/AdMob, ödül defteri, ses motoru, premium 3B dünya birleşik).
 - Bu oturumun görevi: **Ürün 3B modelleri** (her ürüne özgün model, aşama dili, görsel katalog) + TestFlight 1.2.1. Önceki görev (kurumsal imparatorluk) main'de.
 
+## Süreç kuralı (Eren, 2026-12-20)
+- Her build yüklemesinden önce 8 oyuncu tipi (A–H) gerçek tarayıcıda 10'ar dk oynatılır ve "nerede sıkıldı / neyi anlamadı / neyi sevdi" yorumları rapora yazılır; sonra yüklenir.
+
 ## İlk dakika düzeltmeleri (2026-12-19)
 Dal `claude/project-thread-hcbsez`. Kaynak: 1.3.1 tarayıcı oyuncu testi (8 profil) + 9 maddelik liste. Ekonomi değişmedi.
 - Rehber kartı (`TutorialCoach`): üretim/satış adımında işlem düğmesi kartın içinde (`tutorial-action`, `tutorial-running`); kart yüksekliği ölçülür (`src/design/focusReveal.ts`), `Screen` alt boşluğu ona göre; "Göster"/"Git" hedefi kaydırır. Sayaç kendiliğinden geçen buy/assign adımlarını saymaz (1/10…; prefs indeksi aynı).
