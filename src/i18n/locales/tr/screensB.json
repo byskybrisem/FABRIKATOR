@@ -217,7 +217,11 @@
       "newProductSub": "Parti başına tahmini kâr {{profit}}",
       "newProductTry": "Dene: 1 parti üret",
       "newProductOpen": "Ürüne bak",
-      "newProductLater": "Sonra"
+      "newProductLater": "Sonra",
+      "loanGo": "Banka",
+      "loanHint": "Banka'dan küçük bir kredi çek; ilk taksit gün sonunda kasadan ödenir.",
+      "loanWait": "İlk taksit {{time}} sonra kasadan ödenir.",
+      "waitGoal": "Sıradaki hedef: makine {{level}}. seviye · {{amount}} kâr kaldı"
     },
     "share": {
       "overline": "Hediye",
@@ -231,7 +235,7 @@
     "batch": {
       "qcTitle": "Kalite kontrol",
       "qcHint": "Kusurluları yakala: {{n}}/{{goal}} · hedefte parti 1 yıldız artar",
-      "qcDone": "Kalite kontrol tamam: parti +1 yıldız",
+      "qcDone": "Kalite kontrol tamam: parti +1 yıldız, satış fiyatı +%{{pct}}",
       "qcBad": "Kusurlu ürün, yakala",
       "qcGood": "Sağlam ürün",
       "rushTitle": "Acil sipariş!",

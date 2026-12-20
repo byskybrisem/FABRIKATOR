@@ -221,6 +221,10 @@ export type ScreensBStrings = {
       "newProductTry": string;
       "newProductOpen": string;
       "newProductLater": string;
+      "loanGo": string;
+      "loanHint": string;
+      "loanWait": (time: string) => string;
+      "waitGoal": (level: number, amount: string) => string;
     };
     "share": {
       "overline": string;
@@ -234,7 +238,7 @@ export type ScreensBStrings = {
     "batch": {
       "qcTitle": string;
       "qcHint": (n: number, goal: number) => string;
-      "qcDone": string;
+      "qcDone": (pct: number) => string;
       "qcBad": string;
       "qcGood": string;
       "rushTitle": string;

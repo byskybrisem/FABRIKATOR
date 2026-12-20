@@ -77,8 +77,10 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
   const up = !loop && step.claim === "starterUpgrade" && !step.done && g.level < 2 ? upgradeState(g) : null;
   // İlk faiz görevi: bankada para yoksa tek dokunuşla Banka ekranındaki ilk tutarı yatırır; varsa faizin geleceği süre.
   const dep = !loop && step.claim === "starterDeposit" && !step.done && !step.claimable ? depositState(g, now) : null;
+  // Kredi geçmişi görevi: ne istendiği ve Banka'ya tek dokunuş; kredi oyuncunun kararı, burada çekilmez.
+  const loan = !loop && step.claim === "starterLoan" && !step.done && !step.claimable ? loanState(g, now) : null;
   const title = loop ? loop.title : step.title;
-  const hint = loop ? loop.hint : up ? up.hint : dep ? dep.hint : step.hint;
+  const hint = loop ? loop.hint : up ? up.hint : dep ? dep.hint : loan ? loan : step.hint;
   const route = loop ? loop.route : step.route;
   return (
     <Pressable ref={anchor("quest-bar")} testID="quest-bar" accessibilityRole="button" onPress={() => (route === "/" ? undefined : go(route))} style={[styles.quest, lit(focus, "quest-bar")]}>
@@ -92,6 +94,8 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
         <GameButton testID={"quest-claim-" + step.claim} label={m.firstSteps.chain.claim} size="sm" onPress={() => execute("reward", { id: step.claim })} />
       ) : dep?.ready ? (
         <GameButton testID="quest-deposit" label={f.depositNow(moneyShort(DEPOSIT_STEP))} size="sm" onPress={() => execute("deposit", DEPOSIT_STEP)} />
+      ) : loan && g.loans.length === 0 ? (
+        <GameButton testID="quest-bank" label={f.loanGo} size="sm" onPress={() => go(ROUTES.bank)} />
       ) : up?.ready ? (
         <GameButton testID="quest-upgrade" label={f.upgradeNow(up.price)} size="sm" onPress={() => execute("upgrade")} />
       ) : (
@@ -176,6 +180,12 @@ function depositState(g: ReturnType<typeof useAtolye>["g"], now: number) {
   const f = sb.index.firstRun;
   if (g.bank > 0) return { ready: false, hint: f.depositWait(clock(demandRenewIn(g, now))) };
   return { ready: g.cash >= DEPOSIT_STEP * 2, hint: f.depositHint(money(DEPOSIT_STEP)) };
+}
+
+/** Kredi geçmişi görevinin durumu: kredi yoksa ne yapılacağı, varsa ilk taksidin otomatik ödeneceği süre. */
+function loanState(g: ReturnType<typeof useAtolye>["g"], now: number) {
+  const f = sb.index.firstRun;
+  return g.loans.length > 0 ? f.loanWait(clock(demandRenewIn(g, now))) : f.loanHint;
 }
 
 /** Makine yükseltmeye ne kaldı: kâr şartı ve fiyat workshop'taki aynı fonksiyonlardan (ekonomi değişmez). */

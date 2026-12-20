@@ -217,7 +217,11 @@
       "newProductSub": "Estimated profit per batch {{profit}}",
       "newProductTry": "Try it: make 1 batch",
       "newProductOpen": "See the product",
-      "newProductLater": "Later"
+      "newProductLater": "Later",
+      "loanGo": "Bank",
+      "loanHint": "Take a small loan at the bank; the first installment is paid from cash at day end.",
+      "loanWait": "The first installment is paid from cash in {{time}}.",
+      "waitGoal": "Next goal: machine level {{level}} · {{amount}} profit to go"
     },
     "share": {
       "overline": "Gift",
@@ -231,7 +235,7 @@
     "batch": {
       "qcTitle": "Quality control",
       "qcHint": "Catch the defects: {{n}}/{{goal}} · at the goal the batch gains 1 star",
-      "qcDone": "Quality control done: batch +1 star",
+      "qcDone": "Quality control done: batch +1 star, sale price +{{pct}}%",
       "qcBad": "Defective item, catch it",
       "qcGood": "Good item",
       "rushTitle": "Rush order!",

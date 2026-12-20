@@ -15,7 +15,7 @@ import { reveal, setCoachHeight } from "./focusReveal";
 import { track } from "../monetization/analytics";
 import { screensB as sb } from "../i18n/screensB";
 import { catalog, type ProductId } from "../catalog";
-import { market } from "../workshop";
+import { market, upgradePrice, workshopUpgradeFunds } from "../workshop";
 import { Icon, type IconName } from "./icons";
 import { color, radius, space, tone, type Tone } from "./tokens";
 import { shell as s } from "../i18n/shell.ts";
@@ -92,6 +92,7 @@ export function NextBatchButton({ size = "sm" }: { size?: "sm" | "md" }) {
     return (
       <View style={{ gap: 4 }} testID="next-batch-wait">
         <Txt variant="small" color={color.accentHi}>{o ? f.waitOrdersText(clock(next.renewIn)) : f.noDemandText(clock(next.renewIn))}</Txt>
+        {o ? null : <Txt variant="small" color={color.textDim} testID="next-batch-goal">{f.waitGoal(g.level + 1, moneyShort(Math.max(0, upgradePrice(g) - workshopUpgradeFunds(g))))}</Txt>}
         {o ? (
           <GameButton testID="next-batch-accept" label={f.acceptOrder(o.qty, catalog[o.product].short)} sub={f.acceptSub(moneyShort(o.gain, { sign: true }))} icon="check" size={size} onPress={() => execute("accept", { id: o.id })} />
         ) : (

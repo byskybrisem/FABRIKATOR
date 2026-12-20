@@ -418,5 +418,15 @@
   ],
   "screensB.index.batch.goodRival": [
     "amount:string"
+  ],
+  "screensB.index.firstRun.loanWait": [
+    "time:string"
+  ],
+  "screensB.index.firstRun.waitGoal": [
+    "level:number",
+    "amount:string"
+  ],
+  "screensB.index.batch.qcDone": [
+    "pct:number"
   ]
 }

@@ -145,10 +145,13 @@ export function nextBatch(g: Game, now: number = g.last): NextBatch | null {
   // Toptancı bugünlük doldu ve depoda en az bir partilik satılmamış ürün var: yeni parti kasayı eritir; yenilenmeyi
   // bekle ya da bu arada tek dokunuşla bir sipariş al (ekonomi değişmez; teklif zaten sipariş ekranındakidir).
   const unsold = short ? undefined : products.find((p) => surplus(g, p) >= catalog[p].batch);
-  if (unsold) return { kind: "wait", product: unsold, renewIn: demandRenewIn(g, now), offer: bestOffer(g) };
+  // Bu ürünün talebi dolu ama açılmış başka bir ürünün toptancı talebi boşta: beklemek yerine o ürünü üret
+  // (1.3.2 (44) yorum turu: 3.-5. dakikada 5 oyuncu 1-2,5 dk boş bekledi). Komutlar ve fiyatlar aynı.
+  const alt = unsold ? products.find((p) => p !== unsold && unlocked(g, p) && market(g, now, p).demand > surplus(g, p)) : undefined;
+  if (unsold && !alt) return { kind: "wait", product: unsold, renewIn: demandRenewIn(g, now), offer: bestOffer(g) };
   if (g.workers < 1) return null;
-  const last = (short || g.jobProduct || QUICK_PRODUCT) as ProductId;
-  const ready = [last, ...products].find((p) => unlocked(g, p) && lotsOf(g, p) >= 1);
+  const last = (short || alt || g.jobProduct || QUICK_PRODUCT) as ProductId;
+  const ready = (alt ? [alt] : [last, ...products]).find((p) => unlocked(g, p) && lotsOf(g, p) >= 1);
   if (ready) {
     const r = catalog[ready];
     if (g.cash < r.energy + r.packaging) return { kind: "broke", product: ready };

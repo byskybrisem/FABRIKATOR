@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useAtolye } from "../session";
 import { batchEvent, qcBelt, type BatchEventKind } from "../game/batchPlay";
 import { EVENT_CASH, JAM_MS, QC_GOAL } from "../workshop";
+import { STAR_PRICE_BPS } from "../brand";
 import { GameButton, Txt } from "./components";
 import { Icon } from "./icons";
 import { clock, moneyShort } from "./format";
@@ -38,7 +39,7 @@ export function QcBelt() {
     return (
       <View style={styles.done} testID="qc-done">
         <Icon name="star" size={16} color={color.gold} />
-        <Txt variant="small" color={color.gold}>{b.qcDone}</Txt>
+        <Txt variant="small" color={color.gold}>{b.qcDone(STAR_PRICE_BPS / 100)}</Txt>
       </View>
     );
   if (!belt.open) return null;
