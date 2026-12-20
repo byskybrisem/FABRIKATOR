@@ -195,7 +195,13 @@
       "deliverOrder": "Siparişi teslim et: {{n}} {{name}}",
       "deliverSub": "Kasaya {{amount}} girer",
       "waitOrdersText": "Toptancı bugün doldu, talep {{time}} sonra yenilenir. Beklerken bir sipariş al.",
-      "nextTitle": "Sıradaki adım"
+      "nextTitle": "Sıradaki adım",
+      "otherProduct": "Başka ürün seç",
+      "upgradeNow": "Yükselt · {{price}}",
+      "upgradeNowHint": "Makine {{price}}: hat daha hızlı üretir, ikinci çalışan oturur.",
+      "upgradeAfterJob": "Parti bitince makineyi {{price}} karşılığında yükseltebilirsin.",
+      "upgradeNeed": "Kâr {{have}} / {{need}} olunca makine yükselir.",
+      "upgradeNeedLease": "Kâr {{have}} / {{need}} olunca makine yükselir; istersen finansmanla şimdi."
     },
     "share": {
       "overline": "Hediye",

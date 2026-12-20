@@ -344,5 +344,22 @@
   ],
   "screensB.index.firstRun.waitOrdersText": [
     "time:string"
+  ],
+  "screensB.index.firstRun.upgradeNow": [
+    "price:string"
+  ],
+  "screensB.index.firstRun.upgradeNowHint": [
+    "price:string"
+  ],
+  "screensB.index.firstRun.upgradeAfterJob": [
+    "price:string"
+  ],
+  "screensB.index.firstRun.upgradeNeed": [
+    "have:string",
+    "need:string"
+  ],
+  "screensB.index.firstRun.upgradeNeedLease": [
+    "have:string",
+    "need:string"
   ]
 }

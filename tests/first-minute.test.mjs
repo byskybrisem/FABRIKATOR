@@ -229,3 +229,19 @@ test("1.3.2 (41): görev ödülü alan oyuncu rehberin görev bilgi adımını k
   g.claimed = [...g.claimed, "firstSale"];
   assert.ok(tutorialSettle(0, g) > q, "ödül alınca görev adımı geçer");
 });
+
+test("1.3.2 (42) yorumu: makine yükseltme ilk dakikalarda karşılanabilir; tek dokunuşlu adım ilk turdan sonra da sürer", async () => {
+  const { upgradePrice, workshopUpgradeFunds } = await import("../src/workshop.ts");
+  const r = play(true, 6);
+  const g = r.g;
+  // Ekonomi aynı: fiyat ve kâr şartı workshop'tan; birkaç satıştan sonra şart sağlanır.
+  assert.ok(workshopUpgradeFunds(g) >= upgradePrice(g), `kâr ${workshopUpgradeFunds(g)} ≥ fiyat ${upgradePrice(g)}`);
+  assert.ok(g.cash >= upgradePrice(g));
+  let h = g.job ? advance(g, "finish", g.ready) : g;
+  h = advance(h, "upgrade", h.last);
+  assert.equal(h.level, 2);
+  // İlk satış kartı kapandıktan sonra da sıradaki adım tek komut.
+  assert.ok(g.sold > 10 || g.delivered > 0);
+  const nb = nextBatch(h, h.last);
+  assert.ok(nb && ["deliver", "sell", "wait", "start", "buy"].includes(nb.kind), "tek dokunuşlu adım: " + nb?.kind);
+});

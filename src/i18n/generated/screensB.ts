@@ -199,6 +199,12 @@ export type ScreensBStrings = {
       "deliverSub": (amount: string) => string;
       "waitOrdersText": (time: string) => string;
       "nextTitle": string;
+      "otherProduct": string;
+      "upgradeNow": (price: string) => string;
+      "upgradeNowHint": (price: string) => string;
+      "upgradeAfterJob": (price: string) => string;
+      "upgradeNeed": (have: string, need: string) => string;
+      "upgradeNeedLease": (have: string, need: string) => string;
     };
     "share": {
       "overline": string;
