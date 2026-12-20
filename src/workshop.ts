@@ -76,7 +76,7 @@ export const PAYROLL_CATCHUP = 3;
 /** Aynı anda yürütülebilecek en fazla müşteri siparişi. */
 export const MAX_ORDERS = 4;
 /** Parti başına kalite kontrol hedefi: bu kadar kusurlu yakalanınca partinin yıldızı bir artar (en çok 5). */
-export const QC_GOAL = 5;
+export const QC_GOAL = 3;
 /** Sürpriz olayda doğru seçimin küçük nakit ödülü (kuruş; ₺200) ve tamirin kısalttığı süre (ms). */
 export const EVENT_CASH = 20000;
 export const JAM_MS = 5000;
