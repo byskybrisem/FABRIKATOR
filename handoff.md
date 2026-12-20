@@ -194,3 +194,9 @@ Ajan ölçümü (transcript'ten doğrulandı): Opus 5.5 high yönetici + 7 Sonne
 
 ## Devam noktası
 LIVE CONTROL CENTER PR #61 incelemede; iOS 3D Scene/Maestro sonucu ve tüm CI yeşili teyit edilecek, ardından (yukarıdaki "Sonraki"). Önceki açık: 3B modeller ve işçi anatomisi build'lerinin fiziksel cihazda denenmesi.
+
+### Parti sırası oyun (Eren'in seçimi 2-3, 2026-12-20) — 44 onay bekliyor
+- Sürpriz olaylar (acil sipariş / makine tekledi / rakip ucuz) partilerin yaklaşık yarısında; doğru seçim ₺200 (grants) ya da 5 sn kısalma. Kalite bandı: 5 kusurlu yakala → +1 yıldız (+%6 fiyat), parti başı bir kez.
+- Dosyalar: src/game/batchPlay.ts, src/design/BatchPlay.tsx, workshop.ts komutları qc/jobEvent, tests/batch-play.test.mjs.
+- Doğrulama: npm test 747/747, web 46/46 denetim (run 50609857525). Kasalar 163,4-199,9 bin. Olay 0-5 kez/oyuncu.
+- Açık: kimse bir partide 5/5'e ulaşmadı (yıldız hiç verilmedi); A ve H'nin uzun partide ~2 dk boşluğu sürüyor. Yükleme Eren'in onayını bekliyor.
