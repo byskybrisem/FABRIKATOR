@@ -200,3 +200,4 @@ LIVE CONTROL CENTER PR #61 incelemede; iOS 3D Scene/Maestro sonucu ve tüm CI ye
 - Dosyalar: src/game/batchPlay.ts, src/design/BatchPlay.tsx, workshop.ts komutları qc/jobEvent, tests/batch-play.test.mjs.
 - Doğrulama: npm test 747/747, web 46/46 denetim (run 50609857525). Kasalar 163,4-199,9 bin. Olay 0-5 kez/oyuncu.
 - Açık: kimse bir partide 5/5'e ulaşmadı (yıldız hiç verilmedi); A ve H'nin uzun partide ~2 dk boşluğu sürüyor. Yükleme Eren'in onayını bekliyor.
+- 44d (QC_GOAL 3, run 50616872320): 46/46 denetim, 747/747 test, kasalar 171,6-195,4 bin. Yıldız 3 partide geldi (C x2, G). Asıl boşluk 3.-5. dakikada: toptancı talebi dolu + sipariş yok, 5 oyuncu 59-144 sn bekledi (uzun parti değil). 7/8 görevlerde 6/9 "Kredi geçmişi"nde. Yükleme Eren'in onayını bekliyor.
