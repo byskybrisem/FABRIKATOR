@@ -201,7 +201,13 @@
       "upgradeNowHint": "Machine {{price}}: the line works faster and seats a second worker.",
       "upgradeAfterJob": "When the batch finishes you can upgrade the machine for {{price}}.",
       "upgradeNeed": "The machine unlocks at {{have}} / {{need}} profit.",
-      "upgradeNeedLease": "The machine unlocks at {{have}} / {{need}} profit; or finance it now."
+      "upgradeNeedLease": "The machine unlocks at {{have}} / {{need}} profit; or finance it now.",
+      "upgradeNext": "Upgrade the machine · {{price}}",
+      "upgradeNextSub": "The line speeds up and opens one more seat",
+      "sideHire": "Meanwhile hire a second worker · {{price}}",
+      "sideHireSub": "Joins the line when the batch ends; the next batch is shorter",
+      "sideDaily": "Meanwhile collect your daily rewards",
+      "sideDailySub": "{{n}} rewards · {{amount}}"
     },
     "share": {
       "overline": "Gift",

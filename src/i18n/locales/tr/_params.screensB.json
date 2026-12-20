@@ -361,5 +361,15 @@
   "screensB.index.firstRun.upgradeNeedLease": [
     "have:string",
     "need:string"
+  ],
+  "screensB.index.firstRun.upgradeNext": [
+    "price:string"
+  ],
+  "screensB.index.firstRun.sideHire": [
+    "price:string"
+  ],
+  "screensB.index.firstRun.sideDailySub": [
+    "n:number",
+    "amount:string"
   ]
 }

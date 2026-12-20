@@ -18,7 +18,8 @@ import { progress, snapshot } from "../src/game/factoryState";
 import { useFeedback } from "../src/feedback/FeedbackProvider";
 import { NOTICE_ICON } from "../src/feedback/noticeIcons";
 import { noticeBody } from "../src/game/notifications";
-import { available, catalog, loanQuote, products, seats, upgradePrice, workshopUpgradeFunds } from "../src/workshop";
+import { available, catalog, loanQuote, MAX_STAFF, products, seats, upgradePrice, WAGE, workshopUpgradeFunds } from "../src/workshop";
+import { dailyView, deviceTz } from "../src/monetization/retention/model";
 import { DailyHint } from "../src/monetization/DailyPanel";
 import { ProductionNotifier } from "../src/monetization/ProductionNotifier";
 import { RewardAdRow } from "../src/monetization/RewardAdRow";
@@ -91,6 +92,21 @@ function QuestBar({ step, n, total, focus }: { step: FirstStep; n: number; total
       )}
     </Pressable>
   );
+}
+
+/**
+ * Parti sürerken tek yan adım: toplanmamış günlük ödül ya da boş koltuğa ikinci çalışan. Oyuncu 1 dakikalık
+ * parti boyunca boş beklemez; komutlar ve fiyatlar oyunun kendisi (ekonomi değişmez).
+ */
+function SideStep() {
+  const { g, now, execute } = useAtolye();
+  const f = sb.index.firstRun;
+  const v = dailyView(g, now, deviceTz(now));
+  if (v.claimable)
+    return <GameButton testID="side-daily" label={f.sideDaily} sub={f.sideDailySub(v.claimable, moneyShort(v.claimableAmount))} icon="gift" variant="secondary" size="sm" onPress={() => go(ROUTES.tasks)} />;
+  if (g.staff < seats(g.level) && g.staff < MAX_STAFF && g.cash >= WAGE * 3)
+    return <GameButton testID="side-hire" label={f.sideHire(moneyShort(WAGE))} sub={f.sideHireSub} icon="worker" variant="secondary" size="sm" onPress={() => execute("hire")} />;
+  return null;
 }
 
 /** Makine yükseltmeye ne kaldı: kâr şartı ve fiyat workshop'taki aynı fonksiyonlardan (ekonomi değişmez). */
@@ -336,6 +352,7 @@ export default function FactoryHome() {
           <Stat icon="crate" label={sb.index.panel.inStorage} value={count(stock)} hint={sb.index.panel.sellable(count(sellable))} />
           <Stat icon="worker" label={sb.index.panel.crew} value={g.workers + " / " + seats(g.level)} hint={sb.index.panel.idleCount(g.staff - g.workers)} />
         </StatGrid>
+        {g.job && !firstLoop && !soldFirst ? <SideStep /> : null}
         {g.job && !firstLoop ? <RewardAdRow kind="speedup" compact /> : null}
         {!g.job && !stockFirst && !oneTap && recPlan?.blockers.length ? (
           <View style={styles.blockers} accessibilityLabel={sb.index.panel.blockers}>

@@ -201,7 +201,13 @@
       "upgradeNowHint": "Makine {{price}}: hat daha hızlı üretir, ikinci çalışan oturur.",
       "upgradeAfterJob": "Parti bitince makineyi {{price}} karşılığında yükseltebilirsin.",
       "upgradeNeed": "Kâr {{have}} / {{need}} olunca makine yükselir.",
-      "upgradeNeedLease": "Kâr {{have}} / {{need}} olunca makine yükselir; istersen finansmanla şimdi."
+      "upgradeNeedLease": "Kâr {{have}} / {{need}} olunca makine yükselir; istersen finansmanla şimdi.",
+      "upgradeNext": "Makineyi yükselt · {{price}}",
+      "upgradeNextSub": "Hat hızlanır, bir koltuk daha açılır",
+      "sideHire": "Bu arada ikinci çalışanı al · {{price}}",
+      "sideHireSub": "Parti bitince hatta oturur, sonraki parti daha kısa sürer",
+      "sideDaily": "Bu arada günlük ödüllerini al",
+      "sideDailySub": "{{n}} ödül · {{amount}}"
     },
     "share": {
       "overline": "Hediye",

@@ -13,6 +13,9 @@ import {
   MAX_ORDERS,
   offerGain,
   products,
+  seats,
+  upgradePrice,
+  workshopUpgradeFunds,
   saleQuote,
   unlocked,
   type Arg,
@@ -88,7 +91,8 @@ export type NextBatch =
   | { kind: "deliver"; step: QuickStep; product: ProductId; qty: number; net: number }
   | { kind: "sell"; step: QuickStep; product: ProductId; qty: number; net: number }
   | { kind: "wait"; product: ProductId; renewIn: number; offer: OfferPick | null }
-  | { kind: "start"; step: QuickStep; product: ProductId }
+  | { kind: "upgrade"; step: QuickStep; price: number }
+  | { kind: "start"; step: QuickStep; steps: QuickStep[]; product: ProductId }
   | { kind: "buy"; step: QuickStep; product: ProductId; cost: number }
   | { kind: "broke"; product: ProductId };
 const isWorkshop = (p: string): p is ProductId => Object.hasOwn(catalog, p);
@@ -131,6 +135,11 @@ export function nextBatch(g: Game, now: number = g.last): NextBatch | null {
     if (qty > 0 && (!sell || qty > sell.qty)) sell = { product: p, qty };
   }
   if (sell) return { kind: "sell", product: sell.product, qty: sell.qty, net: saleQuote(g, now, sell.product, sell.qty).net, step: { cmd: "sell", arg: sell } };
+  // İlk tur bittikten sonra, hat boşken ilk makine yükseltmesi karşılanabiliyorsa önce o önerilir (oyuncu yükseltme
+  // anını kaçırmaz; ilk satış kartındaki ikinci parti akışı değişmez).
+  // Fiyat ve kâr şartı workshop'taki aynı fonksiyonlar; komut normal "upgrade".
+  const price = upgradePrice(g);
+  if (g.level === 1 && !justSoldFirst(g) && g.cash >= price && workshopUpgradeFunds(g) >= price) return { kind: "upgrade", price, step: { cmd: "upgrade", arg: {} } };
   // Açık sipariş stoktan fazlasını istiyorsa o ürünü üretmek boşa değildir: bekleme yerine üret.
   const short = products.find((p) => unlocked(g, p) && orderNeed(g, p) > available(g, p));
   // Toptancı bugünlük doldu ve depoda en az bir partilik satılmamış ürün var: yeni parti kasayı eritir; yenilenmeyi
@@ -143,7 +152,11 @@ export function nextBatch(g: Game, now: number = g.last): NextBatch | null {
   if (ready) {
     const r = catalog[ready];
     if (g.cash < r.energy + r.packaging) return { kind: "broke", product: ready };
-    return { kind: "start", product: ready, step: { cmd: "start", arg: { product: ready, qty: 1 } } };
+    const step: QuickStep = { cmd: "start", arg: { product: ready, qty: 1 } };
+    // Boşta çalışan ve boş koltuk varsa önce hatta atanır: işe alınan çalışan sonraki partiyi kısaltır.
+    const seat = Math.max(0, Math.min(g.staff, seats(g.level)) - g.workers);
+    const steps: QuickStep[] = [...Array.from({ length: seat }, (): QuickStep => ({ cmd: "assign", arg: {} })), step];
+    return { kind: "start", product: ready, step, steps };
   }
   const product = unlocked(g, last) ? last : QUICK_PRODUCT;
   const r = catalog[product];

@@ -33,6 +33,8 @@ const visibleIndex = (step: number) => TUTORIAL.slice(0, step + 1).filter((x) =>
 /** Ekranda kaydırılarak görünür yapılabilen hedefler (sekmeler ve üst bilgi zaten hep görünür). */
 /** Bilgi adımı açık kaldıktan sonra kendiliğinden küçülür (ms). */
 const COLLAPSE_MS = 10_000;
+/** Küçülmüş bilgi adımı (ilk satıştan sonra) bu kadar sonra kendiliğinden geçer (ms). */
+const AUTO_MS = 20_000;
 const SCROLL_TARGETS = new Set(["quest-bar", "quick-depo", "quick-fabrikam", "quick-piyasa", "quick-siparisler"]);
 
 /** Üretim ve satış adımında asıl işlem düğmesi kartın içindedir: kart onu örtemez, kaydırma gerekmez. */
@@ -74,7 +76,7 @@ function CoachAction() {
  * ana ekrandaki ilk satış kartı aynı bileşeni kullanır; oyuncuya hep tek ve aynı şey söylenir.
  */
 export function NextBatchButton({ size = "sm" }: { size?: "sm" | "md" }) {
-  const { g, now, execute } = useAtolye();
+  const { g, now, execute, executeSeq } = useAtolye();
   const f = sb.index.firstRun;
   const next = nextBatch(g, now);
   if (!next) return null;
@@ -98,7 +100,9 @@ export function NextBatchButton({ size = "sm" }: { size?: "sm" | "md" }) {
       </View>
     );
   }
-  if (next.kind === "start") return <GameButton testID="next-batch-start" label={f.nextStart} icon="production" size={size} onPress={run} />;
+  if (next.kind === "upgrade")
+    return <GameButton testID="next-batch-upgrade" label={f.upgradeNext(moneyShort(next.price))} sub={f.upgradeNextSub} icon="level" size={size} onPress={run} />;
+  if (next.kind === "start") return <GameButton testID="next-batch-start" label={f.nextStart} icon="production" size={size} onPress={() => (next.steps.length > 1 ? executeSeq(next.steps) : run())} />;
   if (next.kind === "buy") return <GameButton testID="next-batch-buy" label={f.nextBuy} sub={f.nextBuySub(moneyShort(next.cost))} icon="raw" size={size} onPress={run} />;
   return <GameButton testID="next-batch-bank" label={f.nextBroke} icon="chevronRight" variant="secondary" size={size} onPress={() => router.navigate("/banka" as never)} />;
 }
@@ -129,6 +133,19 @@ export function TutorialCoach() {
     return () => clearTimeout(t);
   }, [step]);
   const open = closed !== step;
+  // İlk satıştan sonra küçülen bilgi adımları kendiliğinden ilerler (okumayan oyuncuda rehber 5/10'da asılı kalmaz).
+  // Böyle biten rehber gerçek bitiş sayılmaz: ölçümde "atlandı" (yer: auto) olarak görünür.
+  const sold = g.sold > 0 || g.delivered > 0;
+  const autoStep = active && sold && TUTORIAL[step]?.manual === true && closed === step;
+  useEffect(() => {
+    if (!autoStep) return;
+    const t = setTimeout(() => {
+      const next = tutorialNext(step);
+      if (next === TUTORIAL_DONE) track("tutorial_skip", { placement: "auto" });
+      update({ tutorial: next });
+    }, AUTO_MS);
+    return () => clearTimeout(t);
+  }, [autoStep, step, update]);
   if (!active) return null;
   const st = TUTORIAL[step];
   const text = (s.tutorial.steps as unknown as Record<string, { title: string; text: string }>)[st.id];

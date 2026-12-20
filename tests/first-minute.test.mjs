@@ -230,18 +230,28 @@ test("1.3.2 (41): görev ödülü alan oyuncu rehberin görev bilgi adımını k
   assert.ok(tutorialSettle(0, g) > q, "ödül alınca görev adımı geçer");
 });
 
-test("1.3.2 (42) yorumu: makine yükseltme ilk dakikalarda karşılanabilir; tek dokunuşlu adım ilk turdan sonra da sürer", async () => {
-  const { upgradePrice, workshopUpgradeFunds } = await import("../src/workshop.ts");
+test("1.3.2 (42-43) yorumu: makine yükseltme hat boşken önce önerilir; işe alınan çalışan sonraki partide hatta oturur", async () => {
+  const { upgradePrice, workshopUpgradeFunds, seats } = await import("../src/workshop.ts");
+  // Pasif oyuncu yalnız tek düğmeye basar: birkaç satıştan sonra kart makine yükseltmeyi önerir ve yapar.
   const r = play(true, 6);
-  const g = r.g;
-  // Ekonomi aynı: fiyat ve kâr şartı workshop'tan; birkaç satıştan sonra şart sağlanır.
-  assert.ok(workshopUpgradeFunds(g) >= upgradePrice(g), `kâr ${workshopUpgradeFunds(g)} ≥ fiyat ${upgradePrice(g)}`);
-  assert.ok(g.cash >= upgradePrice(g));
-  let h = g.job ? advance(g, "finish", g.ready) : g;
-  h = advance(h, "upgrade", h.last);
-  assert.equal(h.level, 2);
-  // İlk satış kartı kapandıktan sonra da sıradaki adım tek komut.
-  assert.ok(g.sold > 10 || g.delivered > 0);
+  assert.equal(r.g.level, 2, "makine yükseltildi");
+  validate(r.g);
+  // Yükseltme önerisi yalnız karşılanabilirken ve hat boşken (aynı fiyat ve kâr şartı).
+  let g = run(initial(0), quickStartPlan(initial(0)), 0);
+  g = advance(g, "finish", g.ready);
+  g = advance(g, "sell", g.last, firstSale(g, g.last));
+  // İlk satış kartında akış aynı: önce malzeme/ikinci parti, yükseltme ilk turdan sonra.
+  assert.notEqual(nextBatch(g, g.last).kind, "upgrade");
+  const later = { ...g, sold: 20 };
+  assert.equal(nextBatch(later, g.last).kind === "upgrade", workshopUpgradeFunds(later) >= upgradePrice(later));
+  // İşe alınan ikinci çalışan: "Sonraki partiyi başlat" önce onu hatta atar.
+  let h = advance(g, "hire", g.last);
+  h = advance(h, "buy", h.last, { product: "chair", qty: 1 });
   const nb = nextBatch(h, h.last);
-  assert.ok(nb && ["deliver", "sell", "wait", "start", "buy"].includes(nb.kind), "tek dokunuşlu adım: " + nb?.kind);
+  if (nb.kind === "start") {
+    assert.deepEqual(nb.steps.map((x) => x.cmd), ["assign", "start"]);
+    const started = nb.steps.reduce((x, st) => advance(x, st.cmd, x.last, st.arg), h);
+    assert.equal(started.workers, Math.min(2, seats(started.level)));
+    assert.ok(started.job > 0);
+  } else assert.equal(nb.kind, "upgrade");
 });

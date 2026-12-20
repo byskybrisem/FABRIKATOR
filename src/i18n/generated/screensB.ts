@@ -205,6 +205,12 @@ export type ScreensBStrings = {
       "upgradeAfterJob": (price: string) => string;
       "upgradeNeed": (have: string, need: string) => string;
       "upgradeNeedLease": (have: string, need: string) => string;
+      "upgradeNext": (price: string) => string;
+      "upgradeNextSub": string;
+      "sideHire": (price: string) => string;
+      "sideHireSub": string;
+      "sideDaily": string;
+      "sideDailySub": (n: number, amount: string) => string;
     };
     "share": {
       "overline": string;
